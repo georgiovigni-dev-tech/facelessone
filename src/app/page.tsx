@@ -99,7 +99,7 @@ function Heros() {
             <span className="mx-auto rounded-[6px] bg-white px-3 py-0.5 text-[11.5px] text-[#6a6e78] shadow-[0_0_0_1px_rgba(15,35,75,0.06)]">faceless.one/tableau-de-bord/creer</span>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/api/vitrine/studio.webp?v=2" alt="Le studio Faceless One : panneau de création à gauche, vidéos en cours à droite" width={1440} height={860} className="w-full object-cover" />
+          <img src="https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/vitrine/studio.webp?v=2" alt="Le studio Faceless One : panneau de création à gauche, vidéos en cours à droite" width={1440} height={860} className="w-full object-cover" />
         </div>
       </div>
 

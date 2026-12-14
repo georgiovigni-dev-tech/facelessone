@@ -19,8 +19,10 @@ export default clerkMiddleware(async (auth, req) => {
 export const config = {
   matcher: [
     // Toutes les pages, sauf les fichiers statiques et les routes qui ont leur propre accès :
-    // MCP et OAuth des agents (jeton), webhooks (signature), vidéos de la vitrine (publiques).
-    "/((?!_next|api/mcp|api/webhooks|api/vitrine|oauth/token|oauth/register|\\.well-known|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|mp4|webmanifest)).*)",
+    // MCP et OAuth des agents (jeton), webhooks (signature), vidéos de la vitrine (publiques),
+    // et les pages publiques fixes (accueil, tarifs, doc, pages légales) : Clerk n'y sert qu'au
+    // navigateur, et le passer côté serveur coûtait une redirection au premier chargement.
+    "/((?!$|tarifs$|docs|mentions-legales|conditions-utilisation|conditions-vente|confidentialite|cookies|_next|api/mcp|api/webhooks|api/vitrine|oauth/token|oauth/register|\\.well-known|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|mp4|webmanifest)).*)",
     // Les routes /api qui servent des fichiers (.jpg, .mp4…) passent aussi par Clerk :
     // sans ça, auth() n'y trouve pas la session et les images du studio disparaissent.
     "/api/((?!mcp|webhooks|vitrine).*)",

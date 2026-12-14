@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1797274455.7137027,
-    "seen": 1797274533.0356555,
-    "ast_hash": "86dc2eefa5b5eeed64a33d13e81c286a",
+    "mtime": 1797276191.7076926,
+    "seen": 1797277430.8053658,
+    "ast_hash": "d20ee23cb16e4d5d8e396768ae997f69",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/accueil.tsx": {
@@ -1074,9 +1074,9 @@
     "semantic_hash": ""
   },
   "src/components/auth/cadre-auth.tsx": {
-    "mtime": 1797268877.2502868,
-    "seen": 1797269212.389642,
-    "ast_hash": "e5ac57da57fd760c92f634b2a7cbbdcd",
+    "mtime": 1797276381.5596097,
+    "seen": 1797277430.8157678,
+    "ast_hash": "dc8a1a84cf692b0425fea9b4f1b1b565",
     "semantic_hash": ""
   },
   "src/components/landing/accueil-cal.tsx": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/video-vitrine.tsx": {
-    "mtime": 1796152380.6442666,
-    "seen": 1797243632.007911,
-    "ast_hash": "26af05d9860d273f8e1cc13a9775796e",
+    "mtime": 1797276191.5640452,
+    "seen": 1797277430.822293,
+    "ast_hash": "d05d88a4f24313a77022ad380d21691c",
     "semantic_hash": ""
   },
   "src/components/logo.tsx": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "src/proxy.ts": {
-    "mtime": 1797257229.2756746,
-    "seen": 1797257535.5992904,
-    "ast_hash": "433efaaf19dd659b3ac8d7520a9ed5d6",
+    "mtime": 1797276191.7119176,
+    "seen": 1797277430.8423574,
+    "ast_hash": "522115c7caf196c163bf3db43dd0fb46",
     "semantic_hash": ""
   },
   "tools/assets.mjs": {
@@ -2904,9 +2904,9 @@
     "semantic_hash": ""
   },
   "src/components/auth/formulaires.tsx": {
-    "mtime": 1797274455.7137027,
-    "seen": 1797274533.053874,
-    "ast_hash": "278f279c77b89ca6835015cda0e7b0ac",
+    "mtime": 1797276370.5809243,
+    "seen": 1797277430.8161018,
+    "ast_hash": "9bda60e2ad3a1580f74539a65fbd83d1",
     "semantic_hash": ""
   },
   "drizzle/meta/0017_snapshot.json": {
@@ -2994,9 +2994,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/boutons-compte.tsx": {
-    "mtime": 1797269062.2622206,
-    "seen": 1797269212.3916037,
-    "ast_hash": "3d32110381fa900b7507784997beb99a",
+    "mtime": 1797276191.7076926,
+    "seen": 1797277430.8180132,
+    "ast_hash": "c2f421df2c463c07258c480130897619",
     "semantic_hash": ""
   },
   "src/components/auth/deconnexion.tsx": {
@@ -3183,6 +3183,12 @@
     "mtime": 1797274094.8775723,
     "seen": 1797274203.818268,
     "ast_hash": "19aa22b5cf9a951721fddb880d8828ce",
+    "semantic_hash": ""
+  },
+  "src/lib/vitrine-url.ts": {
+    "mtime": 1797276191.496514,
+    "seen": 1797277430.8423476,
+    "ast_hash": "1090b69cc36e713dd8113066041f4c9d",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

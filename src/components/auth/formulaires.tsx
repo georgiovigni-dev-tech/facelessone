@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { useClerk, useSignIn, useSignUp } from "@clerk/nextjs"
 import { Loader2 } from "lucide-react"
 import { VerificationHumaine, verificationAttendue } from "@/components/auth/verification-humaine"
@@ -71,6 +71,29 @@ function Reseaux({ lancer, occupe }: { lancer: (s: "oauth_google" | "oauth_faceb
   )
 }
 
+/**
+ * Les fonctions de Clerk mettent l'affichage en attente tant que leur script n'est pas chargé :
+ * sur une connexion lente, le formulaire disparaissait puis revenait. Elles vivent donc dans ces
+ * deux petits composants invisibles, chacun dans sa propre attente : le formulaire reste affiché
+ * dès le départ, et seuls ses boutons attendent que Clerk soit prêt.
+ */
+type MoteurConnexion = { signIn: ReturnType<typeof useSignIn>["signIn"]; clerk: ReturnType<typeof useClerk> }
+type MoteurInscription = { signUp: ReturnType<typeof useSignUp>["signUp"]; clerk: ReturnType<typeof useClerk> }
+
+function ClerkConnexion({ pret }: { pret: (m: MoteurConnexion) => void }) {
+  const { signIn } = useSignIn()
+  const clerk = useClerk()
+  useEffect(() => { pret({ signIn, clerk }) }, [signIn, clerk, pret])
+  return null
+}
+
+function ClerkInscription({ pret }: { pret: (m: MoteurInscription) => void }) {
+  const { signUp } = useSignUp()
+  const clerk = useClerk()
+  useEffect(() => { pret({ signUp, clerk }) }, [signUp, clerk, pret])
+  return null
+}
+
 const CHAMP = "h-11 rounded-xl"
 const BOUTON = "h-11 w-full rounded-xl text-[15px] font-semibold"
 
@@ -91,8 +114,7 @@ async function redirigerSocial(
 }
 
 export function FormulaireConnexion({ suite }: { suite: string }) {
-  const { signIn } = useSignIn()
-  const clerk = useClerk()
+  const [m, setM] = useState<MoteurConnexion | null>(null)
   const [email, setEmail] = useState("")
   const [motDePasse, setMotDePasse] = useState("")
   const [code, setCode] = useState("")
@@ -102,21 +124,27 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
   const [humain, setHumain] = useState(!verificationAttendue)
 
   async function finir() {
+    if (!m) return
+    const { signIn } = m
     const { error } = await signIn.finalize({ navigate: naviguer(entrer(suite)) })
     if (error) setErreur(texte(error))
   }
 
   async function reseau(strategie: "oauth_google" | "oauth_facebook") {
+    if (!m) return
     setOccupe(true); setErreur("")
     // Méthode classique de Clerk : elle repart d'une connexion neuve, même si une tentative
     // précédente est restée inachevée dans le navigateur (la nouvelle API restait alors bloquée).
     try {
-      await redirigerSocial(clerk, "signIn", strategie, entrer(suite))
+      await redirigerSocial(m.clerk, "signIn", strategie, entrer(suite))
     } catch (e) { setErreur(texte(e as Erreur)); setOccupe(false) }
   }
 
   async function envoyer(e: React.FormEvent) {
-    e.preventDefault(); setOccupe(true); setErreur("")
+    e.preventDefault()
+    if (!m) return
+    const { signIn } = m
+    setOccupe(true); setErreur("")
     try {
       if (etape === "identifiants") {
         const { error } = await signIn.password({ identifier: email.trim(), password: motDePasse })
@@ -140,7 +168,8 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
 
   return (
     <div>
-      <Reseaux lancer={reseau} occupe={occupe || !humain} />
+      <Suspense fallback={null}><ClerkConnexion pret={setM} /></Suspense>
+      <Reseaux lancer={reseau} occupe={occupe || !humain || !m} />
       <form onSubmit={envoyer} className="grid gap-4">
         {etape === "identifiants" ? (
           <>
@@ -161,7 +190,7 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
           </div>
         )}
         {erreur ? <p role="alert" className="text-sm text-destructive">{erreur}</p> : null}
-        <Button type="submit" disabled={occupe || !humain} className={BOUTON}>{etape === "identifiants" ? "Se connecter" : "Valider le code"}</Button>
+        <Button type="submit" disabled={occupe || !humain || !m} className={BOUTON}>{etape === "identifiants" ? "Se connecter" : "Valider le code"}</Button>
         {/* Vérification Cloudflare, en bas du formulaire : les boutons s'ouvrent une fois réussie. */}
         <VerificationHumaine onValide={setHumain} />
       </form>
@@ -170,8 +199,7 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
 }
 
 export function FormulaireInscription() {
-  const { signUp } = useSignUp()
-  const clerk = useClerk()
+  const [m, setM] = useState<MoteurInscription | null>(null)
   const [nom, setNom] = useState("")
   const [email, setEmail] = useState("")
   const [motDePasse, setMotDePasse] = useState("")
@@ -183,19 +211,25 @@ export function FormulaireInscription() {
 
   // Après l'inscription, la page de connexion affiche « en attente d'approbation ».
   async function finir() {
+    if (!m) return
+    const { signUp } = m
     const { error } = await signUp.finalize({ navigate: naviguer(entrer("/tableau-de-bord")) })
     if (error) setErreur(texte(error))
   }
 
   async function reseau(strategie: "oauth_google" | "oauth_facebook") {
+    if (!m) return
     setOccupe(true); setErreur("")
     try {
-      await redirigerSocial(clerk, "signUp", strategie, entrer("/tableau-de-bord"))
+      await redirigerSocial(m.clerk, "signUp", strategie, entrer("/tableau-de-bord"))
     } catch (e) { setErreur(texte(e as Erreur)); setOccupe(false) }
   }
 
   async function envoyer(e: React.FormEvent) {
-    e.preventDefault(); setOccupe(true); setErreur("")
+    e.preventDefault()
+    if (!m) return
+    const { signUp } = m
+    setOccupe(true); setErreur("")
     try {
       if (etape === "compte") {
         if (nom.trim().length < 2) return setErreur("Indiquez votre nom (2 caractères minimum).")
@@ -217,7 +251,8 @@ export function FormulaireInscription() {
 
   return (
     <div>
-      <Reseaux lancer={reseau} occupe={occupe || !humain} />
+      <Suspense fallback={null}><ClerkInscription pret={setM} /></Suspense>
+      <Reseaux lancer={reseau} occupe={occupe || !humain || !m} />
       <form onSubmit={envoyer} className="grid gap-4">
         {etape === "compte" ? (
           <>
@@ -244,7 +279,7 @@ export function FormulaireInscription() {
         {/* Protection anti-robots de Clerk : invisible, sauf si une vérification est nécessaire. */}
         <div id="clerk-captcha" />
         {erreur ? <p role="alert" className="text-sm text-destructive">{erreur}</p> : null}
-        <Button type="submit" disabled={occupe || !humain} className={BOUTON}>{etape === "compte" ? "Créer mon compte" : "Valider le code"}</Button>
+        <Button type="submit" disabled={occupe || !humain || !m} className={BOUTON}>{etape === "compte" ? "Créer mon compte" : "Valider le code"}</Button>
         <VerificationHumaine onValide={setHumain} />
         <p className="text-center text-xs leading-relaxed text-muted-foreground">
           En créant un compte, vous acceptez les{" "}

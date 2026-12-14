@@ -29,9 +29,18 @@ const POINTS = ["Plus de 100 formats et styles prêts à tourner", "Script, voix
 export function CadreAuth({ photo, children }: { photo: Photo; children: React.ReactNode }) {
   return (
     <main className="grid min-h-svh bg-white lg:grid-cols-[1fr_520px] xl:grid-cols-[1fr_560px]">
+      {/* Cloudflare d'abord : le script part dès la réception du HTML, sans attendre le reste de
+          la page. Sur téléphone lent, la vérification aboutissait trop tard (formulaires bloqués). */}
+      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+        <>
+          <link rel="preconnect" href="https://challenges.cloudflare.com" />
+          <script async src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" />
+        </>
+      ) : null}
       <section className="@container relative hidden overflow-hidden bg-[#f3f3f1] lg:block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          loading="lazy"
           src={url(photo.src, 1800)}
           srcSet={`${url(photo.src, 1200)} 1200w, ${url(photo.src, 1800)} 1800w, ${url(photo.src, 2600)} 2600w`}
           sizes="(min-width: 1280px) calc(100vw - 560px), calc(100vw - 520px)"
