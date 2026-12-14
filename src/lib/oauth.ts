@@ -39,7 +39,10 @@ export const PORTEES_LIBELLES: Record<Portee, { titre: string; detail: string }>
   },
 }
 
-const DUREE_CODE_MS = 60_000 // une minute : le temps d'un aller-retour, pas plus
+// Cinq minutes : l'écran de réussite attend 2 s avant de rendre la main, et une connexion
+// lente peut mettre longtemps à charger la page de l'agent. Une minute expirait trop tôt.
+// Le code reste à usage unique et lié au défi PKCE (la norme tolère jusqu'à 10 minutes).
+const DUREE_CODE_MS = 5 * 60_000
 const DUREE_ACCES_S = 3600 // une heure
 const DUREE_RAFRAICHISSEMENT_MS = 30 * 86_400_000 // trente jours
 

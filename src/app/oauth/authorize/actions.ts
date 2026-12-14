@@ -34,8 +34,18 @@ export async function deciderAutorisation(form: FormData) {
     redirect(retour.toString())
   }
 
+  // Session expirée entre l'affichage et le clic : on revient sur la même demande après la
+  // connexion. Sans les paramètres, la page affichait « Agent inconnu ».
   const compte = await compteConnecte()
-  if (!compte) redirect(`/connexion?suite=${encodeURIComponent("/oauth/authorize")}`)
+  if (!compte) {
+    const demande = new URLSearchParams({
+      response_type: "code", client_id: clientId, redirect_uri: redirection,
+      code_challenge: defi, code_challenge_method: "S256",
+      scope: String(form.get("scope") ?? ""),
+      ...(etat ? { state: etat } : {}), ...(ressource ? { resource: ressource } : {}),
+    })
+    redirect(`/connexion?suite=${encodeURIComponent(`/oauth/authorize?${demande.toString()}`)}`)
+  }
 
   // Seules les portées cochées, et seulement parmi celles que l'agent avait demandées.
   const demandees = porteesValides(String(form.get("scope") ?? ""))

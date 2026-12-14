@@ -18,8 +18,15 @@ async function champs(req: Request): Promise<Record<string, string>> {
     return Object.fromEntries(Object.entries(j as Record<string, unknown>).map(([k, v]) => [k, String(v ?? "")]))
   }
   const f = await req.formData().catch(() => null)
-  if (!f) return {}
-  return Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v)]))
+  const a: Record<string, string> = f ? Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v)])) : {}
+  // Certains agents mettent leur client_id dans « Authorization: Basic », même sans secret.
+  if (!a.client_id) {
+    const basic = req.headers.get("authorization")?.match(/^Basic\s+(.+)$/i)?.[1]
+    if (basic) {
+      try { a.client_id = decodeURIComponent(Buffer.from(basic, "base64").toString("utf8").split(":")[0]) } catch {}
+    }
+  }
+  return a
 }
 
 export async function POST(req: Request) {

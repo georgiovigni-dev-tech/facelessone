@@ -11,6 +11,12 @@ import { delaiLisible, verifierAppelMcp } from "@/lib/limites"
  * même pas présentés à l'agent.
  */
 export async function repondreMcp(req: Request, compte: CompteMcp, portees: Portee[]) {
+  // Serveur sans session : pas de flux d'écoute (GET) ni de session à fermer (DELETE).
+  // La norme MCP demande alors un 405. Sans ça, le GET restait ouvert jusqu'au délai
+  // maximal de la fonction, à chaque branchement d'agent.
+  if (req.method === "GET" || req.method === "DELETE") {
+    return new Response(null, { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } })
+  }
   // Limite d'appels par minute (429 + Retry-After + RateLimit-*). Le super admin et les
   // comptes « Illimité » n'y sont pas soumis.
   const verdict = await verifierAppelMcp(compte)
