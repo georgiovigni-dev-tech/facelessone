@@ -8,7 +8,7 @@ import { EnteteCal } from "@/components/landing/entete-cal"
 import { MessageSuppression } from "@/components/landing/message-suppression"
 import { VideoVitrine } from "@/components/landing/video-vitrine"
 import { LogoMarque, MARQUES, type Marque } from "@/components/landing/marques"
-import { AccordeonCreations, AccordeonPhrase, DemandeQuiSEcrit, OngletsAgents, OngletsConnexion, SuiviAnime, type CreationCal } from "@/components/landing/accueil-cal"
+import { DefileCreations, AccordeonPhrase, DemandeQuiSEcrit, OngletsAgents, OngletsConnexion, SuiviAnime, type CreationCal } from "@/components/landing/accueil-cal"
 import { polices } from "@/components/landing/polices"
 
 /* Mise en page de référence : cal.com/fr (police Cal Sans, encre #242424, gris #f3f4f6, grands arrondis). */
@@ -266,14 +266,14 @@ function Studio() {
           </Fenetre>
         </Carte>
         <Carte large titre="Tous les cadrages" texte="Vertical, horizontal ou carré : le bon format pour chaque réseau, en un clic.">
-          <div className="flex items-end gap-3 sm:gap-4">
-            {[["9:16", "w-[64px] sm:w-[130px] aspect-[9/16]", "Shorts, TikTok, Reels", "short"], ["16:9", "w-[136px] sm:w-[340px] aspect-video", "YouTube", "coree-large"], ["1:1", "w-[80px] sm:w-[190px] aspect-square", "Fil Instagram", "coupe"]].map(([r, c, l, v]) => (
-              <div key={r} className="text-center">
-                <Fenetre className={`${c} relative overflow-hidden p-1`}>
+          <div className="flex items-end gap-2 sm:gap-4">
+            {[["9:16", "w-[72px] sm:w-[130px]", "Shorts, TikTok, Reels", "short", "aspect-[9/16]"], ["16:9", "w-[150px] sm:w-[340px]", "YouTube", "coree-large", "aspect-video"], ["1:1", "w-[84px] sm:w-[190px]", "Fil Instagram", "coupe", "aspect-square"]].map(([r, c, l, v, a]) => (
+              <div key={r} className={`${c} shrink-0 text-center`}>
+                <Fenetre className={`${a} relative w-full overflow-hidden p-1`}>
                   <div className="relative size-full overflow-hidden rounded-[8px] bg-black"><VideoVitrine nom={v} alt={`Vidéo au format ${r}`} /></div>
                   <span className="cal-titre absolute top-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] text-white">{r}</span>
                 </Fenetre>
-                <p className="mt-2 text-[11.5px] text-[#6a6e78]">{l}</p>
+                <p className="mt-2 text-[11px] leading-tight text-[#6a6e78] sm:text-[11.5px]">{l}</p>
               </div>
             ))}
           </div>
@@ -437,7 +437,7 @@ function Creations() {
       <TeteSection titre="Produit avec Faceless One."
         texte="Documentaires, énigmes, vues en coupe, récits : des vidéos réelles, produites de bout en bout par le studio."
         boutons={<BoutonBlanc href="/tableau-de-bord/modeles">Voir les modèles <ArrowRight className="size-3.5" /></BoutonBlanc>} />
-      <AccordeonCreations items={CREATIONS} />
+      <DefileCreations items={CREATIONS} />
     </section>
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check, ChevronDown, Copy, Loader2 } from "lucide-react"
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Loader2 } from "lucide-react"
 import { VideoVitrine } from "@/components/landing/video-vitrine"
 import { LogoMarque, type Marque } from "@/components/landing/marques"
 
@@ -172,36 +172,51 @@ export function OngletsConnexion({ url }: { url: string }) {
 
 export type CreationCal = { video: string; titre: string; format: string; puces: string[]; avec: string; vertical?: boolean }
 
-export function AccordeonCreations({ items }: { items: CreationCal[] }) {
-  const [ouvert, setOuvert] = useState(0)
+/**
+ * « Produit avec Faceless One » : une seule bannière qui fait défiler les vidéos du studio.
+ * Avance seule toutes les 7 s, s'arrête au survol ; flèches et points pour choisir.
+ */
+export function DefileCreations({ items }: { items: CreationCal[] }) {
+  const [n, setN] = useState(0)
+  const [pause, setPause] = useState(false)
+  const c = items[n]
+  useEffect(() => {
+    if (pause) return
+    const t = setTimeout(() => setN((x) => (x + 1) % items.length), 7000)
+    return () => clearTimeout(t)
+  }, [n, pause, items.length])
+  const aller = (d: number) => setN((x) => (x + d + items.length) % items.length)
   return (
-    <div className="mt-10 grid gap-2">
-      {items.map((c, i) => {
-        const o = i === ouvert
-        return (
-          <div key={c.titre} className="rounded-[22px] bg-[#f3f4f6] p-2">
-            <button type="button" onClick={() => setOuvert(i)} aria-expanded={o} className="flex w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white text-[13px] font-semibold shadow-[0_0_0_1px_rgba(15,35,75,0.06)]">{c.format.slice(0, 1)}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[12.5px] text-[#6a6e78]">{c.format}</span>
-                <span className="cal-titre block truncate text-[16px] text-[#242424]">{c.titre}</span>
-              </span>
-              <ChevronDown className={`size-4 shrink-0 text-[#6a6e78] transition ${o ? "rotate-180" : ""}`} />
-            </button>
-            {o ? (
-              <div className="px-2 pb-2">
-                <div className={`relative mx-auto mt-2 overflow-hidden rounded-[14px] bg-black ${c.vertical ? "aspect-[9/16] max-w-[320px]" : "aspect-video max-w-[640px]"}`}>
-                  <VideoVitrine nom={c.video} alt={`${c.format} réalisé avec Faceless One : ${c.titre}`} />
-                  <div className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1.5">
-                    {c.puces.map((p) => <span key={p} className="rounded-[8px] bg-white/90 px-2.5 py-1 text-[12.5px] font-medium text-[#242424] backdrop-blur">{p}</span>)}
-                  </div>
-                </div>
-                <p className="mt-3 px-2 text-[14px] text-[#6a6e78]"><span className="font-semibold text-[#242424]">Créé avec</span> {c.avec}</p>
-              </div>
-            ) : null}
+    <div className="mt-10 rounded-[22px] bg-[#f3f4f6] p-2" onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)}>
+      <div className="flex items-center gap-3 px-3 py-2.5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white text-[13px] font-semibold shadow-[0_0_0_1px_rgba(15,35,75,0.06)]">{c.format.slice(0, 1)}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[12.5px] text-[#6a6e78]">{c.format}</span>
+          <span className="cal-titre block text-[16px] leading-snug text-[#242424]">{c.titre}</span>
+        </span>
+        <button type="button" onClick={() => aller(-1)} aria-label="Vidéo précédente" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#242424] shadow-[0_0_0_1px_rgba(15,35,75,0.06)] hover:bg-[#fafafa]"><ChevronLeft className="size-4" /></button>
+        <button type="button" onClick={() => aller(1)} aria-label="Vidéo suivante" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#242424] shadow-[0_0_0_1px_rgba(15,35,75,0.06)] hover:bg-[#fafafa]"><ChevronRight className="size-4" /></button>
+      </div>
+      <div className="px-2 pb-2">
+        {/* Hauteur fixe : la bannière ne saute pas d'une vidéo verticale à une horizontale. */}
+        <div className="mx-auto mt-2 flex h-[min(360px,calc((100vw-5rem)*0.5625))] justify-center">
+          <div key={c.video} className={`relative h-full max-w-full overflow-hidden rounded-[14px] bg-black animate-in fade-in duration-500 ${c.vertical ? "aspect-[9/16]" : "aspect-video"}`}>
+            <VideoVitrine nom={c.video} alt={`${c.format} réalisé avec Faceless One : ${c.titre}`} />
+            <div className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1.5">
+              {c.puces.map((p) => <span key={p} className="rounded-[8px] bg-white/90 px-2.5 py-1 text-[12.5px] font-medium text-[#242424] backdrop-blur">{p}</span>)}
+            </div>
           </div>
-        )
-      })}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3 px-2">
+          <p className="min-w-0 flex-1 text-[14px] text-[#6a6e78]"><span className="font-semibold text-[#242424]">Créé avec</span> {c.avec}</p>
+          <div className="flex items-center gap-1.5">
+            {items.map((x, i) => (
+              <button key={x.video} type="button" onClick={() => setN(i)} aria-label={`Voir : ${x.titre}`} aria-current={i === n}
+                className={`h-1.5 rounded-full transition-all ${i === n ? "w-5 bg-[#242424]" : "w-1.5 bg-[#242424]/25 hover:bg-[#242424]/50"}`} />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
