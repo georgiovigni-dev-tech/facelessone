@@ -27,13 +27,13 @@ function chargerScript(): Promise<void> {
   })
 }
 
-export function VerificationHumaine({ onValide }: { onValide: (v: boolean) => void }) {
+export function VerificationHumaine({ actif, onValide }: { actif: boolean; onValide: (v: boolean) => void }) {
   const boite = useRef<HTMLDivElement>(null)
   const rappel = useRef(onValide)
   useEffect(() => { rappel.current = onValide })
 
   useEffect(() => {
-    if (!CLE) { rappel.current(true); return }
+    if (!CLE || !actif) { rappel.current(true); return }
     let id: string | null = null
     let fini = false
     chargerScript().then(() => {
@@ -49,8 +49,8 @@ export function VerificationHumaine({ onValide }: { onValide: (v: boolean) => vo
       })
     }).catch(() => rappel.current(false))
     return () => { fini = true; if (id && window.turnstile) window.turnstile.remove(id) }
-  }, [])
+  }, [actif])
 
-  if (!CLE) return null
+  if (!CLE || !actif) return null
   return <div ref={boite} className="min-h-[65px] w-full" />
 }

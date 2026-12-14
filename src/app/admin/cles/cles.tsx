@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react"
 import { AlertTriangle, Check, Cpu, ExternalLink, Gift, HardDrive, Key, Loader2, RefreshCw, Save, Trash2, Zap } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { choisirCerveauAction, choisirPaiementsAction, basculerGratuiteAction, listerModelesAction, poserLegalAction, poserLimitesAction, poserCleAction, retirerCleAction, testerCleAction, type EtatCles } from "../actions"
+import { choisirCerveauAction, choisirPaiementsAction, basculerGratuiteAction, basculerVerificationAction, listerModelesAction, poserLegalAction, poserLimitesAction, poserCleAction, retirerCleAction, testerCleAction, type EtatCles } from "../actions"
 import type { ModeleDispo } from "@/lib/ia/catalogue"
 import {
   Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator,
@@ -271,7 +271,7 @@ function ChoixModele({ fournisseur, defaut, valeur, onChange, cleePosee }: {
   )
 }
 
-export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, r2Manque, choix, paiements, gratuite, limites, legal }: {
+export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, r2Manque, choix, paiements, gratuite, verification, limites, legal }: {
   fournisseurs: Fournisseur[]
   clesR2: string[]
   etats: Record<string, EtatSecret>
@@ -281,6 +281,7 @@ export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, 
   choix: { fournisseur: string; modele: string }
   paiements: { id: string; nom: string; detail: string; cle: string; allume: boolean }[]
   gratuite: boolean
+  verification: boolean
   limites: { appelsMinute: number; videosJour: number }
   legal: { editeur: string | null; pays: string | null; email: string | null; adresse: string | null }
 }) {
@@ -418,6 +419,7 @@ export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, 
 
       {/* -------- Agrégateurs de paiement -------- */}
       <ChoixGratuite gratuite={gratuite} />
+      <ChoixVerification verification={verification} />
       <ChoixLimites limites={limites} />
       <ChoixLegal legal={legal} />
       <ChoixPaiements paiements={paiements} etats={etats} />
@@ -479,6 +481,30 @@ function ChoixGratuite({ gratuite }: { gratuite: boolean }) {
         <button type="submit" role="switch" aria-checked={gratuite} disabled={enCours} aria-label="Plateforme gratuite"
           className={cn("relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-60", gratuite ? "bg-emerald-600" : "bg-muted-foreground/30")}>
           <span className={cn("absolute top-1 size-5 rounded-full bg-white shadow transition-all", gratuite ? "left-6" : "left-1")} />
+        </button>
+        {etat.message ? <span className="w-full text-sm text-emerald-700">{etat.message}</span> : null}
+        {etat.erreur ? <span className="w-full text-sm text-destructive">{etat.erreur}</span> : null}
+      </form>
+    </section>
+  )
+}
+
+/** Vérification Cloudflare (Turnstile) en bas des formulaires de connexion et d'inscription. */
+function ChoixVerification({ verification }: { verification: boolean }) {
+  const [etat, action, enCours] = useActionState<EtatCles, FormData>(basculerVerificationAction, {})
+  return (
+    <section className="rounded-2xl border bg-card p-4">
+      <form action={action} className="flex min-w-0 flex-wrap items-center gap-3">
+        <input type="hidden" name="verification" value={verification ? "non" : "oui"} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold">Vérification Cloudflare</span>
+          <span className="block text-sm text-muted-foreground">
+            Allumé : la case Cloudflare s&apos;affiche en bas de la connexion et de l&apos;inscription, et bloque les boutons tant qu&apos;elle n&apos;a pas réussi. Un nouveau compte n&apos;est créé qu&apos;après la vérification. Peut être lente sur un téléphone en connexion faible.
+          </span>
+        </span>
+        <button type="submit" role="switch" aria-checked={verification} disabled={enCours} aria-label="Vérification Cloudflare"
+          className={cn("relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-60", verification ? "bg-emerald-600" : "bg-muted-foreground/30")}>
+          <span className={cn("absolute top-1 size-5 rounded-full bg-white shadow transition-all", verification ? "left-6" : "left-1")} />
         </button>
         {etat.message ? <span className="w-full text-sm text-emerald-700">{etat.message}</span> : null}
         {etat.erreur ? <span className="w-full text-sm text-destructive">{etat.erreur}</span> : null}

@@ -5,6 +5,7 @@ import { CadreAuth, PHOTOS_AUTH } from "@/components/auth/cadre-auth"
 import { FormulaireConnexion } from "@/components/auth/formulaires"
 import { auth } from "@clerk/nextjs/server"
 import { compteClerk } from "@/lib/session"
+import { ScriptCloudflare, verificationActive } from "@/lib/humain"
 import { BoutonDeconnexion } from "@/components/auth/deconnexion"
 
 export const metadata = { title: "Connexion · Faceless One" }
@@ -37,7 +38,8 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ suite?: strin
     )
   }
 
-  return <FormulaireConnexion suite={suite} />
+  const verification = await verificationActive()
+  return <>{verification ? <ScriptCloudflare /> : null}<FormulaireConnexion suite={suite} verification={verification} /></>
 }
 
 export default function PageConnexion({ searchParams }: PageProps<"/connexion">) {

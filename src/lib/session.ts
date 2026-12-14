@@ -44,9 +44,9 @@ export const compteClerk = cache(async () => {
 
   // Nouveau compte : la vérification Cloudflare du formulaire doit avoir réussi (cookie signé).
   // Un robot qui crée un compte Clerk sans passer par nos formulaires n'obtient rien ici.
-  const { COOKIE_HUMAIN, cookieValide } = await import("@/lib/humain")
+  const { COOKIE_HUMAIN, cookieValide, verificationActive } = await import("@/lib/humain")
   const { cookies } = await import("next/headers")
-  if (!cookieValide((await cookies()).get(COOKIE_HUMAIN)?.value)) return null
+  if (await verificationActive() && !cookieValide((await cookies()).get(COOKIE_HUMAIN)?.value)) return null
 
   const nom = [u.firstName, u.lastName].filter(Boolean).join(" ").trim() || email.split("@")[0]
   const [nouveau] = await db.insert(comptes).values({

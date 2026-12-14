@@ -113,7 +113,7 @@ async function redirigerSocial(
   throw { errors: [{ longMessage: "La redirection n'a pas abouti. Réessayez." }] }
 }
 
-export function FormulaireConnexion({ suite }: { suite: string }) {
+export function FormulaireConnexion({ suite, verification = false }: { suite: string; verification?: boolean }) {
   const [m, setM] = useState<MoteurConnexion | null>(null)
   const [email, setEmail] = useState("")
   const [motDePasse, setMotDePasse] = useState("")
@@ -121,7 +121,7 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
   const [etape, setEtape] = useState<"identifiants" | "code">("identifiants")
   const [erreur, setErreur] = useState("")
   const [occupe, setOccupe] = useState(false)
-  const [humain, setHumain] = useState(!verificationAttendue)
+  const [humain, setHumain] = useState(!(verificationAttendue && verification))
 
   async function finir() {
     if (!m) return
@@ -192,13 +192,13 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
         {erreur ? <p role="alert" className="text-sm text-destructive">{erreur}</p> : null}
         <Button type="submit" disabled={occupe || !humain || !m} className={BOUTON}>{etape === "identifiants" ? "Se connecter" : "Valider le code"}</Button>
         {/* Vérification Cloudflare, en bas du formulaire : les boutons s'ouvrent une fois réussie. */}
-        <VerificationHumaine onValide={setHumain} />
+        <VerificationHumaine actif={verification} onValide={setHumain} />
       </form>
     </div>
   )
 }
 
-export function FormulaireInscription() {
+export function FormulaireInscription({ verification = false }: { verification?: boolean }) {
   const [m, setM] = useState<MoteurInscription | null>(null)
   const [nom, setNom] = useState("")
   const [email, setEmail] = useState("")
@@ -207,7 +207,7 @@ export function FormulaireInscription() {
   const [etape, setEtape] = useState<"compte" | "code">("compte")
   const [erreur, setErreur] = useState("")
   const [occupe, setOccupe] = useState(false)
-  const [humain, setHumain] = useState(!verificationAttendue)
+  const [humain, setHumain] = useState(!(verificationAttendue && verification))
 
   // Après l'inscription, la page de connexion affiche « en attente d'approbation ».
   async function finir() {
@@ -280,7 +280,7 @@ export function FormulaireInscription() {
         <div id="clerk-captcha" />
         {erreur ? <p role="alert" className="text-sm text-destructive">{erreur}</p> : null}
         <Button type="submit" disabled={occupe || !humain || !m} className={BOUTON}>{etape === "compte" ? "Créer mon compte" : "Valider le code"}</Button>
-        <VerificationHumaine onValide={setHumain} />
+        <VerificationHumaine actif={verification} onValide={setHumain} />
         <p className="text-center text-xs leading-relaxed text-muted-foreground">
           En créant un compte, vous acceptez les{" "}
           <Link href="/conditions-utilisation" className="underline underline-offset-2 hover:text-foreground">conditions d&apos;utilisation</Link> et la{" "}

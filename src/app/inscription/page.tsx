@@ -3,15 +3,17 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { CadreAuth, PHOTOS_AUTH } from "@/components/auth/cadre-auth"
 import { FormulaireInscription } from "@/components/auth/formulaires"
+import { ScriptCloudflare, verificationActive } from "@/lib/humain"
 import { compteClerk } from "@/lib/session"
 
 export const metadata = { title: "Créer un compte · Faceless One" }
 
 /** Déjà connecté : la page de connexion montre l'état du compte (approuvé ou en attente). */
 async function Contenu() {
-  if (await compteClerk()) redirect("/connexion")
+  const [compte, verification] = await Promise.all([compteClerk(), verificationActive()])
+  if (compte) redirect("/connexion")
   // Après l'inscription, la page de connexion affiche « en attente d'approbation ».
-  return <FormulaireInscription />
+  return <>{verification ? <ScriptCloudflare /> : null}<FormulaireInscription verification={verification} /></>
 }
 
 export default function PageInscription() {

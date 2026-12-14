@@ -11,6 +11,7 @@ import { AGREGATEURS, agregateursAllumes } from "@/lib/paiement"
 import { plateformeGratuite } from "@/lib/credits"
 import { lireLimites } from "@/lib/limites"
 import { infosLegales } from "@/lib/legal"
+import { verificationActive } from "@/lib/humain"
 import { ClesPlateforme } from "./cles"
 
 export const metadata = { title: "Clés et modèles · Console" }
@@ -20,7 +21,7 @@ async function Contenu() {
   await exigerSuperAdmin()
 
   // Trois lectures, en parallèle : la base est à ~195 ms, on ne les met pas en file.
-  const [etats, cerveaux, r2, allumes, gratuite, limites, legal] = await Promise.all([
+  const [etats, cerveaux, r2, allumes, gratuite, limites, legal, verification] = await Promise.all([
     etatDesSecrets(CLES_PLATEFORME),
     etatDesCerveaux(),
     reglagesR2(),
@@ -28,6 +29,7 @@ async function Contenu() {
     plateformeGratuite(),
     lireLimites(),
     infosLegales(),
+    verificationActive(),
   ])
 
   return (
@@ -42,6 +44,7 @@ async function Contenu() {
       r2Pret={r2.ok}
       r2Manque={r2.ok ? [] : r2.manque}
       gratuite={gratuite}
+      verification={verification}
       limites={limites}
       legal={legal}
       paiements={AGREGATEURS.map((a) => ({ id: a.id, nom: a.nom, detail: a.detail, cle: a.cle, allume: allumes.includes(a.id) }))}

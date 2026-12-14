@@ -267,6 +267,19 @@ export async function basculerGratuiteAction(_: EtatCles, form: FormData): Promi
   return { message: gratuite ? "La plateforme est gratuite : rien ne bloque, les crédits restent comptés." : "La plateforme est payante : les crédits limitent à nouveau les vidéos." }
 }
 
+/** Vérification Cloudflare des formulaires de connexion et d'inscription : allumer ou couper. */
+export async function basculerVerificationAction(_: EtatCles, form: FormData): Promise<EtatCles> {
+  const admin = await exigerSuperAdmin()
+  const { CLE_VERIFICATION } = await import("@/lib/humain")
+  const active = form.get("verification") === "oui"
+  if (active && (!process.env.TURNSTILE_SECRET_KEY || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)) {
+    return { erreur: "Les clés Cloudflare Turnstile ne sont pas posées sur le serveur." }
+  }
+  await poserSecret(CLE_VERIFICATION, active ? "oui" : "non", admin.id)
+  revalidatePath("/admin/cles")
+  return { message: active ? "Vérification Cloudflare allumée : elle s'affiche sur la connexion et l'inscription." : "Vérification Cloudflare coupée : les formulaires ne l'attendent plus." }
+}
+
 /** Les deux limites anti-abus, réglables depuis /admin/cles. */
 export async function poserLimitesAction(_: EtatCles, form: FormData): Promise<EtatCles> {
   const admin = await exigerSuperAdmin()
