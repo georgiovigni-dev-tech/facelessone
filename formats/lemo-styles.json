@@ -1,0 +1,992 @@
+{
+ "archive-lighttable": {
+  "num": "90",
+  "nom": "Table lumineuse d'archives",
+  "nomEn": "Archive Light Table",
+  "famille": "Instruments et preuves",
+  "demo": "Deux secondes de trop",
+  "ligne": "Le télégramme disait 57 secondes ; à la loupe, les plaques de verre des frères Wright et les archives disent 59.",
+  "bon": "Prouver un fait avec de vraies archives : un registre, un brevet, une date fausse, une photo de fondation qu'on explore",
+  "eviter": "Les sujets sans trace écrite ni document scannable, l'action, la vitesse"
+ },
+ "art-deco": {
+  "num": "38",
+  "nom": "Art déco",
+  "nomEn": "Art Deco",
+  "famille": "Graphisme et typographie",
+  "demo": "Minuit à l'hôtel Starlight",
+  "ligne": "Un grand hôtel, 1930 : un groom court entre ascenseurs et portes à tambour pour livrer une lettre avant minuit.",
+  "bon": "Un compte à rebours, un dévoilement, une organisation en départements, un trajet élégant, une courbe qui monte",
+  "eviter": "Le sale, le brut, la technique moderne, les écrans"
+ },
+ "ascii-crt": {
+  "num": "62",
+  "nom": "Terminal ASCII sur écran cathodique",
+  "nomEn": "CRT ASCII Terminal",
+  "famille": "Pellicule et vidéo",
+  "demo": "Tranquillité.log",
+  "ligne": "L'IA d'une base lunaire se réveille après quarante ans sur un signal de la Terre, et répond en dessinant « maison » avec des caractères.",
+  "bon": "Un texte qui devient une image, un souvenir d'ordinateur, une veille de nuit, un message qui arrive mal",
+  "eviter": "La couleur, la matière, les visages, les sujets qui demandent du détail"
+ },
+ "assembly-line-diagram": {
+  "num": "51",
+  "nom": "Schéma de chaîne de montage",
+  "nomEn": "Assembly-Line Diagram",
+  "famille": "Schémas au trait",
+  "demo": "La chaîne de démontage",
+  "ligne": "Un corps ouvert comme une usine qui tourne à l'envers : un sandwich de 12 h 30 est démonté poste par poste, et six heures plus tard il court après le bus.",
+  "bon": "Chaque étape d'une fabrication, une ressource qui se sépare en produits, un goulot, un stock, le trajet d'une commande",
+  "eviter": "Les histoires de personnes, l'émotion : c'est un schéma de procédé, pas un récit"
+ },
+ "backrooms": {
+  "num": "64",
+  "nom": "Found footage des lieux vides",
+  "nomEn": "Liminal Found Footage",
+  "famille": "Pellicule et vidéo",
+  "demo": "Première nuit : consignes",
+  "ligne": "Un nouveau de l'équipe de nuit filme sa première nuit dans un bureau jaune sans fin, en suivant les règles affichées au mur.",
+  "bon": "Un lieu vide filmé en caméra de surveillance, une disparition, une veille de nuit, un alibi, une date d'inspection",
+  "eviter": "La joie, la couleur, l'explication claire, tout ce qui demande des visages"
+ },
+ "bauhaus-shapes": {
+  "num": "40",
+  "nom": "Formes Bauhaus",
+  "nomEn": "Bauhaus Shapes",
+  "famille": "Graphisme et typographie",
+  "demo": "COMPOSÉ",
+  "ligne": "Un point double tous les dix ans : 128 au bout de soixante-dix ans, 6,02 sans intérêts composés, et les dix dernières années valent tout le reste.",
+  "bon": "Une idée portée par des formes simples : un rapport, un équilibre, une construction, un rythme",
+  "eviter": "Les visages, le récit intime, les données chiffrées à lire"
+ },
+ "blueprint": {
+  "num": "44",
+  "nom": "Plan au bleu",
+  "nomEn": "Blueprint",
+  "famille": "Schémas au trait",
+  "demo": "Brevet en cours : l'attrape-nuages",
+  "ligne": "Le plan d'un inventeur dessine, éclate et assemble une machine à attraper les nuages, jusqu'à ce que son nuage de révision se mette à pleuvoir.",
+  "bon": "Un objet conçu puis assemblé : un pont, un vélo pliant, un étage de fusée, des versions successives d'un produit",
+  "eviter": "L'émotion, la foule, les sujets sans objet ni plan"
+ },
+ "brick-toy": {
+  "num": "78",
+  "nom": "Briques de construction",
+  "nomEn": "Brick Toy",
+  "famille": "3D et miniatures",
+  "demo": "Une fusée en pièces détachées",
+  "ligne": "Un astronaute en briques construit une fusée avec des pièces détachées et s'envole vers une lune en briques.",
+  "bon": "Un produit assemblé pièce par pièce, un quartier qui pousse, un changement de cap, une maquette d'un grand sujet",
+  "eviter": "Le réalisme, le drame, les sujets qui demandent des visages"
+ },
+ "briefing-board": {
+  "num": "87",
+  "nom": "Tableau d'étude technique",
+  "nomEn": "Engineering Briefing Board",
+  "famille": "Instruments et preuves",
+  "demo": "C'est le bateau qui décide",
+  "ligne": "Quatre types de ponts sont testés sur un même tableau d'étude, et le bateau qui doit passer dessous désigne le gagnant.",
+  "bon": "Des photos réelles posées sur un tableau et comparées : un dossier, un avant/après, des pièces à charge",
+  "eviter": "Les gros plans seuls, les photos qui ne vont pas ensemble, les sujets sans image à montrer"
+ },
+ "caption-news": {
+  "num": "01",
+  "nom": "Info sous-titrée",
+  "nomEn": "Caption News",
+  "famille": "Montage et documentaire",
+  "demo": "Le grand livre des abeilles",
+  "ligne": "L'Amérique a perdu 1,3 million de colonies d'abeilles, et pourtant le compte a monté de 6 % : une info qui se comprend sans le son.",
+  "bon": "Une actualité portée par de grosses incrustations : un fait, une réaction, un chiffre qui claque",
+  "eviter": "Les longs raisonnements, le tableau de bord, le sujet intemporel"
+ },
+ "cel-anime-80s": {
+  "num": "53",
+  "nom": "Anime des années 80",
+  "nomEn": "80s Cel Anime",
+  "famille": "Dessins animés",
+  "demo": "Lumières de la ville, 1987",
+  "ligne": "Une coursière traverse une ville de néons sous la pluie pour livrer une cassette avant le lancement de l'aube.",
+  "bon": "Un premier jour, un adieu, une nuit de travail, un souvenir de famille, une émotion japonaise des années 80",
+  "eviter": "Les données, la précision technique, l'humour froid"
+ },
+ "chalkboard": {
+  "num": "16",
+  "nom": "Tableau noir à la craie",
+  "nomEn": "Chalkboard",
+  "famille": "Croquis et tableau",
+  "demo": "L'histoire des caractères chinois",
+  "ligne": "La craie écrit une idée répandue sur deux caractères, l'efface, et remonte trois mille ans de 射.",
+  "bon": "Une idée fausse corrigée au tableau, une démonstration, l'origine d'un mot ou d'une unité, une question d'élève",
+  "eviter": "Le spectacle, l'action, les sujets sans raisonnement"
+ },
+ "circuit-board": {
+  "num": "73",
+  "nom": "Circuit imprimé",
+  "nomEn": "Circuit Board",
+  "famille": "Lumière et lignes",
+  "demo": "Sept millisecondes",
+  "ligne": "Les rivières deviennent des pistes de cuivre quand le courant parcourt 2 080 km d'un barrage à un chargeur de téléphone.",
+  "bon": "Un trajet dans un réseau : un paiement qui se compense, un colis qui se trie, un câble sous l'océan, une hiérarchie d'échelles",
+  "eviter": "L'intime, l'émotion, la matière vivante"
+ },
+ "city-symphony": {
+  "num": "04",
+  "nom": "Symphonie urbaine",
+  "nomEn": "City Symphony",
+  "famille": "Montage et documentaire",
+  "demo": "Un jour à New York",
+  "ligne": "Un jour à New York en accéléré : des rivières de lumière, une grille au rythme des doubles croches, 1899 à côté d'aujourd'hui.",
+  "bon": "Une ville entière racontée par le montage : un matin, un métier, un rythme urbain",
+  "eviter": "Les sujets sans images de ville disponibles, l'explication détaillée, les visages tenus longtemps"
+ },
+ "colored-pencil": {
+  "num": "13",
+  "nom": "Illustration scientifique aux crayons de couleur",
+  "nomEn": "Colored-Pencil Science Illustration",
+  "famille": "Peinture et illustration",
+  "demo": "L'autre moitié",
+  "ligne": "Les arbres se nourrissent-ils entre eux ? Le crayon passe sous l'herbe, suit un grain de sucre le long d'un fil de champignon jusqu'à l'arbre voisin, puis recule sur une forêt entière reliée sous terre.",
+  "bon": "Une scène douce construite trait par trait : un objet aimé, un lieu, un souvenir",
+  "eviter": "Les lavis, la vitesse, les données"
+ },
+ "comic-history": {
+  "num": "56",
+  "nom": "Histoire en bande dessinée",
+  "nomEn": "Comic History Cartoon",
+  "famille": "Dessins animés",
+  "demo": "Une seule feuille de papier",
+  "ligne": "L'Alsace-Lorraine a changé de main quatre fois entre 1871 et 1945 : chaque fois quelqu'un arrachait le papier et en collait un neuf, et la femme qui vivait dessus n'a jamais bougé.",
+  "bon": "Un territoire qui change de mains : une frontière redessinée, un traité annulé, une ville qui change de nom",
+  "eviter": "Les graphiques, la carte propre, les silhouettes : c'est de la couleur opaque et du papier"
+ },
+ "countdown": {
+  "num": "03",
+  "nom": "Compte à rebours en direct, écran partagé",
+  "nomEn": "Live Countdown Split-screen",
+  "famille": "Montage et documentaire",
+  "demo": "Le compte à rebours de lui-même",
+  "ligne": "La dernière minute du lancement d'Artemis II, sans coupe : une case s'ouvre en neuf, et toutes se rejoignent à l'allumage.",
+  "bon": "Un événement raconté en temps réel, minute par minute, jusqu'au moment clé",
+  "eviter": "Les sauts dans le temps, le retour en arrière, les sujets étalés sur des années"
+ },
+ "crayon-book": {
+  "num": "09",
+  "nom": "Album jeunesse aux crayons de cire",
+  "nomEn": "Crayon Picture Book",
+  "famille": "Peinture et illustration",
+  "demo": "La Lune n'arrive pas à dormir",
+  "ligne": "La Lune n'arrive pas à dormir, alors une petite fille monte sur le toit lui chanter une berceuse.",
+  "bon": "Un message d'adieu, une construction planche par planche, une ville qui s'allume, un remerciement",
+  "eviter": "Les sujets graves, les chiffres, l'actualité"
+ },
+ "crayon-world": {
+  "num": "85",
+  "nom": "Monde en crayons de cire 3D",
+  "nomEn": "Crayon World 3D",
+  "famille": "3D et miniatures",
+  "demo": "Le papillon",
+  "ligne": "Un vol à la première personne au-dessus d'un village en crayons jusqu'à une fleur dans le jardin d'un vieil homme ; puis ses yeux, et ce qu'il dit.",
+  "bon": "Un retour à la maison, un départ qu'on regarde, l'histoire d'une maison par ses objets, une dédicace",
+  "eviter": "Les données, la technique, l'action rapide"
+ },
+ "dark-documentary": {
+  "num": "92",
+  "nom": "Documentaire au balayage radar",
+  "nomEn": "Radar Sweep Documentary",
+  "famille": "Instruments et preuves",
+  "demo": "Attraper la Lune",
+  "ligne": "Tempête à Parkes, 21 juillet 1969 : une antenne de 64 mètres penchée à sa limite tient bon et capte les premiers pas sur la Lune pour le monde entier.",
+  "bon": "Une enquête grave racontée dans le noir : une cause, une responsabilité, un fait qui dérange",
+  "eviter": "La légèreté, les graphiques, les interfaces inventées"
+ },
+ "dark-keynote": {
+  "num": "67",
+  "nom": "Keynote techno sur fond noir",
+  "nomEn": "Dark Tech Keynote",
+  "famille": "Écrans et interfaces",
+  "demo": "De la place pour penser",
+  "ligne": "Film de lancement de Tidy, une application imaginaire : un curseur enfoui remet des centaines de fenêtres à leur place d'un coup.",
+  "bon": "Un produit numérique : des tickets qui s'empilent, un coût qui grimpe, une latence divisée, un chiffre unique",
+  "eviter": "Les graphiques, les objets réels, l'intime"
+ },
+ "data-physical": {
+  "num": "96",
+  "nom": "Données en volume",
+  "nomEn": "Data Physicalization",
+  "famille": "Données et cartes",
+  "demo": "Deux spirales",
+  "ligne": "Douze ans d'éolien et de solaire empilés en vraies plaques, en spirale autour d'un cadran en noyer, jusqu'à ce que le solaire passe devant.",
+  "bon": "Un chiffre rendu palpable : des tonnes en plaques d'acier, un budget en briques de billets, deux volumes comparés",
+  "eviter": "Les icônes plates, les personnages, les sujets sans quantité"
+ },
+ "dataviz": {
+  "num": "94",
+  "nom": "Récit en graphiques",
+  "nomEn": "Data Storytelling",
+  "famille": "Données et cartes",
+  "demo": "Cent étés",
+  "ligne": "Cent ans de températures estivales, où le graphique lui-même raconte l'histoire.",
+  "bon": "Une courbe qui raconte : une croissance, une flambée, un classement, une projection pour l'an prochain",
+  "eviter": "Le tableau de bord, la décoration : une seule idée à la fois"
+ },
+ "desktop-flythrough": {
+  "num": "70",
+  "nom": "Survol d'applications sur un bureau",
+  "nomEn": "Tabletop App Flythrough",
+  "famille": "Écrans et interfaces",
+  "demo": "Avant le bip",
+  "ligne": "La photo d'un chat saute de carte en carte sur un bureau ensoleillé, d'un téléphone à celui d'une amie.",
+  "bon": "Un service en ligne vu comme un bureau miniature : un fichier livré, une file, une synchro, une notification",
+  "eviter": "La capture d'écran réelle, les marques, les sujets hors logiciel"
+ },
+ "double-exposure": {
+  "num": "66",
+  "nom": "Surimpression",
+  "nomEn": "Double Exposure",
+  "famille": "Pellicule et vidéo",
+  "demo": "Des montagnes à la mer",
+  "ligne": "De la montagne à la mer à la tombée de la nuit : un cerf, un loup, un aigle, un saumon et une baleine, chacun portant son paysage dans sa silhouette, jusqu'au port de la baleine qui se pose sur le vrai rivage.",
+  "bon": "Deux images qui n'en font qu'une : un visage qui contient sa ville, un train qui porte sa destination, un souvenir qui remonte",
+  "eviter": "Les aplats graphiques, les silhouettes découpées, les sujets sans deux images à superposer"
+ },
+ "engraving": {
+  "num": "31",
+  "nom": "Gravure sur cuivre",
+  "nomEn": "Copperplate Engraving",
+  "famille": "Impression et gravure",
+  "demo": "L'abeille domestique, planche VII",
+  "ligne": "Une planche d'histoire naturelle se grave elle-même : le burin entaille le cuivre, l'abeille se construit trait après trait, et un lavis d'aquarelle lui donne vie.",
+  "bon": "Un objet ou un portrait gravé : une pièce, un outil, une figure historique, une planche de savoir",
+  "eviter": "La couleur, la vitesse, les écrans"
+ },
+ "firefly-pointillism": {
+  "num": "74",
+  "nom": "Pointillisme de lucioles",
+  "nomEn": "Firefly Pointillism",
+  "famille": "Lumière et lignes",
+  "demo": "Réponds-moi",
+  "ligne": "Le clignotement d'une luciole est une question : une petite fille reçoit sa réponse d'un cerf, perd toutes ses lumières dans l'orage, et pose la question au noir entier avec la dernière.",
+  "bon": "Une apparition douce faite de points chauds : une foule qui se forme, un souvenir, une présence",
+  "eviter": "Le froid, la technique, le texte dense : les points ne tiennent pas les détails"
+ },
+ "flat-space-explainer": {
+  "num": "41",
+  "nom": "Explication par zooms d'échelle",
+  "nomEn": "Scale Zoom Explainer",
+  "famille": "Graphisme et typographie",
+  "demo": "La longue descente",
+  "ligne": "Une petite sonde dont l'œil est un zoom tire une ligne de visée en pointillés vers chaque étape suivante et nous emmène de la Voie lactée jusqu'à un virus.",
+  "bon": "Une échelle expliquée : d'un pays à une cellule, d'une seconde à un milliard d'années, la distance d'un signal nerveux",
+  "eviter": "Le rendu 3D, les visages, les graphiques sur papier"
+ },
+ "flow-field": {
+  "num": "75",
+  "nom": "Lignes de vent",
+  "nomEn": "Flow-field Wind Lines",
+  "famille": "Lumière et lignes",
+  "demo": "Le typhon Yagi sur Qiongzhou",
+  "ligne": "Des milliers de lignes de vent à l'encre, calculées sur la trajectoire réelle, dessinent le super typhon Yagi : l'œil qui s'ouvre sur la mer de Chine, l'arrivée sur Hainan, la spirale qui se défait au Vietnam, et une semaine entière pliée dans une dernière ligne.",
+  "bon": "Un écoulement : un fleuve en crue contre une digue, le vent autour d'une tour, une foule qui tourne, une trajectoire",
+  "eviter": "Les visages, l'intime, les sujets sans mouvement de fluide"
+ },
+ "game-show": {
+  "num": "61",
+  "nom": "Jeu télévisé en rythme",
+  "nomEn": "Rhythm Game Show",
+  "famille": "Jeux vidéo",
+  "demo": "Le rythme de l'IA, 1997 → 2026",
+  "ligne": "L'histoire de l'IA en jeu de rythme : les modèles entrent en scène sur le temps, et un bulletin de notes clôt l'émission.",
+  "bon": "Les étapes d'une recette, un bilan trimestriel, une question-réponse, un palmarès, un compteur qui monte",
+  "eviter": "Les sujets graves, les raisonnements longs, les vraies marques"
+ },
+ "gilded-illumination": {
+  "num": "27",
+  "nom": "Enluminure à la feuille d'or",
+  "nomEn": "Gilded Illumination",
+  "famille": "Arts traditionnels",
+  "demo": "Lumière empruntée",
+  "ligne": "Dans un monde peint où seul l'or brille, le soleil s'éteint ; une petite fille porte la dernière lampe jusqu'au sommet et lui rend sa lumière.",
+  "bon": "Un commencement solennel : un lancement, une première vente, un héros présenté, une carte qui se remplit d'or",
+  "eviter": "Le moderne, la technique, les écrans, les données"
+ },
+ "glass-product": {
+  "num": "82",
+  "nom": "Rendu produit en verre",
+  "nomEn": "Glass Product Render",
+  "famille": "3D et miniatures",
+  "demo": "Aura — entendre la lumière",
+  "ligne": "Déballage et gros plans d'Aura, des écouteurs en verre imaginaires, sous des balayages de néons et des reflets.",
+  "bon": "L'intérieur d'un objet en verre : les lames d'une centrifugeuse, les couches d'une gélule, un filtre à eau, une batterie qui se remplit",
+  "eviter": "Les personnages, l'histoire, les sujets sans objet à montrer"
+ },
+ "halftone-dossier": {
+  "num": "29",
+  "nom": "Dossier en trame d'imprimerie",
+  "nomEn": "Halftone Dossier",
+  "famille": "Impression et gravure",
+  "demo": "Dossier : le gros roux",
+  "ligne": "Un gros chat roux passe en jugement pour tests de gravité et parkour à 4 h du matin, et ressort libre.",
+  "bon": "Un dossier à charge : un biais cognitif jugé, cinq causes d'une panne, un tampon APPROUVÉ, une chaîne d'approvisionnement",
+  "eviter": "La grille suisse, le zine riso, le sujet sans pièces à épingler"
+ },
+ "hardcore-info": {
+  "num": "47",
+  "nom": "Coupe technique au trait",
+  "nomEn": "Line-Art Cutaway",
+  "famille": "Schémas au trait",
+  "demo": "Où est l'antenne de ton téléphone ?",
+  "ligne": "Un téléphone perd le réseau quand on le tient par le coin ; démonté, son cadre métallique se révèle être l'antenne, coupée en morceaux que la main relie.",
+  "bon": "Ouvrir une machine et nommer chaque pièce : un bloc moteur, les couches d'une route, le trajet du courant jusqu'au moteur",
+  "eviter": "L'émotion, le récit, les mains réalistes"
+ },
+ "hd-2d": {
+  "num": "59",
+  "nom": "Pixel art en 2,5D",
+  "nomEn": "2.5D Pixel Art",
+  "famille": "Jeux vidéo",
+  "demo": "La porteuse de lampe",
+  "ligne": "Le phare s'éteint ; une jeune fille porte la dernière flamme à travers une forêt de nuit et jusqu'en haut des falaises battues par la tempête.",
+  "bon": "Un lieu qui s'allume à l'aube, une veille, un seul point dans un grand ensemble, une époque après l'autre",
+  "eviter": "Le voxel, le pixel plat, la photo réelle"
+ },
+ "hologram-hud": {
+  "num": "69",
+  "nom": "Hologramme de science-fiction",
+  "nomEn": "Sci-fi Hologram HUD",
+  "famille": "Écrans et interfaces",
+  "demo": "Volt · analyse technique",
+  "ligne": "Un vélo électrique est scanné en hologramme ; des viseurs se verrouillent sur la batterie, le moteur et les freins.",
+  "bon": "Un objet technique décortiqué en fil de fer : les capteurs d'une voiture, les couches d'une semelle, une tolérance au micron",
+  "eviter": "La matière, l'émotion, les sujets sans objet"
+ },
+ "impasto": {
+  "num": "11",
+  "nom": "Peinture à l'huile en pâte épaisse",
+  "nomEn": "Impasto Oil Painting",
+  "famille": "Peinture et illustration",
+  "demo": "La couleur de la pluie",
+  "ligne": "Sur une place grise et pluvieuse, un parapluie rouge s'ouvre, et une valse repeint toute la place en couleurs.",
+  "bon": "Une ville qui se réveille, une guérison, une saison qui tourne, une personne dans la foule, une rumeur qui se répand",
+  "eviter": "Les chiffres, la technique, l'explication précise"
+ },
+ "ink-wash": {
+  "num": "21",
+  "nom": "Lavis à l'encre de Chine",
+  "nomEn": "Chinese Ink Wash",
+  "famille": "Arts traditionnels",
+  "demo": "Le sabreur et la rivière",
+  "ligne": "Un sabreur traverse la rivière sur l'eau et fend le courant d'un seul geste.",
+  "bon": "Un geste qui décide tout, une ville née d'une rue, une foule qui s'écarte, une époque qui cède la place",
+  "eviter": "La couleur, les aplats vectoriels, les données"
+ },
+ "instruction-manual": {
+  "num": "49",
+  "nom": "Notice de montage",
+  "nomEn": "Instruction Manual Art",
+  "famille": "Schémas au trait",
+  "demo": "Étape dix",
+  "ligne": "Deux débutants montent un lit d'enfant avec une notice, dix étapes sur une page à 45° ; l'étape dix n'était pas dans la notice.",
+  "bon": "Un montage étape par étape : un déballage, une pièce qui s'emboîte, une règle de sécurité, deux façons de tenir un outil",
+  "eviter": "Les visages, les marques, l'émotion, la perspective"
+ },
+ "ipad-sketch": {
+  "num": "19",
+  "nom": "Croquis explicatif sur tablette",
+  "nomEn": "Tablet Sketch Explainer",
+  "famille": "Croquis et tableau",
+  "demo": "De la cerise à la tasse",
+  "ligne": "Le café de ta tasse redevient une cerise rouge, puis refait le chemin : mûrissage, séchage, torréfaction, mouture, un changement de couleur à la fois sur une seule page au crayon.",
+  "bon": "Une transformation dessinée en direct : du pain qui dore, des feuilles qui tournent, un budget qui se divise, une coupe géologique",
+  "eviter": "Le fini, le spectacle, les sujets sans progression visible"
+ },
+ "iso-infographic": {
+  "num": "45",
+  "nom": "Infographie isométrique",
+  "nomEn": "Isometric Infographic",
+  "famille": "Schémas au trait",
+  "demo": "Du grain à la tasse",
+  "ligne": "Le voyage d'un café, de la plantation à tes mains, dans un seul monde isométrique.",
+  "bon": "Un système montré en coupe isométrique : un rack de serveurs, une ruche, le trajet d'une lettre, une mine",
+  "eviter": "La perspective réelle, l'émotion, les visages"
+ },
+ "isometric-picture-book": {
+  "num": "84",
+  "nom": "Scène isométrique avec personnages",
+  "nomEn": "Isometric People Scene",
+  "famille": "3D et miniatures",
+  "demo": "Soixante-douze sièges",
+  "ligne": "Des voyageurs embarquent dans un avion isométrique, et l'ordre d'embarquement montre pourquoi une méthode va presque deux fois plus vite.",
+  "bon": "Des gens qui s'organisent dans un lieu : une file, un embarquement, un plan de salle, deux files comparées",
+  "eviter": "Les gros plans, l'intime, les sujets sans groupe ni lieu"
+ },
+ "kino-montage": {
+  "num": "06",
+  "nom": "Montage constructiviste",
+  "nomEn": "Constructivist Montage",
+  "famille": "Montage et documentaire",
+  "demo": "410 jours",
+  "ligne": "La brochure de 1931 de l'Empire State remercie ses bâtisseurs ; le film du chantier et les photos de Hine répondent : 2 500 par jour.",
+  "bon": "Un travail collectif, un chantier, un chiffre social, un contraste entre le discours et le réel",
+  "eviter": "La douceur, la grille symétrique, les diapositives"
+ },
+ "lidar-survey": {
+  "num": "88",
+  "nom": "Relevé laser",
+  "nomEn": "LiDAR Survey",
+  "famille": "Instruments et preuves",
+  "demo": "Les champs sous la forêt",
+  "ligne": "Un relevé laser retire la canopée d'une forêt du Connecticut et met au jour 3,4 km d'anciens murs de ferme.",
+  "bon": "Révéler le terrain sous la végétation : des ruines, un ancien chemin, un volume de carrière, une hauteur de digue",
+  "eviter": "Les personnages, l'émotion, les lieux sans relevé disponible"
+ },
+ "living-screencast": {
+  "num": "68",
+  "nom": "Capture d'écran avec mascotte",
+  "nomEn": "Mascot Screencast",
+  "famille": "Écrans et interfaces",
+  "demo": "L'arrivée de la mascotte",
+  "ligne": "Une mascotte saute du terminal dans l'application et met en scène le mode plan et les vérifications, en une seule prise.",
+  "bon": "Un vrai logiciel expliqué avec une mascotte : un état vide, un import qui tourne, un mode hors ligne, un raccourci",
+  "eviter": "L'histoire, la nature, la capture d'écran brute"
+ },
+ "lowpoly-island": {
+  "num": "81",
+  "nom": "Île isométrique en low poly",
+  "nomEn": "Low-poly Isometric Island",
+  "famille": "3D et miniatures",
+  "demo": "L'île qui a poussé",
+  "ligne": "Une île et son village poussent case par case depuis une mer vide, chaque case étant une note, jusqu'à une nuit étoilée.",
+  "bon": "Une construction douce : une première année de start-up, un récif qui se refait, un village qui s'allume",
+  "eviter": "La violence, le réalisme photo, les gros plans"
+ },
+ "manga-panels": {
+  "num": "57",
+  "nom": "Planches de manga",
+  "nomEn": "Manga Panels",
+  "famille": "Dessins animés",
+  "demo": "Trente cases par seconde",
+  "ligne": "Une photographe de rue court après une lumière jusqu'à l'instant où les pigeons s'envolent ; son petit appareil découpe cette seconde en trente cases.",
+  "bon": "Un instant décomposé en cases : un geste rapide, un duel, une révélation",
+  "eviter": "Le documentaire calme, les données, les paysages vides"
+ },
+ "map-explainer": {
+  "num": "98",
+  "nom": "Carte en 3D",
+  "nomEn": "3D Map Explainer",
+  "famille": "Données et cartes",
+  "demo": "Le détroit d'Ormuz",
+  "ligne": "Du globe jusqu'au détroit où passe un cinquième du pétrole mondial : deux couloirs, une tranchée au fond de la mer, et des oléoducs qui n'en contournent qu'une fraction.",
+  "bon": "Un lieu qui compte pour le monde : un détroit, un col, une frontière, un pipeline, la profondeur d'un lac",
+  "eviter": "Les objets, l'intime, les sujets sans carte"
+ },
+ "marker-paper": {
+  "num": "20",
+  "nom": "Feutre sur papier",
+  "nomEn": "Marker on Paper",
+  "famille": "Croquis et tableau",
+  "demo": "Jusqu'où peut-on voir ?",
+  "ligne": "Un feutre calcule la distance de l'horizon depuis une plage, puis montre que monter cent fois plus haut ne fait voir que dix fois plus loin.",
+  "bon": "Un calcul fait devant toi au feutre : combien coûte vraiment un prêt, un partage d'addition, un mythe corrigé, un ordre de grandeur",
+  "eviter": "L'algèbre dense, la page surchargée, le spectacle"
+ },
+ "memphis-diorama": {
+  "num": "83",
+  "nom": "Diorama Memphis",
+  "nomEn": "Memphis Diorama",
+  "famille": "3D et miniatures",
+  "demo": "Quatre saisons à Pomelo",
+  "ligne": "Un seul méandre, quatre saisons, une seule prise ; chacune tourne quand le grand arbre s'accroupit et se redresse.",
+  "bon": "Un lieu coloré qui change d'état : la nuit qui tombe quartier par quartier, une saison, une coupe qui montre le dessous d'une rue",
+  "eviter": "Les personnages qui jouent, les visages, les gestes"
+ },
+ "microgame": {
+  "num": "60",
+  "nom": "Mini-jeux en rafale",
+  "nomEn": "Microgame Frenzy",
+  "famille": "Jeux vidéo",
+  "demo": "Astronaute en cinq secondes",
+  "ligne": "Une recrue maladroite survit à un camp d'entraînement de cinq secondes, de plus en plus vite, jusqu'à l'épreuve finale : se poser à la maison.",
+  "bon": "Une suite d'épreuves d'une seconde : les étapes d'un pain, la journée d'une infirmière, les rôles d'un casse",
+  "eviter": "Le calme, l'explication longue, les sujets graves"
+ },
+ "microscope": {
+  "num": "89",
+  "nom": "Au microscope",
+  "nomEn": "Under the Microscope",
+  "famille": "Instruments et preuves",
+  "demo": "Le bleu mesuré",
+  "ligne": "Un seul mouvement continu d'une lame de foie jusqu'à un noyau ; deux cercles, comptés pixel par pixel, diffèrent de 2,4 fois en bleu.",
+  "bon": "Du vrai matériel au microscope : une biopsie, le grain d'une céramique, une couche de revêtement, traité contre non traité",
+  "eviter": "Les sujets sans lame disponible, les paysages, l'histoire"
+ },
+ "midcentury-toon": {
+  "num": "55",
+  "nom": "Dessin animé des années 1950",
+  "nomEn": "Mid-century Cartoon",
+  "famille": "Dessins animés",
+  "demo": "Voici Pip",
+  "ligne": "L'installation d'un aspirateur robot en trois étapes, racontée comme un film scolaire des années 1950.",
+  "bon": "Un mode d'emploi rassurant : les règles d'un musée, enfiler une machine à coudre, une posologie, une liste de contrôle",
+  "eviter": "Le pourquoi, le drame, la précision technique"
+ },
+ "neon-tubes": {
+  "num": "77",
+  "nom": "Tubes néon",
+  "nomEn": "Neon Tubes",
+  "famille": "Lumière et lignes",
+  "demo": "Collation de minuit",
+  "ligne": "Un chat de néon sort chercher le poisson rouge de l'enseigne au bout de la rue, fêle son bocal, et ramène sous la pluie le poisson qui s'éteint jusqu'à la coupe de sa propre enseigne.",
+  "bon": "Un trajet la nuit, une liste de lieux, une petite fable, un compte à rebours, un retour",
+  "eviter": "La nature, le jour, le texte long, les détails fins"
+ },
+ "news-package": {
+  "num": "08",
+  "nom": "Sujet de journal télévisé",
+  "nomEn": "Broadcast News Package",
+  "famille": "Montage et documentaire",
+  "demo": "La semaine de l'IA",
+  "ligne": "Quatre actualités IA d'une même semaine dans un habillage complet d'antenne : conducteur, bandeau, tableau de cours, fiche technique.",
+  "bon": "Un sujet d'actualité monté comme un journal télévisé, avec ses graphiques qui mènent",
+  "eviter": "L'intime, la poésie, les grosses incrustations"
+ },
+ "newsreel": {
+  "num": "02",
+  "nom": "Actualités filmées des années 1920",
+  "nomEn": "1920s Newsreel",
+  "famille": "Montage et documentaire",
+  "demo": "Alerte aux genoux cagneux",
+  "ligne": "1926 : les journaux annoncent que le charleston va ruiner les genoux de l'Amérique ; au pique-nique de Ford, les enfants le dansent quand même.",
+  "bon": "Un fait des années 1920-40 raconté par de vraies images d'époque et une voix de l'époque",
+  "eviter": "Le récent, la couleur, le dessin"
+ },
+ "one-bit-dither": {
+  "num": "72",
+  "nom": "Tramage en noir et blanc",
+  "nomEn": "1-bit Dither",
+  "famille": "Écrans et interfaces",
+  "demo": "Le fax de la Lune",
+  "ligne": "Février 1966 : le premier gros plan de la Lune arrive dans un radiotélescope anglais sous forme de fax de presse, imprimé ligne par ligne en deux encres, un jour trop tôt et trop étiré en hauteur.",
+  "bon": "Une image qui voyage et arrive en noir et blanc : une carte météo reçue à bord, un scan, un phare la nuit",
+  "eviter": "Le gris, la couleur, le petit texte, les structures fines"
+ },
+ "one-line": {
+  "num": "14",
+  "nom": "Dessin d'un seul trait",
+  "nomEn": "One-line Drawing",
+  "famille": "Croquis et tableau",
+  "demo": "Le trait qui ne s'est jamais levé",
+  "ligne": "Un trait ininterrompu dessine une vie entière, puis le stylo passe à un enfant.",
+  "bon": "Une continuité d'un seul trait : un fleuve de la source à la mer, une graine qui devient table, un relais entre générations",
+  "eviter": "Le détail, les tons, les sujets qui demandent plusieurs traits"
+ },
+ "oscilloscope-math": {
+  "num": "76",
+  "nom": "Mathématiques à l'oscilloscope",
+  "nomEn": "Oscilloscope Math",
+  "famille": "Lumière et lignes",
+  "demo": "Le phénomène de Gibbs",
+  "ligne": "Comment fabriquer un carré avec des cercles ? Des cercles qui tournent s'empilent en signal carré, jusqu'à ce qu'un plongeon dans un coin révèle le pic de 9 % qui ne disparaît jamais.",
+  "bon": "Une démonstration mathématique qui se trace : une série de Fourier, un pendule, un temps de montée, une erreur numérique",
+  "eviter": "Les personnages, l'émotion, les barres et les camemberts"
+ },
+ "paper-lantern": {
+  "num": "25",
+  "nom": "Papier découpé rétroéclairé",
+  "nomEn": "Paper-cut Lightbox",
+  "famille": "Arts traditionnels",
+  "demo": "Le dernier train de nuit",
+  "ligne": "Un vieux train de nuit fait son dernier trajet, d'un arrêt enneigé en montagne jusqu'à la mer par un long tunnel, ses fenêtres éclairées s'éteignant une à une au terminus.",
+  "bon": "Une chaleur qui traverse le papier : une boutique qui ouvre à l'aube, une amitié à distance, un objet de musée, une veille",
+  "eviter": "Le texte sur la lumière, l'action, les données"
+ },
+ "paper-popup": {
+  "num": "79",
+  "nom": "Livre animé en papier",
+  "nomEn": "Paper Pop-up Book",
+  "famille": "3D et miniatures",
+  "demo": "L'aventure en papier de Pip",
+  "ligne": "Un livre animé s'ouvre sur un bureau ; un lutin nommé Pip traverse des mondes de papier et saute dans le nôtre.",
+  "bon": "Un livre qui se déplie : un lancement, une rentrée, les saisons d'une ferme, une erreur qui devient leçon",
+  "eviter": "Le rond, le modelé, les sujets graves"
+ },
+ "papercut-red": {
+  "num": "24",
+  "nom": "Papier découpé rouge",
+  "nomEn": "Red Paper-cut",
+  "famille": "Arts traditionnels",
+  "demo": "Nian descend au village",
+  "ligne": "Le soir du Nouvel An, la bête Nian descend au village, et le papier découpé géant d'une petite fille illumine les maisons pour la faire fuir.",
+  "bon": "Un motif qui se répète : un maître et ses élèves, une idée qui traverse quelqu'un, une division cellulaire, un avant/après",
+  "eviter": "Le dégradé, le trait, le rouge sur rouge"
+ },
+ "pen-plotter": {
+  "num": "50",
+  "nom": "Table traçante",
+  "nomEn": "Pen Plotter",
+  "famille": "Schémas au trait",
+  "demo": "8 848,86",
+  "ligne": "La nuit, sous une lampe de bureau, une table traçante dessine l'Everest à partir de vraies données d'altitude avec quatre stylos, et écrit sa hauteur en dernier.",
+  "bon": "Une mesure tracée au stylo : une surface de pluie, un spectrogramme, une zone inondable, trois offres à un centime près",
+  "eviter": "L'émotion, la couleur, les données inventées"
+ },
+ "pictogram-motion": {
+  "num": "39",
+  "nom": "Pictogrammes animés",
+  "nomEn": "Pictogram Motion",
+  "famille": "Graphisme et typographie",
+  "demo": "Oublié",
+  "ligne": "Un parapluie jaune oublié dans un bus attend une journée de soleil sur l'étagère des objets trouvés, puis s'ouvre avec 312 autres au retour de l'orage : objets, véhicules, météo et panneaux en pictogrammes calés sur le rythme.",
+  "bon": "Un inventaire rythmé : tous les outils d'un atelier, chaque station d'une ligne, les étapes d'une recette, un bilan d'année",
+  "eviter": "Les visages, la profondeur, les graphiques"
+ },
+ "pip-simulation": {
+  "num": "99",
+  "nom": "Simulation de population",
+  "nomEn": "Blob Simulation",
+  "famille": "Données et cartes",
+  "demo": "Plus vite, est-ce mieux ?",
+  "ligne": "160 créatures courent après des graines : les rapides mangent les premières et s'épuisent les premières, et au bout de 20 générations le plateau vire au bleu.",
+  "bon": "Une population de petites figures qui évolue : une sélection, une règle simple aux effets surprenants",
+  "eviter": "Les icônes plates, les panneaux de graphiques, l'interface de jeu"
+ },
+ "pixel-rpg": {
+  "num": "58",
+  "nom": "Jeu de rôle en pixel art 16 bits",
+  "nomEn": "16-bit Pixel RPG",
+  "famille": "Jeux vidéo",
+  "demo": "Le dernier point de sauvegarde",
+  "ligne": "Devant la porte du boss final, un héros sauvegarde, et l'écran de sauvegarde rejoue tout le voyage.",
+  "bon": "Une traversée d'épreuves : une ville en panne puis réparée, une carrière par chapitres, un diagnostic, une tempête",
+  "eviter": "La parodie, la nostalgie CRT, la photo"
+ },
+ "pop-art": {
+  "num": "34",
+  "nom": "Pop art",
+  "nomEn": "Pop Art",
+  "famille": "Impression et gravure",
+  "demo": "Toujours la même banane",
+  "ligne": "Presque toutes les bananes du commerce sont une seule plante, recopiée : un mur d'impressions identiques, une vieille banane mangée de points noirs, et une vague de couleur qui redevient plusieurs bananes.",
+  "bon": "La répétition qui devient sens : les pixels d'une photo célèbre, une production de masse, une foule qui est une personne",
+  "eviter": "Le trop de mots, le papier sale, les points à l'écran"
+ },
+ "precise-mechanism": {
+  "num": "48",
+  "nom": "Mécanisme en couleurs",
+  "nomEn": "Color-Coded Mechanism",
+  "famille": "Schémas au trait",
+  "demo": "Trois systèmes font l'heure",
+  "ligne": "Une montre sans pile est ouverte : ses trois systèmes sont colorés un par un, le rouage s'emballe quand on retire l'échappement, et un seul tic ralenti libère tout.",
+  "bon": "Un mécanisme en marche : le chemin du courant dans un drone, un barillet de serrure, une transmission, un obturateur",
+  "eviter": "L'émotion, la photo produit, les matières réalistes"
+ },
+ "printed-long-take": {
+  "num": "33",
+  "nom": "Carte à gratter en plan-séquence",
+  "nomEn": "Scratchboard Long Take",
+  "famille": "Impression et gravure",
+  "demo": "Trente-trois grues",
+  "ligne": "Des grues du Japon dans une vallée d'Hokkaidō, en une seule carte à gratter, comptées à rebours de 33 jusqu'à 1 927.",
+  "bon": "Un long plan gravé : une première équipe d'usine, des coquelicots qui s'ouvrent, un navire dans la brume, un littoral qui recule",
+  "eviter": "Les gros plans, le papier vide, le texte sur un plan qui bouge"
+ },
+ "risograph": {
+  "num": "28",
+  "nom": "Impression risographie",
+  "nomEn": "Risograph Print",
+  "famille": "Impression et gravure",
+  "demo": "Balade du dimanche",
+  "ligne": "Une balade à vélo un dimanche matin — boulangerie, parc, bord de fleuve — chaque arrêt ajoutant une encre, jusqu'à trois plaques légèrement décalées.",
+  "bon": "Deux encres qui se superposent : une fusion, un duo, une couleur qui revient, un souvenir qui se précise",
+  "eviter": "Les couleurs opaques, les points de trame, la marque Riso"
+ },
+ "rubber-hose": {
+  "num": "52",
+  "nom": "Dessin animé des années 1930",
+  "nomEn": "1930s Rubber Hose Cartoon",
+  "famille": "Dessins animés",
+  "demo": "La course à la tasse de café",
+  "ligne": "Une tasse de café poursuit un morceau de sucre en fuite dans la cuisine, à la manière des dessins animés des années 1930.",
+  "bon": "Un gag d'objets vivants : une usine au changement d'équipe, un escalier devenu piano, une idée qui devient produit",
+  "eviter": "Le sérieux, les plans larges, les chiffres"
+ },
+ "satellite-briefing": {
+  "num": "86",
+  "nom": "Point satellite",
+  "nomEn": "Satellite Briefing",
+  "famille": "Instruments et preuves",
+  "demo": "La carte dit encore « mer »",
+  "ligne": "Un satellite suit la carte jusqu'à la mer d'Aral et trouve un désert ; seule la partie que quelqu'un a endiguée est revenue.",
+  "bon": "Un changement vu du ciel sur des années : un lac disparu, une forêt coupée, un glacier qui recule, une distance mesurée",
+  "eviter": "L'intime, les objets, les lieux sans images satellite libres"
+ },
+ "scifi-toon": {
+  "num": "54",
+  "nom": "Sitcom de science-fiction",
+  "nomEn": "Sci-Fi Sitcom Toon",
+  "famille": "Dessins animés",
+  "demo": "Pause café",
+  "ligne": "Un génie blasé ouvre un portail juste pour acheter un café et dégringole d'univers en univers, de plus en plus étranges.",
+  "bon": "Une absurdité poussée loin : un ordinateur quantique pour une liste de courses, des prototypes ratés, une clause en petits caractères",
+  "eviter": "L'émotion sincère, le documentaire, les données"
+ },
+ "scratch-film": {
+  "num": "65",
+  "nom": "Pellicule grattée",
+  "nomEn": "Scratch Film",
+  "famille": "Pellicule et vidéo",
+  "demo": "La montée de nuit",
+  "ligne": "Un poisson-lanterne long comme un doigt monte un demi-kilomètre dans le noir, cache son ombre avec ses propres lumières, et se révèle être l'un des innombrables animaux qui montent chaque nuit.",
+  "bon": "Une naissance griffée sur la pellicule : un titre, un projecteur qui cherche, une foule qui s'allume, un décompte",
+  "eviter": "Le lisse, la photo, les longues explications"
+ },
+ "security-xray": {
+  "num": "91",
+  "nom": "Scanner de sécurité",
+  "nomEn": "Security X-ray",
+  "famille": "Instruments et preuves",
+  "demo": "Nuit au poste 3",
+  "ligne": "Une nuit devant un scanner d'aéroport : une batterie externe, une bouteille d'eau, et six crabes vivants qui bougent dans l'image.",
+  "bon": "Ouvrir ce qui est scellé : le contenu d'un colis, l'intérieur d'un produit au lancement, une contrefaçon, une tolérance",
+  "eviter": "Les paysages, l'émotion, les marques, la vue de profil plate"
+ },
+ "shadow-puppet": {
+  "num": "22",
+  "nom": "Théâtre d'ombres",
+  "nomEn": "Shadow Puppetry",
+  "famille": "Arts traditionnels",
+  "demo": "Hou Yi abat les soleils",
+  "ligne": "Dix soleils brûlent la terre jusqu'à ce que l'archer Hou Yi bande son arc, raconté avec des marionnettes de cuir sur un écran éclairé.",
+  "bon": "Des couches de couleur traversées par la lumière : une rumeur qui enfle, qui contrôle vraiment un marché, des strates, un avant/après",
+  "eviter": "La silhouette noire seule, le vitrail, le vectoriel plat"
+ },
+ "silent-film": {
+  "num": "63",
+  "nom": "Film muet des années 1920",
+  "nomEn": "1920s Silent Film",
+  "famille": "Pellicule et vidéo",
+  "demo": "Le pain fugueur",
+  "ligne": "Le commis d'un boulanger court après un pain qui dévale la rue, puis le partage en deux pour une petite fille qui a faim.",
+  "bon": "Un gag muet : une chaîne logistique qui déraille, une rumeur qui court, une invention à la Rube Goldberg, une heure de pointe",
+  "eviter": "Le trop de contenu, le noir, le commentaire parlé"
+ },
+ "silhouette-rhythm": {
+  "num": "43",
+  "nom": "Silhouettes en rythme",
+  "nomEn": "Silhouette Rhythm",
+  "famille": "Graphisme et typographie",
+  "demo": "Un demi-temps",
+  "ligne": "Une volée de flamants bouge sur chaque temps, et un jeune est toujours en retard d'un demi-temps ; les ondes laissées par les autres sur l'eau lui apprennent la mesure.",
+  "bon": "Un groupe au rythme : une équipe où un joueur trouve son tempo, un relais, un chœur, une chute drôle",
+  "eviter": "Le détail, le visage, les grands plans où la figure est minuscule"
+ },
+ "silkscreen-poster": {
+  "num": "32",
+  "nom": "Affiche de voyage sérigraphiée",
+  "nomEn": "Silkscreen Travel Poster",
+  "famille": "Impression et gravure",
+  "demo": "Le long chemin du retour",
+  "ligne": "Un voyageur traverse le monde une sérigraphie pleine page à la fois, un talon de billet comptant la distance jusqu'à la maison, jusqu'à ce que l'autre bout devienne le chemin du retour.",
+  "bon": "Une affiche de voyage : des horaires, un ciel de festival, deux saisons comparées, une ligne de bus, une date",
+  "eviter": "Le détail, le trait, le dégradé, les données"
+ },
+ "sketchnote": {
+  "num": "17",
+  "nom": "Notes visuelles",
+  "nomEn": "Sketchnote",
+  "famille": "Croquis et tableau",
+  "demo": "Comment les abeilles font le miel",
+  "ligne": "Une abeille fabrique un douzième de cuillère de miel dans sa vie ; le stylo suit une goutte jaune de la fleur au pot jusqu'à ce que la page entière devienne une affiche.",
+  "bon": "Une page qui se remplit : les étapes d'une loi, un euro qui traverse une filière, une graine qui devient arbre, un bilan d'année",
+  "eviter": "L'action, la page surchargée, le petit texte final"
+ },
+ "spreadsheet": {
+  "num": "71",
+  "nom": "Film en tableur",
+  "nomEn": "Spreadsheet Film",
+  "famille": "Écrans et interfaces",
+  "demo": "La colonne cachée",
+  "ligne": "Le total donne le traitement B ; affiche les colonnes de taille des calculs et A gagne dans chaque groupe. Le paradoxe de Simpson raconté dans une feuille, 1 cellule = 1 patient.",
+  "bon": "Un chiffre qui ment : une colonne cachée, une moyenne pondérée trompeuse, un classement qui se renverse, un coût oublié",
+  "eviter": "Le tableau de bord, les graphiques sur papier, le vrai logiciel"
+ },
+ "spy-titles": {
+  "num": "37",
+  "nom": "Générique d'espionnage des années 60",
+  "nomEn": "60s Spy Title Sequence",
+  "famille": "Graphisme et typographie",
+  "demo": "Le chiffre de velours",
+  "ligne": "Générique d'un film d'espionnage imaginaire de 1964 : une course après une clé volée, jusqu'à ce que les formes se figent en titre.",
+  "bon": "Un générique à secrets : un programme devenu ville, un casse, une équipe qui se forme, un logo qui s'assemble",
+  "eviter": "Le vectoriel plat, la grille suisse, la parodie à gadgets"
+ },
+ "stained-glass": {
+  "num": "26",
+  "nom": "Vitrail",
+  "nomEn": "Stained Glass",
+  "famille": "Arts traditionnels",
+  "demo": "Le dragon du vitrail est",
+  "ligne": "La lumière traverse un vitrail de cathédrale de l'aube au crépuscule, réveillant un à un les panneaux d'une histoire de chevalier et de dragon.",
+  "bon": "Une lumière qui raconte : les étapes d'une recette, quatre saisons d'une ferme, une reconstruction, une veilleuse de nuit",
+  "eviter": "Le contour noir vectoriel, la mosaïque, le filtre kaléidoscope"
+ },
+ "stick-explainer": {
+  "num": "18",
+  "nom": "Explication en bonshommes bâtons",
+  "nomEn": "Stick-figure Explainer",
+  "famille": "Croquis et tableau",
+  "demo": "À six poignées de main",
+  "ligne": "Une chaîne de mains entre toi et un inconnu : testée avec des lettres en 1967, expliquée par des cercles qui dépassent la Terre, refermée autour du globe.",
+  "bon": "Des gens en bâtons qui font système : une poignée de main, une ruée bancaire, un embouteillage, les degrés de séparation",
+  "eviter": "Les visages, la matière, les graphiques classiques, le trop par écran"
+ },
+ "swiss-motion": {
+  "num": "36",
+  "nom": "Graphisme suisse animé",
+  "nomEn": "Swiss Motion Graphics",
+  "famille": "Graphisme et typographie",
+  "demo": "Cinq règles pour une affiche",
+  "ligne": "Une affiche de concert se compose toute seule selon cinq règles du design suisse ; la cinquième est d'en casser une seule.",
+  "bon": "Une grille qui parle : les étages d'un bâtiment, une semaine, une famille de caractères, un record, un employé rebelle",
+  "eviter": "Le dégradé, la lueur, le texte qui vole, le rendu d'appareil"
+ },
+ "teardown": {
+  "num": "46",
+  "nom": "Vue éclatée",
+  "nomEn": "Exploded Teardown",
+  "famille": "Schémas au trait",
+  "demo": "21 touches, ouvertes",
+  "ligne": "La moitié d'un clavier libre se démonte en une seule rotation, jusqu'à la puce, puis se referme avec ses vraies dimensions.",
+  "bon": "Un produit démonté : des cellules de batterie, le dos d'une carte, un joint d'étanchéité, une épaisseur mesurée",
+  "eviter": "Les chiffres inventés, les marques, l'émotion"
+ },
+ "telestrator": {
+  "num": "07",
+  "nom": "Tableau tactique sportif",
+  "nomEn": "Sports Telestrator",
+  "famille": "Montage et documentaire",
+  "demo": "Arrêt sur image",
+  "ligne": "Mené 3-0 à la mi-temps, Fenerbahçe marque trois buts en 12 minutes : arrêt sur image, tracés, écran partagé, carte des tirs.",
+  "bon": "Une action de sport décortiquée au feutre sur l'image : une tactique, un placement, une faute discutée",
+  "eviter": "Le montage de buts en musique, les sujets hors sport, le graphique"
+ },
+ "text-flash-cuts": {
+  "num": "42",
+  "nom": "Texte en coupes rapides",
+  "nomEn": "Text Flash Cuts",
+  "famille": "Graphisme et typographie",
+  "demo": "Derrière toi",
+  "ligne": "Une lettre, un appel, un mur de fenêtres, treize marches : la fille qui lui avait dit de ne pas se retourner est toujours un pas plus près, jusqu'à ce qu'elle tourne la tête.",
+  "bon": "Un texte qui coupe l'image : un décompte, une liste d'exigences, une confession, une menace qui approche",
+  "eviter": "L'explication, les données, le calme"
+ },
+ "thermal-camera": {
+  "num": "93",
+  "nom": "Caméra thermique",
+  "nomEn": "Thermal Camera",
+  "famille": "Instruments et preuves",
+  "demo": "Un immeuble un soir d'hiver",
+  "ligne": "Une caméra thermique fait le tour d'un vieil immeuble un soir de neige : une fenêtre qui fuit, des tuyaux dans les murs, un chat endormi sur un capot chaud, et le même immeuble un an après ses travaux.",
+  "bon": "Ce que la chaleur révèle : une salle serveurs la nuit, un tuyau sous le sol, un disjoncteur qui chauffe, une fuite d'air froid",
+  "eviter": "Le verre (opaque en thermique), les reflets, les comparaisons à échelles différentes"
+ },
+ "tilt-shift": {
+  "num": "80",
+  "nom": "Effet maquette",
+  "nomEn": "Tilt-Shift Miniature",
+  "famille": "3D et miniatures",
+  "demo": "Heure de pointe à Toy Town",
+  "ligne": "L'heure de pointe du matin dans une ville qui ressemble à une maquette : circulation, trains et personnages minuscules.",
+  "bon": "Une ville réelle devenue maquette : un port qui décharge, un coursier dans un marché, une fête du montage à la foule",
+  "eviter": "Le gros plan, l'intime, la vue de jeu à plat"
+ },
+ "transit-map": {
+  "num": "97",
+  "nom": "Plan de métro",
+  "nomEn": "Transit Map",
+  "famille": "Données et cartes",
+  "demo": "6 kilomètres",
+  "ligne": "Un plan de métro imprimé grandit d'une seule ligne de 6 km en 1993 à 21 lignes et 906 km.",
+  "bon": "Un réseau lisible : une feuille de route produit, deux équipes qui fusionnent, un parcours professionnel, un zoom d'une rue à une ville",
+  "eviter": "Les visages, la matière, le relief, le texte dense en plan large"
+ },
+ "ukiyoe": {
+  "num": "23",
+  "nom": "Estampe japonaise",
+  "nomEn": "Ukiyo-e",
+  "famille": "Arts traditionnels",
+  "demo": "Vers la montagne",
+  "ligne": "Un voyageur marche vers une montagne lointaine ; chaque plan est une estampe sur bois, une grande vague au sommet de l'histoire, la montagne et le rouleau entier à la fin.",
+  "bon": "Une estampe qui traverse le temps : un bâtiment sur un siècle, la même rue en quatre saisons, les étapes d'un pèlerinage",
+  "eviter": "Le modelé, l'ombre portée, le lavis qui bave"
+ },
+ "urban-sketch": {
+  "num": "12",
+  "nom": "Croquis urbain à la plume et au lavis",
+  "nomEn": "Urban Sketch · Pen & Wash",
+  "famille": "Peinture et illustration",
+  "demo": "Où le vent est allé",
+  "ligne": "Un parc qui n'est qu'un croquis à la plume ; partout où le vent emporte son chapeau de paille, la couleur suit.",
+  "bon": "Un carnet de voyage : une façade, un chef qui dresse, un marché qui s'allume, un parapluie rouge sous la pluie",
+  "eviter": "L'aquarelle sans trait, les diagrammes, les bords droits"
+ },
+ "vintage-collage": {
+  "num": "35",
+  "nom": "Collage de gravures anciennes",
+  "nomEn": "Vintage Engraving Collage",
+  "famille": "Impression et gravure",
+  "demo": "La Jenny inversée",
+  "ligne": "Une feuille de poste aérienne de 1918 imprimée avec son avion à l'envers : achetée 24 dollars, découpée et dispersée, et le numéro 66 manque toujours.",
+  "bon": "Des images imprimées découpées qui jouent : une pièce de collection, une erreur d'impression célèbre, une rareté",
+  "eviter": "Le dossier d'archives, le relief en papier plié, le diaporama"
+ },
+ "visual-investigation": {
+  "num": "05",
+  "nom": "Enquête visuelle",
+  "nomEn": "Visual Investigation",
+  "famille": "Montage et documentaire",
+  "demo": "Le Hindenburg : quatre minutes, 32 secondes",
+  "ligne": "Actualités filmées, photos, témoignages et l'enquête de 1937 sur une même horloge : cinq sources désignent le même point.",
+  "bon": "Recouper des sources sur une même minute : reconstituer une catastrophe, une chronologie à la seconde, des preuves alignées",
+  "eviter": "La déduction présentée comme un fait, la fiction, le spectacle de la catastrophe"
+ },
+ "watercolor": {
+  "num": "10",
+  "nom": "Aquarelle au pinceau",
+  "nomEn": "Watercolor Brush",
+  "famille": "Peinture et illustration",
+  "demo": "Suivre la pluie",
+  "ligne": "Suivre la pluie du cœur rouge du désert australien jusqu'à sa côte verte, en une seule marche peinte sans coupure.",
+  "bon": "Un paysage ou un corps traversé : les étapes d'un bâtiment, une foule de fête, une pollution le long d'un fleuve, une restauration",
+  "eviter": "Le trait d'encre, la pâte épaisse, les textures posées par-dessus"
+ },
+ "white-model": {
+  "num": "95",
+  "nom": "Maquette blanche en vidéoprojection",
+  "nomEn": "Projection-Mapped Model",
+  "famille": "Données et cartes",
+  "demo": "Comment une ville rasée a repoussé",
+  "ligne": "Un projecteur peint la maquette blanche de Rotterdam couche par couche, du vide de 1940 aux tours d'aujourd'hui.",
+  "bon": "Une maquette blanche d'urbanisme : un site avant/après, une croissance par phases, des hauteurs testées, une ombre sur un parc",
+  "eviter": "Le diorama à icônes, le terrain inventé, les chiffres de sources mélangées"
+ },
+ "whiteboard": {
+  "num": "15",
+  "nom": "Explication au tableau blanc",
+  "nomEn": "Whiteboard Explainer",
+  "famille": "Croquis et tableau",
+  "demo": "Einstein dans ta poche",
+  "ligne": "Comment ton téléphone sait où tu es : le GPS, les horloges atomiques, et les 38 microsecondes que la relativité ajoute chaque jour.",
+  "bon": "Expliquer comment ça marche au feutre : les intérêts composés, le cycle de l'eau, deux plans d'épargne comparés, une théorie remplacée",
+  "eviter": "Le bleu de plan, la cire d'enfant, le texte animé en blocs"
+ },
+ "woodcut": {
+  "num": "30",
+  "nom": "Gravure sur bois",
+  "nomEn": "Woodcut Print",
+  "famille": "Impression et gravure",
+  "demo": "Le fondeur de cloches",
+  "ligne": "Un village passe un hiver entier à couler une cloche ; la première fois qu'elle sonne, la neige s'arrête.",
+  "bon": "Une gravure sur bois : un réseau électrique qui s'allume, une année d'entraînement, un verdict, une migration, une vie en sept planches",
+  "eviter": "La couleur plate, la photo seuillée, les hachures partout"
+ }
+}

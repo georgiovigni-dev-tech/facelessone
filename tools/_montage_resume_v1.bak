@@ -1,0 +1,118 @@
+# -*- coding: utf-8 -*-
+"""
+Monte une vidéo « résumé de match » F360 à partir d'un plan de montage JSON.
+
+    python tools/montage_resume.py <plan.json>
+
+Le plan :
+{
+  "source":  "chemin/resume.mp4",        # le résumé officiel
+  "voix":    "chemin/voix.wav",          # la voix générée
+  "sortie":  "chemin/final.mp4",
+  "plans": [
+    {"fin": 2.6,  "src": 0.0,   "score": "",      "legende": "BARCA 4 - 1 CELTA"},
+    {"fin": 5.4,  "src": 4.2,   "score": "0 - 0", "legende": "LIGA  ·  15e JOURNEE"},
+    {"fin": 33.0, "src": 50.0,  "score": "0 - 0", "legende": "GAVI", "vitesse": 0.6},
+    {"fin": 102.16, "src": null, "score": "",     "legende": ""}      # carte de fin F360
+  ]
+}
+« fin » = seconde de FIN du plan dans la voix (le 1er plan part de 0).
+« vitesse » : 1.0 normal, 0.5 = ralenti 2x. Facultatif.
+
+Tout l'habillage LaLiga est masqué et remplacé par l'habillage F360 : coordonnées calées
+sur une source 1280x720 (le format des résumés LaLiga). Voir foot/RECETTE_RESUME.md.
+"""
+import json, os, subprocess, sys
+
+FONT = "C\\:/Windows/Fonts/arialbd.ttf"
+
+# Habillage, en coordonnées source 1280x720. NE PAS réduire : vérifié à l'image,
+# le bandeau buteur LaLiga va jusqu'à x=700 et le « MIN. 89' » descend jusqu'à y=655.
+BANDE   = "x=100:y=520:w=1090:h=150"   # bande basse : couvre bandeau buteur + compos d'avant-match
+FILET   = "x=100:y=520:w=11:h=150"     # filet blanc F360 à gauche
+SCORE   = "x=0:y=0:w=246:h=144"        # tableau de score LaLiga en haut à gauche
+LOGO    = "x=906:y=22:w=214:h=88"      # logo LALIGA EA en haut à droite
+HASHTAG = "x=1105:y=648:w=165:h=50"    # #BarçaCelta en bas à droite (delogo, pas de cache)
+
+
+def ecrire(p, t):
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(t)
+
+
+def habillage(cl, i, score, legende):
+    """
+    Les caches sont NOIR OPAQUE : avec black@0.9 le bandeau LaLiga transparaît.
+    Les deux textes variables portent leur PROPRE boîte (box=1) : un drawbox de largeur fixe
+    laisse déborder un texte plus long que prévu (« BAR 3 - 0 CEL » sortait du cadre).
+    """
+    fl = os.path.join(cl, "t%02d_l.txt" % i); ecrire(fl, legende)
+    fs = os.path.join(cl, "t%02d_s.txt" % i); ecrire(fs, ("BAR  %s  CEL" % score) if score else "LIGA")
+    boite = "box=1:boxcolor=black:boxborderw=%d"
+    return [
+        "delogo=%s" % HASHTAG,
+        "drawbox=%s:color=black:t=fill" % BANDE,
+        "drawbox=%s:color=white:t=fill" % FILET,
+        "drawtext=fontfile='%s':textfile='%s':x=140:y=572:fontsize=46:fontcolor=white:%s"
+        % (FONT, os.path.basename(fl), boite % 26),
+        "drawbox=%s:color=black:t=fill" % SCORE,
+        "drawtext=fontfile='%s':textfile='%s':x=28:y=58:fontsize=32:fontcolor=white:%s"
+        % (FONT, os.path.basename(fs), boite % 28),
+        "drawbox=%s:color=black:t=fill" % LOGO,
+        "drawtext=fontfile='%s':text='F360':x=944:y=44:fontsize=46:fontcolor=white" % FONT,
+    ]
+
+
+def main(chemin_plan):
+    plan = json.load(open(chemin_plan, encoding="utf-8"))
+    src, voix, sortie = plan["source"], plan["voix"], plan["sortie"]
+    cl = os.path.join(os.path.dirname(os.path.abspath(chemin_plan)), "_clips")
+    os.makedirs(cl, exist_ok=True)
+
+    debut = 0.0
+    for i, p in enumerate(plan["plans"]):
+        dur = round(p["fin"] - debut, 3)
+        debut = p["fin"]
+        if dur <= 0:
+            print("plan %02d ignoré (durée nulle)" % i); continue
+        out = os.path.join(cl, "c%02d.mp4" % i)
+        if p.get("src") is None:
+            f1 = os.path.join(cl, "fin1.txt"); ecrire(f1, "F360")
+            f2 = os.path.join(cl, "fin2.txt"); ecrire(f2, "LE FOOTBALL SOUS TOUS LES ANGLES")
+            vf = ("drawtext=fontfile='%s':textfile='%s':x=(w-tw)/2:y=430:fontsize=150:fontcolor=white,"
+                  "drawtext=fontfile='%s':textfile='%s':x=(w-tw)/2:y=620:fontsize=40:fontcolor=white@0.8"
+                  % (FONT, os.path.basename(f1), FONT, os.path.basename(f2)))
+            cmd = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi",
+                   "-i", "color=c=black:s=1920x1080:r=50:d=%s" % dur, "-vf", vf,
+                   "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", out]
+        else:
+            sp = float(p.get("vitesse", 1.0))
+            vf = ",".join(habillage(cl, i, p.get("score", ""), p.get("legende", ""))
+                          + ["setpts=%.6f*PTS" % (1.0 / sp), "scale=1920:1080:flags=lanczos"])
+            cmd = ["ffmpeg", "-v", "error", "-y", "-ss", str(p["src"]), "-t", str(round(dur * sp + 0.2, 3)),
+                   "-i", os.path.abspath(src), "-an", "-vf", vf, "-t", str(dur),
+                   "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", "50", out]
+        # cwd = dossier des clips : sinon ffmpeg ne sait pas lire un textfile en chemin Windows
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=cl)
+        if r.returncode:
+            print("ECHEC plan %02d\n%s" % (i, r.stderr[:500])); sys.exit(1)
+        print("plan %02d  %5.2fs  %s" % (i, dur, p.get("legende", "")))
+
+    liste = os.path.join(cl, "liste.txt")
+    ecrire(liste, "".join("file 'c%02d.mp4'\n" % i for i in range(len(plan["plans"]))))
+    muet = os.path.join(cl, "muet.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
+                    "-i", "liste.txt", "-c", "copy", "muet.mp4"], cwd=cl, check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", muet, "-i", os.path.abspath(voix),
+                    "-map", "0:v", "-map", "1:a",
+                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                    os.path.abspath(sortie)], check=True)
+    print("\nmonté : %s" % sortie)
+    print("→ enregistrer la création :  node tools/enregistrer_creation.mjs --chaine … --video %s" % sortie)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print(__doc__); sys.exit(1)
+    main(sys.argv[1])

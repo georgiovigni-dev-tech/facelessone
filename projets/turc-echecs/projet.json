@@ -1,0 +1,23 @@
+{
+  "dossier": "turc-echecs",
+  "titre": "Comment une machine sans cerveau faisait pour battre Napoléon aux échecs (Autriche)",
+  "format": "short-3d",
+  "notes": "Publié le 2026-11-23 sous le titre « INCROYABLE ! Le Secret de l’Automate… »",
+  "cree": "2026-11-23T15:00:00Z",
+  "etapes": {
+    "sujet": true,
+    "youtube": true,
+    "script": true,
+    "voix": true,
+    "montage": true,
+    "miniature": true,
+    "publie": true
+  },
+  "reglages": {
+    "type": "Short vertical (9:16)",
+    "duree": "45 s",
+    "style": "Vue en coupe (Zack D. Films)",
+    "voix": "Conteur dynamique"
+  },
+  "chaine": "docs-et-faits"
+}

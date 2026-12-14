@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Bannière Docs Et Faits</title>
+<style>
+  html, body { margin: 0; width: 2560px; height: 1440px; overflow: hidden; background: #050f20; }
+  * { box-sizing: border-box; }
+  #b { position: relative; width: 2560px; height: 1440px; font-family: 'Segoe UI', Arial, sans-serif; color: #fff;
+       background: radial-gradient(ellipse 70% 55% at 62% 50%, #12305a 0%, #0a1d3a 45%, #050f20 100%); overflow: hidden; }
+  .part { position: absolute; background-size: cover; background-position: center; }
+  /* carte du monde en points, sur toute la largeur */
+  #map { left: 0; top: 380px; width: 2560px; height: 680px; background-image: url(parts/map.png); opacity: .55;
+         -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); }
+  #earth { left: 1540px; top: 230px; width: 1020px; height: 470px; background-image: url(parts/earth.png);
+           -webkit-mask-image: radial-gradient(ellipse 52% 62% at 55% 48%, #000 50%, transparent 100%); }
+  #statue { left: 2165px; top: 470px; width: 395px; height: 500px; background-image: url(parts/statue.png);
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%), linear-gradient(0deg, transparent 0%, #000 22%, #000 80%, transparent 100%);
+            -webkit-mask-composite: source-in; mask-composite: intersect; }
+  #books { left: 0; top: 500px; width: 470px; height: 450px; background-image: url(parts/books.png); background-position: 0 50%;
+           -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent 100%), linear-gradient(0deg, transparent 0%, #000 18%, #000 75%, transparent 100%);
+           -webkit-mask-composite: source-in; mask-composite: intersect; }
+  #logo { left: 560px; top: 522px; width: 270px; height: 212px; background-image: url(parts/logo_d.png); background-size: contain; background-repeat: no-repeat;
+          -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%); }
+  #sep { position: absolute; left: 850px; top: 532px; width: 6px; height: 186px; background: #f5b81c; border-radius: 3px; }
+  #title { position: absolute; left: 882px; top: 512px; font-size: 136px; font-weight: 900; letter-spacing: -.02em; line-height: 1;
+           text-shadow: 0 8px 30px rgba(0,0,0,.6); white-space: nowrap; }
+  #title .g { color: #f5b81c; }
+  #tag { position: absolute; left: 888px; top: 668px; font-size: 40px; font-weight: 700; font-style: italic; white-space: nowrap;
+         text-shadow: 0 3px 12px rgba(0,0,0,.7); }
+  #swoosh { position: absolute; left: 1040px; top: 722px; width: 480px; height: 10px; border-radius: 50%;
+            background: linear-gradient(90deg, transparent, #f5b81c 30%, #f5b81c 70%, transparent); }
+  #icons { position: absolute; left: 560px; top: 748px; display: flex; }
+  .it { width: 168px; text-align: center; position: relative; }
+  .it + .it::before { content: ''; position: absolute; left: 0; top: 6px; width: 2px; height: 120px; background: linear-gradient(#f5b81c00, #f5b81caa, #f5b81c00); }
+  .ring { width: 70px; height: 70px; margin: 0 auto; border: 3px solid #f5b81c; border-radius: 50%; display: grid; place-items: center;
+          background: rgba(5,15,32,.6); box-shadow: 0 0 18px rgba(245,184,28,.25); }
+  .ring svg { width: 40px; height: 40px; stroke: #fff; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .lab { margin-top: 8px; font-size: 23px; font-weight: 700; line-height: 1.12; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+  #abo { position: absolute; left: 1600px; top: 770px; }
+  #btn { display: inline-flex; align-items: center; gap: 16px; background: linear-gradient(#ff2d2d, #c90f12); padding: 14px 30px 14px 22px;
+         border-radius: 16px; font-size: 38px; font-weight: 800; box-shadow: 0 6px 22px rgba(225,20,20,.45); }
+  #btn .yt { width: 62px; height: 44px; background: #fff; border-radius: 12px; display: grid; place-items: center; }
+  #btn .yt i { width: 0; height: 0; border-left: 20px solid #e1141a; border-top: 12px solid transparent; border-bottom: 12px solid transparent; margin-left: 5px; }
+  #bell { position: absolute; left: 356px; top: 0; width: 72px; height: 72px; stroke: #fff; fill: #fff; }
+  #abo .sub { margin-top: 14px; font-size: 25px; font-style: italic; font-weight: 600; opacity: .95; text-align: center; width: 340px; }
+  #gold1, #gold2 { position: absolute; height: 26px; border-radius: 50%; transform: rotate(-6deg);
+                   background: linear-gradient(90deg, transparent, #f5b81c 40%, #ffd86b 70%, transparent); }
+  #gold1 { left: 1150px; top: 1010px; width: 1500px; }
+  #gold2 { left: 1500px; top: 1060px; width: 1200px; opacity: .7; height: 14px; }
+
+  /* mise en page simplifiée : nom + bouton */
+  #logo { left: 610px !important; top: 545px !important; width: 300px !important; height: 236px !important; }
+  #sep { left: 935px !important; top: 565px !important; height: 196px !important; }
+  #title { left: 975px !important; top: 560px !important; font-size: 170px !important; }
+  #abo { left: 50% !important; top: 805px !important; transform: translateX(-50%); }
+  #btn { font-size: 42px !important; }
+  #bell { left: 405px !important; top: 2px !important; }
+</style></head>
+<body><div id="b">
+  <div class="part" id="map"></div>
+  <div class="part" id="earth"></div>
+  <div class="part" id="books"></div>
+  <div class="part" id="statue"></div>
+  <div id="gold1"></div><div id="gold2"></div>
+  <div class="part" id="logo"></div>
+  <div id="sep"></div>
+  <div id="title">Docs Et <span class="g">Faits</span></div>
+  <div id="abo">
+    <div id="btn"><span class="yt"><i></i></span>Abonne-toi</div>
+    <svg id="bell" viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4zM10 19a2 2 0 0 0 4 0"/></svg>
+    
+  </div>
+</div></body></html>

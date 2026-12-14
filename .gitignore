@@ -1,0 +1,69 @@
+# secrets
+.env
+.env*
+# dépendances
+/node_modules
+# next.js
+/.next/
+/out/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+# médias lourds (jamais dans le dépôt)
+/sorties/
+/audio/
+/projets/*/build/
+/.playwright-mcp/
+npm-debug.log*
+.DS_Store
+
+# espaces de fichiers des comptes clients (jamais dans le dépôt)
+/espaces/
+/apprentissage/
+/performances/
+/references/
+/vitrine
+
+# registre des empreintes (se reconstruit tout seul)
+.empreintes.json
+espaces/*/.empreintes.json
+.ateliers/
+
+# vidéos et sons de travail : jamais dans le dépôt (tiers, lourds)
+/yout/
+/foot/lots/
+/foot/rushes/
+/faceless/lots/
+/video_reference/
+/projets/*/out/
+/photos/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.mp3
+*.wav
+*.m4a
+*.zip
+
+# images d'entraînement et de projets : jamais dans le dépôt
+/apprentissage/
+/projets/**/*.jpg
+/projets/**/*.jpeg
+/projets/**/*.png
+/projets/**/*.webp
+/projets/**/*.gif
+/foot/**/*.jpg
+/foot/**/*.png
+/foot/**/*.webp
+/faceless/**/*.jpg
+/faceless/**/*.png
+/faceless/**/*.webp
+
+# aucune image dans le dépôt (elles sont sur R2 ou restent sur le PC)
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.hdr

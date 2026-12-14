@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Voici pourquoi fuir la Corée du Nord peut coûter la vie</title>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  canvas { display: block; }
+  #ui { position: absolute; inset: 0; pointer-events: none; font-family: 'Segoe UI', Arial, sans-serif; color: #fff; overflow: hidden; }
+  #vig { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); }
+  #fade { position: absolute; inset: 0; background: #000; opacity: 0; }
+  .ov { position: absolute; }
+  /* titres blancs (dates, lieux) */
+  .title { left: 0; right: 0; bottom: 120px; text-align: center; }
+  .title b { display: block; font-weight: 900; font-size: 78px; letter-spacing: .05em; text-shadow: 0 6px 30px rgba(0,0,0,.8); }
+  .title i { display: block; font-style: normal; font-weight: 600; font-size: 30px; letter-spacing: .25em; color: #d9d4c8; margin-top: 8px; text-transform: uppercase; text-shadow: 0 3px 14px rgba(0,0,0,.9); }
+  .title.top { bottom: auto; top: 90px; }
+  /* étiquette 3D à trait + point rouge */
+  .tag { transform-origin: 0 0; }
+  .tag .dot { position: absolute; left: -9px; top: -9px; width: 14px; height: 14px; border-radius: 50%; background: #e1262d; border: 2px solid #fff; box-shadow: 0 0 12px rgba(225,38,45,.8); }
+  .tag .ln { position: absolute; left: 0; top: 0; width: 2px; height: 110px; background: #f4f2ee; transform-origin: 0 0; transform: rotate(180deg); }
+  .tag .lab { position: absolute; left: -20px; top: -170px; white-space: nowrap; background: #f4f2ee; color: #111; font-weight: 800; font-size: 30px; padding: 8px 18px; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.5); text-transform: uppercase; letter-spacing: .03em; }
+  .tag .lab small { display: block; font-size: 19px; font-weight: 600; color: #555; letter-spacing: .06em; }
+  /* chiffres jaunes */
+  .num { left: 0; right: 0; text-align: center; top: 120px; font-weight: 900; font-size: 120px; color: #ffd21f; text-shadow: 0 0 30px rgba(255,210,31,.45), 0 6px 30px rgba(0,0,0,.8); letter-spacing: .02em; }
+  .num small { display: block; font-size: 32px; color: #fff; letter-spacing: .22em; font-weight: 700; text-transform: uppercase; text-shadow: 0 3px 14px rgba(0,0,0,.9); }
+  .num.red { color: #ff3b30; text-shadow: 0 0 30px rgba(255,59,48,.5), 0 6px 30px rgba(0,0,0,.8); }
+  /* cartouche source */
+  .src { left: 60px; bottom: 54px; background: rgba(10,10,10,.82); border-left: 5px solid #ffd21f; padding: 10px 20px; max-width: 900px; }
+  .src b { display: block; font-size: 26px; font-weight: 800; }
+  .src span { display: block; font-size: 18px; color: #bdb8ad; margin-top: 3px; }
+  /* panneau néon plein écran (papier noir) */
+  .panel { inset: 0; background: radial-gradient(ellipse at 50% 45%, #1b1b1d 0%, #0b0b0c 70%, #050505 100%); }
+  .panel svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+  .panel.dim { background: rgba(5,5,6,.72); }
+  .neo { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 900; fill: #ffd21f; }
+  /* carton de chapitre */
+  .card { inset: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .card .n { font-size: 34px; font-weight: 700; color: #ffd21f; letter-spacing: .4em; }
+  .card .t { font-size: 96px; font-weight: 900; letter-spacing: .04em; margin-top: 14px; text-transform: uppercase; }
+  .card .bar { width: 0; height: 4px; background: #ffd21f; margin-top: 30px; box-shadow: 0 0 18px #ffd21f; }
+  .big { left: 0; right: 0; top: 0; bottom: 0; padding: 0 120px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; font-size: 96px; letter-spacing: .04em; text-shadow: 0 8px 40px rgba(0,0,0,.9); text-transform: uppercase; }
+  .big.red { color: #ff3b30; }
+  .big.yel { color: #ffd21f; }
+  .list { left: 140px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 26px; }
+  .list div { font-size: 64px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.9); }
+  .list div em { font-style: normal; color: #ffd21f; margin-right: 26px; }
+  #brand { position: absolute; right: 46px; top: 36px; font-weight: 900; font-size: 24px; letter-spacing: .1em; opacity: .75; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+  #brand b { color: #ffd21f; }
+</style>
+</head>
+<body>
+<div id="ui"><div id="vig"></div><div id="brand">DOCS ET <b>FAITS</b></div><div id="fade"></div></div>
+<script>window.READY = false; window.SIZE = [1920, 1080];</script>
+<script src="build/timeline.js"></script>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+import { THREE, scene, camera, composer, renderer, SETS, PEOPLE, CLIPS as CL, person, loadPeople, updatePerson, camPath, ov, OV, updateOV, ui, makeTime,
+  clamp, lerp, ease, easeOut, backE, prog, win, V3, fmt, rng } from './core.js';
+import * as B from './sets.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const TL = window.TL;
+const { P, missing } = makeTime(TL);
+const CH = TL.chapters, CARDS = TL.cards, DUR = TL.duration; window.DUR = DUR;
+const GAP = CH[1] - CARDS[0];
+
+await loadPeople();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .35;
+const S = {
+  jsa: B.buildJSA(), map: await B.buildMap(), dmz: B.buildDMZ(), city: B.buildCity(), train: B.buildTrain(), window: B.buildWindow(),
+  river: B.buildRiver(), alley: B.buildAlley(), room: B.buildRoom(), camp: B.buildCamp(), congress: B.buildCongress(), mekong: B.buildMekong(),
+};
+const geo = B.geo;
+
+// ======================================================================
+// PLAN DE MONTAGE : [id, phrase de départ, décor, caméra (u = 0..1 du plan), options]
+// ======================================================================
+const SH = [];
+const shot = (id, ph, set, cam, o = {}) => SH.push({ id, ph, set, cam, ...o });
+const M = (lon, lat, h) => { const p = geo(lon, lat); return [p.x, h, p.z]; };   // point de carte
+const ML = (lon, lat) => { const p = geo(lon, lat); return [p.x, .2, p.z]; };
+
+// ---- 1. Accroche ----
+shot('nov', '13 novembre', 'jsa', [[0, [34, 20, 34], [0, 0, 0]], [1, [22, 12, 24], [0, 1, 0]]], { ch: 0, at0: true });
+shot('jeep', 'une jeep militaire', 'jsa', [[0, [-11, 1.3, -6], [-3.5, 1, -18]], [1, [-9.5, 1.4, -5], [-3.5, 1, -11]]]);
+shot('soldat', 'un jeune soldat', 'jsa', [[0, [-3.5, 1.6, 2], [-3.5, 1.2, -8]], [1, [-3.4, 1.5, 6], [-3.5, 1.1, -3]]]);
+shot('derriere', 'derriere lui', 'jsa', [[0, [-1, 2.4, -18], [-3.5, 1, -2]], [1, [0, 2.0, -16.5], [-3.5, 1, 0]]]);
+shot('balles', 'une quarantaine', 'jsa', [[0, [-3.5, 5, 10], [-3.5, 1, -5]], [1, [-3.4, 4.2, 12], [-3.5, 1, -2]]]);
+shot('effondre', 'effondrent', 'jsa', [[0, [-2, .7, 11], [-3.5, .5, 5.5]], [1, [-2.3, .6, 10.2], [-3.5, .4, 6.3]]]);
+shot('appelle', 'il s appelle', 'jsa', [[0, [-3.5, 4, 12], [-3.5, 0, 6.3]], [1, [-3.4, 15, 9.5], [-3.5, 0, 6.3]]]);
+shot('combien', 'mais pour un homme', 'map', [[0, M(127.5, 37, 6), ML(127.4, 38.2)], [1, M(127.5, 34, 16), ML(127.4, 39)]]);
+shot('pourquoi', 'pourquoi un pays', 'map', [[0, M(127.5, 34, 16), ML(127.4, 39)], [1, M(126.5, 37.5, 7), ML(127, 40)]]);
+shot('plan', 'dans cette video', 'map', [[0, M(124, 33, 22), ML(123, 39)], [1, M(122, 31, 30), ML(120, 37)]], { dim: true });
+// ---- 2. Un pays fermé ----
+shot('compte', 'la coree du nord compte', 'map', [[0, M(127, 33, 26), ML(127, 40)], [1, M(127, 36, 14), ML(127, 40)]], { ch: 1 });
+shot('aucun', 'et presque aucun', 'city', [[0, [-30, 30, 60], [0, 10, -20]], [1, [-10, 22, 48], [0, 10, -20]]]);
+shot('passeport', 'pas de passeports', null, null);
+shot('guerre', 'depuis la fin de la guerre', 'map', [[0, M(127.2, 35.5, 10), ML(127.3, 38.2)], [1, M(127.6, 36.8, 5), ML(127.3, 38.3)]]);
+shot('barbeles', 'pres de 250', 'dmz', [[0, [-30, 3.5, 14], [-15, 1, 0]], [1, [-6, 3, 13], [5, 1, 0]]]);
+shot('traverser', 'la traversee c est presque', 'dmz', [[0, [0, 28, 18], [0, 0, 0]], [1, [6, 34, 14], [4, 0, 0]]]);
+shot('nord', 'alors ceux qui veulent', 'map', [[0, M(127.5, 36, 10), ML(127.3, 38.5)], [1, M(126, 37, 14), ML(127, 41.5)]]);
+shot('frontiere', 'la frontiere fait', 'map', [[0, M(126, 37, 14), ML(127, 41.5)], [1, M(128.5, 38.5, 9), ML(127.5, 41.5)]]);
+shot('endroits', 'a certains endroits', 'river', [[0, [-16, 3, 12], [0, -.5, 0]], [1, [-10, 2.6, 10], [2, -.5, 0]]]);
+shot('carte', 'sur une carte', 'map', [[0, M(129, 40, 4), ML(129.5, 42.3)], [1, M(128.3, 40.6, 3), ML(129.5, 42.5)]]);
+shot('voisins', 'mais en coree du nord chaque', 'city', [[0, [0, 8, 26], [0, 6, 0]], [1, [3, 7, 18], [0, 6, 0]]]);
+shot('quartier', 'chaque quartier', 'city', [[0, [6, 5.5, 10], [2, 4.5, 0]], [1, [4, 4.8, 7], [2.5, 4, 0]]]);
+shot('famille', 'et si quelqu un', 'city', [[0, [1, 4.6, 7], [0, 4, 0]], [1, [0, 4.3, 5], [0, 4, 0]]]);
+// ---- 3. Pourquoi partir ----
+shot('risque', 'alors pourquoi prendre', 'city', [[0, [-40, 40, 70], [0, 5, -30]], [1, [-34, 30, 52], [0, 5, -30]]], { ch: 2, dim: true });
+shot('faim', 'pour beaucoup tout commence', null, null);
+shot('ji14', 'a 14 ans', 'train', [[0, [-14, 3, 9], [-18, 2.5, 0]], [1, [-16, 3.4, 6], [-18.4, 2.6, 0]]]);
+shot('charbon', 'pour nourrir sa famille', 'train', [[0, [-17, 3.6, 3], [-18.4, 2.9, 0]], [1, [-19.5, 3.4, 2.6], [-18.4, 2.8, 0]]]);
+shot('nuit', 'une nuit affaiblie', 'train', [[0, [-15, 2.4, 5], [-18.4, 2.4, 0]], [1, [-15.5, 1.6, 4], [-18.4, 1.5, 1]]]);
+shot('ecrase', 'le train lui ecrase', null, null);
+shot('opere', 'il est opere', 'train', [[0, [3, 3.2, 63.5], [0, 1, 60]], [1, [2, 2.6, 62.5], [0, 1.1, 60]]]);
+shot('songbun', 'n est pas la seule', null, null);
+shot('peur', 'il y a la peur', null, null);
+shot('bascule', 'et une vie peut', 'room', [[0, [3, 2.2, 4], [0, 1, 0]], [1, [2, 2, 3], [0, 1, 0]]]);
+shot('curiosite', 'et puis parfois', 'window', [[0, [.6, 1.7, 2.5], [0, 1.5, -6]], [1, [.4, 1.6, 1.2], [0, 1.5, -6]]]);
+shot('hyesan', 'a grandi a hyesan', 'map', [[0, M(128, 38.5, 6), ML(128.2, 41.4)], [1, M(128.2, 39.8, 3.2), ML(128.2, 41.5)]]);
+shot('lumieres', 'de chez elle', 'window', [[0, [.2, 1.65, .5], [0, 1.5, -8]], [1, [.1, 1.6, -2.4], [0, 1.4, -40]]]);
+shot('decembre', 'en decembre', 'river', [[0, [10, 3, 12], [0, 0, 0]], [1, [12, 4, 6], [0, 0, 2]]], { ice: true });
+shot('jamais', 'elle ne reviendra', 'river', [[0, [0, 2, -16], [0, 1, 10]], [1, [0, 2.4, -20], [0, 1, 12]]], { ice: true });
+// ---- 4. Le premier danger ----
+shot('avant', 'mais avant de rever', 'river', [[0, [-22, 7, 18], [0, 0, -6]], [1, [-14, 5, 16], [0, 0, -8]]], { ch: 3 });
+shot('patrouillent', 'des soldats patrouillent', 'river', [[0, [-6, 2, -4], [-4, 1.6, -10]], [1, [-1, 2, -5], [-4, 1.5, -10]]]);
+shot('clotures', 'depuis l arrivee', 'river', [[0, [-30, 4, 2], [-10, 1.5, -9]], [1, [10, 4, 2], [25, 1.5, -9]]]);
+shot('payer', 'pour passer la plupart', 'river', [[0, [-9.2, 1.7, -9.6], [-11.3, 1.2, -12]], [1, [-9.8, 1.6, -9.3], [-11.3, 1.2, -12]]]);
+shot('prix', 'il y a une vingtaine', null, null);
+shot('traversee', 'puis vient la traverser', 'river', [[0, [16, 1.5, 0], [0, -.6, 0]], [1, [12, 1.2, 1], [0, -.6, 1]]]);
+shot('glace', 'parfois sur la glace', 'river', [[0, [7, 1.4, 6], [0, .5, 1]], [1, [5, 1.2, 5], [0, .5, 2]]], { ice: true });
+shot('bruit', 'un bruit', 'river', [[0, [-1, 1.8, -7], [-4, 1.6, -10]], [1, [-2, 1.7, -7.5], [-4, 1.6, -10]]], { ice: true });
+shot('tirer', 'car les gardes', 'river', [[0, [3, 1.6, -6], [-4, 1.6, -10]], [1, [1, 1.7, -6], [-4, 1.6, -10]]], { ice: true });
+shot('pandemie', 'en 2020', 'map', [[0, M(126, 36, 16), ML(127, 41)], [1, M(127, 37.5, 11), ML(127.3, 41.5)]]);
+shot('ordre', 'selon les nations unies', null, null);
+shot('resultat', 'le resultat est', null, null);
+shot('jicross', 'lui avait traverse', 'river', [[0, [9, 2.5, 8], [0, .5, 0]], [1, [6, 2, 10], [0, .5, 4]]], { ice: true });
+shot('autrecote', 'mais une fois de l autre', 'river', [[0, [0, 1.8, -2], [0, 1, 12]], [1, [0, 6, -10], [0, 2, 30]]], { ice: true });
+// ---- 5. Le piège chinois ----
+shot('chine', 'car la chine', 'map', [[0, M(116, 25, 50), ML(112, 36)], [1, M(118, 28, 40), ML(114, 37)]], { ch: 4 });
+shot('pekin', 'pour pekin', null, null);
+shot('accord', 'un accord signe', null, null);
+shot('fantomes', 'alors en chine', 'alley', [[0, [0, 2, 8], [0, 1.4, -10]], [1, [0, 1.8, 2], [0, 1.4, -14]]]);
+shot('papiers', 'sans papiers', 'alley', [[0, [2.4, 1.7, -14], [0, 1.4, -18]], [1, [2, 1.6, -18], [0, 1.4, -22]]]);
+shot('controle', 'un controle d identite', 'alley', [[0, [3, 1.8, -17], [-.5, 1.4, -24]], [1, [2.5, 1.7, -19], [-.5, 1.3, -24]]]);
+shot('femmes', 'ce danger touche', 'alley', [[0, [4, 3, 18], [-1, 1, 10]], [1, [3, 2.4, 15.5], [-1, 1.1, 10.5]]]);
+shot('sept', 'plus de 7', null, null);
+shot('vendues', 'beaucoup ont ete vendus', 'alley', [[0, [2, 1.7, 13], [-1, 1.2, 10.5]], [1, [1.2, 1.6, 12], [-1, 1.2, 10.5]]]);
+shot('hyeonseo', 'elle va vivre', null, null);
+shot('arrete', 'un jour la police', 'room', [[0, [3, 2.4, 3.5], [0, 1, 0]], [1, [2.2, 1.9, 2.4], [0, 1.1, 0]]], { china: true });
+shot('livre', 'elle changera de nom', null, null);
+shot('bus', 'et aujourd hui encore', 'alley', [[0, [194, 4, 46], [198, 1.5, 20]], [1, [194.5, 4, -22], [198, 2, -60]]]);
+// ---- 6. Le retour ----
+shot('renvoie', 'que se passe t il', 'room', [[0, [0, 3, 5], [0, 1, 0]], [1, [0, 2.2, 3.2], [0, 1, 0]]], { ch: 5 });
+shot('question', 'une seule question', 'room', [[0, [-1.2, 1.4, 2.6], [0, 1.2, -1.5]], [1, [-1, 1.35, 2.1], [0, 1.5, -1.5]]]);
+shot('travail', 'si tu as seulement', 'room', [[0, [0, 2.2, 56], [0, 1.6, 28]], [1, [0, 2, 40], [0, 1.6, 28]]]);
+shot('traitre', 'mais si tu as rencontre', 'room', [[0, [0, 2, 38], [1.8, 1.5, 28]], [1, [1.2, 1.8, 33], [1.8, 1.6, 28]]]);
+shot('camps', 'et les traitres', 'camp', [[0, [-70, 40, 60], [0, 0, 0]], [1, [-50, 34, 50], [0, 0, 0]]]);
+shot('onu', 'en 2014', null, null);
+shot('rapport', 'le rapport decrit', 'camp', [[0, [-8, 3, 24], [2, 1, 12]], [1, [6, 3, 24], [8, 1, 12]]]);
+shot('estime', 'il estime', 'camp', [[0, [0, 60, 40], [0, 0, 0]], [1, [0, 75, 30], [0, 0, 0]]]);
+shot('punition', 'et la punition', 'camp', [[0, [-30, 2.6, -20], [-36, 1, -26]], [1, [-25, 2.4, -20], [-30, 1, -26]]]);
+shot('parents', 'les parents', null, null);
+shot('vide', 'c est le poids', 'room', [[0, [2, 2, 3], [0, .8, 1]], [1, [1.2, 1.4, 2.6], [0, .8, 1]]], { empty: true });
+// ---- 7. Ceux qui s'échappent ----
+shot('epreuve', 'pour ceux qui ne sont', 'map', [[0, M(124, 36, 30), ML(118, 38)], [1, M(118, 30, 40), ML(112, 34)]], { ch: 6 });
+shot('route', 'la route la plus', 'map', [[0, M(118, 30, 40), ML(112, 34)], [1, M(108, 18, 40), ML(104, 26)]]);
+shot('laos', 'puis il faut passer', 'mekong', [[0, [14, 4, 10], [0, 1, 0]], [1, [10, 3, 4], [0, 1, -4]]]);
+shot('enfin', 'la bas enfin', 'map', [[0, M(102, 16, 18), ML(100.5, 17)], [1, M(102, 12, 14), ML(100.5, 14.5)]]);
+shot('mere', 'une fois installe', 'map', [[0, M(104, 16, 22), ML(102, 19.5)], [1, M(103, 17, 14), ML(102, 20)]]);
+shot('inconnu', 'c est un inconnu', null, null);
+shot('seoul', 'atteint la coree', 'map', [[0, M(128, 33, 10), ML(127, 37.5)], [1, M(127.4, 35.5, 6), ML(127, 37.5)]]);
+shot('congres', 'douze ans plus tard', 'congress', [[0, [0, 9, -2], [0, 3, 14]], [1, [0, 7, 4], [0, 4.5, 18]]]);
+shot('bequilles', 'et devant le monde', 'congress', [[0, [3, 6.2, 15], [0, 6.2, 21.4]], [1, [1.5, 5.8, 16.5], [0, 6.4, 21.4]]]);
+shot('total', 'depuis la fin des annees', null, null);
+shot('mille', 'a peine plus', null, null);
+shot('prixlib', 'et la liberte a un prix', null, null);
+shot('solitude', 'puis beaucoup affrontent', 'window', [[0, [2.2, 1.8, 2.2], [0, 1.4, -2]], [1, [1.4, 1.7, 1.2], [0, 1.4, -2]]]);
+// ---- 8. Conclusion ----
+shot('debut', 'ho chung song', 'jsa', [[0, [14, 3, 12], [0, .5, 0]], [1, [8, 2, 10], [0, .5, 0]]], { ch: 7, dawn: true });
+shot('vers', 'dans son ventre', null, null);
+shot('detail', 'un detail', 'jsa', [[0, [-22, 14, 22], [0, 0, 0]], [1, [-28, 20, 30], [0, 0, 0]]], { dawn: true });
+shot('fuir', 'fuir la coree', 'map', [[0, M(127.5, 31, 22), ML(127.5, 38)], [1, M(127.5, 26, 40), ML(127.5, 37)]], { night: true });
+shot('risquer', 'c est risquer', null, null);
+shot('pourtant', 'et pourtant', 'river', [[0, [0, 3, 22], [0, .5, 0]], [1, [0, 2, 16], [0, .5, -2]]], { ice: true });
+shot('nous', 'pour nous partir', 'map', [[0, M(127.5, 26, 40), ML(127.5, 37)], [1, M(125, 20, 70), ML(124, 34)]], { night: true });
+shot('toi', 'et toi', null, null);
+shot('fin', 'dis le en commentaire', null, null);
+
+// ---- temps des plans ----
+{ let prev = 0;
+  for (const s of SH) { const c = s.ch !== undefined ? CH[s.ch] : prev; s.t = s.at0 ? CH[0] - .9 : Math.max(P(s.ph, Math.max(prev, c) - .05), s.ch !== undefined ? CH[s.ch] - .05 : 0); prev = s.t + .05; }
+  SH.forEach((s, i) => { const nx = SH[i + 1] ? SH[i + 1].t : DUR; const card = CARDS.find(c => c > s.t + .1); s.e = Math.min(nx, card ?? DUR); });
+  SH[SH.length - 1].e = DUR; }
+const ST = {}, EN = {}; SH.forEach(s => { ST[s.id] = s.t; EN[s.id] = s.e; });
+const A = (ph, id) => P(ph, ST[id] - .1);                // mot repère à l'intérieur d'un plan
+window.SH = SH; window.MISSING = missing;
+
+// ======================================================================
+// INCRUSTATIONS
+// ======================================================================
+const title = (t0, t1, b, i = '', cls = '') => ov(t0, t1, `<b>${b}</b>${i ? `<i>${i}</i>` : ''}`, 'title ' + cls, null, { anim: 'up' });
+const big = (t0, t1, txt, cls = '') => ov(t0, t1, txt, 'big ' + cls);
+const src = (t0, t1, b, s) => ov(t0, t1, `<b>${b}</b><span>${s}</span>`, 'src', null, { anim: 'up' });
+const tag = (t0, t1, txt, at, sub = '') => ov(t0, t1, `<div class="ln"></div><div class="dot"></div><div class="lab">${txt}${sub ? `<small>${sub}</small>` : ''}</div>`, 'tag', null, { at, anim: 'fade' });
+const count = (t0, t1, a, b, label, cls = '', dur = 1.6, suffix = '') => ov(t0, t1, `<span class="v"></span><small>${label}</small>`, 'num ' + cls, (el, t, lt) => { el.querySelector('.v').textContent = fmt(lerp(a, b, easeOut(clamp(lt / dur)))) + suffix; });
+const NEON = 'stroke="#ffd21f" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#g)"';
+const DEFS = `<defs><filter id="g" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="r" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+// panneau néon : éléments [data-t] apparaissent à leur instant ; [data-draw] se tracent
+const panel = (t0, t1, inner, cls = '', extra = null) => ov(t0, t1, `<svg viewBox="0 0 1920 1080">${DEFS}${inner}</svg>`, 'panel ' + cls, (el, t, lt) => {
+  el.querySelectorAll('[data-t]').forEach(n => { const a = +n.dataset.t; const k = clamp((t - a) / .35); n.style.opacity = k; n.style.transform = `translateY(${(1 - easeOut(k)) * 16}px)`; n.style.transformBox = 'fill-box'; });
+  el.querySelectorAll('[data-draw]').forEach(n => { const [a, d] = n.dataset.draw.split(',').map(Number); if (!n._L) { n._L = n.getTotalLength ? n.getTotalLength() : 1000; n.style.strokeDasharray = n._L; } n.style.strokeDashoffset = n._L * (1 - easeOut(clamp((t - a) / d))); });
+  if (extra) extra(el, t, lt);
+}, { anim: 'fade', fi: .3, fo: .25 });
+
+// cartons de chapitre
+const CHAPS = ['Un pays fermé', 'Pourquoi partir ?', 'Le premier danger', 'Le piège chinois', 'Le retour qui peut tout détruire', 'Ceux qui arrivent à s’échapper', 'La conclusion'];
+CARDS.forEach((c, i) => ov(c, c + GAP, `<div class="n">CHAPITRE ${i + 2}</div><div class="t">${CHAPS[i]}</div><div class="bar"></div>`, 'card', (el, t, lt) => { el.querySelector('.bar').style.width = (easeOut(clamp((lt - .3) / 1.2)) * 520) + 'px'; }, { anim: 'fade', fi: .5, fo: .5 }));
+
+// --- chapitre 1 ---
+title(ST.nov + .3, ST.jeep - .2, '13 NOVEMBRE 2017', 'Zone commune de sécurité · Panmunjom');
+tag(ST.soldat + .6, ST.derriere, 'Soldat nord-coréen', () => S.jsa.runner.obj.position.clone().add(V3(0, 2.1, 0)));
+count(A('une quarantaine', 'balles'), A('cinq le', 'balles'), 0, 40, 'balles tirées', '', 1.2);
+count(A('cinq le', 'balles'), ST.effondre, 0, 5, 'le touchent', 'red', .8);
+tag(A('cote sud', 'effondre'), ST.appelle, 'Côté Sud', () => V3(-3, .2, 1.5));
+tag(ST.appelle + .4, ST.combien, 'Oh Chong-song', () => S.jsa.runner.obj.position.clone().add(V3(0, .4, 0)), 'Soldat · 24 ans');
+src(ST.appelle + 1, ST.combien, 'Vidéo de la fusillade publiée le 22/11/2017', 'Commandement des Nations unies en Corée');
+big(A('combien', 'combien') + .2, ST.pourquoi, 'Combien n’arrivent jamais&nbsp;?', 'yel');
+ov(ST.plan, CARDS[0], `<div><em>1</em>Pourquoi ils fuient</div><div><em>2</em>Le piège chinois</div><div><em>3</em>Le retour forcé</div>`, 'list', (el, t) => {
+  const ks = [A('ce qui pousse', 'plan'), A('le piege', 'plan'), A('et ce qui arrive', 'plan')]; [...el.children].forEach((d, i) => { const k = clamp((t - ks[i]) / .35); d.style.opacity = k; d.style.transform = `translateX(${(1 - easeOut(k)) * -40}px)`; }); }, { anim: 'fade' });
+
+// --- chapitre 2 ---
+count(ST.compte + .4, ST.aucun, 0, 26000000, 'habitants', '', 2.2);
+title(ST.aucun + .4, ST.passeport, 'PYONGYANG', 'Capitale de la Corée du Nord');
+panel(ST.passeport, ST.guerre, `
+  <g data-t="${ST.passeport}"><rect x="260" y="330" width="300" height="400" rx="22" ${NEON}/><circle cx="410" cy="480" r="70" ${NEON}/><line x1="300" y1="640" x2="520" y2="640" ${NEON}/><line x1="220" y1="300" x2="600" y2="760" stroke="#ff3b30" stroke-width="12" filter="url(#r)"/>
+  <text x="410" y="830" text-anchor="middle" class="neo" font-size="44">PAS DE PASSEPORT</text></g>
+  <g data-t="${A('pas de voyages', 'passeport')}"><path d="M 860 600 L 1060 600 M 960 420 L 960 700 M 880 470 L 1040 470" ${NEON}/><circle cx="960" cy="560" r="150" ${NEON}/><line x1="780" y1="380" x2="1140" y2="740" stroke="#ff3b30" stroke-width="12" filter="url(#r)"/>
+  <text x="960" y="830" text-anchor="middle" class="neo" font-size="44">PAS DE VOYAGE LIBRE</text></g>
+  <g data-t="${A('internet', 'passeport')}"><path d="M 1360 560 Q 1510 430 1660 560 M 1400 610 Q 1510 520 1620 610 M 1445 660 Q 1510 610 1575 660" ${NEON}/><circle cx="1510" cy="700" r="16" fill="#ffd21f" filter="url(#g)"/><line x1="1330" y1="400" x2="1690" y2="760" stroke="#ff3b30" stroke-width="12" filter="url(#r)"/>
+  <text x="1510" y="830" text-anchor="middle" class="neo" font-size="44">PAS D'INTERNET</text></g>
+  <g data-t="${A('les radios', 'passeport')}"><rect x="640" y="160" width="640" height="110" rx="16" fill="#0b0b0c" stroke="#ffd21f" stroke-width="4"/><text x="960" y="232" text-anchor="middle" class="neo" font-size="46">RADIO · TÉLÉ : CHAÎNES D'ÉTAT</text></g>`);
+title(ST.guerre + .3, A('pres de 250', 'barbeles'), '1953', 'Fin de la guerre de Corée', 'top');
+tag(A('la zone demilitarisee', 'guerre'), ST.barbeles, 'Zone démilitarisée', () => geo(127.6, 38.32, .4), '4 km de large');
+count(ST.barbeles + .3, ST.traverser, 0, 250, 'kilomètres de barbelés', '', 1.4, ' KM');
+tag(A('de mirador', 'barbeles'), ST.traverser, 'Mines', () => V3(-2, .1, 1));
+big(ST.traverser + .4, ST.nord, 'Presque impossible');
+tag(ST.nord + 1.2, ST.frontiere, 'Chine', () => geo(124.5, 43.5, .4));
+count(ST.frontiere + .3, ST.endroits, 0, 1400, 'kilomètres de frontière', '', 1.6, ' KM');
+tag(A('le yalu', 'frontiere'), ST.endroits, 'Yalou', () => geo(125.2, 40.6, .4));
+tag(A('et le tumen', 'frontiere'), ST.endroits, 'Tumen', () => geo(129.9, 42.6, .4));
+title(ST.endroits + .5, A('en hiver', 'endroits'), 'LE TUMEN', 'Parfois quelques dizaines de mètres de large');
+title(A('en hiver', 'endroits') + .2, ST.carte, 'EN HIVER, IL GÈLE');
+tag(ST.carte + .3, ST.voisins, 'Chine', () => geo(130, 43, .4)); tag(ST.carte + .8, ST.voisins, 'Corée du Nord', () => geo(129.1, 41.6, .4));
+tag(A('chaque quartier', 'quartier') + .2, ST.famille, 'Inminban', () => V3(4.2, 7.5, 0), 'Groupe de voisins');
+tag(A('signaler', 'quartier'), ST.famille, 'Il surveille', () => S.city.watcher.obj.position.clone().add(V3(0, 2, 0)));
+// --- chapitre 3 ---
+big(ST.risque + .3, ST.faim, 'Pourquoi prendre ce risque&nbsp;?');
+panel(ST.faim, ST.ji14, `
+  <text x="960" y="200" text-anchor="middle" class="neo" font-size="58" data-t="${ST.faim + .2}">LA FAMINE · 1994 – 1998</text>
+  <line x1="300" y1="820" x2="1620" y2="820" stroke="#777" stroke-width="3"/>
+  <path d="M 300 380 C 600 390 760 420 900 600 S 1200 800 1620 790" ${NEON} data-draw="${A('le pays traverse', 'faim')},3"/>
+  <text x="960" y="900" text-anchor="middle" fill="#fff" font-size="40" font-weight="800" data-t="${A('la marche', 'faim')}">« LA MARCHE DE LA SOUFFRANCE »</text>
+  <text x="960" y="330" text-anchor="middle" fill="#ff3b30" font-size="64" font-weight="900" filter="url(#r)" data-t="${A('des centaines', 'faim')}">DES CENTAINES DE MILLIERS DE MORTS</text>
+  <text x="960" y="980" text-anchor="middle" fill="#9a958a" font-size="26" data-t="${A('selon les estimations', 'faim')}">Estimations : de quelques centaines de milliers à plus d'un million de morts</text>`);
+tag(ST.ji14 + .5, ST.charbon, 'Ji Seong-ho', () => S.train.boy.obj.position.clone().add(V3(0, 1.7, 0)), '14 ans · 1996');
+title(A('il est opere', 'opere') + .4, ST.songbun, 'SANS ANESTHÉSIE');
+panel(ST.songbun, ST.peur, `
+  <text x="960" y="150" text-anchor="middle" class="neo" font-size="60" data-t="${A('il y a aussi', 'songbun')}">LE SONGBUN</text>
+  <g data-t="${A('un systeme', 'songbun')}"><path d="M 960 230 L 1180 480 L 740 480 Z" ${NEON}/><text x="960" y="440" text-anchor="middle" fill="#fff" font-size="34" font-weight="800">LOYAUX</text></g>
+  <g data-t="${A('des la naissance', 'songbun')}"><path d="M 730 495 L 1190 495 L 1350 690 L 570 690 Z" ${NEON}/><text x="960" y="610" text-anchor="middle" fill="#fff" font-size="34" font-weight="800">NEUTRES</text>
+  <path d="M 560 705 L 1360 705 L 1500 880 L 420 880 Z" stroke="#ff3b30" fill="none" stroke-width="6" filter="url(#r)"/><text x="960" y="810" text-anchor="middle" fill="#ff3b30" font-size="34" font-weight="800">HOSTILES</text></g>
+  <text x="200" y="980" class="neo" font-size="38" data-t="${A('de l ecole', 'songbun')}">ÉCOLE</text><text x="560" y="980" class="neo" font-size="38" data-t="${A('du metier', 'songbun')}">MÉTIER</text>
+  <text x="940" y="980" class="neo" font-size="38" data-t="${A('du logement', 'songbun')}">LOGEMENT</text><text x="1380" y="980" class="neo" font-size="38" data-t="${A('de la ville', 'songbun')}">VILLE AUTORISÉE</text>`);
+panel(ST.peur, ST.bascule, `
+  <text x="960" y="210" text-anchor="middle" class="neo" font-size="60" data-t="${ST.peur + .1}">LA PEUR</text>
+  <g data-t="${A('une parole', 'peur')}"><path d="M 300 420 h 300 a 30 30 0 0 1 30 30 v 150 a 30 30 0 0 1 -30 30 h -180 l -60 60 v -60 h -60 a 30 30 0 0 1 -30 -30 v -150 a 30 30 0 0 1 30 -30 z" ${NEON}/><text x="450" y="820" text-anchor="middle" fill="#fff" font-size="38" font-weight="800">UNE PAROLE DE TROP</text></g>
+  <g data-t="${A('une chanson', 'peur')}"><path d="M 920 640 a 40 40 0 1 1 -1 0 M 960 640 V 430 L 1080 400 V 600 M 1080 600 a 40 40 0 1 1 -1 0" ${NEON}/><text x="980" y="820" text-anchor="middle" fill="#fff" font-size="38" font-weight="800">UNE CHANSON ÉTRANGÈRE</text></g>
+  <g data-t="${A('une serie', 'peur')}"><rect x="1330" y="420" width="320" height="220" rx="16" ${NEON}/><path d="M 1440 700 h 100 M 1460 470 l 70 50 l -70 50 z" ${NEON}/><text x="1490" y="820" text-anchor="middle" fill="#fff" font-size="38" font-weight="800">UNE SÉRIE SUD-CORÉENNE</text></g>`);
+tag(ST.hyesan + .4, ST.lumieres, 'Hyesan', () => geo(128.18, 41.4, .4), 'Ville frontière');
+tag(ST.hyesan + 1.4, ST.lumieres, 'Chine', () => geo(128.4, 42.2, .4));
+title(ST.decembre + .3, ST.jamais, 'DÉCEMBRE 1997', 'Hyeonseo Lee · 17 ans');
+// --- chapitre 4 ---
+tag(ST.patrouillent + .4, ST.clotures, 'Garde-frontière', () => S.river.guards[0].obj.position.clone().add(V3(0, 2.1, 0)));
+title(ST.clotures + .4, ST.payer, 'DEPUIS 2011', 'Barbelés, clôtures, caméras');
+tag(A('un passeur', 'payer'), ST.prix, 'Passeur', () => S.river.broker.obj.position.clone().add(V3(0, 2.1, 0)));
+panel(ST.prix, ST.traversee, `
+  <text x="960" y="190" text-anchor="middle" fill="#fff" font-size="46" font-weight="800" data-t="${ST.prix + .1}">LE PRIX D'UNE FUITE</text>
+  <g data-t="${ST.prix + .4}"><text x="520" y="420" text-anchor="middle" fill="#9a958a" font-size="38" font-weight="700">IL Y A 20 ANS</text><text x="520" y="560" text-anchor="middle" class="neo" font-size="110" filter="url(#g)">≈ 300 $</text></g>
+  <g data-t="${A('aujourd hui', 'prix')}"><text x="1400" y="420" text-anchor="middle" fill="#9a958a" font-size="38" font-weight="700">AUJOURD'HUI</text><text x="1400" y="560" text-anchor="middle" fill="#ff3b30" font-size="110" font-weight="900" filter="url(#r)">10 000 $ +</text></g>
+  <path d="M 760 520 H 1130 M 1100 490 L 1135 520 L 1100 550" ${NEON} data-draw="${A('aujourd hui', 'prix')},.8"/>
+  <text x="960" y="760" text-anchor="middle" fill="#fff" font-size="44" font-weight="800" data-t="${A('une fortune', 'prix')}">UNE FORTUNE</text>`);
+src(A('aujourd hui', 'prix') + .5, ST.traversee, 'Coût d’une fuite complète', 'Organisations d’aide aux réfugiés nord-coréens (ordre de grandeur)');
+title(ST.traversee + .4, ST.glace, 'LA NUIT. EN SILENCE.');
+big(A('et tout peut', 'bruit'), ST.tirer, 'Et tout peut s’arrêter', 'red');
+title(ST.pandemie + .3, ST.ordre, '2020', 'Frontières totalement fermées', 'top');
+panel(ST.ordre, ST.resultat, `
+  <g data-t="${ST.ordre + .3}" transform="rotate(-6 960 520)"><rect x="470" y="380" width="980" height="260" rx="10" fill="none" stroke="#ff3b30" stroke-width="12" filter="url(#r)"/>
+  <text x="960" y="490" text-anchor="middle" fill="#ff3b30" font-size="62" font-weight="900" filter="url(#r)">ORDRE : TIRER</text><text x="960" y="580" text-anchor="middle" fill="#ff3b30" font-size="44" font-weight="800">SUR TOUTE PERSONNE QUI S'APPROCHE</text></g>`);
+src(ST.ordre + .6, ST.resultat, 'Ordre de tir à la frontière (2020)', 'Rapporteur spécial des Nations unies · Human Rights Watch');
+panel(ST.resultat, ST.jicross, `
+  <text x="960" y="160" text-anchor="middle" fill="#fff" font-size="44" font-weight="800">ARRIVÉES EN CORÉE DU SUD</text>
+  <line x1="420" y1="880" x2="1500" y2="880" stroke="#777" stroke-width="3"/>
+  <rect class="b1" x="560" width="280" y="880" height="0" fill="#ffd21f" filter="url(#g)"/><text x="700" y="940" text-anchor="middle" fill="#fff" font-size="44" font-weight="800">2009</text><text class="v1" x="700" y="0" text-anchor="middle" class="neo" fill="#ffd21f" font-size="72" font-weight="900"></text>
+  <rect class="b2" x="1080" width="280" y="880" height="0" fill="#ff3b30" filter="url(#r)"/><text x="1220" y="940" text-anchor="middle" fill="#fff" font-size="44" font-weight="800">2021</text><text class="v2" x="1220" y="0" text-anchor="middle" fill="#ff3b30" font-size="72" font-weight="900"></text>`, '', (el, t) => {
+  const k1 = easeOut(clamp((t - A('en 2009', 'resultat')) / 1.2)), k2 = easeOut(clamp((t - A('en 2021', 'resultat')) / 1)); const h1 = 560 * k1, h2 = 560 * 63 / 2914 * k2 + (k2 > 0 ? 6 : 0);
+  const b1 = el.querySelector('.b1'), b2 = el.querySelector('.b2'), v1 = el.querySelector('.v1'), v2 = el.querySelector('.v2');
+  b1.setAttribute('y', 880 - h1); b1.setAttribute('height', h1); b2.setAttribute('y', 880 - h2); b2.setAttribute('height', h2);
+  v1.setAttribute('y', 860 - h1); v1.textContent = k1 > 0 ? fmt(2914 * k1) : ''; v2.setAttribute('y', 860 - h2); v2.textContent = k2 > 0 ? fmt(63 * k2) : ''; });
+src(ST.resultat + .5, ST.jicross, 'Arrivées de Nord-Coréens en Corée du Sud', 'Ministère de l’Unification (Corée du Sud)');
+tag(ST.jicross + .5, ST.autrecote, 'Ji Seong-ho', () => S.river.ji.obj.position.clone().add(V3(0, 2.1, 0)), '2006 · sur des béquilles');
+// --- chapitre 5 ---
+tag(ST.chine + .4, ST.pekin, 'Chine', () => geo(110, 34, .4));
+panel(ST.pekin, ST.accord, `
+  <text x="960" y="250" text-anchor="middle" fill="#fff" font-size="46" font-weight="800" data-t="${ST.pekin + .1}">POUR PÉKIN, CE SONT…</text>
+  <g data-t="${A('pas des refugies', 'pekin')}"><text x="960" y="470" text-anchor="middle" fill="#888" font-size="96" font-weight="900">DES RÉFUGIÉS</text><line x1="560" y1="440" x2="1360" y2="440" stroke="#ff3b30" stroke-width="12" filter="url(#r)"/></g>
+  <text x="960" y="700" text-anchor="middle" class="neo" font-size="96" filter="url(#g)" data-t="${A('des migrants', 'pekin')}">DES MIGRANTS ILLÉGAUX</text>`);
+panel(ST.accord, ST.fantomes, `
+  <g data-t="${ST.accord + .1}"><rect x="660" y="140" width="600" height="800" rx="8" fill="#e9e4d8"/><text x="960" y="240" text-anchor="middle" fill="#222" font-size="40" font-weight="900">ACCORD</text>
+  <text x="960" y="290" text-anchor="middle" fill="#444" font-size="26" font-weight="700">CHINE · CORÉE DU NORD</text>
+  ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="720" y="${350 + i * 50}" width="${420 + (i % 3) * 30}" height="14" fill="#b9b3a6"/>`).join('')}
+  <text x="960" y="880" text-anchor="middle" fill="#222" font-size="56" font-weight="900">1986</text></g>
+  <g data-t="${A('prevoit de renvoyer', 'accord')}" transform="rotate(-14 1080 560)"><rect x="840" y="480" width="480" height="150" rx="12" fill="none" stroke="#e1262d" stroke-width="10"/><text x="1080" y="582" text-anchor="middle" fill="#e1262d" font-size="80" font-weight="900">RENVOI</text></g>`);
+tag(A('sans papiers', 'papiers'), ST.controle, 'Sans papiers', () => S.alley.walker.obj.position.clone().add(V3(0, 2.1, 0)), 'Sans droits');
+panel(ST.sept, ST.vendues, `
+  ${Array.from({ length: 10 }, (_, i) => { const x = 300 + i * 147; const y = i < 7 ? '#ffd21f' : '#666'; return `<g data-t="${ST.sept + .3 + i * .1}"><circle cx="${x}" cy="430" r="42" fill="none" stroke="${y}" stroke-width="6" ${i < 7 ? 'filter="url(#g)"' : ''}/><path d="M ${x - 60} 640 L ${x - 40} 500 L ${x + 40} 500 L ${x + 60} 640 Z" fill="none" stroke="${y}" stroke-width="6" ${i < 7 ? 'filter="url(#g)"' : ''}/></g>`; }).join('')}
+  <text x="960" y="820" text-anchor="middle" class="neo" font-size="84" filter="url(#g)" data-t="${A('sont des femmes', 'sept')}">7 SUR 10 SONT DES FEMMES</text>`);
+src(ST.sept + .8, ST.vendues, 'Profil des arrivants en Corée du Sud', 'Ministère de l’Unification (Corée du Sud)');
+tag(A('vendus', 'vendues'), ST.hyeonseo, 'Vendues', () => S.alley.women[1].obj.position.clone().add(V3(0, 1.9, 0)), 'Mariées de force ou exploitées');
+panel(ST.hyeonseo, ST.arrete, `
+  ${Array.from({ length: 7 }, (_, i) => `<g data-t="${ST.hyeonseo + .4 + i * .45}" transform="rotate(${(i - 3) * 4} 960 540)"><rect x="${700 + i * 18}" y="${300 + i * 22}" width="520" height="320" rx="16" fill="#141414" stroke="#ffd21f" stroke-width="4"/>
+    <rect x="${740 + i * 18}" y="${350 + i * 22}" width="150" height="190" rx="8" fill="#2b2b2b"/><text x="${920 + i * 18}" y="${400 + i * 22}" fill="#ffd21f" font-size="30" font-weight="800">NOM N° ${i + 1}</text>
+    <rect x="${920 + i * 18}" y="${430 + i * 22}" width="240" height="12" fill="#555"/><rect x="${920 + i * 18}" y="${470 + i * 22}" width="180" height="12" fill="#555"/></g>`).join('')}
+  <text x="960" y="980" text-anchor="middle" fill="#fff" font-size="44" font-weight="800" data-t="${A('fausses identites', 'hyeonseo')}">DE FAUSSES IDENTITÉS</text>`);
+panel(ST.livre, ST.bus, `
+  <g data-t="${ST.livre + .2}"><rect x="760" y="170" width="400" height="600" rx="6" fill="#efe9dc"/><rect x="760" y="170" width="24" height="600" fill="#cfc6b4"/>
+  <text x="975" y="330" text-anchor="middle" fill="#222" font-size="40" font-weight="900">LA FILLE</text><text x="975" y="385" text-anchor="middle" fill="#222" font-size="40" font-weight="900">AUX SEPT</text><text x="975" y="440" text-anchor="middle" fill="#e1262d" font-size="52" font-weight="900">NOMS</text>
+  <text x="975" y="700" text-anchor="middle" fill="#555" font-size="28" font-weight="700">HYEONSEO LEE</text></g>
+  <text x="960" y="880" text-anchor="middle" fill="#9a958a" font-size="30" data-t="${ST.livre + .6}">Hyeonseo Lee, « La fille aux sept noms » (2015)</text>`);
+title(ST.bus + .5, EN.bus, 'OCTOBRE 2023', 'Environ 500 personnes renvoyées de force');
+src(ST.bus + 1, EN.bus, 'Renvois forcés depuis la Chine', 'Human Rights Watch · octobre 2023');
+// --- chapitre 6 ---
+tag(A('par la police', 'renvoie'), ST.question, 'Police politique', () => S.room.officer.obj.position.clone().add(V3(0, 2.1, 0)), 'Ministère de la Sécurité de l’État');
+ov(A('qu as tu fait', 'question'), ST.travail, '', 'big yel', (el, t, lt) => { const s = 'Qu’as-tu fait en Chine ?'; el.textContent = s.slice(0, Math.floor(lt * 22)); }, { anim: 'none' });
+tag(ST.travail + .6, ST.traitre, 'Camp de travail', () => V3(-1.8, 2.9, 28), 'Des mois, parfois des années');
+tag(A('rencontre', 'traitre'), ST.camps, 'Camp politique', () => V3(1.8, 2.9, 28));
+ov(A('tu deviens', 'traitre'), ST.camps, 'Traître', 'big red');
+title(ST.camps + .4, ST.onu, 'LES CAMPS POLITIQUES', 'Kwanliso');
+panel(ST.onu, ST.rapport, `
+  <g data-t="${ST.onu + .2}"><rect x="640" y="140" width="640" height="560" rx="8" fill="#e9e4d8"/><circle cx="960" cy="260" r="60" fill="none" stroke="#3b6fb0" stroke-width="8"/><path d="M 900 260 H 1020 M 960 200 V 320" stroke="#3b6fb0" stroke-width="5"/>
+  <text x="960" y="380" text-anchor="middle" fill="#222" font-size="32" font-weight="900">NATIONS UNIES</text><text x="960" y="420" text-anchor="middle" fill="#444" font-size="24" font-weight="700">COMMISSION D'ENQUÊTE · 2014</text>
+  ${[0, 1, 2, 3, 4].map(i => `<rect x="700" y="${460 + i * 40}" width="${460 + (i % 2) * 40}" height="12" fill="#b9b3a6"/>`).join('')}</g>
+  <text x="960" y="800" text-anchor="middle" class="neo" font-size="70" filter="url(#g)" data-t="${A('plus de 300', 'onu')}">+ DE 300 TÉMOIGNAGES</text>
+  <g data-t="${A('sa conclusion', 'onu') + 1}" transform="rotate(-8 960 940)"><rect x="470" y="870" width="980" height="130" rx="10" fill="none" stroke="#ff3b30" stroke-width="10" filter="url(#r)"/><text x="960" y="958" text-anchor="middle" fill="#ff3b30" font-size="62" font-weight="900" filter="url(#r)">CRIMES CONTRE L'HUMANITÉ</text></g>`);
+src(ST.onu + .6, ST.rapport, 'Rapport de la commission d’enquête sur la Corée du Nord', 'Nations unies, A/HRC/25/63 (2014)');
+ov(ST.rapport + .2, ST.estime, ['Travail forcé', 'Faim', 'Torture', 'Violences sexuelles', 'Avortements forcés'].map(x => `<div>${x}</div>`).join(''), 'list', (el, t) => {
+  const ks = [A('travail force', 'rapport'), A('la fin la', 'rapport'), A('la torture', 'rapport'), A('les violences', 'rapport'), A('avortements', 'rapport')];
+  [...el.children].forEach((d, i) => { const k = clamp((t - ks[i]) / .3); d.style.opacity = k; d.style.transform = `translateX(${(1 - easeOut(k)) * -40}px)`; }); }, { anim: 'fade' });
+ov(ST.estime + .5, ST.punition, `<span class="v"></span><small>personnes détenues (estimation 2014)</small>`, 'num red', (el, t, lt) => { const k = easeOut(clamp(lt / 1.8)); el.querySelector('.v').textContent = fmt(80000 * k) + ' – ' + fmt(120000 * k); });
+// arbre de famille
+const FT = [[960, 240, 'FUGITIF', 0], [600, 470, 'PÈRE', 1], [960, 470, 'MÈRE', 1], [1320, 470, 'FRÈRES ET SŒURS', 2], [780, 740, 'ENFANTS', 3], [1140, 740, 'GRANDS-PARENTS', 1]];
+panel(ST.parents, ST.vide, `
+  ${FT.slice(1).map(([x, y]) => `<line x1="960" y1="290" x2="${x}" y2="${y - 50}" stroke="#555" stroke-width="3"/>`).join('')}
+  ${FT.map(([x, y, n], i) => `<g class="fn" data-i="${i}"><rect x="${x - 170}" y="${y - 50}" width="340" height="100" rx="14" fill="#111" stroke="#ffd21f" stroke-width="5"/><text x="${x}" y="${y + 14}" text-anchor="middle" fill="#fff" font-size="32" font-weight="800">${n}</text></g>`).join('')}
+  <text x="600" y="600" text-anchor="middle" fill="#ff3b30" font-size="36" font-weight="900" filter="url(#r)" data-t="${A('il est arrete', 'parents')}">ARRÊTÉ</text>
+  <text x="600" y="645" text-anchor="middle" fill="#ff8a80" font-size="26" font-weight="700" data-t="${A('selon son fils', 'parents')}">MORT EN DÉTENTION (selon son fils)</text>`, '', (el, t) => {
+  const ks = [0, A('les parents', 'parents'), A('les parents', 'parents') + .3, A('les freres', 'parents'), A('parfois les enfants', 'parents'), A('tous peuvent', 'parents')];
+  el.querySelectorAll('.fn').forEach(g => { const i = +g.dataset.i; const on = i > 0 && t >= ks[i]; g.querySelector('rect').setAttribute('stroke', on ? '#ff3b30' : '#ffd21f'); g.querySelector('rect').setAttribute('filter', on ? 'url(#r)' : ''); g.querySelector('rect').setAttribute('fill', on ? '#3a0d0b' : '#111'); });
+  const ji = A('le sait', 'parents'); el.querySelector('svg').style.opacity = 1; });
+// --- chapitre 7 ---
+ov(ST.route, ST.laos, `<span class="v"></span><small>kilomètres de fuite</small>`, 'num', (el, t) => { el.querySelector('.v').textContent = fmt(4800 * routeK(t)) + ' KM'; }, { anim: 'fade' });
+tag(ST.laos + .5, ST.enfin, 'Le Mékong', () => S.mekong.boat.position.clone().add(V3(0, 2.4, 0)), 'Laos → Thaïlande');
+tag(ST.enfin + .4, ST.mere, 'Thaïlande', () => geo(100.5, 13.75, .4), 'Ambassade de Corée du Sud');
+tag(ST.mere + .4, ST.inconnu, 'Laos', () => geo(102.6, 19.9, .4), 'Mère et frère arrêtés');
+panel(ST.inconnu, ST.seoul, `
+  <text x="960" y="420" text-anchor="middle" fill="#fff" font-size="54" font-weight="800" data-t="${ST.inconnu + .2}">UN INCONNU</text>
+  <text x="960" y="540" text-anchor="middle" class="neo" font-size="80" filter="url(#g)" data-t="${A('un touriste', 'inconnu')}">UN TOURISTE AUSTRALIEN</text>
+  <text x="960" y="680" text-anchor="middle" fill="#fff" font-size="46" font-weight="800" data-t="${A('sans rien', 'inconnu')}">SANS RIEN DEMANDER EN RETOUR</text>`);
+tag(ST.seoul + .4, ST.congres, 'Séoul', () => geo(126.98, 37.57, .4), '2006');
+title(ST.congres + .4, ST.bequilles, '30 JANVIER 2018', 'Congrès américain · Washington');
+src(ST.bequilles + .5, ST.total, 'Discours sur l’état de l’Union', '30 janvier 2018');
+panel(ST.total, ST.mille, ``, '', null);
+count(ST.total + .2, ST.mille, 0, 34000, 'Nord-Coréens arrivés en Corée du Sud', '', 2);
+src(ST.total + .6, ST.mille, 'Depuis la fin des années 1990', 'Ministère de l’Unification (Corée du Sud)');
+panel(ST.mille, ST.prixlib, `${Array.from({ length: 1000 }, (_, i) => { const x = 360 + (i % 50) * 24, y = 250 + Math.floor(i / 50) * 24; return i === 517 ? `<circle cx="${x}" cy="${y}" r="9" fill="#ffd21f" filter="url(#g)"/>` : `<circle cx="${x}" cy="${y}" r="5" fill="#3a3a3a"/>`; }).join('')}
+  <text x="960" y="160" text-anchor="middle" class="neo" font-size="64" filter="url(#g)" data-t="${ST.mille + .3}">À PEINE 1 HABITANT SUR 1 000</text>`);
+panel(ST.prixlib, ST.solitude, `
+  <text x="960" y="200" text-anchor="middle" fill="#fff" font-size="52" font-weight="800" data-t="${ST.prixlib + .1}">TOUT RÉAPPRENDRE</text>
+  <g data-t="${A('une carte bancaire', 'prixlib')}"><rect x="290" y="400" width="320" height="200" rx="18" ${NEON}/><line x1="290" y1="450" x2="610" y2="450" ${NEON}/><rect x="320" y="510" width="70" height="45" rx="6" ${NEON}/><text x="450" y="700" text-anchor="middle" fill="#fff" font-size="36" font-weight="800">CARTE BANCAIRE</text></g>
+  <g data-t="${A('un telephone', 'prixlib')}"><rect x="880" y="340" width="160" height="300" rx="24" ${NEON}/><circle cx="960" cy="605" r="12" ${NEON}/><text x="960" y="700" text-anchor="middle" fill="#fff" font-size="36" font-weight="800">TÉLÉPHONE</text></g>
+  <g data-t="${A('le metro', 'prixlib')}"><rect x="1330" y="380" width="300" height="230" rx="30" ${NEON}/><rect x="1365" y="420" width="230" height="90" rx="10" ${NEON}/><circle cx="1400" cy="570" r="14" ${NEON}/><circle cx="1560" cy="570" r="14" ${NEON}/><text x="1480" y="700" text-anchor="middle" fill="#fff" font-size="36" font-weight="800">MÉTRO</text></g>
+  <g data-t="${A('les nouveaux', 'prixlib')}"><rect x="560" y="800" width="800" height="120" rx="12" fill="#111" stroke="#ffd21f" stroke-width="5"/><text x="960" y="880" text-anchor="middle" class="neo" font-size="54">HANAWON · 3 MOIS</text></g>`);
+title(ST.solitude + .5, EN.solitude, 'SOLITUDE · DETTES · CULPABILITÉ');
+// --- chapitre 8 ---
+title(ST.debut + .4, ST.vers, 'OH CHONG-SONG', 'A survécu à 5 balles');
+panel(ST.vers, ST.detail, `
+  <path d="M 760 120 C 700 200 690 300 700 420 C 690 600 700 800 740 960 M 1160 120 C 1220 200 1230 300 1220 420 C 1230 600 1220 800 1180 960" stroke="#7fc8ff" fill="none" stroke-width="5" filter="url(#g)" opacity=".8"/>
+  ${[0, 1, 2, 3, 4, 5].map(i => `<path d="M 760 ${200 + i * 50} Q 960 ${170 + i * 50} 1160 ${200 + i * 50}" stroke="#7fc8ff" fill="none" stroke-width="4" opacity=".55"/>`).join('')}
+  <path class="w1" d="" stroke="#ffd21f" fill="none" stroke-width="8" stroke-linecap="round" filter="url(#g)"/><path class="w2" d="" stroke="#ffd21f" fill="none" stroke-width="8" stroke-linecap="round" filter="url(#g)"/><path class="w3" d="" stroke="#ffd21f" fill="none" stroke-width="8" stroke-linecap="round" filter="url(#g)"/>
+  <text x="1300" y="720" class="neo" font-size="70" filter="url(#g)" data-t="${A('certains mesuraient', 'vers')}">+ DE 20 CM</text>
+  <text x="1300" y="790" fill="#fff" font-size="34" font-weight="800" data-t="${A('verres parasites', 'vers')}">VERS PARASITES</text>`, '', (el, t) => {
+  [['.w1', 820, 640, 0], ['.w2', 860, 760, 2], ['.w3', 900, 700, 4]].forEach(([c, x0, y0, ph]) => { let d = ''; for (let i = 0; i <= 30; i++) { const x = x0 + i * 7, y = y0 + Math.sin(i * .5 + t * 3 + ph) * 18; d += (i ? ' L ' : 'M ') + x + ' ' + y; } el.querySelector(c).setAttribute('d', d); }); });
+src(ST.vers + .6, ST.detail, 'Déclarations du chirurgien Lee Cook-jong', 'Novembre 2017');
+panel(ST.risquer, ST.pourtant, `
+  <text x="960" y="380" text-anchor="middle" fill="#fff" font-size="80" font-weight="900" data-t="${A('une balle', 'risquer')}">UNE BALLE.</text>
+  <text x="960" y="530" text-anchor="middle" fill="#fff" font-size="80" font-weight="900" data-t="${A('puis la prison', 'risquer')}">LA PRISON.</text>
+  <text x="960" y="700" text-anchor="middle" fill="#ff3b30" font-size="80" font-weight="900" filter="url(#r)" data-t="${A('puis la vie', 'risquer')}">LA VIE DE CEUX QU'ON AIME.</text>`);
+panel(ST.toi, ST.fin, `<text x="960" y="470" text-anchor="middle" fill="#fff" font-size="70" font-weight="900" data-t="${ST.toi}">ET TOI…</text>
+  <text x="960" y="600" text-anchor="middle" class="neo" font-size="64" filter="url(#g)" data-t="${A('qu est ce que', 'toi')}">QU'EST-CE QUE TU SERAIS PRÊT</text><text x="960" y="690" text-anchor="middle" class="neo" font-size="64" filter="url(#g)" data-t="${A('pour etre libre', 'toi')}">À RISQUER POUR ÊTRE LIBRE ?</text>`);
+panel(ST.fin, DUR + 1, `<text x="960" y="470" text-anchor="middle" fill="#fff" font-size="110" font-weight="900" data-t="${ST.fin}">DOCS ET <tspan fill="#ffd21f">FAITS</tspan></text>
+  <text x="960" y="560" text-anchor="middle" fill="#9a958a" font-size="34" font-weight="700" letter-spacing="8" data-t="${ST.fin + .4}">DES HISTOIRES VRAIES</text>
+  <g data-t="${A('abonne toi', 'fin')}"><rect x="760" y="650" width="400" height="110" rx="14" fill="#e1262d"/><text x="960" y="725" text-anchor="middle" fill="#fff" font-size="52" font-weight="900">ABONNE-TOI</text></g>`);
+
+// ======================================================================
+// ANIMATION DES DÉCORS (calée sur les mots)
+// ======================================================================
+const routeK = t => easeOut(prog(t, ST.route + .3, ST.laos)) * .78 + easeOut(prog(t, ST.enfin, ST.enfin + 2.5)) * .22;
+const jsa = S.jsa, J = { saute: A('saute du', 'soldat'), court: A('et il court', 'soldat'), feu: A('ouvrent le feu', 'derriere'), cinq: A('cinq le', 'balles'), eff: ST.effondre + .3 };
+const runZ = t => lerp(-8.5, 6.3, ease(prog(t, J.court - .3, J.eff + .4)));
+jsa.runner.seq = [[-1e9, 'Sprint_Loop'], [J.eff, 'Death01', { once: true }]];
+jsa.runner.path = t => ({ x: -3.5, z: runZ(t), ry: 0 });
+jsa.shooters.forEach((p, i) => { p.seq = [[-1e9, 'Pistol_Idle_Loop'], [J.feu - .1 + i * .15, 'Pistol_Aim_Neutral']]; });
+
+function animJSA(t) {
+  const g = jsa; g.dawn(ease(prog(t, ST.debut - .5, ST.debut + 4)));
+  const jk = easeOut(prog(t, ST.jeep - .5, J.saute + .2)); g.jeep.position.set(-3.5, 0, lerp(-21, -11, jk)); g.jeep.rotation.y = 0;
+  g.runner.obj.visible = (t >= J.saute - .2 && t < ST.combien) || t >= ST.debut;
+  if (t >= ST.debut) { g.runner.obj.visible = false; }
+  const firing = t >= J.feu && t < J.eff + .6;
+  const rp = g.runner.obj.position;
+  g.tracers.forEach((r, i) => { const per = .55, ph = (t - J.feu + i * per / g.tracers.length * 3) % per / per; const sh = g.shooters[i % 3].obj.position;
+    if (!firing) { r.visible = false; return; } r.visible = true; const a = V3(sh.x, 1.4, sh.z), b = V3(rp.x + Math.sin(i * 7) * 1.5, .6 + (i % 4) * .4, rp.z + 6); const p = a.clone().lerp(b, ph);
+    r.position.copy(p); r.quaternion.setFromUnitVectors(V3(0, 1, 0), b.clone().sub(a).normalize()); });
+  g.flashes.forEach((f, i) => { const on = firing && Math.sin(t * 40 + i * 2) > .3; const sh = g.shooters[i].obj; f.f.visible = on; f.l.intensity = on ? 30 : 0; f.f.position.set(sh.position.x + Math.sin(sh.rotation.y) * .6, 1.45, sh.position.z + Math.cos(sh.rotation.y) * .6); });
+}
+function animMap(t, sh) {
+  const m = S.map;
+  m.setNight(sh.night ? 1 : 0);
+  m.border.visible = t >= ST.nord + .8 && t < ST.voisins || (t >= ST.pandemie && t < ST.ordre) || (t >= ST.hyesan && t < ST.lumieres);
+  m.border.children.forEach(c => c.material.emissive.set(t >= ST.pandemie && t < ST.ordre ? 0xff3b30 : 0xffd21f));
+  m.dmz.visible = t >= ST.guerre || t < CH[1];
+  m.dmz.material.emissiveIntensity = t >= ST.guerre && t < ST.barbeles ? 4 + Math.sin(t * 6) * 2 : 3;
+  const rk = t >= ST.epreuve && t < ST.congres ? routeK(t) : (t >= ST.congres ? 1 : 0); m.setRoute(sh.night ? 0 : rk);
+  if (t >= ST.chine && t < ST.pekin) m.mats.CHN.color.copy(m.mats.CHN.userData.c0).lerp(new THREE.Color(0xffd21f), .35 * win(t, ST.chine, ST.pekin, .6, .3));
+  m.mats.PRK.emissive = m.mats.PRK.emissive || new THREE.Color(); m.mats.PRK.emissive.set(0x5a0000).multiplyScalar(t >= ST.combien && t < CH[1] + 8 ? .6 + .4 * Math.sin(t * 2) : 0);
+}
+function animDMZ(t) { const k = clamp((t - A('de mirador', 'barbeles')) / .6); S.dmz.mineMat.emissiveIntensity = k * (3 + Math.sin(t * 5) * 1.5); }
+function animCity(t, sh) {
+  const c = S.city; const cut = ['voisins', 'quartier', 'famille'].includes(sh.id); c.block.visible = cut; [...c.family, c.watcher, ...c.residents].forEach(p => p.obj.visible = cut); const red = clamp((t - A('toute sa famille', 'famille')) / .5);
+  c.family.forEach(p => { p.body.color.set(0xeeeae4).lerp(new THREE.Color(0xff2a20), red); p.body.emissive.set(0xff1a10).multiplyScalar(red * .35); });
+  const w = clamp((t - A('signaler', 'quartier')) / .4) * (t < ST.famille ? 1 : 0); c.watcher.body.emissive.set(0xff1a10).multiplyScalar(w * .4);
+}
+const TR = { tombe: A('il tombe', 'nuit'), perd: A('il perd', 'nuit') };
+S.train.boy.seq = [[-1e9, 'Crouch_Idle_Loop'], [ST.charbon + .3, 'PickUp_Table'], [TR.perd, 'Death01', { once: true, speed: .8 }]];
+function animTrain(t) {
+  const tr = S.train; const sp = 7; tr.train.position.x = (t - ST.ji14) * sp - 10;
+  // l'enfant est porté par le 3e wagon ; il tombe entre deux wagons
+  const wx = tr.train.position.x - 2 * 9.2; const fall = clamp((t - TR.tombe) / .8);
+  tr.boy.obj.position.set(wx + 2 - fall * 1.5, 2.75 - easeOut(fall) * 2.3 * (fall > 0 ? 1 : 0), fall * .6);
+  tr.sack.position.set(wx + 2.6, 2.75, .5);
+  tr.patient.obj.visible = true;
+  // caméra qui suit le wagon : on décale les clés de caméra par la position du train
+}
+function animWindow(t, sh) { S.window.girl.obj.visible = sh.id !== 'solitude' || true; }
+const RV = S.river;
+RV.fugitive.seq = [[-1e9, 'Walk_Loop', { speed: .7 }], [1e9, 'Idle_Loop']];
+function animRiver(t, sh) {
+  const ice = !!sh.ice; RV.ice.visible = ice; RV.cracks.visible = ice && t >= ST.glace; RV.water.material.opacity = ice ? .7 : .55;
+  RV.snowN.visible = RV.snowS.visible = ice;
+  // clôtures qui poussent (2011 -> 2020)
+  const gk = sh.id === 'clotures' ? prog(t, ST.clotures + .3, ST.payer - .5) : (t > ST.clotures ? 1 : .35);
+  RV.fences.forEach((f, i) => { const k = clamp(gk * 8 - i); f.scale.y = Math.max(.001, easeOut(k)); f.visible = k > 0; });
+  RV.cams.forEach((c, i) => c.visible = gk * 6 > i + .5);
+  // qui est où
+  const show = (p, on) => p.obj.visible = on;
+  show(RV.girl, ['decembre', 'jamais'].includes(sh.id)); show(RV.ji, ['jicross', 'autrecote'].includes(sh.id));
+  show(RV.fugitive, ['traversee', 'glace', 'bruit', 'tirer', 'payer', 'pourtant'].includes(sh.id)); show(RV.broker, sh.id === 'payer');
+  RV.guards.forEach(g => show(g, !['decembre', 'jamais', 'pourtant', 'endroits'].includes(sh.id)));
+  const cross = (p, a, b, wade) => { const k = prog(t, a, b); const z = lerp(-8.5, 9, k); p.obj.position.set(0, 0, z); p.obj.rotation.y = 0;
+    const inW = Math.abs(z) < 7; p.obj.position.y = wade && inW ? -1.25 * Math.min(1, (7 - Math.abs(z)) / 1.5) : (ice && inW ? .08 : 0); };
+  if (sh.id === 'decembre' || sh.id === 'jamais') cross(RV.girl, ST.decembre, EN.jamais - 1, false);
+  if (sh.id === 'jicross' || sh.id === 'autrecote') cross(RV.ji, ST.jicross - 2, EN.autrecote - 2, false);
+  if (sh.id === 'traversee') cross(RV.fugitive, ST.traversee - 2, EN.traversee + 6, true);
+  if (['glace', 'bruit', 'tirer'].includes(sh.id)) { cross(RV.fugitive, ST.glace - 3, EN.tirer + 10, false); }
+  if (sh.id === 'pourtant') cross(RV.fugitive, ST.pourtant - 1, EN.pourtant + 4, false);
+  if (sh.id === 'payer') { RV.fugitive.obj.position.set(-10.6, 0, -12); RV.fugitive.obj.rotation.y = -Math.PI / 2; RV.fugitive.seq = [[-1e9, 'Idle_Loop']]; }
+  else RV.fugitive.seq = [[-1e9, 'Walk_Loop', { speed: .7 }]];
+  RV.cash.visible = sh.id === 'payer' && t > A('payez un garde', 'payer'); RV.cash.position.set(-11.3, 1.05 + Math.sin(t * 2) * .02, -12);
+  // le garde se tourne vers le bruit
+  const turn = sh.id === 'bruit' || sh.id === 'tirer' ? ease(prog(t, ST.bruit, ST.bruit + 1)) : 0;
+  RV.guards[0].obj.rotation.y = lerp(.1, .9, turn);
+  { const quiet = ['jamais', 'autrecote', 'decembre', 'pourtant'].includes(sh.id); RV.tower.userData.sl.intensity = quiet ? 6 : 25; RV.tower.userData.piv.visible = !quiet || sh.id === 'pourtant'; }
+}
+const AL = S.alley;
+function animAlley(t, sh) {
+  const w = AL.walker; w.obj.visible = ['fantomes', 'papiers', 'controle'].includes(sh.id);
+  w.obj.position.set(.5, 0, lerp(-6, -22, prog(t, ST.fantomes, ST.femmes))); w.obj.rotation.y = Math.PI;
+  const flash = Math.sin(t * 9) > 0; AL.blue.material.emissiveIntensity = flash ? 8 : .3; AL.red.material.emissiveIntensity = flash ? .3 : 8; AL.bl.intensity = flash ? 25 : 0; AL.rl.intensity = flash ? 0 : 25;
+  AL.police.obj.rotation.y = .2 + Math.sin(t * .8) * .3;
+  const bk = easeOut(prog(t, ST.bus - 1, EN.bus)); AL.bus.position.set(-2, 0, lerp(30, -50, bk));
+}
+const RM = S.room;
+const femP = person(RM, { f: true, clip: 'Sitting_Idle_Loop', color: 0xeeeae4, x: 0, y: .05, z: 1.15, ry: Math.PI });
+function animRoom(t, sh) {
+  RM.setUniform(!!sh.china);
+  RM.lamp.rotation.z = Math.sin(t * 1.1) * .06; RM.lamp.rotation.x = Math.sin(t * .8) * .04;
+  RM.prisoner.obj.visible = !sh.china && !sh.empty && !['travail', 'traitre'].includes(sh.id);
+  femP.obj.visible = !!sh.china;
+  RM.officer.obj.visible = !sh.empty;
+  RM.walkerC.obj.visible = ['travail', 'traitre'].includes(sh.id);
+  RM.walkerC.obj.position.set(lerp(0, .9, prog(t, ST.traitre, EN.traitre)), 0, lerp(48, 31, prog(t, ST.travail, EN.traitre))); RM.walkerC.obj.rotation.y = Math.PI;
+  RM.doors[0].material.emissiveIntensity = t >= ST.travail && t < ST.traitre ? 6 : 2; RM.doors[1].material.emissiveIntensity = t >= ST.traitre ? 6 + Math.sin(t * 6) * 2 : 2;
+}
+function animCamp(t, sh) {
+  const c = S.camp; const k = prog(t, ST.punition - 2, EN.punition + 3);
+  c.family.forEach((p, i) => { p.obj.position.x = -40 + i * 1.2 + k * 14; });
+  c.escort.obj.position.x = -44 + k * 14;
+}
+const CG = S.congress;
+function animCongress(t) { const k = ease(prog(t, A('il leve', 'bequilles') - .2, A('il leve', 'bequilles') + 1.2)); CG.raise = k; CG.spot.intensity = 45 * clamp((t - ST.bequilles) / 1); }
+function animMekong(t) { const k = prog(t, ST.laos - 1, EN.laos + 1); S.mekong.boat.position.set(lerp(-8, 8, k) * 0 , .05 + Math.sin(t * 1.3) * .04, lerp(-16, 14, k)); S.mekong.boat.rotation.z = Math.sin(t * 1.1) * .03; }
+
+// complète les actions manquantes (séquences changées après création)
+for (const p of PEOPLE) for (const [, n] of p.seq) if (!p.acts[n] && CL[n]) { p.acts[n] = p.mixer.clipAction(CL[n]); p.acts[n].play(); p.acts[n].setEffectiveWeight(0); }
+
+const ANIM = { jsa: animJSA, map: animMap, dmz: animDMZ, city: animCity, train: animTrain, window: animWindow, river: animRiver, alley: animAlley, room: animRoom, camp: animCamp, congress: animCongress, mekong: animMekong };
+
+// ======================================================================
+// RENDU
+// ======================================================================
+const fadeEl = document.getElementById('fade');
+let curSet = null;
+function render(t) {
+  // plan courant
+  let sh = SH[0]; for (const s of SH) if (t >= s.t) sh = s;
+  const inCard = CARDS.some(c => t >= c && t < c + GAP) || t < CH[0] - .9;
+  const setName = inCard ? null : sh.set;
+  if (setName !== curSet) { for (const k in SETS) SETS[k].g.visible = k === setName; curSet = setName;
+    if (setName) { const e = SETS[setName].env; scene.background = new THREE.Color(e.bg); scene.fog = e.fog ? new THREE.Fog(...e.fog) : null; renderer.toneMappingExposure = e.exp ?? 1; } }
+  if (setName) {
+    const st = SETS[setName]; if (setName === 'jsa') scene.background.set(st.env.bg);
+    for (const f of st.upd) f(t);
+    ANIM[setName] && ANIM[setName](t, sh);
+    for (const p of PEOPLE) if (p.set === st) updatePerson(p, t);
+    // caméra du plan (u = 0..1)
+    const keys = sh.cam.map(([u, p, l, f]) => [sh.t + u * (sh.e - sh.t), p, l, f]);
+    if (setName === 'train' && sh.id !== 'opere') { const dx = S.train.train.position.x + 18.4 - 2 * 9.2 + 2; keys.forEach(k => { k[1] = [k[1][0] + dx + 18.4 - 18.4, k[1][1], k[1][2]]; k[2] = [k[2][0] + dx, k[2][1], k[2][2]]; }); }
+    camPath(keys, t, setName === 'map' || setName === 'camp' ? 0 : .04);
+    composer.render();
+  } else { renderer.setClearColor(0x000000); renderer.clear(); }
+  // fondu au noir autour des cartons
+  let f = 0; for (const c of CARDS) { f = Math.max(f, 1 - clamp((c - t) / .5), 0) * (t < c + GAP ? 1 : 0); f = Math.max(f, t >= c + GAP - .01 ? 1 - clamp((t - (c + GAP)) / .5) : 0); }
+  f = Math.max(f, 1 - clamp((t - (CH[0] - .9)) / 1), clamp((t - (DUR - 1.2)) / 1.2));
+  const ecr = A('le train lui', 'ecrase'); if (sh.id === 'ecrase') f = 0;
+  fadeEl.style.opacity = f;
+  // panneaux « dim » : assombrir la 3D
+  document.getElementById('vig').style.background = sh.dim ? 'rgba(0,0,0,.55)' : '';
+  updateOV(t);
+}
+window.render = render;
+window.CUTS = [];
+window.TEST_TIMES = SH.map(s => +((s.t + s.e) / 2).toFixed(2));
+// plan « écrase » : noir + texte rouge
+big(ST.ecrase + .1, ST.opere, 'Jambe gauche · Main gauche', 'red');
+render(0);
+window.READY = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Exemple Motivation</title>
+<style>
+  @font-face { font-family: Poppins; font-weight: 700; src: url(/assets/fonts/poppins-700.woff2); }
+  @font-face { font-family: Poppins; font-weight: 800; src: url(/assets/fonts/poppins-800.woff2); }
+  html, body { margin: 0; background: #fff; overflow: hidden; } canvas { display: block; }
+  #hud { position: fixed; inset: 0; pointer-events: none; font-family: Poppins, sans-serif; color: #111; }
+  .titre { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-weight: 800; font-size: 66px; line-height: 1.15; }
+  .lab { position: absolute; left: 70px; font-weight: 700; font-size: 40px; }
+  .cpt { position: absolute; right: 70px; font-weight: 700; font-size: 36px; color: #555; font-variant-numeric: tabular-nums; }
+  .cpt b { color: #111; font-size: 44px; }
+  .bulle { position: absolute; background: #fff; border: 4px solid #111; border-radius: 26px; padding: 8px 24px; font-weight: 700; font-size: 36px; transform-origin: 0 100%; }
+  .bulle::after { content: ''; position: absolute; left: 26px; bottom: -18px; border: 14px solid transparent; border-top-color: #111; border-bottom: 0; }
+  .sep { position: absolute; left: 70px; right: 70px; top: 960px; height: 4px; background: #111; border-radius: 2px; }
+</style></head>
+<body><div id="hud"></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as K from '/faceless/kit/bloc.js';
+import { baton, pose, cles, melange, POSES } from '/faceless/kit/baton.js';
+const { THREE } = K;
+window.READY = false; window.SIZE = [1080, 1920]; window.DUR = 16;
+await document.fonts.load('800 40px Poppins'); await document.fonts.load('700 40px Poppins');
+
+const R = K.initRendu({ W: 1080, H: 1920, fond: '#f6f6f4' });
+R.bloom.enabled = false;
+R.scene.add(new THREE.HemisphereLight('#ffffff', '#d8d8d8', 1.6));
+const sun = new THREE.DirectionalLight('#ffffff', 1.8); sun.position.set(-3, 9, 7); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 10, bottom: -10 }); sun.shadow.radius = 5; sun.shadow.blurSamples = 16; sun.shadow.bias = -.0005;
+R.scene.add(sun);
+
+const HAUT = 1.0, BAS = -4.0; // hauteur du sol de chaque couloir
+const blanc = K.mat('#f4f4f2', { roughness: .9 });
+for (const y of [HAUT, BAS]) { const s = new THREE.Mesh(new THREE.BoxGeometry(9, .14, 3), blanc); s.position.set(0, y - .07, 0); s.receiveShadow = true; R.scene.add(s);
+  const l = new THREE.Mesh(new THREE.BoxGeometry(9, .03, .03), K.mat('#111')); l.position.set(0, y, 1.5); R.scene.add(l); }
+
+// couloir du haut : il attend, assis sur une caisse, téléphone en main
+const A1 = baton(); A1.root.position.set(-1.3, HAUT, 0); R.scene.add(A1.root);
+const caisse = K.bloc(.8, .7, .8, '#8a8a8a', .04); caisse.position.set(-1.45, HAUT + .35, 0); R.scene.add(caisse);
+const tel = new THREE.Mesh(new THREE.BoxGeometry(.06, .3, .16), K.mat('#222')); tel.position.set(.04, -.05, 0); A1.main.add(tel);
+const tas1 = []; for (let i = 0; i < 9; i++) { const b = K.bloc(.5, .24, .42, '#c9c9c7', .03); b.position.set(.2 + (i % 3) * .52, HAUT + .12 + Math.floor(i / 3) * .25, -.5); R.scene.add(b); tas1.push(b); }
+
+// couloir du bas : il commence, et pose une brique toutes les secondes
+const B1 = baton(); B1.root.position.set(-1.9, BAS, 0); R.scene.add(B1.root);
+const tas2 = []; for (let i = 0; i < 12; i++) { const b = K.bloc(.5, .24, .42, '#c9c9c7', .03); b.position.set(-1.05 + (i % 2) * .5, BAS + .12 + Math.floor(i / 2) * .25, -.55); R.scene.add(b); tas2.push(b); }
+const MUR = []; const COLS = 3, BW = .54, BH = .27;
+for (let i = 0; i < 12; i++) { const r = Math.floor(i / COLS), c = i % COLS; const b = K.bloc(.52, .25, .45, '#2a2a2c', .03);
+  b.position.set(.15 + c * BW + (r % 2 ? BW / 2 : 0), BAS + .125 + r * BH, 0); b.visible = false; R.scene.add(b); MUR.push(b); }
+const enMain = K.bloc(.5, .24, .42, '#c9c9c7', .03); enMain.rotation.z = Math.PI / 2; enMain.position.set(.05, -.05, -.14); B1.main.add(enMain);
+
+const T0 = 1.6, CYC = .85, NB = 12, FIN = T0 + NB * CYC; // 11,8 s : le mur est fini
+function cycle(k) { return cles([[0, POSES.ramasse], [.32, POSES.porte], [.62, POSES.pose], [.78, POSES.pose], [1, POSES.ramasse]], k); }
+
+R.camera.fov = 22;
+const hud = document.getElementById('hud');
+function render(t) {
+  K.cameraPlan(R, { de: [.2, .35, 33.5], a: [.2, .35, 32.2], vise: [.2, .35, 0], fov: 22 }, t / window.DUR);
+  // HAUT : il attend
+  const tlA = t % 3.2;
+  pose(A1, tlA < 1.6 ? cles([[0, POSES.assis], [.4, POSES.telephone]], tlA) : cles([[1.6, POSES.telephone], [2.4, POSES.assis]], tlA));
+  if (t > FIN + .6) pose(A1, cles([[FIN + .6, POSES.assis], [FIN + 1.3, POSES.debout]], t));
+  A1.root.position.x = t > FIN + .6 ? -1.3 + .25 * K.clamp((t - FIN - .6) / .7) : -1.3;
+  tel.visible = t < FIN + .8;
+  // BAS : il commence
+  const n = K.clamp(Math.floor((t - T0) / CYC) + 1, 0, NB), kc = ((t - T0) % CYC) / CYC;
+  if (t < T0) pose(B1, cles([[0, POSES.debout], [T0, POSES.ramasse]], t));
+  else if (t < FIN) { pose(B1, cycle(kc)); }
+  MUR.forEach((b, i) => { const ti = T0 + i * CYC + .62 * CYC; b.visible = t >= ti; if (b.visible) b.position.y = BAS + .125 + Math.floor(i / COLS) * BH + .15 * (1 - K.clamp((t - ti) / .12)); });
+  tas2.forEach((b, i) => b.visible = i < NB - (t < T0 ? 0 : Math.min(NB, Math.floor((t - T0 + .7 * CYC) / CYC))));
+  enMain.visible = t >= T0 && t < FIN && kc > .28 && kc < .62;
+  if (t >= FIN) { // il monte sur son mur
+    const k = K.clamp((t - FIN) / .7), top = BAS + 4 * BH;
+    pose(B1, k < 1 ? melange(POSES.ramasse, POSES.debout, k) : POSES.victoire);
+    B1.root.position.set(K.lerp(-1.9, .75, K.ease(k)), K.lerp(BAS, top, K.ease(k)) + Math.sin(k * Math.PI) * .9, 0);
+    if (t > FIN + 1.0) { const s = Math.abs(Math.sin((t - FIN) * 7)) * .12; B1.root.position.y = top + s; }
+  } else B1.root.position.set(-1.9, BAS, 0);
+  R.composer.render();
+
+  // habillage
+  let h = '<div class="sep"></div>';
+  const ti = t < 3 ? 'Même rêve.' : t < FIN + .8 ? 'Deux façons d’y aller.' : 'Commence avant<br>d’être prêt.';
+  h += `<div class="titre" style="transform:scale(${t > FIN + .8 ? K.pop((t - FIN - .8) / .3) : 1})">${ti}</div>`;
+  h += `<div class="lab" style="top:895px">Il attend d’être prêt.</div><div class="cpt" style="top:900px">Briques : <b>0</b></div>`;
+  h += `<div class="lab" style="top:1665px">Il commence maintenant.</div><div class="cpt" style="top:1670px">Briques : <b>${t < T0 ? 0 : Math.min(NB, Math.floor((t - T0 - .62 * CYC) / CYC) + 1)}</b></div>`;
+  const B = [[2.0, 'Lundi, promis.'], [5.4, 'Quand j’aurai le temps…'], [8.8, 'Pas encore prêt.'], [FIN + 1.4, 'Attends… quoi ?!']];
+  const b = B.findLast(x => t >= x[0]); if (b && t - b[0] < 2.2) h += `<div class="bulle" style="left:190px;top:${t > FIN ? 300 : 360}px;transform:scale(${K.pop((t - b[0]) / .25)})">${b[1]}</div>`;
+  hud.innerHTML = h;
+}
+window.render = render; window.TEST_TIMES = [1, 4, 8, 12.4, 14.5];
+render(0); window.READY = true;
+</script></body></html>

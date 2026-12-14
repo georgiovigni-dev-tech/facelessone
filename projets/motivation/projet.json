@@ -1,0 +1,26 @@
+{
+  "dossier": "motivation",
+  "titre": "Motivation",
+  "chaine": "faceless-ia",
+  "format": "motion-video",
+  "reglages": {
+    "type": "Vidéo horizontale (16:9)",
+    "duree": "8 min",
+    "style": "Motion design épuré (typo + icônes + infographies)",
+    "voix": "Calme et posé (explicatif)",
+    "texte": "Mots clés animés à l'écran"
+  },
+  "notes": "Des vidéo de motivations, mindset, etc",
+  "cree": "2026-11-30T08:04:08.261Z",
+  "etapes": {
+    "sujet": false,
+    "youtube": false,
+    "script": false,
+    "voix": false,
+    "storyboard": false,
+    "visuels": false,
+    "montage": false,
+    "miniature": false,
+    "publie": false
+  }
+}

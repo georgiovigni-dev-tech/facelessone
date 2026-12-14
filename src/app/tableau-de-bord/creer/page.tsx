@@ -1,0 +1,57 @@
+import { Suspense } from "react"
+import { redirect } from "next/navigation"
+import { connection } from "next/server"
+import { compteConnecte, peutRendreSurServeur } from "@/lib/session"
+import { assemblerCreations, chainesDuCompte, formatsDe, projetsDeChaine } from "@/lib/studio"
+import { lirePrompts } from "@/lib/atelier"
+import { FAMILLES_LEMO, STYLES_LEMO } from "@/lib/styles-lemo"
+import { modeleDe, versStudio } from "@/lib/modeles"
+import { COUTS } from "@/lib/credits"
+import { Studio } from "./studio"
+import { formatPourStyle } from "./style-seul"
+
+async function Contenu({ searchParams }: { searchParams: Promise<{ format?: string; modele?: string; style?: string }> }) {
+  await connection()
+  const compte = await compteConnecte()
+  if (!compte) redirect("/connexion")
+  const { active } = await chainesDuCompte(compte)
+  if (!active) return <p className="p-10 text-muted-foreground">Aucune chaîne sur ce compte.</p>
+  // Formats, projets et paramètres d'URL : rien ne dépend de rien, tout part ensemble.
+  const [formats, projetsBruts, { format: formatDemande, modele: slugModele, style: slugStyle }] = await Promise.all([
+    formatsDe(active.id),
+    projetsDeChaine(compte.id, active.id),
+    searchParams,
+  ])
+  // Partir d'un style seul : on prend le format « 99 styles » (ou un autre qui l'accepte).
+  const styleSeul = STYLES_LEMO.find((x) => x.slug === slugStyle)
+  const format = formatDemande ?? (styleSeul ? formatPourStyle(formats, styleSeul.slug)?.slug : undefined)
+  const creations = assemblerCreations(compte, projetsBruts, formats)
+  const prompts = lirePrompts()
+  // Un modèle ne vaut que pour SON format : ailleurs il serait trompeur.
+  const m = modeleDe(slugModele)
+  const modele = m && m.format === format && formats.some((x) => x.slug === m.format) ? versStudio(m) : null
+  return (
+    <Studio
+      key={`${active.slug}-${modele?.slug ?? ""}-${slugStyle ?? ""}`}
+      chaine={{ slug: active.slug, nom: active.nom, exemple: active.exemple, couleurs: active.couleurs, reseaux: active.reseaux }}
+      formats={formats}
+      creations={creations}
+      prompts={Object.fromEntries(formats.filter((f) => prompts[f.slug]).map((f) => [f.slug, prompts[f.slug]]))}
+      formatInitial={format}
+      styleInitial={styleSeul && format && formatPourStyle(formats, styleSeul.slug, format) ? styleSeul.slug : undefined}
+      modele={modele}
+      coutAuto={COUTS.worker}
+      rendusServeur={peutRendreSurServeur(compte)}
+      stylesLemo={STYLES_LEMO}
+      famillesLemo={FAMILLES_LEMO}
+    />
+  )
+}
+
+export default function PageCreer({ searchParams }: PageProps<"/tableau-de-bord/creer">) {
+  return (
+    <Suspense fallback={<div className="grid h-[calc(100svh-4rem)] place-items-center text-sm text-muted-foreground">Ouverture du studio…</div>}>
+      <Contenu searchParams={searchParams as Promise<{ format?: string; modele?: string; style?: string }>} />
+    </Suspense>
+  )
+}

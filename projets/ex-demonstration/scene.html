@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Exemple Démonstration</title>
+<style>
+  @font-face { font-family: Poppins; font-weight: 700; src: url(/assets/fonts/poppins-700.woff2); }
+  @font-face { font-family: Poppins; font-weight: 800; src: url(/assets/fonts/poppins-800.woff2); }
+  @font-face { font-family: Poppins; font-weight: 900; src: url(/assets/fonts/poppins-900.woff2); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #f6efe4; }
+  #decor, #hud { position: fixed; inset: 0; pointer-events: none; font-family: Poppins, sans-serif; color: #1d2340; }
+  .rond { position: absolute; border-radius: 50%; background: #efe3cf; }
+  .solHaut { position: absolute; left: 0; right: 0; top: 1290px; height: 3px; background: #e6d8c0; }
+  .solBande { position: absolute; left: 0; right: 0; top: 1293px; height: 80px; background: linear-gradient(#ebdfca 0%, #efe5d4 55%, #f6efe4 100%); }
+  .barre { position: absolute; left: 0; top: 0; height: 9px; background: #f2a516; }
+  .logo { position: absolute; left: 50px; top: 62px; font-weight: 800; font-size: 34px; letter-spacing: .01em; }
+  .logo span { color: #f2a516; }
+  .pill { position: absolute; left: 63%; transform-origin: 50% 50%; white-space: nowrap; border-radius: 999px; font-weight: 800; padding: 12px 34px; box-shadow: 0 6px 18px rgba(60,40,10,.12); }
+  .pill.b { background: #fff; color: #1d2340; font-size: 44px; }
+  .pill.o { background: #f6b52e; color: #1d2340; font-size: 36px; }
+  .pill.n { background: #1d2340; color: #fff; font-size: 36px; }
+  .carte { position: absolute; left: 63%; width: 560px; background: #fff; border-radius: 30px; padding: 34px 44px; box-sizing: border-box;
+           box-shadow: 0 18px 50px rgba(70,45,10,.14), 0 2px 6px rgba(70,45,10,.06); transform-origin: 50% 0; }
+  .carte .lab { font-weight: 700; font-size: 24px; letter-spacing: .14em; color: #8a8478; text-transform: uppercase; text-align: center; }
+  .carte .gros { font-weight: 800; font-size: 78px; text-align: center; line-height: 1.15; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .carte .sous { font-weight: 700; font-size: 27px; color: #8a8478; text-align: center; margin-top: 2px; }
+  .ligne { display: flex; justify-content: space-between; font-weight: 700; font-size: 34px; padding: 12px 0; border-bottom: 2px solid #f0ebe2; }
+  .ligne b { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .ligne.tot { border: 0; background: #1d2340; color: #fff; border-radius: 16px; padding: 14px 22px; margin-top: 14px; }
+  .rouge { color: #d8342c; } .vert { color: #1f9d55; }
+  .cap { position: absolute; left: 90px; right: 90px; top: 1440px; text-align: center; font-weight: 800; font-size: 56px; line-height: 1.34; word-spacing: .06em; }
+  .cap span { padding: 0 6px; margin: 0 -6px; border-radius: 12px; }
+  .cap span.on { background: #f6b52e; }
+  .mention { position: absolute; left: 0; right: 0; top: 1700px; text-align: center; font-weight: 700; font-size: 22px; letter-spacing: .16em; color: #b0a796; }
+  .com { position: absolute; left: 63%; width: 600px; transform: translateX(-50%); background: #fff; border-radius: 24px; padding: 22px 30px; font-weight: 700; font-size: 34px; box-sizing: border-box;
+         box-shadow: 0 14px 40px rgba(70,45,10,.14); display: flex; gap: 18px; align-items: center; }
+  .com i { width: 56px; height: 56px; border-radius: 50%; background: #1d2340; color: #fff; font-style: normal; display: grid; place-items: center; font-weight: 800; }
+  .com u { text-decoration: none; margin-left: auto; color: #f2a516; font-weight: 800; }
+  .verre { display: block; margin: 0 auto 6px; }
+</style></head>
+<body>
+<div id="decor">
+  <div class="rond" style="left:-260px;top:300px;width:820px;height:820px"></div>
+  <div class="rond" style="left:560px;top:760px;width:900px;height:900px"></div>
+  <div class="solHaut"></div><div class="solBande"></div>
+</div>
+<div id="perso" style="position:fixed;inset:0"></div>
+<div id="hud"></div>
+<script type="module">
+import { chargeAvatar, avatarHTML, poseA } from '/faceless/kit/avatar.js';
+window.READY = false; window.SIZE = [1080, 1920]; window.DUR = 26.5;
+for (const w of [700, 800, 900]) await document.fonts.load(`${w} 40px Poppins`);
+const moussa = await chargeAvatar('moussa');
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
+const easeOut = k => 1 - Math.pow(1 - clamp(k), 3);
+const pop = k => { k = clamp(k); const c = 1.70158 * 1.5; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+
+// ---------- les poses de Moussa, calées sur le texte ----------
+const POSES = [[0, 'base'], [2.3, 'reflechit'], [4.3, 'telephone'], [6.4, 'montre'], [9.1, 'base'], [12.6, 'montre'],
+  [16.4, 'surprise'], [18.8, 'reflechit'], [23.8, 'montre']];
+
+// ---------- texte : phrases (mot surligné au fil de la voix) ----------
+const PH = [[.3, 2.3, 'Un verre de bissap à 300 francs.'], [2.3, 4.2, 'Combien ça rapporte vraiment ?'],
+  [4.3, 6.4, 'Moussa vend du jus devant l’université.'], [6.4, 9.0, 'Chaque verre lui coûte 100 francs.'],
+  [9.1, 12.4, 'Il lui reste donc 200 francs par verre.'],
+  [12.6, 14.8, 'Il en vend 80 par jour.'], [14.8, 18.6, 'Sur 26 jours, ça fait 416 000 francs.'],
+  [18.8, 21.0, 'Mais il faut être juste.'], [21.0, 23.6, 'La glace, la place et la pluie coûtent aussi.'],
+  [23.8, 26.4, 'Et toi, tu vendrais quoi ? Dis-le en commentaire.']];
+function sousTitre(t) {
+  const p = PH.findLast(x => t >= x[0]); if (!p || t > p[1] + .25) return '';
+  const mots = p[2].split(' '), poids = mots.map(m => m.length + 2), tot = poids.reduce((a, b) => a + b, 0);
+  let acc = 0, cur = mots.length - 1; const k = (t - p[0]) / (p[1] - p[0]) * tot;
+  for (let i = 0; i < mots.length; i++) { acc += poids[i]; if (k < acc) { cur = i; break; } }
+  return `<div class="cap">${mots.map((m, i) => `<span${i === cur ? ' class="on"' : ''}>${m}</span>`).join(' ')}</div>`;
+}
+const vie = (t, a, b) => t < a || t > b + .25 ? null : { s: t < a + .4 ? pop((t - a) / .32) : 1, o: t > b ? 1 - (t - b) / .25 : clamp((t - a) / .12) };
+const st = (v, y, extra = '') => `top:${y}px;opacity:${v.o};transform:translateX(-50%) scale(${v.s}) ${extra}`;
+const compte = (t, a, d, n) => Math.round(n * easeOut((t - a) / d)).toLocaleString('fr-FR').replace(/ | /g, ' ');
+const ligne = (t, a, nom, val, cls = '') => t < a ? '' : `<div class="ligne" style="opacity:${clamp((t - a) / .2)};transform:translateY(${(1 - easeOut((t - a) / .3)) * 18}px)"><span>${nom}</span><b class="${cls}">${val}</b></div>`;
+const VERRE = `<svg class="verre" width="70" height="90" viewBox="0 0 70 90"><path d="M8 6 H62 L55 84 H15 Z" fill="#fde9ec" stroke="#1d2340" stroke-width="4" stroke-linejoin="round"/><path d="M13 30 H57 L53 80 H17 Z" fill="#a3123a"/><path d="M44 0 L38 40" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+const perso = document.getElementById('perso'), hud = document.getElementById('hud');
+function render(t) {
+  // Moussa : debout à gauche, très légère respiration
+  const p = poseA(POSES, t);
+  perso.innerHTML = avatarHTML(moussa, { x: 230, sol: 1300, taille: 690 + Math.sin(t * 1.6) * 2, ...p });
+
+  let h = `<div class="barre" style="width:${(t / window.DUR) * 100}%"></div><div class="logo">LE VRAI <span>CALCUL</span></div>`;
+  let v;
+  if (v = vie(t, .3, 4.1)) h += `<div class="pill b" style="${st(v, 150)}">Abidjan · Cocody</div>`;
+  if (v = vie(t, .8, 4.1)) h += `<div class="carte" style="${st(v, 270)}">${VERRE}<div class="lab">Prix d’un verre</div><div class="gros">300 F</div><div class="sous">environ 0,46 €</div></div>`;
+  if (v = vie(t, 4.3, 8.9)) h += `<div class="pill o" style="${st(v, 150)}">Moussa, 27 ans</div>`;
+  if (v = vie(t, 6.4, 8.9)) h += `<div class="carte" style="${st(v, 260)}"><div class="lab">Le coût d’un verre</div>
+    ${ligne(t, 6.8, 'Fleurs de bissap', '40 F')}${ligne(t, 7.3, 'Sucre et menthe', '35 F')}${ligne(t, 7.8, 'Gobelet', '25 F')}
+    ${t > 8.3 ? `<div class="ligne tot" style="opacity:${clamp((t - 8.3) / .2)}"><span>Total</span><b>100 F</b></div>` : ''}</div>`;
+  if (v = vie(t, 9.2, 12.4)) h += `<div class="carte" style="${st(v, 300)}"><div class="lab">Bénéfice par verre</div><div class="gros vert">+${compte(t, 9.4, .8, 200)} F</div><div class="sous">300 F − 100 F</div></div>`;
+  if (v = vie(t, 12.6, 18.6)) h += `<div class="pill n" style="${st(v, 150)}">Les comptes de Moussa</div>`;
+  if (v = vie(t, 12.8, 18.6)) h += `<div class="carte" style="${st(v, 250)};width:520px"><div class="lab">Par jour</div><div class="gros" style="font-size:62px">${t < 13.8 ? '80 × 200 F' : compte(t, 13.8, .9, 16000) + ' F'}</div></div>`;
+  if (v = vie(t, 15.0, 18.6)) h += `<div class="carte" style="${st(v, 545)};width:580px"><div class="lab">Par mois · 26 jours</div><div class="gros vert">${compte(t, 15.3, 1.1, 416000)} F</div><div class="sous">environ 634 €</div></div>`;
+  if (v = vie(t, 18.8, 23.6)) h += `<div class="pill o" style="${st(v, 150)}">Il faut être juste</div>`;
+  if (v = vie(t, 21.0, 23.6)) h += `<div class="carte" style="${st(v, 260)}"><div class="lab">Ce qu’on oublie souvent</div>
+    ${ligne(t, 21.3, 'Glace', '− 1 500 F / jour', 'rouge')}${ligne(t, 21.9, 'Place', '− 15 000 F / mois', 'rouge')}${ligne(t, 22.5, 'Jours de pluie', '− 4 jours', 'rouge')}</div>`;
+  if (v = vie(t, 23.8, 27)) h += `<div class="pill n" style="${st(v, 150)}">Et toi ?</div>`;
+  if (t > 24.6) { const k = clamp((t - 24.6) / .3), txt = 'Moi, je vendrais…'.slice(0, Math.floor((t - 24.9) * 14));
+    h += `<div class="com" style="top:290px;opacity:${k};transform:translateX(-50%) translateY(${(1 - k) * 20}px)"><i>T</i><span>${txt}<span style="opacity:${Math.floor(t * 2.5) % 2}">|</span></span><u>Publier</u></div>`; }
+  h += sousTitre(t) + `<div class="mention">PERSONNAGE FICTIF · PRIX ESTIMÉS</div>`;
+  hud.innerHTML = h;
+}
+window.render = render; window.TEST_TIMES = [2.5, 8.6, 10.5, 17.5, 22.9, 25.8];
+render(0); window.READY = true;
+</script></body></html>

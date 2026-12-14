@@ -1,0 +1,17 @@
+{
+  "dossier": "pourquoi-tu-echoues",
+  "titre": "Pourquoi tu échoues",
+  "chaine": "faceless-ia",
+  "format": "motivation",
+  "reglages": {
+    "type": "Vertical (9:16)",
+    "duree": "15 s",
+    "style": "Aquarelle au pinceau (watercolor)",
+    "voix": "Aucune (musique seule)",
+    "texte": "Titre + étiquettes de couloir + compteurs",
+    "orientation": "vertical"
+  },
+  "notes": "",
+  "cree": "2026-12-14T12:48:33.795Z",
+  "etapes": {}
+}

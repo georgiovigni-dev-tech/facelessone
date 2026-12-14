@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Effort vs Direction</title>
+<style>
+  @font-face {
+    font-family: 'Jost';
+    src: url('fonts/Jost%5Bwght%5D.ttf') format('truetype-variations');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  html, body { margin: 0; padding: 0; background: #F3F0EA; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+/* ===================================================================== *
+ * Effort vs Direction — style « Stick-figure Explainer ».
+ *
+ * Tout est fonction de t : aucun état gardé d'une image à l'autre, aucun
+ * hasard non graine, aucune horloge. N'importe quelle image peut être
+ * rendue seule, dans n'importe quel ordre, par n'importe quel ouvrier.
+ * ===================================================================== */
+
+const W = 1080, H = 1920;
+const cv = document.getElementById("c");
+cv.width = W; cv.height = H;
+const ctx = cv.getContext("2d", { alpha: false });
+
+/* --- Invariants du style : ne pas changer --- */
+const PAPIER = "#F3F0EA", ENCRE = "#24242C", GRIS = "#9C978C",
+      TEINTE = "#E2DDD2", ACCENT = "#EB4A2A";
+
+const DUREE = 90;
+window.DUR = DUREE;
+
+/* --- Minutage, une seule source --- */
+const SEC = {
+  ouverture: 0, escalier: 6, pente: 24, roue: 42, briques: 60,
+  recul: 78, chaine: 84, fin: DUREE,
+};
+const BORNES = [SEC.escalier, SEC.pente, SEC.roue, SEC.briques, SEC.recul];
+
+/*
+ * Le monde monte, il ne s'étale pas : quatre volées empilées, en lacets,
+ * comme un escalier d'immeuble. C'est ce qui permet au recul final de tenir
+ * dans un cadre vertical — et c'est le sens du film : quatre moyens
+ * différents, une seule direction.
+ */
+const VOLEE = 640;          // hauteur d'une volée
+const XG = 380, XD = 1320;  // les deux bords du lacet
+const SOL = 0;              // la ligne du bas, celle de celui qui s'agite
+const HAUT = -4 * VOLEE;    // l'arrivée, tout en haut
+
+/** Le sol de la volée i. */
+const solDe = (i) => -i * VOLEE;
+/** Dans quel sens on monte : les volées paires vont vers la droite. */
+const versLaDroite = (i) => i % 2 === 0;
+/** Départ et arrivée horizontaux de la volée i. */
+const depX = (i) => (versLaDroite(i) ? XG : XD);
+const arrX = (i) => (versLaDroite(i) ? XD : XG);
+
+/* ===================== outils ===================== */
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, k) => a + (b - a) * k;
+/** Progression 0→1 entre deux instants. */
+const seg = (t, t0, t1) => clamp((t - t0) / (t1 - t0), 0, 1);
+/** Adoucissement sans rebond. */
+const doux = (k) => k * k * (3 - 2 * k);
+/**
+ * Ressort amorti, forme fermée : 0 → 1 avec un léger dépassement.
+ * Fermée et non intégrée, pour que l'image N se calcule sans l'image N-1.
+ */
+function ressort(k, w = 11, z = 0.42) {
+  if (k <= 0) return 0;
+  if (k >= 1) return 1;
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * k) * (Math.cos(wd * k) + (z * w / wd) * Math.sin(wd * k));
+}
+/** Hasard graine : même valeur à chaque rendu. */
+function graine(n) {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+/* ===================== le papier ===================== */
+/* Dessiné une fois, puis réutilisé : le grain ne bouge jamais (règle du style). */
+let papier = null;
+function faireLePapier() {
+  const o = document.createElement("canvas");
+  o.width = W; o.height = H;
+  const g = o.getContext("2d");
+  g.fillStyle = PAPIER; g.fillRect(0, 0, W, H);
+  const img = g.getImageData(0, 0, W, H);
+  const d = img.data;
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    // ± 3 niveaux de valeur, pas plus : un grain mat très fin.
+    const n = Math.round((graine(p) - 0.5) * 6);
+    d[i] = clamp(d[i] + n, 0, 255);
+    d[i + 1] = clamp(d[i + 1] + n, 0, 255);
+    d[i + 2] = clamp(d[i + 2] + n, 0, 255);
+  }
+  g.putImageData(img, 0, 0);
+  papier = o;
+}
+
+/* ===================== la caméra ===================== */
+/* Une seule fonction monde → écran. Rien ne se place à la main en pixels. */
+const cam = { x: 0, y: 0, z: 1 };
+const sx = (x) => (x - cam.x) * cam.z + W / 2;
+const sy = (y) => (y - cam.y) * cam.z + H / 2;
+const sl = (l) => l * cam.z;
+
+/*
+ * Cadrage : la caméra suit celui qui monte. Les pieds restent au trois quart
+ * de la hauteur, le haut du cadre reste du papier libre pour le texte — le
+ * texte n'est jamais posé sur le sujet.
+ */
+const CAM_Y = 436, CAM_Z = 1.10;
+const CAM_XD = [500, 1200, 500, 1200];   // caméra au début de la volée i
+const CAM_XF = [1200, 500, 1200, 1100];  // caméra à la fin de la volée i
+/** Position de caméra au début (bout = 0) ou à la fin (bout = 1) de la volée i. */
+const camVol = (i, bout) => ({
+  x: (bout ? CAM_XF : CAM_XD)[i],
+  y: solDe(bout ? i + 1 : i) - CAM_Y,
+  z: CAM_Z,
+});
+const CAM_OUV = { x: 300, y: -380, z: 0.92 };   // les deux hommes dans le même cadre
+const CAM_TOUT = { x: 420, y: -1300, z: 0.44 }; // le recul : tout le chemin d'un coup
+
+/** Place la caméra à l'instant t. Le zoom s'interpole en espace logarithmique. */
+function placerCamera(t) {
+  let a, b, k;
+  if (t < SEC.escalier) {
+    a = CAM_OUV; b = camVol(0, 0);
+    k = doux(seg(t, 2.2, SEC.escalier));
+  } else if (t < SEC.recul) {
+    let i = 0;
+    while (i < 3 && t >= BORNES[i + 1]) i++;
+    a = camVol(i, 0); b = camVol(i, 1);
+    k = doux(seg(t, BORNES[i], BORNES[i + 1]));
+  } else if (t < SEC.chaine) {
+    a = camVol(3, 1); b = CAM_TOUT;
+    k = doux(seg(t, SEC.recul, SEC.chaine));
+  } else {
+    a = CAM_TOUT;
+    b = { x: CAM_TOUT.x, y: CAM_TOUT.y - 40, z: CAM_TOUT.z * 1.03 };
+    k = doux(seg(t, SEC.chaine, SEC.fin));
+  }
+  cam.x = lerp(a.x, b.x, k);
+  cam.y = lerp(a.y, b.y, k);
+  cam.z = Math.exp(lerp(Math.log(a.z), Math.log(b.z), k));
+}
+
+/* ===================== le bonhomme ===================== */
+/*
+ * Corps « tuyau régulier » : une seule épaisseur, un membre = une courbe
+ * quadratique dont le point de contrôle est tiré vers l'articulation.
+ * Jamais de ligne brisée : c'est le premier piège du style.
+ */
+
+const HT = 300;                       // hauteur de référence d'un bonhomme
+const L_JAMBE = HT * 0.235;           // cuisse = tibia
+const L_BRAS = HT * 0.17;             // bras = avant-bras
+const L_TORSE = HT * 0.29;
+const R_TETE = HT * 0.085;
+const COU = HT * 0.13;
+const JAMBES = L_JAMBE * 2 * 0.9;     // hauteur du bassin au repos
+
+/** Épaisseur du trait : √(hauteur/300), bornée, comme l'impose le style. */
+const epaisseur = (h) => 7 * clamp(Math.sqrt(h / HT), 0.6, 1.05);
+
+/** Articulation à deux os. `sens` choisit le côté du pli. */
+function pli(rx, ry, tx, ty, l1, l2, sens) {
+  const dx = tx - rx, dy = ty - ry;
+  const d = Math.min(Math.hypot(dx, dy), (l1 + l2) * 0.999) || 0.001;
+  const a = Math.atan2(dy, dx);
+  const c = clamp((d * d + l1 * l1 - l2 * l2) / (2 * d * l1), -1, 1);
+  const j = a + sens * Math.acos(c);
+  return { x: rx + Math.cos(j) * l1, y: ry + Math.sin(j) * l1 };
+}
+
+/**
+ * Un membre : du départ au bout, l'articulation sert de point de contrôle.
+ * k = 0.8 — la courbe penche vers l'articulation sans passer dessus.
+ */
+function membre(rx, ry, jx, jy, tx, ty) {
+  const mx = (rx + tx) / 2, my = (ry + ty) / 2;
+  ctx.beginPath();
+  ctx.moveTo(sx(rx), sy(ry));
+  ctx.quadraticCurveTo(sx(mx + 1.6 * (jx - mx)), sy(my + 1.6 * (jy - my)), sx(tx), sy(ty));
+  ctx.stroke();
+}
+
+/** Dessine un bonhomme à partir de ses pieds, ses mains et son bassin. */
+function bonhomme(p) {
+  const h = p.h || HT;
+  const e = h / HT;
+  ctx.strokeStyle = p.accent ? ACCENT : ENCRE;
+  ctx.lineWidth = sl(epaisseur(h));
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const hx = p.hanche.x, hy = p.hanche.y;
+  const ex = hx + (p.penche || 0) * e, ey = hy - L_TORSE * e;
+
+  for (let i = 0; i < 2; i++) {
+    const pd = p.pieds[i];
+    const g = pli(hx, hy, pd.x, pd.y, L_JAMBE * e, L_JAMBE * e, 1);
+    membre(hx, hy, g.x, g.y, pd.x, pd.y);
+  }
+  // tronc : une courbe, jamais un segment raide
+  ctx.beginPath();
+  ctx.moveTo(sx(hx), sy(hy));
+  ctx.quadraticCurveTo(sx((hx + ex) / 2 + (p.penche || 0) * 0.6 * e), sy((hy + ey) / 2), sx(ex), sy(ey));
+  ctx.stroke();
+  for (let i = 0; i < 2; i++) {
+    const m = p.mains[i];
+    const c = pli(ex, ey, m.x, m.y, L_BRAS * e, L_BRAS * e, i === 0 ? 1 : -1);
+    membre(ex, ey, c.x, c.y, m.x, m.y);
+  }
+  // tête : disque de papier cerclé d'encre, posée sur le cou, sans écart
+  const ta = p.tete || 0;
+  const tx = ex + Math.sin(ta) * COU * e, ty = ey - Math.cos(ta) * COU * e;
+  ctx.beginPath();
+  ctx.arc(sx(tx), sy(ty), sl(R_TETE * e), 0, Math.PI * 2);
+  ctx.fillStyle = p.accent ? ACCENT : PAPIER;
+  ctx.fill();
+  if (!p.accent) { ctx.strokeStyle = ENCRE; ctx.stroke(); }
+}
+
+/* ===================== les quatre volées ===================== */
+/*
+ * Chaque volée a UNE fonction qui donne la hauteur du chemin en un point.
+ * Le décor est dessiné avec elle, et les pieds du bonhomme sont posés avec
+ * elle. Il ne peut donc pas marcher à côté de ce qu'il gravit.
+ */
+
+/* --- volée 0 : l'escalier --- */
+const MARCHES = 8;
+const M_L = (XD - XG) / MARCHES;
+const M_H = VOLEE / MARCHES;
+function solEscalier(x) {
+  if (x <= XG) return SOL;
+  const k = Math.min(Math.floor((x - XG) / M_L), MARCHES - 1);
+  return SOL - (k + 1) * M_H;
+}
+function decorEscalier() {
+  ctx.strokeStyle = GRIS; ctx.lineWidth = sl(5);
+  ctx.lineJoin = "miter"; ctx.lineCap = "butt";
+  ctx.beginPath();
+  ctx.moveTo(sx(XG - 150), sy(SOL));
+  ctx.lineTo(sx(XG), sy(SOL));
+  for (let k = 0; k < MARCHES; k++) {
+    ctx.lineTo(sx(XG + k * M_L), sy(SOL - (k + 1) * M_H));
+    ctx.lineTo(sx(XG + (k + 1) * M_L), sy(SOL - (k + 1) * M_H));
+  }
+  ctx.stroke();
+}
+function volEscalier(t, u) {
+  const pas = u * MARCHES;
+  const k = Math.min(Math.floor(pas), MARCHES - 1);
+  const d = pas - k;
+  const xa = XG + k * M_L + M_L * 0.28;
+  const xb = xa + M_L;
+  const pa = { x: xa, y: solEscalier(xa) };
+  const pb = { x: xb, y: solEscalier(xb) };
+  const cx = lerp(pa.x, pb.x, d);
+  const hy = lerp(pa.y, pb.y, clamp(d * 1.3, 0, 1)) - JAMBES - Math.sin(d * Math.PI) * 12;
+  return {
+    penche: 14,
+    hanche: { x: cx + 5, y: hy },
+    pieds: [pa, pb],
+    mains: [{ x: cx - 46, y: hy + 30 }, { x: cx + 58, y: hy - 8 }],
+    tete: 0.1,
+  };
+}
+
+/* --- volée 1 : la pente, de droite à gauche --- */
+function solPente(x) {
+  const k = clamp((XD - x) / (XD - XG), 0, 1);
+  return solDe(1) - k * VOLEE;
+}
+function decorPente() {
+  ctx.strokeStyle = GRIS; ctx.lineWidth = sl(5);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(sx(XD + 150), sy(solDe(1)));
+  ctx.lineTo(sx(XD), sy(solDe(1)));
+  ctx.lineTo(sx(XG), sy(solDe(2)));
+  ctx.stroke();
+}
+function volPente(t, u) {
+  const cx = lerp(XD, XG, u);
+  const hy = solPente(cx) - JAMBES - Math.abs(Math.sin(u * 26)) * 8;
+  return {
+    penche: -20,
+    hanche: { x: cx, y: hy },
+    pieds: [{ x: cx + 30, y: solPente(cx + 30) }, { x: cx - 32, y: solPente(cx - 32) }],
+    mains: [{ x: cx + 50, y: hy + 28 }, { x: cx - 56, y: hy - 4 }],
+    tete: -0.12,
+  };
+}
+
+/* --- volée 2 : la roue poussée sur une rampe, de gauche à droite --- */
+const R_ROUE = 72;
+function solRampe(x) {
+  const k = clamp((x - XG) / (XD - XG), 0, 1);
+  return solDe(2) - k * VOLEE;
+}
+function decorRampe() {
+  ctx.strokeStyle = GRIS; ctx.lineWidth = sl(5);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(sx(XG - 150), sy(solDe(2)));
+  ctx.lineTo(sx(XG), sy(solDe(2)));
+  ctx.lineTo(sx(XD), sy(solDe(3)));
+  ctx.lineTo(sx(XD + 210), sy(solDe(3)));
+  ctx.stroke();
+}
+function volRoue(t, u) {
+  const cx = lerp(XG, XD, u);
+  // la roue devant lui, posée sur la rampe ; elle tourne de distance ÷ rayon
+  const rx = cx + 150;
+  const ry = solRampe(rx) - R_ROUE;
+  const ang = (u * (XD - XG)) / R_ROUE;
+  ctx.strokeStyle = GRIS; ctx.lineWidth = sl(5);
+  ctx.beginPath(); ctx.arc(sx(rx), sy(ry), sl(R_ROUE), 0, Math.PI * 2); ctx.stroke();
+  for (let r = 0; r < 2; r++) {
+    const a = ang + r * Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(sx(rx - Math.cos(a) * R_ROUE * 0.85), sy(ry - Math.sin(a) * R_ROUE * 0.85));
+    ctx.lineTo(sx(rx + Math.cos(a) * R_ROUE * 0.85), sy(ry + Math.sin(a) * R_ROUE * 0.85));
+    ctx.stroke();
+  }
+  const hy = solRampe(cx) - JAMBES - Math.abs(Math.sin(u * 24)) * 7;
+  return {
+    penche: 22,
+    hanche: { x: cx, y: hy },
+    pieds: [{ x: cx - 34, y: solRampe(cx - 34) }, { x: cx + 34, y: solRampe(cx + 34) }],
+    // les deux mains sur la roue, à la même profondeur : elles la poussent
+    mains: [{ x: rx - R_ROUE * 0.88, y: ry - R_ROUE * 0.2 }, { x: rx - R_ROUE * 0.8, y: ry + R_ROUE * 0.35 }],
+    tete: 0.16,
+  };
+}
+
+/* --- volée 3 : les briques, il monte sur ce qu'il pose --- */
+/*
+ * Les briques se posent en quinconce, une à gauche, une à droite : une marche
+ * de deux briques de large. Il pose la brique à côté de lui, puis il monte
+ * dessus. Jamais une brique là où il se tient : le dessin ne se superpose pas.
+ */
+const BRIQUES = 8;
+const B_L = 190, B_H = VOLEE / BRIQUES;
+const B_X = XD + 10;
+/** Le milieu de la brique k. */
+const bxOf = (k) => B_X + (k % 2 === 0 ? -1 : 1) * B_L * 0.42;
+/** Le dessus de la brique k, c'est-à-dire le sol une fois qu'il est monté. */
+const byOf = (k) => solDe(3) - (k + 1) * B_H;
+
+function volBriques(t, u) {
+  const pose = u * BRIQUES;
+  const n = Math.min(Math.floor(pose), BRIQUES - 1);   // la brique en cours
+  const d = clamp(pose - n, 0, 1);
+
+  ctx.strokeStyle = GRIS; ctx.lineWidth = sl(5);
+  ctx.lineJoin = "miter"; ctx.lineCap = "butt";
+  for (let k = 0; k < n; k++) {
+    ctx.strokeRect(sx(bxOf(k) - B_L / 2), sy(byOf(k)), sl(B_L), sl(B_H));
+  }
+
+  // là où il se tient avant de monter
+  const px = n === 0 ? B_X : bxOf(n - 1);
+  const py = n === 0 ? solDe(3) : byOf(n - 1);
+  const cote = n % 2 === 0 ? -1 : 1;                   // le côté où part la brique
+
+  // la brique en cours : elle descend de côté et se pose à côté de lui
+  const k2 = doux(clamp(d * 2.2, 0, 1));
+  const bx = bxOf(n);
+  const by = lerp(byOf(n) - 300, byOf(n), k2);
+  ctx.strokeRect(sx(bx - B_L / 2), sy(by), sl(B_L), sl(B_H));
+
+  // puis il monte dessus
+  const s = doux(clamp((d - 0.48) / 0.42, 0, 1));
+  const cx = lerp(px, bxOf(n), s);
+  const sol = lerp(py, byOf(n), s) - Math.sin(s * Math.PI) * 16;
+  const hy = sol - JAMBES;
+  // Les bras ne s'étirent jamais : il tend les mains vers la brique qui descend,
+  // il ne va pas la chercher à l'autre bout de la pile.
+  const mains = (k2 < 0.92 && s === 0)
+    ? [{ x: cx + cote * 62, y: hy - 88 }, { x: cx + cote * 34, y: hy - 56 }]
+    : [{ x: cx - 50, y: hy - 6 }, { x: cx + 52, y: hy - 24 }];
+
+  return {
+    penche: cote * -6,
+    hanche: { x: cx, y: hy },
+    pieds: [{ x: cx - 28, y: sol }, { x: cx + 30, y: sol }],
+    mains,
+    tete: 0.06,
+  };
+}
+
+const DECORS = [decorEscalier, decorPente, decorRampe, () => {}];
+const VOLEES = [volEscalier, volPente, volRoue, volBriques];
+
+/* --- celui qui s'agite : même effort, aucune direction, jamais un mètre --- */
+function agite(t) {
+  const x = 170, f = 7.2;
+  const r = Math.abs(Math.sin(t * f)) * 14;
+  const hy = SOL - JAMBES + r;
+  const b = Math.sin(t * f * 0.9);
+  return {
+    penche: b * 6,
+    hanche: { x: x + b * 4, y: hy },
+    pieds: [{ x: x - 26, y: SOL }, { x: x + 28, y: SOL }],
+    mains: [
+      { x: x - 52 - b * 22, y: hy - 26 + Math.sin(t * f * 1.3) * 46 },
+      { x: x + 54 - b * 16, y: hy - 20 + Math.sin(t * f * 1.3 + 2.1) * 46 },
+    ],
+    tete: b * 0.09,
+  };
+}
+
+/** Avancement de la volée i à l'instant t, 0 → 1. */
+const avancement = (i, t) => doux(seg(t, BORNES[i], BORNES[i + 1] - 1.2));
+
+/* ===================== le texte, en espace écran ===================== */
+
+const MARGE = 124;
+
+function texte(s, x, y, police, couleur, espacement = 0) {
+  ctx.font = police;
+  ctx.fillStyle = couleur;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  if (!espacement) { ctx.fillText(s, x, y); return; }
+  let cx = x;
+  for (const c of s) { ctx.fillText(c, cx, y); cx += ctx.measureText(c).width + espacement; }
+}
+function largeur(s, police, espacement = 0) {
+  ctx.font = police;
+  if (!espacement) return ctx.measureText(s).width;
+  let w = 0;
+  for (const c of s) w += ctx.measureText(c).width + espacement;
+  return w - espacement;
+}
+/** Arrivée du texte : il monte de quelques pixels en apparaissant. */
+function arrivee(t, t0, i = 0) {
+  const k = doux(seg(t, t0 + i * 0.14, t0 + i * 0.14 + 0.42));
+  return { a: k, dy: (1 - k) * 18 };
+}
+
+const TITRE = "EFFORT vs DIRECTION";
+const ET_A = "EFFORT SEUL";
+const ET_B = "AVEC DIRECTION";
+const P_PET = "500 22px Jost, sans-serif";
+const P_CHI = "600 68px Jost, sans-serif";
+const P_UN = "500 28px Jost, sans-serif";
+const P_TIT = "600 84px Jost, sans-serif";
+
+/** Les mètres gagnés par « direction » : une volée vaut 120 m. */
+function compteur(t) {
+  let m = 0;
+  for (let i = 0; i < 4; i++) m += avancement(i, Math.min(t, BORNES[i + 1])) * 120;
+  return Math.round(m);
+}
+
+function hud(t) {
+  ctx.save();
+  if (t < SEC.escalier + 1.4) {
+    const a = arrivee(t, 2.0);
+    ctx.globalAlpha = a.a * clamp(1 - seg(t, SEC.escalier + 0.4, SEC.escalier + 1.4), 0, 1);
+    texte(TITRE, MARGE, 250 + a.dy, P_TIT, ENCRE, -2);
+    ctx.globalAlpha = 1;
+  }
+  const a1 = arrivee(t, 4.0, 0), a2 = arrivee(t, 4.0, 1);
+  ctx.globalAlpha = a1.a;
+  texte(ET_A, MARGE, 400 + a1.dy, P_PET, GRIS, 3);
+  texte("0", MARGE, 476 + a1.dy, P_CHI, GRIS);
+  texte("m", MARGE + largeur("0", P_CHI) + 10, 476 + a1.dy, P_UN, GRIS);
+  ctx.globalAlpha = a2.a;
+  const c = String(compteur(t));
+  texte(ET_B, MARGE, 580 + a2.dy, P_PET, ACCENT, 3);
+  texte(c, MARGE, 656 + a2.dy, P_CHI, ACCENT);
+  texte("m", MARGE + largeur(c, P_CHI) + 10, 656 + a2.dy, P_UN, ACCENT);
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+window.TEXTS = function (t) {
+  const out = [];
+  if (t >= 2.5 && t < SEC.escalier + 0.4) {
+    out.push({ id: "titre", text: TITRE, x0: MARGE, y0: 166, x1: MARGE + largeur(TITRE, P_TIT, -2), y1: 250 });
+  }
+  if (t >= 4.5) {
+    out.push({ id: "a", text: ET_A, x0: MARGE, y0: 378, x1: MARGE + largeur(ET_A, P_PET, 3), y1: 402 });
+    out.push({ id: "b", text: ET_B, x0: MARGE, y0: 558, x1: MARGE + largeur(ET_B, P_PET, 3), y1: 582 });
+    out.push({ id: "ca", text: "0 m", x0: MARGE, y0: 420, x1: MARGE + 140, y1: 478, pass: true });
+    out.push({ id: "cb", text: compteur(t) + " m", x0: MARGE, y0: 600, x1: MARGE + 260, y1: 658, pass: true });
+  }
+  return out;
+};
+
+/* ===================== la fin : l'accent remonte tout le chemin ===================== */
+/*
+ * Au recul, les quatre volées se lisent d'un coup comme un seul escalier.
+ * L'accent part des pieds de celui qui s'agite et remonte le chemin entier
+ * jusqu'en haut : le mouvement natif du style, la course de l'accent.
+ */
+
+/** Le chemin complet, en points du monde, du bas vers le haut. */
+function chemin() {
+  const p = [{ x: XG - 150, y: SOL }];
+  for (let k = 0; k < MARCHES; k++) {
+    p.push({ x: XG + k * M_L, y: SOL - (k + 1) * M_H });
+    p.push({ x: XG + (k + 1) * M_L, y: SOL - (k + 1) * M_H });
+  }
+  p.push({ x: XD + 150, y: solDe(1) });
+  p.push({ x: XD, y: solDe(1) });
+  p.push({ x: XG, y: solDe(2) });
+  p.push({ x: XG - 150, y: solDe(2) });
+  p.push({ x: XG, y: solDe(2) });
+  p.push({ x: XD, y: solDe(3) });
+  let yp = solDe(3);
+  for (let k = 0; k < BRIQUES; k++) {
+    p.push({ x: bxOf(k), y: yp });
+    p.push({ x: bxOf(k), y: byOf(k) });
+    yp = byOf(k);
+  }
+  return p;
+}
+const CHEMIN = chemin();
+const LONGUEURS = (() => {
+  const l = [0];
+  for (let i = 1; i < CHEMIN.length; i++) {
+    l.push(l[i - 1] + Math.hypot(CHEMIN[i].x - CHEMIN[i - 1].x, CHEMIN[i].y - CHEMIN[i - 1].y));
+  }
+  return l;
+})();
+const TOTAL = LONGUEURS[LONGUEURS.length - 1];
+
+/** Trace l'accent sur la part `p` du chemin. Rend la hauteur atteinte. */
+function courseAccent(p) {
+  if (p <= 0) return SOL + 1;
+  const but = p * TOTAL;
+  ctx.strokeStyle = ACCENT;
+  ctx.lineWidth = sl(8);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(sx(CHEMIN[0].x), sy(CHEMIN[0].y));
+  let y = CHEMIN[0].y;
+  for (let i = 1; i < CHEMIN.length; i++) {
+    if (LONGUEURS[i] <= but) {
+      ctx.lineTo(sx(CHEMIN[i].x), sy(CHEMIN[i].y));
+      y = CHEMIN[i].y;
+    } else {
+      const k = (but - LONGUEURS[i - 1]) / (LONGUEURS[i] - LONGUEURS[i - 1]);
+      const x2 = lerp(CHEMIN[i - 1].x, CHEMIN[i].x, k);
+      y = lerp(CHEMIN[i - 1].y, CHEMIN[i].y, k);
+      ctx.lineTo(sx(x2), sy(y));
+      break;
+    }
+  }
+  ctx.stroke();
+  return y;
+}
+
+/* ===================== l'image ===================== */
+
+window.render = function (t) {
+  t = clamp(t, 0, DUREE);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(papier, 0, 0);
+  placerCamera(t);
+
+  // La ligne du bas se dessine au départ, de gauche à droite.
+  const d0 = doux(seg(t, 0.2, 1.4));
+  ctx.strokeStyle = GRIS; ctx.lineWidth = sl(4); ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(sx(-80), sy(SOL));
+  ctx.lineTo(sx(lerp(-80, XG, t < SEC.escalier ? d0 : 1)), sy(SOL));
+  ctx.stroke();
+
+  // Les décors : une volée apparaît un peu avant sa section et reste.
+  for (let i = 0; i < 4; i++) {
+    if (t >= BORNES[i] - 1.0) DECORS[i]();
+  }
+
+  // La course de l'accent, tout à la fin.
+  const part = doux(seg(t, SEC.chaine + 0.4, SEC.fin - 1.0));
+  courseAccent(part);
+
+  // Celui qui s'agite : présent du début à la fin, toujours à zéro.
+  const n0 = ressort(seg(t, 1.1, 2.0), 14, 0.38);
+  // Il s'efface quand la caméra le laisse derrière : jamais coupé par le bord.
+  const vis = clamp((sx(170) - 10) / 150, 0, 1);
+  if (n0 > 0.02 && vis > 0.01) {
+    const p = agite(t);
+    p.h = HT * (0.4 + 0.6 * n0);
+    p.accent = false;
+    ctx.save();
+    ctx.globalAlpha = vis;
+    bonhomme(p);
+    ctx.restore();
+  }
+
+  // Celui qui a une direction : une seule personne, qui gravit les quatre volées.
+  let i = 0;
+  while (i < 3 && t >= BORNES[i + 1]) i++;
+  if (t >= 1.3) {
+    const u = avancement(i, t);
+    const p = VOLEES[i](t, t < BORNES[0] ? 0 : u);
+    const n1 = ressort(seg(t, 1.3, 2.2), 14, 0.38);
+    p.h = HT * (0.4 + 0.6 * clamp(n1, 0, 1));
+    // Celui qui a une direction est l'accent, du début à la fin.
+    p.accent = true;
+    bonhomme(p);
+  }
+
+  hud(t);
+};
+
+/* ===================== le son ===================== */
+/* Chaque geste visible a son événement : le mixeur les pose à la frame près. */
+const EV = [];
+EV.push({ t: 0.2, type: "paper" });
+EV.push({ t: 1.15, type: "blip" });
+EV.push({ t: 1.35, type: "blip" });
+for (let k = 0; k < MARCHES; k++) {
+  EV.push({ t: SEC.escalier + 0.5 + k * ((SEC.pente - 1.2 - SEC.escalier) / MARCHES), type: "step", i: k });
+}
+for (let k = 0; k < 6; k++) EV.push({ t: SEC.pente + 1.0 + k * 2.6, type: "slip" });
+EV.push({ t: SEC.roue + 0.3, type: "roll", dur: 15 });
+for (let k = 0; k < 6; k++) EV.push({ t: SEC.roue + 1.4 + k * 2.5, type: "tally" });
+for (let k = 0; k < BRIQUES; k++) {
+  EV.push({ t: SEC.briques + 0.4 + k * ((SEC.recul - 1.2 - SEC.briques) / BRIQUES), type: "brick", i: k });
+}
+EV.push({ t: SEC.recul + 0.3, type: "air" });
+EV.push({ t: SEC.chaine + 0.4, type: "sweep" });
+EV.push({ t: SEC.fin - 1.2, type: "verdict" });
+window.EV = EV;
+
+/* ===================== prêt ===================== */
+faireLePapier();
+document.fonts.load("600 84px Jost").then(() => document.fonts.ready).then(() => {
+  window.render(0);
+  window.READY = true;
+});
+</script>
+</body>
+</html>

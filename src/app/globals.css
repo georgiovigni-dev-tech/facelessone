@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-brand: var(--brand);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --animate-defile: defile 60s linear infinite;
+  @keyframes defile {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+:root {
+  /* Palette de cal.com (référence de tout le site depuis le 2026-12-14) */
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #242424;
+  --card: #ffffff;
+  --card-foreground: #242424;
+  --popover: #ffffff;
+  --popover-foreground: #242424;
+  --primary: #242424;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #242424;
+  --muted: #f3f4f6;
+  --muted-foreground: #676b75;
+  --accent: #f3f4f6;
+  --accent-foreground: #242424;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #9ca3af;
+  --sidebar: #f9fafb;
+  --sidebar-foreground: #242424;
+  --sidebar-border: #e5e7eb;
+  --sidebar-accent: #f3f4f6;
+  --brand: #242424;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground; }
+  /* Titres en Cal Sans (une seule graisse : pas de gras simulé). */
+  h1, h2, h3 { font-family: var(--font-cal), var(--font-inter), system-ui, sans-serif; font-weight: 400; font-synthesis: none; }
+}
+
+/* Page d'accueil (inspiration icoben.es) : angles droits, filets fins, aucune ombre. */
+.panneau { border: 1px solid var(--border); background: var(--background); }
+
+/* Page d'accueil façon cal.com : Inter pour le texte, Cal Sans pour les titres et les boutons. */
+.cal { font-family: var(--font-inter), system-ui, sans-serif; }
+.cal .cal-titre, .cal h1, .cal h2, .cal h3, .cal a[class*="rounded-[1"], .cal header nav { font-family: var(--font-cal), var(--font-inter), system-ui, sans-serif; font-weight: 400; }

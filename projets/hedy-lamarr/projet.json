@@ -1,0 +1,24 @@
+{
+  "dossier": "hedy-lamarr",
+  "titre": "Comment une actrice d'Hollywood a inventé l'idée qui fait marcher ton Wi-Fi",
+  "format": "short-3d",
+  "notes": "Short avec VRAIES photos d'archives (fournies par l'utilisateur, dans photos/) + inserts motion design néon (signal qui saute de fréquence, rouleau de piano 88 touches). Série prévue : « Les femmes qui ont changé le monde ». Voix enregistrée = script d origine (55 s, finit par « Abonnez-vous »). Brevet HD tiré du PDF Google Patents (domaine public).",
+  "cree": "2026-11-24T09:00:00Z",
+  "etapes": {
+    "sujet": true,
+    "youtube": true,
+    "script": true,
+    "voix": true,
+    "montage": true,
+    "miniature": false,
+    "publie": false
+  },
+  "reglages": {
+    "type": "Short vertical (9:16)",
+    "duree": "55 s",
+    "style": "Photos d'archives animées + inserts néon",
+    "voix": "Conteur dynamique",
+    "texte": "Sous-titres 2 mots (comme la piscine)"
+  },
+  "chaine": "docs-et-faits"
+}

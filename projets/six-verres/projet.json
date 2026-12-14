@@ -1,0 +1,20 @@
+{
+  "dossier": "six-verres",
+  "titre": "Les six verres du marché",
+  "chaine": "faceless-ia",
+  "format": "enigme",
+  "reglages": {
+    "type": "Vertical (9:16)",
+    "duree": "2 min",
+    "style": "Illustration plate crème (immeubles en coupe)",
+    "voix": "Homme, rapide et complice",
+    "texte": "1-2 mots en capitales, mot clé jaune"
+  },
+  "notes": "Énigme-démonstration (catégorie 4). Script ChatGPT validé.",
+  "cree": "2026-11-30T11:51:21.553Z",
+  "etapes": {
+    "sujet": true,
+    "solution": true,
+    "script": true
+  }
+}

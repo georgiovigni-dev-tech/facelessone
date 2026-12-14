@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Turc mécanique : Short</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #120c08; }
+  canvas { display: block; }
+  #ui { position: absolute; inset: 0; pointer-events: none; font-family: 'Segoe UI', Arial, sans-serif; }
+  #vig { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,.55) 100%); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .tag { position: absolute; transform-origin: 50% 50%; white-space: nowrap; font-weight: 900; text-transform: uppercase;
+         letter-spacing: .03em; color: #fff; background: #14171c; padding: .26em .66em; border-radius: .22em;
+         box-shadow: 0 .25em .9em rgba(0,0,0,.45); font-size: 46px; }
+  .tag.red { background: #e1262d; } .tag.white { background: #fff; color: #14171c; } .tag.gold { background: #f2b51c; color: #14171c; }
+  .tag.big { font-size: 62px; }
+  #cap { position: absolute; left: 50%; top: 1290px; transform: translateX(-50%); width: 980px; text-align: center;
+         font-weight: 900; font-size: 92px; line-height: 1.05; color: #fff; text-transform: uppercase;
+         -webkit-text-stroke: 11px #000; paint-order: stroke fill; text-shadow: 0 8px 22px rgba(0,0,0,.6); }
+  #brand { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); color: #fff; font-weight: 900; font-size: 32px;
+           letter-spacing: .08em; text-shadow: 0 2px 10px rgba(0,0,0,.7); opacity: .85; }
+  #brand b { color: #f5b81c; }
+</style>
+</head>
+<body>
+<div id="ui"><div id="vig"></div><svg id="lines"></svg><div id="brand">DOCS ET <b>FAITS</b></div><div id="cap"></div></div>
+<script>window.READY = false; window.SIZE = [1080, 1920]; window.FIX = [[8, 1, "l'échiquier,"], [8, 2, '']];</script>
+<script src="build/timeline.js"></script>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ---------- temps ----------
+const TL = window.TL;
+const FIX = window.FIX || [];
+for (const [s, w, txt] of FIX) TL.segments[s].words[w].w = txt;
+const ALL = []; TL.segments.forEach(s => s.words.forEach(w => ALL.push(w)));
+// instant d'un mot cherché par son texte (n-ième occurrence)
+const K = (re, n = 0) => { const m = ALL.filter(w => re.test(w.w.toLowerCase())); if (!m.length) { console.error('mot introuvable', re); return 0; } return m[Math.min(n, m.length - 1)].s; };
+const DUR = TL.duration + 0.9; window.DUR = DUR;
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const easeOut = k => 1 - Math.pow(1 - k, 3);
+const backE = k => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(5);
+
+// ---------- rendu ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x140d08);
+scene.fog = new THREE.Fog(0x140d08, 7, 16);
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.02, 100);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .38, .5, .92); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+window.onResize = () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+
+// lumières : bougies chaudes + lumière de fenêtre froide
+const hemi = new THREE.HemisphereLight(0xffe2c0, 0x2a1c12, .35); scene.add(hemi);
+const key = new THREE.SpotLight(0xffd6a0, 38, 14, .7, .6, 1.4); key.position.set(-2.4, 3.6, 2.6); key.target.position.set(0, .8, 0);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.radius = 4; scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0x9fb8ff, .6); rim.position.set(3, 3, -3); scene.add(rim);
+const backFill = new THREE.SpotLight(0xffc890, 0, 6, .6, .7, 1.5); backFill.position.set(.6, 1.6, -2.2); backFill.target.position.set(.05, .4, 0); scene.add(backFill, backFill.target);
+
+// ---------- matériaux ----------
+const TX = new THREE.TextureLoader();
+const tex = (p, rep, srgb) => { const t = TX.load(p); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+const W = '/assets/textures/dark_wood/textures/dark_wood_', P = '/assets/textures/diagonal_parquet/textures/diagonal_parquet_';
+const M = {
+  wood: new THREE.MeshStandardMaterial({ map: tex(W + 'diff_1k.jpg', 1, true), normalMap: tex(W + 'nor_gl_1k.jpg', 1), roughness: .42, metalness: 0, color: 0x9a6a48 }),
+  woodIn: new THREE.MeshStandardMaterial({ map: tex(W + 'diff_1k.jpg', 1.5, true), roughness: .7, color: 0x6e4a33 }),
+  floor: new THREE.MeshStandardMaterial({ map: tex(P + 'diff_1k.jpg', 6, true), normalMap: tex(P + 'nor_gl_1k.jpg', 6), roughness: .55 }),
+  wall: new THREE.MeshStandardMaterial({ color: 0x2f4a3c, roughness: .9 }),
+  panel: new THREE.MeshStandardMaterial({ color: 0x5a3a26, roughness: .6 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xd4a548, metalness: 1, roughness: .28 }),
+  brassDark: new THREE.MeshStandardMaterial({ color: 0x9c7430, metalness: 1, roughness: .4 }),
+  robe: new THREE.MeshStandardMaterial({ color: 0xa8231f, roughness: .55 }),
+  robe2: new THREE.MeshStandardMaterial({ color: 0x2b3f86, roughness: .55 }),
+  turban: new THREE.MeshStandardMaterial({ color: 0xf2ece0, roughness: .7 }),
+  skin: new THREE.MeshStandardMaterial({ color: 0xc89a74, roughness: .5 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: .35 }),
+  ivory: new THREE.MeshStandardMaterial({ color: 0xf3ead6, roughness: .3 }),
+  ebony: new THREE.MeshStandardMaterial({ color: 0x1e1a18, roughness: .25 }),
+  velvet: new THREE.MeshStandardMaterial({ color: 0x5c1418, roughness: .95 }),
+  candle: new THREE.MeshStandardMaterial({ color: 0xf4ead0, roughness: .6, emissive: 0x3a2a10, emissiveIntensity: .4 }),
+  flame: new THREE.MeshBasicMaterial({ color: 0xffd27a }),
+  char: new THREE.MeshStandardMaterial({ color: 0x1b1612, roughness: 1 }),
+};
+const shadowed = o => { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
+const box = (w, h, d, m, x, y, z, parent = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(shadowed(o)); return o; };
+
+// ---------- salon ----------
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), M.floor); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+box(14, 6, .2, M.wall, 0, 3, -3.4); box(14, .9, .25, M.panel, 0, .45, -3.3);
+for (let i = 0; i < 6; i++) { const x = -5 + i * 2; box(.12, 6, .3, M.panel, x, 3, -3.28); }
+// grande fenêtre lumineuse au fond (bloom)
+const win = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.6), new THREE.MeshBasicMaterial({ color: 0x8fa8d8 })); win.position.set(2.6, 2.4, -3.28); scene.add(win);
+box(1.8, .12, .3, M.panel, 2.6, 1.05, -3.25); box(.08, 2.6, .05, M.panel, 2.6, 2.4, -3.25);
+// tapis
+const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3), M.velvet); rug.rotation.x = -Math.PI / 2; rug.position.set(0, .005, .4); rug.receiveShadow = true; scene.add(rug);
+
+// ---------- le Turc : armoire ----------
+const CW = 1.2, CH = .78, CD = .62, CY = .14;           // armoire sur 4 pieds
+const turk = new THREE.Group(); scene.add(turk);
+const cab = new THREE.Group(); cab.position.y = CY; turk.add(cab);
+for (const [x, z] of [[-.55, -.27], [.55, -.27], [-.55, .27], [.55, .27]]) { const l = box(.07, CY, .07, M.wood, x, -CY / 2, z, cab); l.material = M.brassDark; }
+const top = box(CW + .06, .05, CD + .06, M.wood, 0, CH + .025, 0, cab);
+const bottom = box(CW, .04, CD, M.wood, 0, .02, 0, cab);
+const rightP = box(CW, CH, .03, M.wood, 0, CH / 2, -CD / 2 + .015, cab);   // paroi ARRIÈRE qui s'efface pour la vue en coupe
+const leftP = box(.03, CH, CD, M.wood, -CW / 2 + .015, CH / 2, 0, cab);
+const sideR = box(.03, CH, CD, M.wood, CW / 2 - .015, CH / 2, 0, cab);
+const mid = box(.02, CH - .2, CD - .04, M.woodIn, -.12, CH / 2 + .08, 0, cab);   // cloison mobile
+const drawer = box(CW - .06, .16, .04, M.wood, 0, .1, CD / 2 - .02, cab);
+box(.16, .03, .03, M.brass, 0, .1, CD / 2 + .01, cab);
+// portes avant (charnières sur les côtés)
+function door(x0, w, side) {
+  const g = new THREE.Group(); g.position.set(x0, .2, CD / 2); cab.add(g);
+  const d = box(w, CH - .22, .03, M.wood, side * w / 2, (CH - .22) / 2, .015, g);
+  box(.04, .04, .03, M.brass, side * (w - .06), (CH - .22) / 2, .04, g);
+  return g;
+}
+const doorL = door(-CW / 2 + .02, .46, 1), doorR = door(CW / 2 - .02, .64, -1);
+// engrenages dans le compartiment gauche
+const gears = [];
+function gear(r, teeth, x, y, z, m = M.brass) {
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .025, 32), m); disc.rotation.x = Math.PI / 2; g.add(disc);
+  for (let i = 0; i < teeth; i++) { const a = i / teeth * Math.PI * 2; const t = new THREE.Mesh(new THREE.BoxGeometry(r * .22, r * .18, .025), m); t.position.set(Math.cos(a) * r, Math.sin(a) * r, 0); t.rotation.z = a; g.add(t); }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * .25, r * .25, .05, 16), M.brassDark); hub.rotation.x = Math.PI / 2; g.add(hub);
+  shadowed(g); cab.add(g); gears.push({ g, r }); return g;
+}
+gear(.1, 14, -.42, .55, .12); gear(.065, 10, -.27, .62, .12); gear(.08, 12, -.3, .4, .05); gear(.05, 8, -.43, .33, .14); gear(.11, 16, -.36, .48, -.12, M.brassDark);
+// coussin + siège coulissant + rail dans le compartiment droit
+const rail = box(.9, .015, .06, M.brassDark, .02, .06, -.05, cab);
+const seat = new THREE.Group(); cab.add(seat);
+box(.22, .05, .22, M.velvet, 0, .1, -.05, seat); box(.05, .07, .05, M.brassDark, 0, .06, -.05, seat);
+// bougie de l'opérateur
+const candleG = new THREE.Group(); seat.add(candleG); candleG.position.set(.16, .14, -.2);
+box(.03, .08, .03, M.candle, 0, .04, 0, candleG);
+const flame = new THREE.Mesh(new THREE.SphereGeometry(.007, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffb648 })); flame.scale.set(1, 1.8, 1); flame.position.y = .1; candleG.add(flame);
+const candleLight = new THREE.PointLight(0xffb45a, 0, 1.6, 1.6); candleLight.position.y = .12; candleG.add(candleLight);
+// petit échiquier de l'opérateur + levier (pantographe)
+const peg = box(.18, .01, .18, M.ivory, .16, .4, -.17, cab);
+const lever = new THREE.Group(); cab.add(lever); lever.position.set(.02, .45, -.15);
+const lev1 = box(.012, .3, .012, M.brass, 0, .15, 0, lever);
+// aimants sous le plateau (disques suspendus)
+const magnets = [];
+for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+  const g = new THREE.Group(); g.position.set(-.35 + i * .1, CH - .01, -.25 + j * .07); cab.add(g);
+  const thread = new THREE.Mesh(new THREE.CylinderGeometry(.002, .002, .05, 4), M.black); thread.position.y = -.025; g.add(thread);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .006, 14), M.brass); disc.position.y = -.05; g.add(disc);
+  magnets.push(g);
+}
+const HOT = magnets[3 * 8 + 4];   // l'aimant qui bouge
+
+// ---------- échiquier ----------
+const boardTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? '#3a2416' : '#e9d6b0'; g.fillRect(i * 64, j * 64, 64, 64); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const board = new THREE.Mesh(new THREE.BoxGeometry(.6, .02, .6), [M.wood, M.wood, new THREE.MeshStandardMaterial({ map: boardTex, roughness: .3 }), M.wood, M.wood, M.wood]);
+board.position.set(.12, CY + CH + .06, 0); board.castShadow = board.receiveShadow = true; turk.add(board);
+const pieceGeo = new THREE.LatheGeometry([[0, 0], [.026, 0], [.026, .008], [.016, .016], [.012, .04], [.018, .046], [.01, .05], [.016, .06], [0, .066]].map(p => new THREE.Vector2(p[0], p[1])), 18);
+const kingGeo = new THREE.LatheGeometry([[0, 0], [.03, 0], [.03, .01], [.018, .02], [.014, .07], [.022, .078], [.012, .085], [0, .095]].map(p => new THREE.Vector2(p[0], p[1])), 18);
+const pieces = [];
+const sq = (i, j) => new THREE.Vector3(.12 - .2625 + i * .075, CY + CH + .07, -.2625 + j * .075);
+[[0, 1], [1, 1], [2, 1], [3, 1], [5, 1], [6, 1], [7, 1], [4, 3], [4, 0], [2, 0], [5, 0]].forEach(([i, j], k) => { const p = new THREE.Mesh(k === 8 ? kingGeo : pieceGeo, M.ivory); p.position.copy(sq(i, j)); turk.add(shadowed(p)); pieces.push(p); });
+[[0, 6], [1, 6], [2, 5], [3, 6], [4, 4], [6, 6], [7, 6], [4, 7], [3, 7], [6, 7]].forEach(([i, j], k) => { const p = new THREE.Mesh(k === 7 ? kingGeo : pieceGeo, M.ebony); p.position.copy(sq(i, j)); turk.add(shadowed(p)); pieces.push(p); });
+const MOVER = pieces[7];   // pièce blanche que le Turc déplace
+
+// ---------- le mannequin (le Turc) ----------
+const doll = new THREE.Group(); doll.position.set(-.42, CY + CH + .02, -.02); doll.rotation.y = .75; turk.add(doll);
+const robeProfile = [[0, 0], [.25, 0], [.25, .05], [.21, .2], [.17, .32], [.2, .45], [.21, .52], [.16, .58], [.07, .62], [0, .63]].map(p => new THREE.Vector2(p[0], p[1]));
+const torso = new THREE.Mesh(new THREE.LatheGeometry(robeProfile, 32), M.robe); doll.add(torso);
+const trim = new THREE.Mesh(new THREE.TorusGeometry(.215, .018, 10, 32), M.brass); trim.rotation.x = Math.PI / 2; trim.position.y = .26; doll.add(trim);
+const fur = new THREE.Mesh(new THREE.TorusGeometry(.13, .045, 12, 28), new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 1 })); fur.rotation.x = Math.PI / 2; fur.position.y = .58; doll.add(fur);
+const vest = new THREE.Mesh(new THREE.BoxGeometry(.12, .3, .02), M.robe2); vest.position.set(0, .4, .2); vest.rotation.x = -.12; doll.add(vest);
+for (let i = 0; i < 4; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 6), M.brass); bt.position.set(0, .3 + i * .07, .215); doll.add(bt); }
+const head = new THREE.Group(); head.position.y = .74; doll.add(head);
+const face = new THREE.Mesh(new THREE.SphereGeometry(.1, 28, 22), M.skin); face.scale.set(.95, 1.08, .95); head.add(face);
+const nose = new THREE.Mesh(new THREE.ConeGeometry(.018, .06, 10), M.skin); nose.position.set(0, -.005, .1); nose.rotation.x = Math.PI / 2.3; head.add(nose);
+const eyeW = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .3 });
+for (const sx of [-1, 1]) {
+  const ew = new THREE.Mesh(new THREE.SphereGeometry(.018, 12, 10), eyeW); ew.position.set(sx * .037, .025, .085); ew.scale.z = .6; head.add(ew);
+  const pu = new THREE.Mesh(new THREE.SphereGeometry(.009, 10, 8), M.black); pu.position.set(sx * .037, .025, .097); head.add(pu);
+  const br = new THREE.Mesh(new THREE.BoxGeometry(.045, .01, .012), M.black); br.position.set(sx * .037, .055, .09); br.rotation.z = sx * -.25; head.add(br);
+}
+const mous = new THREE.Mesh(new THREE.TorusGeometry(.035, .009, 8, 16, Math.PI), M.black); mous.position.set(0, -.04, .093); mous.rotation.z = Math.PI; head.add(mous);
+const beard = new THREE.Mesh(new THREE.ConeGeometry(.055, .13, 16), M.black); beard.position.set(0, -.11, .05); beard.rotation.x = Math.PI + .25; head.add(beard);
+const turban = new THREE.Group(); turban.position.y = .07; head.add(turban);
+for (let i = 0; i < 3; i++) { const tr = new THREE.Mesh(new THREE.TorusGeometry(.095 - i * .012, .045, 14, 28), M.turban); tr.rotation.x = Math.PI / 2 + (i - 1) * .12; tr.position.y = i * .04; turban.add(tr); }
+const dome = new THREE.Mesh(new THREE.SphereGeometry(.09, 20, 14), M.turban); dome.position.y = .07; turban.add(dome);
+const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(.02), new THREE.MeshStandardMaterial({ color: 0x2a8a4a, metalness: .3, roughness: .1 })); jewel.position.set(0, .05, .13); turban.add(jewel);
+const plume = new THREE.Mesh(new THREE.ConeGeometry(.02, .16, 10), M.robe); plume.position.set(0, .16, .06); plume.rotation.x = -.3; turban.add(plume);
+function arm(side) {
+  const g = new THREE.Group(); g.position.set(side * .2, .54, 0); doll.add(g);
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(.06, 14, 10), M.robe));
+  const up = new THREE.Mesh(new THREE.CylinderGeometry(.05, .045, .26, 14), M.robe); up.position.y = -.13; g.add(up);
+  const fore = new THREE.Group(); fore.position.y = -.26; g.add(fore);
+  const lo = new THREE.Mesh(new THREE.CylinderGeometry(.045, .06, .24, 14), M.robe); lo.position.y = -.12; fore.add(lo);
+  const cuff = new THREE.Mesh(new THREE.TorusGeometry(.055, .012, 8, 16), M.brass); cuff.rotation.x = Math.PI / 2; cuff.position.y = -.23; fore.add(cuff);
+  const h = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 10), M.skin); h.scale.set(1, 1.25, .8); h.position.y = -.27; fore.add(h);
+  return { g, fore };
+}
+const AL = arm(-1), AR = arm(1);
+const armR = AR.g, hand = AR.fore;
+AL.g.rotation.set(-.45, 0, -.2); AL.fore.rotation.x = -.85;
+
+
+doll.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+
+// ---------- décor : chandeliers ----------
+const flames = [];
+function candelabra(x, z, h = 1.1) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  box(.05, h, .05, M.brass, 0, h / 2, 0, g); box(.28, .02, .02, M.brass, 0, h, 0, g);
+  for (const dx of [-.13, 0, .13]) { box(.03, .12, .03, M.candle, dx, h + .07, 0, g); const f = new THREE.Mesh(new THREE.SphereGeometry(.013, 10, 8), M.flame); f.scale.set(1, 1.9, 1); f.position.set(dx, h + .155, 0); g.add(f); flames.push(f); }
+  const l = new THREE.PointLight(0xffb060, 3.2, 5, 1.6); l.position.set(0, h + .2, 0); l.castShadow = false; g.add(l); flames.push({ light: l });
+  return g;
+}
+candelabra(-1.25, -.8); candelabra(1.4, -1.1, 1.3);
+
+// ---------- feu final ----------
+const FIRE_N = 1600, fireGeo = new THREE.BufferGeometry(), firePos = new Float32Array(FIRE_N * 3), fireCol = new Float32Array(FIRE_N * 3), fireSeed = [];
+for (let i = 0; i < FIRE_N; i++) fireSeed.push([R() * 1.4 - .7, R() * .7 - .35, R(), .5 + R() * .9, R() * 6]);
+fireGeo.setAttribute('position', new THREE.BufferAttribute(firePos, 3)); fireGeo.setAttribute('color', new THREE.BufferAttribute(fireCol, 3));
+const fireTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const fire = new THREE.Points(fireGeo, new THREE.PointsMaterial({ size: .34, map: fireTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+fire.frustumCulled = false; scene.add(fire);
+const fireLight = new THREE.PointLight(0xff6a1a, 0, 6, 1.4); fireLight.position.set(0, 1.2, .4); scene.add(fireLight);
+
+// ---------- personnages ----------
+const people = [];
+let hatObj = null, hatBone = null;
+const loader = new GLTFLoader();
+const loadGLB = u => new Promise(r => loader.load(u, r));
+
+// ---------- étiquettes ----------
+const ui = document.getElementById('ui');
+const LBL = [];
+// texte à l'écran : choisi par projet dans le studio (projet.json → reglages.texte). « Aucun » = ni étiquettes ni sous-titres (comme le sous-marin 38 M)
+const PROJ = await fetch('projet.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const SANS_TEXTE = /^aucun/i.test((PROJ.reglages || {}).texte || '');
+function label(text, t0, t1, opt = {}) { if (SANS_TEXTE) return; const el = document.createElement('div'); el.className = 'tag ' + (opt.cls || ''); el.innerHTML = text; ui.appendChild(el); LBL.push({ el, t0, t1, ...opt }); }
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// ---------- plan de montage (mots clés) ----------
+const T = {
+  machine: K(/^machine/), napoleon: K(/^napol/), perdu: K(/^perdu/), turc: K(/^turc/), mannequin: K(/^mannequin/), armoire: K(/^armoire/),
+  avant: K(/^avant/), portes: K(/^portes/), engrenages: K(/^engrenage/), mais: K(/^mais/), piege: K(/^pi[eè]ge/),
+  dans: K(/^dans/), champion: K(/^champion/), cache: K(/^cach/), siege: K(/^si[eè]ge/), glisse: K(/^gliss/),
+  quand: K(/^quand/), porte: K(/^porte,?$/), pousse: K(/^pouss/), autre: K(/autre/),
+  sous: K(/^sous/), aimants: K(/^aimant/), piece: K(/^pi[eè]ce/), bougeait: K(/^bougeai/),
+  jouait: K(/^jouait/), bougie: K(/^bougie/), levier: K(/^levier/), bras: K(/^bras/),
+  pendant: K(/^pendant/), jamais: K(/^jamais/), secret: K(/^secret/),
+  brule: K(/^br[uû]l/), incendie: K(/^incendie/), annee: K(/^1854|^mille/), seulement: K(/^seulement/), verite: K(/^v[ée]rit/),
+};
+window.T = T;
+// caméra : une seule trajectoire continue (aucune coupe)
+const CAM = [
+  [0, [0, 2.6, 4.6], [0, .9, 0]],
+  [T.machine + .4, [.4, 1.8, 3.0], [0, 1.05, 0]],
+  [T.napoleon - .2, [2.35, 1.5, .6], [.1, 1.0, 0]],
+  [T.perdu + .6, [2.05, 1.38, .85], [0, 1.05, 0]],
+  [T.turc, [-.15, 1.4, 1.5], [-.4, 1.35, 0]],
+  [T.armoire, [.1, 1.05, 1.9], [0, .55, 0]],
+  [T.portes, [-.25, .7, 1.45], [-.2, .5, 0]],
+  [T.engrenages + .3, [-.32, .6, .95], [-.33, .5, 0]],
+  [T.piege + .2, [-.3, .58, .72], [-.33, .5, -.1]],
+  [T.champion, [.9, .85, -1.9], [.05, .42, 0]],
+  [T.glisse + .3, [.75, .65, -1.55], [.12, .4, 0]],
+  [T.pousse + .3, [.6, .68, -1.45], [.12, .42, 0]],
+  [T.aimants - .2, [.35, .5, -.95], [.12, .84, 0]],
+  [T.bougeait + .3, [.25, .52, -.85], [.1, .84, 0]],
+  [T.bougie - .2, [.75, .6, -1.15], [.2, .42, -.1]],
+  [T.levier, [1.45, 1.0, -2.0], [.0, .75, 0]],
+  [T.bras + .5, [1.9, 1.4, -.4], [-.2, 1.0, 0]],
+  [T.secret + .4, [.6, 2.0, 3.6], [0, .9, 0]],
+  [T.incendie + .3, [.3, 1.4, 2.6], [0, .8, 0]],
+  [T.verite - .3, [.9, .85, -1.9], [.05, .42, 0]],
+  [DUR, [.65, .7, -1.5], [.1, .4, 0]],
+];
+function camAt(t) {
+  let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
+  const [t0, p0, l0] = CAM[i], [t1, p1, l1] = CAM[i + 1];
+  const k = ease(prog(t, t0, t1));
+  const pm = CAM[Math.max(0, i - 1)], pn = CAM[Math.min(CAM.length - 1, i + 2)];
+  const cr = (a, b, c, d, u) => { const u2 = u * u, u3 = u2 * u; return .5 * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3); };
+  const P = [0, 1, 2].map(j => cr(pm[1][j], p0[j], p1[j], pn[1][j], k)), L = [0, 1, 2].map(j => cr(pm[2][j], l0[j], l1[j], pn[2][j], k));
+  camera.position.set(...P); camera.lookAt(...L);
+}
+
+label('1770', T.machine - .1, T.napoleon - .3, { cls: 'gold big', fixed: [.5, .2] });
+label('Napoléon', T.napoleon, T.turc - .2, { at: () => V3(1.34, 1.42, 0), cls: 'white' });
+label('Échec et mat', T.perdu, T.turc - .2, { cls: 'red big', fixed: [.5, .2] });
+label('Le Turc', T.turc, T.avant - .2, { at: () => V3(-.42, 1.75, 0), cls: 'gold' });
+label('Engrenages', T.engrenages, T.mais, { at: () => V3(-.36, .76, .15), cls: 'white' });
+label('Un piège', T.piege, T.dans - .1, { cls: 'red big', fixed: [.5, .2] });
+label('Un homme caché', T.cache - .1, T.quand - .1, { cls: 'red big', fixed: [.5, .2] });
+label('Le siège glisse', T.glisse, T.sous - .2, { at: () => seatWorld(), cls: 'white' });
+label('Aimants', T.aimants, T.jouait - .2, { at: () => V3(.12, .9, 0), cls: 'gold big' });
+label('Bougie', T.bougie, T.levier - .1, { at: () => candleWorld(), cls: 'white' });
+label('Levier', T.levier, T.pendant - .2, { at: () => V3(.2, .75, .05), cls: 'gold' });
+label('Secret gardé', T.jamais, T.brule - .2, { cls: 'white big', fixed: [.5, .2] });
+label('1854', T.annee, T.seulement - .2, { cls: 'red big', fixed: [.5, .2] });
+label('La vérité', T.verite, DUR, { cls: 'gold big', fixed: [.5, .2] });
+const tmpV = new THREE.Vector3();
+const seatWorld = () => seat.localToWorld(tmpV.set(0, .12, -.05)).clone();
+const candleWorld = () => candleG.localToWorld(tmpV.set(0, .12, 0)).clone();
+
+// sous-titres : 2 mots, le 2e en couleur
+const WORDS = []; TL.segments.forEach(s => s.words.forEach(w => { if (w.w) WORDS.push({ ...w }); }));
+for (let i = WORDS.length - 1; i > 0; i--) if (/^['\-]/.test(WORDS[i].w)) { WORDS[i - 1].w += WORDS[i].w; WORDS[i - 1].e = WORDS[i].e; WORDS.splice(i, 1); }
+const GROUPS = []; { let g = []; WORDS.forEach((w, i) => { g.push(w); const end = /[.,?!:]$/.test(w.w) || g.length >= 2 || (WORDS[i + 1] && WORDS[i + 1].s - w.e > .3); if (end) { GROUPS.push(g); g = []; } }); if (g.length) GROUPS.push(g); }
+const COLS = ['#ffd21f', '#ff4b4b', '#4be08a', '#48d6ff'];
+const capEl = document.getElementById('cap');
+
+// ---------- animation ----------
+function render(t) {
+  camAt(t);
+  const fl = 1 + Math.sin(t * 13) * .05 + Math.sin(t * 7.3) * .04;
+  for (const f of flames) { if (f.light) f.light.intensity = 3.2 * fl; else f.scale.set(1 * fl, 1.9 * (2 - fl), 1 * fl); }
+  // portes : s'ouvrent sur les engrenages, puis la porte gauche s'ouvre de nouveau (siège qui glisse)
+  const openA = ease(prog(t, T.portes - .2, T.portes + .7)) * (1 - ease(prog(t, T.dans - .3, T.dans + .4)));
+  const openB = ease(prog(t, T.porte - .3, T.porte + .4)) * (1 - ease(prog(t, T.sous - .5, T.sous)));
+  doorL.rotation.y = -Math.max(openA, openB) * 1.9; doorR.rotation.y = openA * 1.7;
+  for (const { g, r } of gears) g.rotation.z = t * 1.2 / r * .1 * (r > .08 ? 1 : -1);
+  // vue en coupe : la paroi droite s'efface (glisse vers le haut et disparaît), puis revient
+  const cut = ease(prog(t, T.dans - .1, T.dans + .7)) * (1 - ease(prog(t, T.pendant, T.jamais)));
+  rightP.position.y = CH / 2 + cut * 1.6; rightP.visible = cut < .98;
+  const cutF = ease(prog(t, T.aimants - .5, T.aimants + .2)) * (1 - ease(prog(t, T.bougie - .4, T.bougie)));
+  // siège : se pousse vers la droite quand la porte gauche s'ouvre
+  const slide = ease(prog(t, T.porte - .2, T.pousse + .5)) * (1 - ease(prog(t, T.sous - .4, T.aimants)));
+  seat.position.x = lerp(.1, .34, slide);
+  candleLight.intensity = cut * .45 * fl; flame.visible = cut > .05;
+  // aimant qui se balance quand la pièce bouge
+  const mv = prog(t, T.piece - .1, T.bougeait + .4);
+  HOT.rotation.z = Math.sin(mv * Math.PI * 4) * .5 * (1 - mv) ; HOT.children[1].material = mv > 0 && mv < 1 ? M.brass : M.brass;
+  // pièce jouée par le Turc (début : Napoléon perd) puis pendant « aimants »
+  const play1 = prog(t, T.machine + .2, T.napoleon + .6), play2 = prog(t, T.levier, T.bras + .4);
+  const pk = Math.max(easeOut(play1) * (t < T.turc ? 1 : 0), 0);
+  const from = sq(4, 3), to = sq(4, 5);
+  const pp = (t < T.turc ? ease(play1) : 1);
+  MOVER.position.lerpVectors(from, to, pp); MOVER.position.y += Math.sin(pp * Math.PI) * .08;
+  // bras du Turc : tendu vers la pièce pendant les coups
+  const reach = Math.max(Math.sin(clamp(play1) * Math.PI), Math.sin(clamp(play2) * Math.PI));
+  armR.rotation.set(-.35 - 1.0 * reach, 0, .25 + .35 * reach); hand.rotation.x = -.9 + .5 * reach; head.rotation.y = Math.sin(t * .6) * .15 + reach * .3; head.rotation.x = reach * .2;
+  // levier de l'opérateur (synchronisé avec le bras)
+  lever.rotation.z = -reach * .6; lever.rotation.x = Math.sin(t * 2) * .05 * cut;
+  // personnages
+  for (const p of people) { p.mixer.setTime(t + p.ph); if (p.upd) p.upd(t); }
+  // feu
+  const burn = prog(t, T.brule - .3, T.incendie + .8), after = prog(t, T.seulement - .4, T.seulement + .5);
+  const fireOn = burn * (1 - after);
+  for (let i = 0; i < FIRE_N; i++) {
+    const [x0, z0, ph, sp, w] = fireSeed[i]; const life = ((t * sp * .7 + ph) % 1);
+    const on = i / FIRE_N < fireOn;
+    firePos[i * 3] = on ? x0 * (1 - life * .5) + Math.sin(t * 3 + w) * .05 : 0; firePos[i * 3 + 1] = on ? CY + .1 + life * 1.6 * (.6 + .4 * fireOn) : -9; firePos[i * 3 + 2] = on ? z0 + Math.cos(t * 2 + w) * .04 : 0;
+    const c = new THREE.Color().setHSL(.08 - life * .07, 1, .55 - life * .35); fireCol[i * 3] = c.r; fireCol[i * 3 + 1] = c.g; fireCol[i * 3 + 2] = c.b;
+  }
+  fireGeo.attributes.position.needsUpdate = true; fireGeo.attributes.color.needsUpdate = true;
+  fireLight.intensity = fireOn * (14 + Math.sin(t * 17) * 3);
+  const charK = prog(t, T.incendie, T.seulement);
+  for (const m of [M.wood, M.robe, M.turban, M.velvet]) { if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.copy(m.userData.c0).lerp(M.char.color, charK * .85); }
+  doll.visible = charK < .95; board.visible = charK < .95; pieces.forEach(p => p.visible = charK < .95);
+  if (after > 0) { rightP.position.y = CH / 2 + 1.6 * ease(after); rightP.visible = after < .98; }
+  for (const p of people) if (p.hidden) p.obj.visible = after <= 0;
+  key.intensity = lerp(38, 10, charK); hemi.intensity = lerp(.35, .12, charK);
+  backFill.intensity = Math.max(cut, after) * 9;
+  if (hatObj && hatBone) { hatBone.getWorldPosition(hatObj.position); hatObj.position.y += .1; hatBone.getWorldQuaternion(hatObj.quaternion); }
+  composer.render();
+  overlay(t);
+}
+
+function overlay(t) {
+  const w = innerWidth, h = innerHeight, sc = h / 1920;
+  for (const L of LBL) {
+    const on = t >= L.t0 && t < L.t1; L.el.style.display = on ? '' : 'none'; if (!on) continue;
+    const kin = backE(clamp((t - L.t0) / .25)), kout = clamp((L.t1 - t) / .18), s = Math.max(0, kin) * kout;
+    let x, y;
+    if (L.fixed) { x = L.fixed[0] * w; y = L.fixed[1] * h; }
+    else { const p = L.at().clone().project(camera); x = (p.x * .5 + .5) * w; y = (-p.y * .5 + .5) * h; }
+    L.el.style.left = x + 'px'; L.el.style.top = y + 'px'; L.el.style.transform = `translate(-50%,-50%) scale(${(s * sc).toFixed(3)})`;
+  }
+  const g = GROUPS.find(g => t >= g[0].s - .05 && t < g[g.length - 1].e + .2);
+  if (g && !SANS_TEXTE) { capEl.style.display = ''; const ci = GROUPS.indexOf(g) % COLS.length;
+    capEl.innerHTML = g.map((x, i) => `<span style="color:${i === g.length - 1 && g.length > 1 ? COLS[ci] : '#fff'}">${x.w.replace(/[.,:]$/, '')}</span>`).join(' ');
+    const k = backE(clamp((t - g[0].s + .05) / .16)); capEl.style.transform = `translateX(-50%) scale(${(.86 + .14 * k) * sc})`; }
+  else capEl.style.display = 'none';
+}
+window.render = render;
+window.dbgInfo = () => people.map(p => { const b = new THREE.Box3().setFromObject(p.obj); const names = []; p.obj.traverse(m => { if (m.isMesh) names.push(m.material.name + ":" + m.material.color.getHexString()); }); return { min: b.min.toArray().map(v => +v.toFixed(2)), max: b.max.toArray().map(v => +v.toFixed(2)), names, hat: hatObj ? hatObj.position.toArray().map(v => +v.toFixed(2)) : null, bone: hatBone ? hatBone.name + "/" + hatBone.type : null }; });
+window.CUTS = [];
+window.TEST_TIMES = Object.values(T).map(v => +(v + .5).toFixed(2)).sort((a, b) => a - b).filter((v, i, a) => i === 0 || v - a[i - 1] > 1.2);
+
+Promise.all([
+  new Promise(r => new HDRLoader().load('/assets/hdris/combination_room/combination_room_1k.hdr', r)),
+  loadGLB('/assets/3d/man.glb'),
+]).then(([hdr, man]) => {
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(hdr).texture; scene.environmentIntensity = .35;
+  const mk = (clipName, scale, pos, rotY, parent, opts = {}) => {
+    const o = SkeletonUtils.clone(man.scene); o.scale.setScalar(scale); o.position.copy(pos); o.rotation.y = rotY; shadowed(o); parent.add(o);
+    const mixer = new THREE.AnimationMixer(o); const clip = man.animations.find(c => c.name.includes(clipName)) || man.animations[0]; mixer.clipAction(clip).play();
+    if (opts.hat) { hatBone = o.getObjectByName('Head'); hatObj = new THREE.Group();
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .04, 3), M.black); brim.scale.set(1.55, 1, .5); brim.rotation.y = Math.PI / 2; hatObj.add(brim);
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.black); crown.scale.set(1.3, .9, .7); hatObj.add(crown);
+      const cockade = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .01, 12), M.robe2); cockade.rotation.z = Math.PI / 2; cockade.position.set(.07, .04, .05); hatObj.add(cockade);
+      shadowed(hatObj); scene.add(hatObj); }
+    if (opts.coat) o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (m.material.name === 'Shirt') m.material.color.set(opts.coat); if (m.material.name === 'Pants') m.material.color.set(0xe8e2d4); } });
+    const p = { obj: o, mixer, ph: opts.ph || 0, upd: opts.upd }; people.push(p); return p;
+  };
+  // Napoléon (silhouette en bicorne) assis face au Turc
+  const chair = new THREE.Group(); chair.position.set(1.2, 0, 0); scene.add(chair);
+  box(.5, .06, .5, M.velvet, 0, .45, 0, chair); box(.06, .7, .5, M.wood, .26, .8, 0, chair);
+  for (const [x, z] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) box(.04, .45, .04, M.wood, x, .225, z, chair);
+  mk('Sitting', .3, V3(1.13, .02, 0), -Math.PI / 2, scene, { hat: true, coat: 0x1d2c5e, ph: .3 });
+  // l'opérateur caché, assis sur le siège coulissant
+  const op = mk('Sitting', .165, V3(0, .02, .02), Math.PI, seat, { ph: .8 }); op.hidden = true;
+  render(0); window.READY = true;
+});
+</script>
+</body>
+</html>

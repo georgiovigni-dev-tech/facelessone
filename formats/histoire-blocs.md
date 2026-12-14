@@ -1,0 +1,31 @@
+# Catégorie 1 : Histoire 3D en blocs (chaîne Faceless IA créative)
+
+Lire d'abord `formats/faceless.md`. Analyse détaillée : `faceless/ANALYSE_VIDEO_PRO.md`.
+
+- **9:16 · 1080x1920 · 1 min 30 à 3 min** (plus d'1 minute, c'est la condition pour être payé sur TikTok).
+- Voix off à la 1re personne (enfant, ado ou adulte selon le héros), voix différentes pour les autres personnages.
+
+## Histoire (recette)
+1. **« Dans cette ville, [règle absurde]. »** dès la 1re seconde.
+2. La règle montrée en **4 à 6 exemples rapides et drôles** (un plan chacun).
+3. **« Moi, c'est [prénom], [métier]. »** : un héros ordinaire avec un défaut ou un manque.
+4. **Un enjeu personnel** (un proche, un animal, beaucoup d'argent).
+5. **Un rival ou un méchant.**
+6. **Un plan avec une progression chiffrée** affichée à l'écran (Jour 1 / 10 / 20…).
+7. **Un climax avec un compte à rebours.**
+8. **Une solution maligne** qui retourne la règle.
+9. **Une chute** qui boucle ou surprend.
+Phrases très courtes, humour à froid, un refrain qui revient.
+
+## Image
+- Personnages `perso()` de `faceless/kit/bloc.js` : boîtes arrondies, **visage dessiné dont l'expression change à chaque phrase** (`expression()`), accessoires qui disent le métier.
+- Décors construits pour l'histoire, palette vive, ombres douces, flou d'arrière-plan sur les gros plans.
+- **Un plan toutes les 2 à 3 s** : plans larges, plans moyens, beaucoup de gros plans visage, vues à la place du personnage. La caméra bouge doucement dans chaque plan. L'action tombe sur le mot.
+- Habillage : sous-titres mot par mot (blancs, contour noir, mots importants en jaune), étiquette de chapitre en haut à gauche, carton nom + métier, chronomètre, calendrier, tampon, onomatopées, Z Z Z, notes de musique.
+- Modèle : `projets/test-bloc/scene.html`.
+
+## Script et son (mesurés sur les références, 2026-11-30 : `faceless/ANALYSE_SCRIPTS_SONS.md`)
+- Phrases de **5 à 9 mots** ; une relance toutes les 10 à 15 s ; refrains ; chiffres de progression ; chute qui fait revoir ou commenter.
+- **Voix : 3,3 à 3,8 mots/s** (ElevenLabs vitesse 1,1-1,2, respirations coupées), présente 85 à 99 % du temps, aucun blanc de plus de 0,35 s (sauf un seul, voulu, avant la chute d'un drame).
+- Voix d'ado ou de jeune adulte pour la comédie ; grave et plus lente (≈ 3 mots/s) pour le drame.
+- -14 LUFS, voix compressée ; musique 8-10 dB sous la voix (au-dessus seulement si elle fait partie de l'histoire) ; **un bruitage par changement d'image** (50 à 95 par minute).

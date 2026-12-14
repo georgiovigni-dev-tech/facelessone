@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+:root{--bg:#0b0d1a;--vibe:#b388ff;--agent:#3de0ff;--ok:#5dff9a;--warn:#ffcf5d;--txt:#f4f6ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:"Segoe UI",Arial,sans-serif;color:var(--txt)}
+#bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,var(--tint,#1a1f44) 0%,var(--bg) 70%)}
+#grid{position:absolute;inset:-100px;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.08) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.08) 2px,transparent 2px);background-size:90px 90px}
+.abs{position:absolute;left:0;right:0}
+.layer{position:absolute;inset:0;opacity:0}
+.tag{position:absolute;left:60px;top:110px;font-size:46px;font-weight:800;letter-spacing:6px;padding:14px 30px;border-radius:60px;border:3px solid currentColor}
+.card{position:absolute;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);border-radius:36px;backdrop-filter:blur(4px)}
+.bubble{position:absolute;padding:28px 36px;border-radius:36px;font-size:46px;line-height:1.25;font-weight:600}
+.code{font-family:Consolas,monospace;font-size:36px;line-height:1.6;white-space:pre;color:#bfe9ff}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:900;line-height:1.05}
+.step{position:absolute;left:90px;width:900px;height:130px;border-radius:30px;display:flex;align-items:center;gap:30px;padding:0 40px;font-size:56px;font-weight:800;border:3px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+.dot{width:54px;height:54px;border-radius:50%;border:4px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:34px}
+#cap{position:absolute;left:40px;right:40px;bottom:170px;text-align:center;font-size:84px;font-weight:900;line-height:1.15;text-shadow:0 6px 24px rgba(0,0,0,.8)}
+#cap span{display:inline-block;margin:0 10px;color:#fff;opacity:.55}
+#cap span.on{opacity:1;color:var(--ac,#ffd84d);transform:scale(1.12)}
+#cap span.done{opacity:.9}
+#bar{position:absolute;left:0;bottom:0;height:12px;background:var(--ac,#ffd84d)}
+</style></head><body>
+<div id="bg"></div><div id="grid"></div>
+
+<!-- ACT 0 : titre -->
+<div class="layer" id="a0">
+  <div class="big" id="t_vibe" style="top:430px;font-size:150px;color:var(--vibe)">VIBE<br>CODING</div>
+  <div class="big" id="t_vs" style="top:900px;font-size:80px;opacity:.8">VS</div>
+  <div class="big" id="t_ag" style="top:1050px;font-size:130px;color:var(--agent)">CODING<br>AGENTIQUE</div>
+  <div class="big" id="t_q" style="top:230px;font-size:200px;color:var(--warn)">?</div>
+</div>
+
+<!-- ACT 1 : vibe coding -->
+<div class="layer" id="a1">
+  <div class="tag" style="color:var(--vibe)">VIBE CODING</div>
+  <div class="bubble" id="v_user" style="right:60px;top:330px;width:830px;background:var(--vibe);color:#140a2b">Fais-moi une app de to-do list, simple et jolie</div>
+  <div class="card" id="v_code" style="left:60px;right:60px;top:640px;height:430px;padding:36px"><div class="code" id="v_codetxt"></div></div>
+  <div class="card" id="v_prev" style="left:160px;right:160px;top:1130px;height:300px;padding:30px;text-align:center">
+    <div style="font-size:48px;font-weight:800;margin-bottom:24px">Mes tâches</div>
+    <div id="v_btn" style="display:inline-block;padding:20px 54px;border-radius:50px;background:var(--ok);color:#06210f;font-size:46px;font-weight:800">+ Ajouter</div>
+    <div id="v_adj" style="position:absolute;right:30px;top:22px;font-size:70px">↻</div>
+  </div>
+  <div class="big" id="v_chk" style="top:1480px;font-size:70px;color:var(--warn)">tu testes, tu ajustes ✎</div>
+  <div class="big" id="v_proto" style="top:1480px;font-size:76px;color:var(--ok)">⚡ Prototype rapide<br><span style="font-size:52px;color:var(--txt)">même sans être développeur</span></div>
+</div>
+
+<!-- ACT 2 : agentique -->
+<div class="layer" id="a2">
+  <div class="tag" style="color:var(--agent)">CODING AGENTIQUE</div>
+  <div class="card" id="g_mission" style="left:60px;right:60px;top:300px;height:300px;padding:36px 44px;font-size:52px;font-weight:700"><span style="color:var(--agent);font-size:38px;letter-spacing:4px">MISSION</span><br>Ajoute le paiement Stripe à mon projet</div>
+  <div class="step" id="s0" style="top:650px"><div class="dot">1</div>Lit ton projet</div>
+  <div class="step" id="s1" style="top:800px"><div class="dot">2</div>Planifie</div>
+  <div class="step" id="s2" style="top:950px"><div class="dot">3</div>Code</div>
+  <div class="step" id="s3" style="top:1100px"><div class="dot">4</div>Teste</div>
+  <div class="step" id="s4" style="top:1250px"><div class="dot">5</div>Corrige ses erreurs ↺</div>
+  <div class="big" id="g_done" style="top:1420px;font-size:90px;color:var(--ok)">✓ Terminé</div>
+  <div class="big" id="g_pilot" style="top:1420px;font-size:90px;color:var(--warn)">TOI : tu pilotes 🎮</div>
+</div>
+
+<!-- ACT 3 : comparaison -->
+<div class="layer" id="a3">
+  <div class="card" id="c_l" style="left:50px;width:470px;top:300px;height:1000px;border-color:var(--vibe)">
+    <div class="big" style="top:60px;font-size:60px;color:var(--vibe)">VIBE<br>CODING</div>
+    <div class="big" style="top:420px;font-size:150px">🤝</div>
+    <div class="big" style="top:700px;font-size:56px;padding:0 20px">l'IA<br>t'assiste</div></div>
+  <div class="card" id="c_r" style="left:560px;width:470px;top:300px;height:1000px;border-color:var(--agent)">
+    <div class="big" style="top:60px;font-size:52px;color:var(--agent)">CODING<br>AGENTIQUE</div>
+    <div class="big" style="top:420px;font-size:150px">🤖</div>
+    <div class="big" style="top:700px;font-size:56px;padding:0 20px">l'IA travaille<br>pour toi</div></div>
+</div>
+
+<!-- ACT 4 : CTA -->
+<div class="layer" id="a4">
+  <div class="big" style="top:420px;font-size:100px">Ça t'intéresse ?</div>
+  <div class="big" id="cta_btn" style="top:700px;font-size:84px;color:#06210f"><span style="display:inline-block;background:var(--ok);padding:34px 60px;border-radius:70px">Lien en description</span></div>
+  <div class="big" id="cta_arr" style="top:1050px;font-size:260px;color:var(--ok)">👇</div>
+</div>
+
+<div id="cap"></div><div id="bar"></div>
+
+<script src="build/timeline.js"></script>
+<script>
+const TL=window.TL,S=TL.segments;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const back=x=>{x=clamp(x);const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=id=>document.getElementById(id);
+// apparition: opacity + montée, entre t0 et t0+d ; disparition optionnelle à tout
+function appear(el,t,t0,d=.45,tout=null,dy=50){
+  let o=ease((t-t0)/d), y=(1-ease((t-t0)/d))*dy, s=.9+.1*back((t-t0)/d);
+  if(tout!==null){const f=1-ease((t-tout)/.3);o*=f}
+  el.style.opacity=o;el.style.transform=`translateY(${y}px) scale(${s})`;
+}
+// fusionne les tokens "'est" avec le mot précédent (sous-titres propres)
+S.forEach(s=>{const m=[];s.words.forEach(w=>{if(w.w.startsWith("'")&&m.length){m[m.length-1].w+=w.w;m[m.length-1].e=w.e}else m.push({...w})});s.words=m});
+const B=i=>S[i].start-.05;
+const actRanges=[[0,B(1)],[B(1),B(5)],[B(5),B(9)],[B(9),B(11)],[B(11),99]];
+const tints=['#2a1a55','#3a1f78','#0b4a63','#2b2b55','#0e5a3c'];
+const accents=['#ffd84d','#b388ff','#3de0ff','#ffd84d','#5dff9a'];
+
+const code=["function addTask(t){","  tasks.push({t,done:false});","  render();","}","button.onclick = addTask;"];
+
+function render(t){
+  // fond animé
+  $('grid').style.transform=`translate(${(t*18)%90}px,${(t*30)%90}px)`;
+  let act=0;actRanges.forEach((r,i)=>{if(t>=r[0])act=i});
+  document.documentElement.style.setProperty('--tint',tints[act]);
+  document.documentElement.style.setProperty('--ac',accents[act]);
+  for(let i=0;i<5;i++){
+    const r=actRanges[i];
+    const f=ease((t-r[0])/.35)*(1-ease((t-(r[1]-.25))/.3));
+    const L=$('a'+i);L.style.opacity=i===0&&t<.35?ease(t/.2):f;
+    L.style.display=L.style.opacity<.01?'none':'block';
+  }
+  // ACT 0
+  appear($('t_q'),t,S[0].start+.1,.4,null,-60);
+  appear($('t_vibe'),t,S[0].words[0].s,.45);
+  appear($('t_vs'),t,S[0].words[2].s,.4);
+  appear($('t_ag'),t,S[0].words[3].s,.45);
+  // ACT 1
+  const v1=S[1],v2=S[2],v3=S[3],v4=S[4];
+  appear($('v_user'),t,v1.start+.5);
+  const typed=clamp((t-(v1.start+.8))/(1.6));
+  $('v_user').textContent="Fais-moi une app de to-do list, simple et jolie".slice(0,Math.ceil(typed*48))||'…';
+  appear($('v_code'),t,v2.start-.4,.4);
+  const lines=Math.floor(clamp((t-(v2.start-.2))/1.0)*code.length*1.0+.0);
+  $('v_codetxt').textContent=code.slice(0,Math.min(code.length,lines)).join('\n')+(Math.floor(t*3)%2?'▌':'');
+  appear($('v_prev'),t,v3.start+.6,.4);
+  $('v_adj').style.transform=`rotate(${(t-v3.start)*220}deg)`;
+  $('v_btn').style.transform=`scale(${1+.08*Math.sin(t*6)})`;
+  appear($('v_chk'),t,v3.start+1.6,.4,v4.start-.1);
+  appear($('v_proto'),t,v4.start+.2,.5);
+  // ACT 2
+  const a1=S[5],a2=S[6],a3=S[8];
+  appear($('g_mission'),t,a1.start,.5);
+  const sw=S[6].words;
+  const times=[S[6].start+.3,S[6].start+.9,S[6].start+1.5,S[6].start+2.1,S[6].start+3.2];
+  // étapes calées sur les mots : lit / planifie / code / teste / corrige
+  const kw=['lit','planifie','code','teste','corrige'];
+  const stepT=kw.map((k,i)=>{const w=a2.words.find(x=>x.w.toLowerCase().startsWith(k));return w?w.s:times[i]});
+  for(let i=0;i<5;i++){
+    const el=$('s'+i);
+    appear(el,t,stepT[i]-.25,.35);
+    const on=clamp((t-stepT[i]+.1)/.25);
+    el.style.borderColor=on>0?`rgba(61,224,255,${.35+.65*on})`:'';
+    el.style.background=`rgba(61,224,255,${.08+.12*on})`;
+    el.style.color=on>0?'#fff':'';
+  }
+  appear($('g_done'),t,a3.start-.5,.4,a3.start+.5);
+  appear($('g_pilot'),t,a3.start+.3,.45);
+  // ACT 3
+  appear($('c_l'),t,S[9].start-.1-.0,.5,null,80);
+  appear($('c_r'),t,S[10].start-.3,.5,null,80);
+  // ACT 4
+  appear($('cta_btn'),t,S[11].words[S[11].words.length-6].s,.5);
+  appear($('cta_arr'),t,S[11].words[S[11].words.length-3].s,.4);
+  $('cta_arr').style.transform+=` translateY(${Math.sin(t*7)*24}px)`;
+  // sous-titres mot à mot
+  let cs=S.find(s=>t>=s.start-.05&&t<=s.end+.25);
+  const cap=$('cap');
+  if(cs){
+    const ws=cs.words;
+    // fenêtre de 4 mots autour du mot courant
+    let ci=ws.findIndex(w=>t<=w.e);if(ci<0)ci=ws.length-1;
+    const g=Math.floor(ci/4)*4;
+    const sig=cs.start+'_'+g;
+    if(cap.dataset.sig!==sig){cap.dataset.sig=sig;cap.innerHTML=ws.slice(g,g+4).map((w,k)=>`<span id="w${k}">${w.w}</span>`).join(' ')}
+    ws.slice(g,g+4).forEach((w,k)=>{const e=$('w'+k);if(!e)return;e.className=t>=w.s&&t<=w.e+.05?'on':(t>w.e?'done':'')});
+    cap.style.opacity=1;
+  }else cap.style.opacity=0;
+  $('bar').style.width=(t/TL.duration*1080)+'px';
+}
+window.render=render;window.DUR=TL.duration;
+render(0);
+</script></body></html>

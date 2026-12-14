@@ -1,0 +1,38 @@
+Effort vs Direction
+Tout ce qui vient d'ailleurs, avec sa source et sa licence.
+
+IMAGE
+  Aucune image, aucune vidéo, aucun décor d'origine extérieure.
+  Tout est dessiné par le code de index.html.
+
+CARACTÈRES
+  Jost*  —  Indestructible Type* (Owen Earl)
+  https://github.com/indestructible-type/Jost
+  SIL Open Font License 1.1 (fonts/OFL.txt)
+
+MUSIQUE
+  Partition originale, écrite pour ce film (mix.py).
+  Jouée par des banques d'échantillons libres :
+
+  kalimba                      FreePats (freepats.zenvoid.org)        CC0 1.0
+  glockenspiel, marimba,
+  vibraphone, harpe            Versilian Community Sample Library     CC0 1.0
+                               github.com/sgossner/VCSL
+  altos, violons,
+  contrebasse pizzicato        VS Chamber Orchestra: Community
+                               Edition — Versilian Studios            CC0 1.0
+                               github.com/sgossner/VSCO-2-CE
+
+  Aucune mention n'est exigée par ces licences. Par courtoisie :
+  VSCO 2 CE — Versilian Studios / Sam Gossner.
+
+BRUITAGE
+  Synthétisé au moment du mélange (sfx.py) : aucun enregistrement extérieur.
+
+OUTILS
+  Bibliothèque de styles et chaîne de fabrication Lemo-Opuscar
+  (github.com/lemomo-ai/lemo-opuscar), utilisée pour produire le film.
+  Elle ne fournit aucune matière présente dans l'image ou le son.
+
+L'usage des matériaux listés ci-dessus relève de la responsabilité de
+celui qui publie le film.

@@ -1,0 +1,75 @@
+{
+ "docs-et-faits": {
+  "nom": "Docs Et Faits",
+  "lettre": "D",
+  "accroche": "Les faits les plus fous du monde, UNIQUEMENT en 3D : documentaires ≥ 10 min et Shorts en vue en coupe.",
+  "youtube": "youtube.com/@DocsEtFaits",
+  "couleurs": [
+   "#ffcb3d",
+   "#ff8a1f"
+  ],
+  "image": "/assets/documentaire.jpg",
+  "references": "yout",
+  "formats": [
+   "documentaire-3d",
+   "short-3d"
+  ],
+  "exemple": "Ex. : Pourquoi la nouvelle capitale de l'Égypte est presque vide"
+ },
+ "football": {
+  "nom": "F360 · Football",
+  "lettre": "F",
+  "accroche": "Foot surtout en VRAIES IMAGES : analyses de matchs, vie des joueurs (« Pourquoi [joueur]… ? »), buteurs, classements, records.",
+  "youtube": "youtube.com/@ffootball360",
+  "couleurs": [
+   "#4ade80",
+   "#14b8a6"
+  ],
+  "image": "/assets/foot-resume.jpg",
+  "references": "foot",
+  "formats": [
+   "foot-resume",
+   "foot-classement",
+   "foot-short"
+  ],
+  "exemple": "Ex. : Pourquoi Raphinha n'est toujours pas le tireur n° 1 des penalties à Barcelone",
+  "regles": "formats/football.md"
+ },
+ "faceless-ia": {
+  "nom": "Faceless IA créative",
+  "lettre": "M",
+  "accroche": "Vidéos sans se montrer, 100 % faites en code : histoires 3D en blocs, motivation en comparaison, démonstrations d’argent chiffrées.",
+  "youtube": "(chaîne à créer)",
+  "couleurs": [
+   "#a78bfa",
+   "#ec4899"
+  ],
+  "image": "/assets/faceless.jpg",
+  "references": "faceless",
+  "formats": [
+   "histoire-blocs",
+   "motivation",
+   "demonstration",
+   "enigme",
+   "tableau-blanc",
+   "illustration",
+   "neon",
+   "infographie",
+   "liste",
+   "corps-3d",
+   "lemo-studio",
+   "openmotion-copie",
+   "pub-produit-3d",
+   "marque-tuto",
+   "dessin-anime-3d",
+   "faux-sms",
+   "tweet-x",
+   "tu-preferes",
+   "classement",
+   "quiz",
+   "histoire-reddit"
+  ],
+  "exemple": "Ex. : Pourquoi ton cerveau oublie 70 % de ce que tu apprends en 24 h",
+  "regles": "formats/faceless.md"
+ }
+}

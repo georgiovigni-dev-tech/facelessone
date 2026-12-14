@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Les six verres du marché</title>
+<style>
+  @font-face { font-family: Fredoka; font-weight: 600; src: url(/assets/fonts/fredoka-600.woff2); }
+  @font-face { font-family: Fredoka; font-weight: 700; src: url(/assets/fonts/fredoka-700.woff2); }
+  @font-face { font-family: Lucky; font-weight: 400; src: url(/assets/fonts/luckiest-guy-400.woff2); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #f3ecdf; }
+  #scene { position: fixed; inset: 0; }
+  #papier { position: fixed; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .55; }
+  #hud { position: fixed; inset: 0; pointer-events: none; font-family: Fredoka, sans-serif; color: #2b2b2b; }
+  .cap { position: absolute; left: 0; right: 0; top: 1590px; text-align: center; font-weight: 700; font-size: 78px; text-transform: uppercase; color: #fff; letter-spacing: .01em;
+         -webkit-text-stroke: 13px #2b2b2b; paint-order: stroke fill; transform-origin: 50% 50%; }
+  .cap b { color: #ffc83d; font-weight: 700; }
+  .tag { position: absolute; left: 50%; background: #fff; border: 6px solid #2b2b2b; border-radius: 14px; padding: 8px 30px 6px; font-weight: 700; font-size: 46px; text-transform: uppercase; white-space: nowrap; transform-origin: 50% 50%; box-shadow: 0 8px 0 rgba(43,43,43,.18); }
+  .titre { position: absolute; left: 0; right: 0; text-align: center; font-family: Lucky, Fredoka; font-size: 112px; line-height: 1.02; color: #e0453a; transform-origin: 50% 50%;
+           -webkit-text-stroke: 4px #2b2b2b; paint-order: stroke fill; text-shadow: 0 7px 0 rgba(43,43,43,.2); }
+  .titre.vert { color: #3fae6a; } .titre.bleu { color: #3d8fd6; }
+  .carte { position: absolute; left: 50%; background: #fff; border: 6px solid #2b2b2b; border-radius: 30px; padding: 26px 34px; box-shadow: 0 14px 0 rgba(43,43,43,.16); transform-origin: 50% 50%; box-sizing: border-box; }
+  .carte h4 { margin: 0 0 12px; font-weight: 700; font-size: 40px; text-transform: uppercase; text-align: center; color: #e0453a; letter-spacing: .03em; }
+  .ligne { display: flex; align-items: center; gap: 18px; font-weight: 700; font-size: 42px; text-transform: uppercase; margin: 10px 0; }
+  .pastille { min-width: 62px; height: 62px; border-radius: 16px; border: 5px solid #2b2b2b; display: grid; place-items: center; font-size: 40px; }
+  .tampon { position: absolute; left: 50%; font-family: Lucky, Fredoka; font-size: 128px; color: #e0453a; border: 12px solid #e0453a; border-radius: 26px; padding: 14px 40px 0; transform-origin: 50% 50%; background: rgba(255,255,255,.55); }
+  .voile { position: absolute; inset: 0; background: rgba(43,43,43,.55); }
+  .abonne { position: absolute; left: 50%; top: 240px; background: #e0453a; color: #fff; border: 6px solid #2b2b2b; border-radius: 999px; padding: 18px 54px 14px; font-weight: 700; font-size: 70px; transform-origin: 50% 50%; box-shadow: 0 10px 0 rgba(43,43,43,.25); white-space: nowrap; }
+</style></head>
+<body>
+<svg id="scene" viewBox="0 0 1080 1920" width="1080" height="1920"></svg>
+<svg id="papier" width="1080" height="1920"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .48  0 0 0 0 .38  0 0 0 -.9 .55"/></filter><rect width="1080" height="1920" filter="url(#grain)"/></svg>
+<div id="hud"></div>
+<script type="module">
+window.READY = false; window.SIZE = [1080, 1920];
+await Promise.all(['700 40px Fredoka', '600 40px Fredoka', '400 40px Lucky'].map(f => document.fonts.load(f)));
+const TL = await (await fetch('build/timeline.json')).json();
+window.DUR = TL.fin + 1.6;
+const PH = TL.phrases, MOTS = TL.mots;
+const ph = i => PH[i].a, phb = i => PH[i].b;
+// instant du n-ième mot (commençant par « deb ») d'une phrase
+const mot = (i, deb, n = 0) => (MOTS.filter(m => m.p === i && m.m.toLowerCase().replace(/[^a-zàâçéèêëîïôûùüÿœ]/g, '').startsWith(deb))[n] || { a: ph(i) }).a;
+
+// ---------- outils ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => { k = clamp(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+const easeOut = k => 1 - Math.pow(1 - clamp(k), 3);
+const pop = k => { k = clamp(k); if (k === 0) return 0; const c = 1.70158 * 1.4; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const K = (t, a, d = .35) => clamp((t - a) / d);
+const vie = (t, a, b, d = .3) => t < a || t > b + .22 ? 0 : Math.min(K(t, a, d) > 0 ? 1 : 0, t > b ? 1 - (t - b) / .22 : 1);   // présent entre a et b
+const INK = '#2b2b2b', SW = 6;
+
+// ---------- décor (dessiné une fois) ----------
+const X = i => 540 + (i - 2.5) * 132, TABLE = 1180;   // centres des verres (i = 0..5), dessus de la table
+function decor() {
+  let s = '';
+  s += `<rect x="-400" y="-400" width="1880" height="1900" fill="#f3ecdf"/>`;
+  // briques légères du mur
+  for (let y = 520; y < 1180; y += 64) for (let x = (y / 64 % 2) * 60 - 60; x < 1100; x += 120) s += `<rect x="${x}" y="${y}" width="112" height="56" rx="6" fill="none" stroke="#e6dac6" stroke-width="3"/>`;
+  // étiquette du marché
+  // auvent rayé
+  s += `<rect x="40" y="276" width="1000" height="26" rx="6" fill="#b07a4a" stroke="${INK}" stroke-width="${SW}"/>`;
+  for (let k = 0; k < 11; k++) { const x = 40 + k * 90.9, c = k % 2 ? '#fbf3e6' : '#e0574c';
+    s += `<path d="M${x} 302 H${x + 90.9} V440 A45.45 45.45 0 0 1 ${x} 440 Z" fill="${c}" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round"/>`; }
+  // poteaux
+  for (const x of [70, 980]) s += `<rect x="${x}" y="440" width="34" height="1040" rx="8" fill="#c08a55" stroke="${INK}" stroke-width="${SW}"/>`;
+  // étagère et paniers de fruits
+  s += `<rect x="150" y="690" width="780" height="26" rx="6" fill="#c08a55" stroke="${INK}" stroke-width="${SW}"/>`;
+  const panier = (x, fr) => { let p = `<path d="M${x - 90} 640 H${x + 90} L${x + 70} 690 H${x - 70} Z" fill="#d9a45f" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round"/>`;
+    p += `<path d="M${x - 80} 662 H${x + 80}" stroke="#b07a4a" stroke-width="4"/>`;
+    fr.forEach(([dx, dy, r, c]) => p += `<circle cx="${x + dx}" cy="${640 + dy}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="5"/>`); return p; };
+  s += panier(270, [[-50, -8, 26, '#f39c32'], [0, -14, 28, '#f39c32'], [48, -6, 25, '#f39c32'], [-24, -34, 24, '#f5a742'], [26, -36, 24, '#f39c32']]);
+  s += panier(540, [[-50, -8, 25, '#e2483d'], [0, -12, 27, '#e2483d'], [50, -8, 25, '#e2483d'], [-25, -32, 22, '#e85a4c'], [25, -34, 23, '#e2483d']]);
+  s += `<path d="M710 640 H890 L870 690 H730 Z" fill="#d9a45f" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round"/>`;
+  for (const [dx, r] of [[-40, -18], [0, -8], [40, 6]]) s += `<path d="M${800 + dx - 50} 630 Q${800 + dx} ${600 + r} ${800 + dx + 50} 615 Q${800 + dx} ${618 + r} ${800 + dx - 50} 630 Z" fill="#f7d14a" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  return s;
+}
+function devantTable() {
+  let s = `<rect x="110" y="${TABLE}" width="860" height="36" rx="8" fill="#d59a5f" stroke="${INK}" stroke-width="${SW}"/>`;
+  s += `<rect x="130" y="${TABLE + 36}" width="820" height="270" fill="#c08a55" stroke="${INK}" stroke-width="${SW}"/>`;
+  for (let x = 130 + 102; x < 950; x += 102) s += `<path d="M${x} ${TABLE + 40} V${TABLE + 302}" stroke="#a87444" stroke-width="5"/>`;
+  s += `<rect x="-200" y="${TABLE + 306}" width="1480" height="800" fill="#e8dcc6"/><path d="M-200 ${TABLE + 306} H1280" stroke="${INK}" stroke-width="${SW}"/>`;
+  for (let y = TABLE + 380; y < 1920; y += 90) s += `<path d="M-200 ${y} H1280" stroke="#ddcfb5" stroke-width="4"/>`;
+  return s;
+}
+const DECOR = decor(), DEVANT = devantTable();
+
+// ---------- personnage (homme jeune, dessin plat) ----------
+function perso(t, expr, bras = 0, gaucheActif = false) {
+  const x = 540, y = 850 + Math.sin(t * 2) * 3, peau = '#8d5a3b';
+  let s = `<g>`;
+  // bras gauche au repos (derrière la table) ; quand il agit, il est dessiné devant (brasGauche)
+  if (!gaucheActif) s += `<path d="M${x - 120} 960 Q${x - 175} 1060 ${x - 160} 1170" stroke="${INK}" stroke-width="50" stroke-linecap="round" fill="none"/><path d="M${x - 120} 960 Q${x - 175} 1060 ${x - 160} 1170" stroke="#3e8e6e" stroke-width="39" stroke-linecap="round" fill="none"/>`;
+  const ax = x + 120, ay = 960, ang = -bras, ex = ax + Math.sin(ang) * 120 + 30, ey = ay + Math.cos(ang) * 120, hx = ex + Math.sin(ang * 1.2) * 80, hy = ey + Math.cos(ang * 1.2) * 80;
+  s += `<path d="M${ax} ${ay} Q${ex} ${ey} ${hx} ${hy}" stroke="${INK}" stroke-width="50" stroke-linecap="round" fill="none"/><path d="M${ax} ${ay} Q${ex} ${ey} ${hx} ${hy}" stroke="#3e8e6e" stroke-width="39" stroke-linecap="round" fill="none"/>`;
+  if (bras > .3) s += `<ellipse cx="${hx}" cy="${hy - 8}" rx="27" ry="31" fill="${peau}" stroke="${INK}" stroke-width="${SW}"/>`;
+  // corps (sweat vert)
+  s += `<path d="M${x - 150} 1190 Q${x - 160} 980 ${x - 95} 950 Q${x} 920 ${x + 95} 950 Q${x + 160} 980 ${x + 150} 1190 Z" fill="#3e8e6e" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round"/>`;
+  s += `<path d="M${x - 70} 1080 H${x + 70} V1140 Q${x} 1155 ${x - 70} 1140 Z" fill="#357a5e" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M${x - 40} 948 Q${x} 985 ${x + 40} 948" fill="none" stroke="${INK}" stroke-width="5"/>`;
+  // cou + tête
+  s += `<rect x="${x - 26}" y="${y + 50}" width="52" height="50" fill="${peau}" stroke="${INK}" stroke-width="5"/>`;
+  s += `<ellipse cx="${x}" cy="${y - 10}" rx="74" ry="86" fill="${peau}" stroke="${INK}" stroke-width="${SW}"/>`;
+  s += `<path d="M${x - 74} ${y - 22} Q${x - 80} ${y - 100} ${x - 10} ${y - 100} Q${x + 70} ${y - 104} ${x + 74} ${y - 26} Q${x + 50} ${y - 70} ${x} ${y - 64} Q${x - 46} ${y - 70} ${x - 74} ${y - 22} Z" fill="#1d1a1c" stroke="${INK}" stroke-width="5"/>`;
+  s += `<ellipse cx="${x - 76}" cy="${y - 4}" rx="12" ry="18" fill="${peau}" stroke="${INK}" stroke-width="5"/><ellipse cx="${x + 76}" cy="${y - 4}" rx="12" ry="18" fill="${peau}" stroke="${INK}" stroke-width="5"/>`;
+  // visage
+  const yeux = expr === 'pense' ? [[-26, -16], [26, -18]] : [[-26, -6], [26, -6]], cligne = (t % 3.6) < .12;
+  for (const [dx, dy] of yeux) s += cligne ? `<path d="M${x + dx - 9} ${y + dy} H${x + dx + 9}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` :
+    expr === 'surpris' ? `<circle cx="${x + dx}" cy="${y + dy}" r="11" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="${x + dx}" cy="${y + dy}" r="5" fill="${INK}"/>` : `<ellipse cx="${x + dx}" cy="${y + dy}" rx="7" ry="9" fill="${INK}"/>`;
+  const sb = { pense: [-6, 4], surpris: [-14, -14], serieux: [3, 1] }[expr] || [0, 0];
+  s += `<path d="M${x - 40} ${y - 32 + sb[0]} Q${x - 26} ${y - 40 + sb[0]} ${x - 12} ${y - 32 + sb[1]}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<path d="M${x + 12} ${y - 32 + sb[1]} Q${x + 26} ${y - 40 + sb[0]} ${x + 40} ${y - 32 + sb[0]}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  s += { sourire: `<path d="M${x - 22} ${y + 28} Q${x} ${y + 46} ${x + 22} ${y + 28}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`,
+    joie: `<path d="M${x - 28} ${y + 22} Q${x} ${y + 64} ${x + 28} ${y + 22} Z" fill="#8a2f2b" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`,
+    surpris: `<ellipse cx="${x}" cy="${y + 36}" rx="12" ry="16" fill="#8a2f2b" stroke="${INK}" stroke-width="5"/>`,
+    pense: `<path d="M${x - 16} ${y + 36} Q${x + 2} ${y + 30} ${x + 18} ${y + 38}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`,
+    serieux: `<path d="M${x - 18} ${y + 34} H${x + 18}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` }[expr] || '';
+  s += `<ellipse cx="${x - 46}" cy="${y + 18}" rx="12" ry="7" fill="#c9705a" opacity=".55"/><ellipse cx="${x + 46}" cy="${y + 18}" rx="12" ry="7" fill="#c9705a" opacity=".55"/>`;
+  return s + '</g>';
+}
+
+// ---------- verres ----------
+// st : { x, y (bas du verre), rot (degrés), niv (0..1), op, ech }
+const GH = 158;
+function verre(i, st) {
+  const { x, y, rot = 0, niv, op = 1, ech = 1 } = st, id = 'v' + i;
+  const forme = `M-40 0 L40 0 L51 -${GH} L-51 -${GH} Z`;
+  const h = 8 + niv * (GH - 26);   // hauteur de l'eau (surface horizontale même quand le verre penche)
+  let s = `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${ech})" opacity="${op}">`;
+  s += `<clipPath id="c${id}"><path d="M-35 -6 L35 -6 L45 -${GH - 4} L-45 -${GH - 4} Z"/></clipPath>`;
+  s += `<path d="${forme}" fill="#e9f4fa" fill-opacity=".9"/>`;
+  if (niv > .005) s += `<g clip-path="url(#c${id})"><g transform="rotate(${-rot})"><rect x="-300" y="${-h}" width="600" height="600" fill="#5aa9df"/><rect x="-300" y="${-h}" width="600" height="14" fill="#9fd2f3"/></g></g>`;
+  s += `<path d="${forme}" fill="none" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round"/>`;
+  s += `<path d="M-30 -24 L-38 -${GH - 22}" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".85"/>`;
+  return s + '</g>';
+}
+// étiquette numéro au-dessus d'un verre
+const numero = (i, k, t) => k <= 0 ? '' : `<g transform="translate(${X(i)} ${TABLE - GH - 64}) scale(${pop(k)})"><rect x="-30" y="-30" width="60" height="60" rx="12" fill="#3b3f4a" stroke="${INK}" stroke-width="5"/><text x="0" y="16" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="44" fill="#fff">${i + 1}</text></g>`;
+// anneau autour d'un verre
+const anneau = (cx, k, couleur, r = 96) => k <= 0 ? '' : `<ellipse cx="${cx}" cy="${TABLE - GH / 2}" rx="${r * pop(k)}" ry="${(r + 22) * pop(k)}" fill="none" stroke="${couleur}" stroke-width="10" stroke-dasharray="${couleur === '#e0453a' ? '0' : '0'}"/>`;
+const crochet = (i0, i1, k, txt, couleur = '#ffc83d') => k <= 0 ? '' : `<g opacity="${clamp(k * 3)}"><path d="M${X(i0) - 56} ${TABLE - GH - 30} V${TABLE - GH - 60} H${X(i1) + 56} V${TABLE - GH - 30}" fill="none" stroke="${INK}" stroke-width="14" stroke-linejoin="round"/><path d="M${X(i0) - 56} ${TABLE - GH - 30} V${TABLE - GH - 60} H${X(i1) + 56} V${TABLE - GH - 30}" fill="none" stroke="${couleur}" stroke-width="7" stroke-linejoin="round"/>
+  <g transform="translate(${(X(i0) + X(i1)) / 2} ${TABLE - GH - 104}) scale(${pop(k)})"><rect x="-110" y="-34" width="220" height="64" rx="14" fill="#fff" stroke="${INK}" stroke-width="5"/><text x="0" y="14" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="40" fill="${INK}">${txt}</text></g></g>`;
+const petiteEtiq = (cx, k, txt, fond) => k <= 0 ? '' : `<g transform="translate(${cx} ${TABLE + 110}) scale(${pop(k)})"><rect x="-64" y="-36" width="128" height="70" rx="14" fill="${fond}" stroke="${INK}" stroke-width="6"/><text x="0" y="14" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="38" fill="#fff">${txt}</text></g>`;
+const fleche = (x1, y1, x2, y2, k, couleur = '#ffc83d', pointille = false, haut = 230) => { if (k <= 0) return ''; const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - haut, d = `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`;
+  const L = 1100, off = L * (1 - easeOut(k)), ang = Math.atan2(y2 - my, x2 - mx) * 180 / Math.PI;
+  const tete = easeOut(k) > .95 ? `<g transform="translate(${x2} ${y2}) rotate(${ang})"><path d="M8 0 L-34 -24 L-34 24 Z" fill="${couleur}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/></g>` : '';
+  return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${pointille ? '2 30' : L}" stroke-dashoffset="${pointille ? 0 : off}"/><path d="${d}" fill="none" stroke="${couleur}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${pointille ? '2 30' : L}" stroke-dashoffset="${pointille ? 0 : off}"/>${tete}`; };
+// bras gauche du personnage : épaule fixe, coude plié (deux segments), main qui tient le verre ou qui flotte
+const EPAULE = [420, 965], L1 = 150, L2 = 150, PEAU = '#8d5a3b';
+function brasGauche(tx, ty, rot, tient) {
+  // poignet : côté gauche du verre (repère du verre incliné) ; sans verre, la main est à la cible
+  const r = rot * Math.PI / 180, wx = tient ? tx + Math.cos(r) * -92 : tx, wy = tient ? ty + Math.sin(r) * -92 : ty;
+  let dx = wx - EPAULE[0], dy = wy - EPAULE[1], d = Math.hypot(dx, dy); const dm = L1 + L2 - 2;
+  const fx = d > dm ? EPAULE[0] + dx / d * dm : wx, fy = d > dm ? EPAULE[1] + dy / d * dm : wy; d = Math.min(d, dm);
+  const a = Math.atan2(fy - EPAULE[1], fx - EPAULE[0]), b = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+  const e1 = [EPAULE[0] + L1 * Math.cos(a + b), EPAULE[1] + L1 * Math.sin(a + b)], e2 = [EPAULE[0] + L1 * Math.cos(a - b), EPAULE[1] + L1 * Math.sin(a - b)];
+  const bas = [e1, e2].filter(e => e[1] > EPAULE[1] - 10), E = bas.length ? bas.reduce((m, e) => e[0] < m[0] ? e : m) : (e1[1] > e2[1] ? e1 : e2);   // coude SOUS l'épaule et vers l'extérieur, comme un vrai bras
+  const seg = `M${EPAULE[0]} ${EPAULE[1]} L${E[0]} ${E[1]} L${fx} ${fy}`;
+  const bras = `<path d="${seg}" stroke="${INK}" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${seg}" stroke="#3e8e6e" stroke-width="39" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  if (!tient) return { derriere: bras + `<ellipse cx="${fx}" cy="${fy + 4}" rx="27" ry="31" fill="${PEAU}" stroke="${INK}" stroke-width="${SW}"/>`, devant: '' };
+  // vu de face : les doigts entourent le verre de SON côté (cachés par le verre) ; on voit le dos de la main sur le bord gauche et le pouce devant
+  const g0 = `<g transform="translate(${tx} ${ty}) rotate(${rot})">`;
+  const main = `${g0}<path d="M-78 -34 Q-82 -44 -60 -46 L30 -44 Q44 -44 44 -30 L44 34 Q44 46 30 46 L-60 46 Q-84 44 -80 22 Z" fill="${PEAU}" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round"/><path d="M-72 -18 Q-66 -10 -72 -2 M-72 8 Q-66 16 -72 24" stroke="#6e4329" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+  const pouce = `${g0}<path d="M-56 -30 Q-40 -40 -20 -30 Q-12 -24 -18 -17 Q-34 -24 -52 -16 Z" fill="${PEAU}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/></g>`;
+  return { derriere: bras + main, devant: pouce };
+}
+
+// ---------- caméra ----------
+const CAM = { large: [540, 930, 1.06], table: [540, 1080, 1.3], perso: [540, 860, 1.9], g5: [800, 1060, 1.85], g25: [700, 1060, 1.5] };
+function camera(t) {
+  const plan = [[0, 'large'], [ph(1) - .2, 'table'], [ph(7), 'large'], [ph(8), 'table'], [ph(11), 'perso'], [ph(13) + .5, 'table'],
+    [ph(22), 'large'], [ph(23), 'table'], [ph(33) + 1.4, 'g25'], [ph(34) + .8, 'g5'], [ph(35), 'table'], [ph(46), 'large'], [ph(47), 'table'],
+    [ph(53), 'large'], [ph(54), 'table'], [ph(56), 'large']];
+  let i = plan.findLastIndex(p => t >= p[0]); const a = CAM[plan[Math.max(0, i - 1)][1]], b = CAM[plan[i][1]], k = i <= 0 ? 1 : ease((t - plan[i][0]) / .7);
+  const [cx, cy, z] = [0, 1, 2].map(j => lerp(a[j], b[j], k)), dz = z * (1 + Math.sin(t * .25) * .006);
+  return `translate(540 960) scale(${dz}) translate(${-cx} ${-cy})`;
+}
+
+// ---------- état des verres dans le temps ----------
+function etatVerres(t) {
+  const st = [0, 1, 2, 3, 4, 5].map(i => ({ x: X(i), y: TABLE, rot: 0, niv: i < 3 ? 1 : 0, op: 1, ech: 1 }));
+  // apparition un par un (phrase 1)
+  st.forEach((s, i) => { const k = K(t, ph(1) + .2 + i * .14, .35); s.ech = t < ph(1) ? 1 : pop(k) || .001; });
+  // fausses pistes (fantômes) : verre 4 glissé entre 1 et 2, puis verre 3 envoyé au bout
+  // solution : la main prend le verre 2 (i = 1), verse dans le verre 5 (i = 4), le repose
+  const tPrend = mot(31, 'prends'), tVerse = mot(33, 'verse'), tFin = phb(34) - .2, tRepose = ph(38);
+  const g = st[1];
+  if (t > tPrend) {   // le personnage prend le verre 2, le porte à gauche du verre 5, verse vers la droite, le repose
+    const PX = X(4) - 168, PY = TABLE - GH - 62;
+    g.y = TABLE - 40 * ease(K(t, tPrend + .25, .6));
+    const kd = ease(K(t, tVerse - 1.0, 1.0)); g.x = lerp(X(1), PX, kd); g.y = lerp(g.y, PY, kd);
+    const kp = ease(K(t, tVerse - .35, .75)), kb = ease(K(t, tFin, .6)); g.rot = 108 * kp * (1 - kb);
+    const kv = clamp((t - tVerse - .4) / (tFin - tVerse - .4)); g.niv = 1 - kv; st[4].niv = kv;
+    const BAS = TABLE - 46; g.y = lerp(g.y, BAS, kb);   // en se redressant, le verre redescend sous le visage
+    if (t > tRepose) { const kr = ease(K(t, tRepose + .1, 1.3)); g.x = lerp(PX, X(1), kr); g.y = kr < 1 ? lerp(BAS, TABLE, kr) - Math.sin(kr * Math.PI) * 20 : TABLE; }
+  }
+  return st;
+}
+
+// ---------- sous-titres ----------
+const VIDE = new Set('le la les un une des de du d l au aux et ou en à a tu te ton ta tes son sa ses ce que qui ne pas n est sont il ils on y si se s par pour dans sur avec mais puis toi'.split(' '));
+const CH = [];   // morceaux de 1 à 3 mots
+{ let cur = []; const flush = () => { if (cur.length) CH.push(cur); cur = []; };
+  MOTS.forEach((m, k) => { const prev = MOTS[k - 1]; if (prev && (m.p !== prev.p || /[,.?!:]$/.test(prev.m) || cur.length >= 3 || cur.map(x => x.m).join(' ').length > 15)) flush(); cur.push(m); }); flush(); }
+function sousTitre(t) {
+  const i = CH.findLastIndex(c => t >= c[0].a - .05); if (i < 0) return ''; const c = CH[i], fin = CH[i + 1] ? CH[i + 1][0].a : c[c.length - 1].b + .4;
+  if (t > fin + .1 || t > c[c.length - 1].b + .7) return '';
+  const nets = c.map(m => m.m.replace(/[«»"]/g, '')), cle = nets.reduce((best, w, j) => { const n = w.toLowerCase().replace(/[^a-zàâçéèêëîïôûùüÿœ']/g, ''); return !VIDE.has(n.replace(/^.*'/, '')) && n.length > (best < 0 ? 2 : nets[best].length) ? j : best; }, -1);
+  const k = K(t, c[0].a - .05, .14);
+  return `<div class="cap" style="transform:scale(${.82 + .18 * pop(k)})">${nets.map((w, j) => j === cle ? `<b>${w}</b>` : w).join(' ')}</div>`;
+}
+
+// ---------- gomme (transition) ----------
+function gomme(t, a) {
+  const k = K(t, a, .9); if (k <= 0 || k >= 1) return '';
+  const x = lerp(-200, 1300, ease(k)), y = lerp(1500, 300, ease(k));
+  return `<div style="position:absolute;inset:0;background:#f3ecdf;clip-path:polygon(0 100%, ${x + 300}px 100%, ${x + 300}px ${y}px, 0 ${y - 400}px)"></div>
+    <div style="position:absolute;left:${x - 130}px;top:${y - 70}px;width:260px;height:140px;transform:rotate(-28deg);border:7px solid ${INK};border-radius:30px;overflow:hidden;box-shadow:0 12px 0 rgba(43,43,43,.2)"><div style="height:55%;background:#f08f8f"></div><div style="height:45%;background:#6fa8dc;border-top:7px solid ${INK}"></div></div>`;
+}
+
+// ---------- rendu d'une image ----------
+const scene = document.getElementById('scene'), hud = document.getElementById('hud');
+function render(t) {
+  const expr = t < ph(7) ? 'sourire' : t < ph(11) ? 'serieux' : t < ph(14) ? 'pense' : t < ph(17) ? 'serieux' : t < ph(23) ? 'surpris' : t < ph(27) ? 'pense' : t < ph(46) ? 'sourire' : t < ph(48) ? 'joie' : 'sourire';
+  let bras = t > ph(56) ? Math.sin(t * 9) * .3 + 2.7 : t > ph(46) && t < ph(47) ? 2.4 : 0;
+  const st = etatVerres(t), tPrend0 = mot(31, 'prends');
+  bras = { droit: bras, gauche: t > ph(14) && t < phb(14) + .6 ? 'hesite' : t > tPrend0 - .6 && t < tPrend0 ? 'va' : t >= tPrend0 && t < ph(38) + 1.45 ? 'tient' : t >= ph(38) + 1.45 && t < ph(38) + 2.05 ? 'part' : null };
+  const g = st[1];
+  const tPrend = mot(31, 'prends'), tRepose = ph(38);
+  const REPOS = [385, 1215], milieu = (gg) => { const r = gg.rot * Math.PI / 180, d = GH * .55; return [gg.x + Math.sin(r) * d, gg.y - Math.cos(r) * d]; };
+  let BG = { derriere: '', devant: '' };
+  if (bras.gauche) { const [mx, my] = milieu(g);
+    if (bras.gauche === 'va') { const k = ease(K(t, tPrend - .6, .6)); BG = brasGauche(lerp(REPOS[0], mx, k), lerp(REPOS[1], my, k), 0, k >= 1); }
+    else if (bras.gauche === 'tient') BG = brasGauche(mx, my, g.rot, true);
+    else if (bras.gauche === 'part') { const k = ease(K(t, tRepose + 1.45, .6)); BG = brasGauche(lerp(X(1), REPOS[0], k), lerp(TABLE - GH * .55, REPOS[1], k), 0, k <= 0); }
+    else if (bras.gauche === 'hesite') { const k = clamp((t - ph(14)) / .5) * (1 - clamp((t - phb(14) - .1) / .5)); BG = brasGauche(lerp(REPOS[0], X(2) + Math.sin(t * 2.4) * 170, k), lerp(REPOS[1], TABLE - GH - 60 + Math.sin(t * 4) * 14, k), 0, false); } }
+  let w = DECOR + perso(t, expr, bras.droit, !!bras.gauche) + BG.derriere + DEVANT;
+  // fantômes des fausses pistes
+  const fp1 = ph(15), fp2 = ph(19);
+  if (t > fp1 && t < ph(17)) { const k = ease(K(t, fp1 + .2, 1.2)); w += verre(9, { x: lerp(X(3), (X(0) + X(1)) / 2, k), y: TABLE - Math.sin(k * Math.PI) * 140 - 40, niv: 0, op: .55 }); w += fleche(X(3), TABLE - GH - 40, (X(0) + X(1)) / 2, TABLE - GH - 40, K(t, fp1 + .1, .6), '#e0453a', true); }
+  if (t > ph(16) && t < ph(17)) { const k = ease(K(t, ph(16) + .2, 1.2)); w += verre(8, { x: lerp(X(0), X(5) + 30, k), y: TABLE - Math.sin(k * Math.PI) * 160 - 40, niv: 1, op: .5 }); }
+  if (t > fp2 && t < ph(22)) { const k = ease(K(t, fp2 + .4, 1.1)); st[2].op = .25; w += verre(7, { x: lerp(X(2), X(5) + 112, k), y: TABLE - Math.sin(k * Math.PI) * 170 - 6 * (1 - k), niv: 1, op: .95 }); }
+  st.forEach((s, i) => { if (i !== 1) w += verre(i, s); });
+  // anneaux, crochets, numéros (avant le verre tenu, pour qu'il passe devant)
+  w += crochet(0, 2, vie(t, ph(2), phb(2) + .4) && K(t, ph(2)), 'PLEINS', '#5aa9df') + crochet(3, 5, vie(t, ph(3), phb(3) + .6) && K(t, ph(3)), 'VIDES', '#bfbfbf');
+  w += crochet(0, 2, vie(t, ph(28), phb(28) + .3) && K(t, ph(28)), 'PLEINS', '#5aa9df') + crochet(3, 5, vie(t, ph(29), phb(29) + .5) && K(t, ph(29)), 'VIDES', '#bfbfbf');
+  if (t > ph(8) && t < ph(11)) { const k = ease(clamp((t - ph(8)) / (phb(8) - ph(8)))); w += anneau(lerp(X(0), X(3), k), K(t, ph(8)), '#ffc83d'); }
+  if (t > ph(9) && t < ph(11)) [0, 1, 2, 4, 5].forEach(i => { const k = K(t, ph(9) + .1 + i * .08); w += k > 0 ? `<g transform="translate(${X(i)} ${TABLE - GH / 2}) scale(${pop(k)})" opacity=".9"><path d="M-34 -34 L34 34 M34 -34 L-34 34" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M-34 -34 L34 34 M34 -34 L-34 34" stroke="#e0453a" stroke-width="11" stroke-linecap="round"/></g>` : ''; });
+  if (t > ph(20) && t < ph(22)) { const k = K(t, ph(20) + .3); w += `<rect x="${X(0) - 64}" y="${TABLE - GH - 24}" width="${X(1) - X(0) + 128}" height="${GH + 44}" rx="22" fill="none" stroke="#e0453a" stroke-width="10" opacity="${k}"/>`; }
+  const tNum = ph(27), num = t > tNum && t < ph(47) || t > ph(52) && t < ph(53) + .5;
+  if (num) [0, 1, 2, 3, 4, 5].forEach(i => { const base = t > ph(52) ? ph(52) + i * .28 : tNum + .3 + i * .12; let k = K(t, base, .3); if (t > ph(52)) k = 1 + .25 * Math.sin(clamp((t - base) / .35) * Math.PI); w += numero(i, t > ph(52) ? k : K(t, base, .3), t); });
+  if (t > ph(30) && t < ph(31) + .4) w += anneau(X(1), K(t, mot(30, 'deuxi')), '#ffc83d');
+  if (t > ph(32) && t < phb(32) + .4) [0, 2, 3, 4, 5].forEach(i => w += anneau(X(i), K(t, ph(32) + i * .07), '#e0453a', 84));
+  if (t > ph(35) && t < ph(38)) { w += anneau(X(4), K(t, ph(37)), '#3fae6a'); }
+  if (t > ph(49) && t < ph(50)) [0, 2, 3, 4, 5].forEach(i => w += anneau(X(i), K(t, ph(49) + .4 + i * .1), '#3fae6a', 84));
+  if (t > ph(50) && t < ph(52)) { w += anneau(X(1), K(t, ph(50) + .2), '#ffc83d'); w += fleche(X(1), TABLE + 70, X(4), TABLE + 70, K(t, mot(50, 'contenu'), .9), '#5aa9df', false, -150); if (t > ph(51)) w += anneau(X(4), K(t, mot(51, 'cinqui')), '#3fae6a'); }
+  if (t > ph(47) + .3 && t < ph(48)) w += fleche(X(1), TABLE - GH - 280, X(1), TABLE - GH - 40, K(t, ph(47) + .3, .6), '#ffc83d');
+  // étiquettes PLEIN / VIDE (phrases 40 à 45) puis jusqu'à la fin de l'alternance
+  if (t > ph(36) && t < ph(38)) { w += petiteEtiq(st[1].x, K(t, mot(36, 'vide')), 'VIDE', '#9aa0a6'); }
+  if (t > ph(37) && t < ph(39)) w += petiteEtiq(X(4), K(t, mot(37, 'plein')), 'PLEIN', '#3d8fd6');
+  if (t > ph(40) && t < ph(47)) [0, 1, 2, 3, 4, 5].forEach(i => w += petiteEtiq(X(i), K(t, mot(40 + i, i % 2 ? 'vide' : 'plein')), i % 2 ? 'VIDE' : 'PLEIN', i % 2 ? '#9aa0a6' : '#3d8fd6'));
+  // le verre tenu + le pouce + le filet d'eau
+  w += verre(1, g) + BG.devant;   // le bras est déjà dessiné derrière la table et les verres
+  if (Math.abs(g.rot) > 60 && g.niv > .01) { const r = g.rot * Math.PI / 180, bx = g.rot < 0 ? -51 : 51, lx = g.x + Math.cos(r) * bx - Math.sin(r) * -GH, ly = g.y + Math.sin(r) * bx + Math.cos(r) * -GH; const tx = X(4), ty = TABLE - GH * .35;
+    w += `<path d="M${lx} ${ly} Q${(lx + tx) / 2} ${ly + 30} ${tx + 4} ${ty}" fill="none" stroke="${INK}" stroke-width="24" stroke-linecap="round"/><path d="M${lx} ${ly} Q${(lx + tx) / 2} ${ly + 30} ${tx + 4} ${ty}" fill="none" stroke="#5aa9df" stroke-width="14" stroke-linecap="round"/>`;
+    for (let d = 0; d < 5; d++) { const a = (t * 7 + d * 1.3) % 6.28; w += `<circle cx="${tx + Math.cos(a) * 34}" cy="${ty - 30 - Math.abs(Math.sin(a * 1.7)) * 30}" r="7" fill="#9fd2f3" stroke="${INK}" stroke-width="3"/>`; } }
+  scene.innerHTML = `<defs><filter id="trait" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></defs><g transform="${camera(t)}" filter="url(#trait)">${w}</g>`;
+
+  // ---------- habillage (écran) ----------
+  let h = '';
+  const T = (a, b, html, y, cls = 'tag', rot = -2) => { const v = vie(t, a, b); if (!v) return; const k = K(t, a, .32); h += `<div class="${cls}" style="top:${y}px;transform:translateX(${cls.startsWith('titre') ? 0 : '-50%'}) rotate(${rot}deg) scale(${pop(k)});opacity:${v}">${html}</div>`; };
+  T(ph(0) + .1, phb(0) + .5, 'LE DÉFI DU MARCHÉ', 160);
+  T(ph(4) + .2, phb(4) + .3, 'ALTERNANCE ?', 200, 'titre', -4);
+  // objectif : les petits verres apparaissent sur les mots « plein » / « vide »
+  if (t > ph(5) - .1 && t < ph(7)) { const mini = (plein, k) => `<svg width="100" height="140" viewBox="-60 -170 120 180" style="transform:scale(${pop(k)});opacity:${k > 0 ? 1 : 0}">${verre(20, { x: 0, y: 0, niv: plein ? 1 : 0 }).replace(/cv20/g, 'cm' + Math.round(Math.random() * 1e6))}</svg>`;
+    const ts = [mot(5, 'plein'), mot(5, 'vide'), mot(5, 'plein'), mot(6, 'vide'), mot(6, 'plein'), mot(6, 'vide')];
+    const v = vie(t, ph(5) - .1, ph(7) - .3), k0 = K(t, ph(5) - .1, .3);
+    h += `<div class="carte" style="top:170px;width:800px;transform:translateX(-50%) scale(${pop(k0)});opacity:${v}"><h4>Objectif</h4><div style="display:flex;justify-content:space-between">${ts.map((a, j) => mini(j % 2 === 0, K(t, a - .05, .3))).join('')}</div></div>`; }
+  if (t > ph(7) && t < ph(11)) { const v = vie(t, ph(7), ph(11) - .2), k = K(t, ph(7), .3);
+    h += `<div class="carte" style="top:150px;width:920px;transform:translateX(-50%) rotate(-1deg) scale(${pop(k)});opacity:${v}"><h4>Une seule règle</h4>
+      <div class="ligne" style="opacity:${K(t, ph(8), .25)}"><span class="pastille" style="background:#ffc83d">1</span>verre : tu peux le déplacer</div>
+      <div class="ligne" style="opacity:${K(t, ph(9), .25)}"><span class="pastille" style="background:#e0453a;color:#fff">5</span>verres : interdit d'y toucher</div>
+      <div class="ligne" style="opacity:${K(t, ph(10), .25)}"><span class="pastille" style="background:#fff">⇄</span>l'ordre ne change pas</div></div>`; }
+  if (t > ph(11) && t < ph(12)) { const k = K(t, ph(11) + .1, .3); h += `<div class="titre bleu" style="top:300px;transform:rotate(6deg) scale(${pop(k)})">?</div>`; }
+  if (t > ph(12) - .05 && t < ph(13) + .6) { const v = vie(t, ph(12) - .05, ph(13) + .3), k = K(t, ph(12), .3);
+    h += `<div class="voile" style="opacity:${v}"></div><div class="carte" style="top:620px;width:520px;text-align:center;transform:translateX(-50%) scale(${pop(k)});opacity:${v}"><svg width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="#2b2b2b"/><rect x="66" y="58" width="24" height="84" rx="8" fill="#fff"/><rect x="110" y="58" width="24" height="84" rx="8" fill="#fff"/></svg><div style="font-weight:700;font-size:54px;margin-top:12px">PAUSE</div><div style="font-weight:600;font-size:34px;color:#777">et réfléchis…</div></div>`; }
+  T(ph(17), phb(17) + .4, 'PROBLÈME', 260, 'tampon', -8);
+  T(ph(21) + .2, ph(22) - .1, 'IMPOSSIBLE', 300, 'tampon', -8);
+  T(ph(22) + .3, phb(22) + .5, 'CHANGE DE<br>POINT DE VUE', 180, 'titre', -3);
+  if (t > ph(23) && t < ph(26)) { const v = vie(t, ph(23), ph(26) - .2);
+    h += `<div class="carte" style="top:170px;width:820px;transform:translateX(-50%) rotate(-1deg) scale(${pop(K(t, ph(23), .3))});opacity:${v}">
+      <div class="ligne" style="justify-content:center;font-size:44px;position:relative">Quel verre déplacer ?${t > ph(24) ? `<span style="position:absolute;left:30px;right:30px;top:50%;height:9px;background:#e0453a;border-radius:5px;transform:scaleX(${easeOut(K(t, ph(24), .4))});transform-origin:0 50%"></span>` : ''}</div>
+      <div class="ligne" style="justify-content:center;font-size:48px;color:#3fae6a;opacity:${K(t, mot(24, 'contient'), .3)}">Que contient chaque verre ?</div></div>`; }
+  T(ph(26) + .2, phb(26) + .6, "L'ASTUCE", 200, 'titre vert', -4);
+  T(ph(46) + .1, ph(47), 'ALTERNANCE<br>PARFAITE !', 180, 'titre vert', -3);
+  T(ph(47) + .2, phb(47) + .3, '1 SEUL VERRE DÉPLACÉ', 180);
+  T(ph(48), phb(48) + .5, 'LE DÉTAIL<br>QUI TUE', 180, 'titre', -4);
+  T(ph(52) + .2, phb(52) + .3, 'ORDRE IDENTIQUE', 180);
+  T(ph(54) + .1, phb(54) + .1, '<s>DÉPLACER</s>', 220, 'titre', -3);
+  T(ph(55) + .1, phb(55) + 1.0, 'CHANGE LE<br>CONTENU', 200, 'titre vert', -3);
+  if (t > ph(56) + .2) { const k = K(t, ph(56) + .2, .35); h += `<div class="abonne" style="transform:translateX(-50%) rotate(-3deg) scale(${pop(k)})">ABONNE-TOI 🔔</div>`; }
+  // confettis de la réussite
+  if (t > ph(46) && t < ph(47) + .5) { const k = t - ph(46); for (let c = 0; c < 46; c++) { const x = (c * 97) % 1080, y = -60 + k * (420 + (c % 7) * 70) + Math.sin(c + k * 3) * 20, col = ['#e0453a', '#ffc83d', '#3fae6a', '#5aa9df'][c % 4];
+    h += `<div style="position:absolute;left:${x}px;top:${y}px;width:22px;height:34px;background:${col};border:4px solid ${INK};border-radius:5px;transform:rotate(${c * 40 + k * 300}deg)"></div>`; } }
+  h += gomme(t, ph(13) + .2) + gomme(t, ph(22) - .4) + sousTitre(t);
+  hud.innerHTML = h;
+}
+window.render = render;
+// ---------- bruitages : liste des instants (lue par tools/make_sfx.py) ----------
+{ const S = [], add = (t, son, d) => S.push(d ? [+t.toFixed(3), son, +d.toFixed(2)] : [+t.toFixed(3), son]);
+  const tPrend = mot(31, 'prends'), tVerse = mot(33, 'verse'), tFin = phb(34) - .2, tRepose = ph(38);
+  [0, 1, 2, 3, 4, 5].forEach(i => add(ph(1) + .2 + i * .14, 'tic'));
+  [[ph(0) + .1], [ph(4) + .2], [ph(5) - .1], [ph(7)], [ph(11) + .1], [ph(12)], [ph(22) + .3], [ph(23)], [ph(26) + .2], [ph(46) + .1], [ph(47) + .2], [ph(48)], [ph(52) + .2], [ph(54) + .1], [ph(55) + .1], [ph(56) + .2]].forEach(([t]) => add(t, 'pop'));
+  [mot(5, 'plein'), mot(5, 'vide'), mot(5, 'plein'), mot(6, 'vide'), mot(6, 'plein'), mot(6, 'vide'), ph(8), ph(9), ph(10), mot(24, 'contient')].forEach(t => add(t, 'tic'));
+  [0, 1, 2, 4, 5].forEach(i => add(ph(9) + .1 + i * .08, 'tic'));
+  [ph(1) - .2, ph(7), ph(8), ph(11), ph(22), ph(23), ph(33) + 1.4, ph(34) + .8, ph(35), ph(46), ph(47), ph(53), ph(54), ph(56)].forEach(t => add(t, 'whoosh'));
+  add(ph(13) + .2, 'gomme', .9); add(ph(22) - .4, 'gomme', .9);
+  add(ph(17), 'tampon'); add(ph(21) + .2, 'tampon');
+  [0, 1, 2, 3, 4, 5].forEach(i => add(ph(27) + .3 + i * .12, 'tic'));
+  add(tPrend + .25, 'verre'); add(tVerse + .35, 'eau', tFin - tVerse - .3); add(tRepose + 1.35, 'verre');
+  add(mot(36, 'vide'), 'pop'); add(mot(37, 'plein'), 'pop');
+  [0, 1, 2, 3, 4, 5].forEach(i => add(mot(40 + i, i % 2 ? 'vide' : 'plein'), 'ding'));
+  add(ph(46), 'succes'); add(ph(56) + .3, 'cloche');
+  [0, 1, 2, 3, 4, 5].forEach(i => add(ph(52) + i * .28, 'tic'));
+  window.SFX = S.sort((a, b) => a[0] - b[0]); }
+window.TEST_TIMES = [41.5, 87.6, 90.5, 94, 99.5, 107.2, 108.2];
+render(0); window.READY = true;
+</script></body></html>

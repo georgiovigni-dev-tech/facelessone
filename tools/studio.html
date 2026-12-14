@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Studio · Docs Et Faits</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #07080b; --glass: rgba(22, 25, 33, .72); --glass2: rgba(34, 38, 49, .7); --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.13);
+          --txt: #f1f3f7; --mute: #8b93a3; --a1: #ffcb3d; --a2: #ff8a1f; --grad: linear-gradient(135deg, var(--a1), var(--a2)); --ok: #34d399; --r: 18px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--txt); font: 15px/1.5 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; display: flex; overflow: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(900px 500px at 15% -10%, rgba(255,170,40,.13), transparent 60%), radial-gradient(800px 600px at 110% 20%, rgba(120,90,255,.10), transparent 60%), radial-gradient(700px 500px at 50% 120%, rgba(255,90,60,.08), transparent 60%); }
+  ::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-thumb { background: #262a34; border-radius: 10px; border: 2px solid var(--bg); }
+  /* barre latérale */
+  .rail { width: 92px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 0; border-right: 1px solid var(--line); background: rgba(10,11,15,.6); backdrop-filter: blur(14px); }
+  .brand { width: 46px; height: 46px; border-radius: 14px; background: var(--grad); display: grid; place-items: center; color: #1a1205; font-weight: 900; font-size: 22px; margin-bottom: 18px; box-shadow: 0 10px 30px rgba(255,150,30,.35); }
+  .nav { width: 74px; padding: 10px 4px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--mute); font-size: 11.5px; font-weight: 600; cursor: pointer; transition: .18s; position: relative; }
+  .nav svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nav:hover { color: var(--txt); background: rgba(255,255,255,.04); }
+  .nav.on { color: #1a1205; background: var(--grad); box-shadow: 0 8px 24px rgba(255,150,30,.3); }
+  .nav .dot { position: absolute; top: 6px; right: 12px; min-width: 18px; height: 18px; border-radius: 9px; background: #ff4d5e; color: #fff; font-size: 10.5px; display: grid; place-items: center; padding: 0 5px; }
+  .nav .dot[hidden] { display: none; }
+  .main { flex: 1; overflow: auto; padding: 26px 34px 40px; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .top h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; } .top h1 span { background: var(--grad); -webkit-background-clip: text; color: transparent; }
+  .top p { margin: 2px 0 0; color: var(--mute); }
+  .pill { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line2); color: var(--mute); font-size: 13px; }
+  .view { display: none; animation: in .25s ease; } .view.on { display: block; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .glass { background: var(--glass); border: 1px solid var(--line); border-radius: var(--r); backdrop-filter: blur(16px); }
+  /* créer */
+  .create { display: grid; grid-template-columns: 440px 1fr; gap: 22px; align-items: start; }
+  .cfg { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .lab { font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--mute); margin-bottom: 7px; }
+  .fmts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .fmt { border-radius: 14px; overflow: hidden; border: 2px solid var(--line); cursor: pointer; transition: .18s; background: #000; position: relative; }
+  .fmt img { width: 100%; height: 96px; object-fit: cover; display: block; opacity: .75; transition: .18s; }
+  .fmt b { position: absolute; left: 10px; bottom: 8px; font-size: 13px; font-weight: 800; text-shadow: 0 2px 8px #000; }
+  .fmt:hover img { opacity: 1; } .fmt.on { border-color: var(--a1); box-shadow: 0 0 0 4px rgba(255,203,61,.14); } .fmt.on img { opacity: 1; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; background: rgba(0,0,0,.35); padding: 5px; border-radius: 13px; border: 1px solid var(--line); }
+  .seg button { border: 0; background: transparent; color: var(--mute); padding: 9px 4px; border-radius: 9px; font: 600 14px inherit; font-family: inherit; cursor: pointer; transition: .15s; }
+  .seg button:hover { color: var(--txt); } .seg button.on { background: var(--glass2); color: var(--txt); box-shadow: inset 0 0 0 1px var(--line2); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  select, input, textarea { width: 100%; background: rgba(0,0,0,.35); border: 1px solid var(--line2); color: var(--txt); border-radius: 12px; padding: 12px 13px; font: 14px inherit; font-family: inherit; outline: none; transition: .15s; }
+  select:focus, input:focus, textarea:focus { border-color: var(--a1); box-shadow: 0 0 0 4px rgba(255,203,61,.12); }
+  textarea { resize: vertical; min-height: 84px; }
+  .cta { border: 0; border-radius: 14px; padding: 16px; background: var(--grad); color: #1a1205; font: 800 17px inherit; font-family: inherit; cursor: pointer; box-shadow: 0 12px 30px rgba(255,140,30,.35); transition: .18s; }
+  .cta:hover { transform: translateY(-1px); box-shadow: 0 16px 36px rgba(255,140,30,.45); } .cta:disabled { opacity: .5; cursor: default; transform: none; }
+  .preview { padding: 18px; position: sticky; top: 0; }
+  .pv-img { height: 340px; border-radius: 14px; background: #000 center/cover; position: relative; overflow: hidden; }
+  .pv-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,.9)); }
+  .pv-img .t { position: absolute; left: 22px; right: 22px; bottom: 18px; z-index: 1; }
+  .pv-img .t small { display: inline-block; background: var(--grad); color: #1a1205; font-weight: 800; padding: 3px 10px; border-radius: 8px; font-size: 12px; letter-spacing: .08em; }
+  .pv-img .t h2 { margin: 8px 0 0; font-size: 26px; line-height: 1.15; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .stat { background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 13px; padding: 12px; }
+  .stat b { display: block; font-size: 20px; } .stat span { color: var(--mute); font-size: 12px; }
+  .desc { color: var(--mute); margin-top: 12px; font-size: 14px; }
+  /* cartes */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
+  .card { overflow: hidden; transition: .2s; }
+  .card:hover { transform: translateY(-3px); border-color: var(--line2); box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+  .thumb { height: 170px; background: #000 center/cover; position: relative; }
+  .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .rendu { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.85)); font-size: 13px; color: #fff; }
+  .thumb .rendu i { display: block; height: 4px; margin-top: 6px; background: #ffd21f; border-radius: 2px; box-shadow: 0 0 8px #ffd21f; }
+  .tag { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #1a1205; background: var(--c, var(--grad)); }
+  .tag.r { left: auto; right: 12px; background: rgba(0,0,0,.65); color: #fff; backdrop-filter: blur(6px); }
+  .bd { padding: 16px 18px; }
+  .bd h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.35; }
+  .meta { color: var(--mute); font-size: 13px; }
+  .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.07); margin: 14px 0 8px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--c, var(--grad)); border-radius: 3px; }
+  .next { font-size: 13px; color: var(--mute); } .next b { color: var(--txt); }
+  .steps { list-style: none; margin: 10px 0 0; padding: 0; display: none; } .card.open .steps { display: block; }
+  .steps li { display: flex; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; cursor: pointer; border-top: 1px solid var(--line); }
+  .steps li i { width: 20px; height: 20px; flex: none; border-radius: 7px; border: 2px solid #4a5162; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 900; }
+  .steps li.done { color: var(--mute); } .steps li.done i { background: var(--c, var(--a1)); border-color: transparent; color: #111; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .b { border: 1px solid var(--line2); background: rgba(255,255,255,.04); color: var(--txt); border-radius: 11px; padding: 8px 13px; font: 600 13px inherit; font-family: inherit; cursor: pointer; transition: .15s; text-decoration: none; }
+  .b:hover { background: rgba(255,255,255,.09); } .b.p { background: var(--grad); color: #1a1205; border: 0; }
+  /* vidéos */
+  .vid .thumb { height: auto; aspect-ratio: 16/9; cursor: pointer; }
+  .thumb.live { cursor: default; } .thumb.live video { object-fit: contain; background: #000; }
+  .vid .thumb.v { aspect-ratio: 16/9; } .play { position: absolute; inset: 0; display: grid; place-items: center; }
+  .play span { width: 62px; height: 62px; border-radius: 50%; background: rgba(0,0,0,.55); backdrop-filter: blur(8px); border: 1px solid var(--line2); display: grid; place-items: center; transition: .18s; }
+  .play span::after { content: ''; border-left: 18px solid #fff; border-top: 11px solid transparent; border-bottom: 11px solid transparent; margin-left: 5px; }
+  .vid:hover .play span { background: var(--grad); transform: scale(1.06); }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.85); backdrop-filter: blur(10px); display: none; place-items: center; z-index: 10; }
+  .modal.on { display: grid; } .modal video { max-width: 92vw; max-height: 86vh; border-radius: 16px; box-shadow: 0 30px 80px #000; }
+  .modal .x { position: absolute; top: 20px; right: 28px; font-size: 30px; color: #fff; cursor: pointer; }
+  /* lots */
+  .lotbox { padding: 22px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+  .drop { border: 2px dashed var(--line2); border-radius: 16px; min-height: 230px; padding: 18px; transition: .18s; cursor: pointer; display: flex; flex-direction: column; }
+  .drop.over { border-color: var(--a1); background: rgba(255,203,61,.06); }
+  .drop .empty { margin: auto; text-align: center; color: var(--mute); }
+  .drop .empty b { display: block; color: var(--txt); font-size: 18px; margin-top: 10px; }
+  .drop .ic { display: flex; gap: 10px; justify-content: center; }
+  .drop .ic span { width: 50px; height: 50px; border-radius: 15px; background: rgba(255,255,255,.05); border: 1px solid var(--line); display: grid; place-items: center; font-size: 22px; }
+  .tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+  .chip { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 1; border: 1px solid var(--line); }
+  .chip img, .chip video { width: 100%; height: 100%; object-fit: cover; }
+  .chip .n { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; font-size: 11px; background: linear-gradient(transparent, rgba(0,0,0,.85)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip .rm { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,.7); display: grid; place-items: center; font-size: 13px; cursor: pointer; }
+  .chip progress { position: absolute; left: 6px; right: 6px; top: 50%; width: calc(100% - 12px); height: 6px; accent-color: var(--a1); }
+  .chip.okk::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 900; color: var(--ok); background: rgba(0,0,0,.35); }
+  .side { display: flex; flex-direction: column; gap: 14px; }
+  .phrase { background: rgba(52,211,153,.09); border: 1px solid rgba(52,211,153,.35); border-radius: 13px; padding: 12px 14px; font-size: 14px; display: none; }
+  .phrase code { display: block; margin-top: 6px; color: #b7f5db; white-space: pre-wrap; }
+  .lots { display: grid; gap: 14px; margin-top: 20px; }
+  .lot { padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: start; }
+  .lot h3 { margin: 0; font-size: 16px; } .lot .q { color: #cfd4de; font-size: 14px; margin-top: 4px; }
+  .mini { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; } .mini img, .mini video, .mini .ph { width: 64px; height: 44px; object-fit: cover; border-radius: 8px; background: #000; display: grid; place-items: center; font-size: 16px; }
+  .h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); font-weight: 700; margin: 30px 0 12px; }
+  .empty-s { color: var(--mute); padding: 40px; text-align: center; }
+  pre { white-space: pre-wrap; padding: 22px; font: 14px/1.6 'Cascadia Code', Consolas, monospace; color: #d9dde5; }
+  /* choix de la chaîne */
+  .brand { cursor: pointer; transition: .18s; } .brand:hover { transform: scale(1.06); }
+  .chooser { position: fixed; inset: 0; z-index: 30; background: rgba(5,6,9,.94); backdrop-filter: blur(18px); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 30px; padding: 30px; }
+  .chooser.on { display: flex; animation: in .3s ease; }
+  .chooser { overflow-y: auto; justify-content: flex-start; } .chooser > :first-child { margin-top: auto; } .chooser > :last-child { margin-bottom: auto; }
+  @media (max-height: 820px) { .ch .im { height: 150px; } .chooser { gap: 22px; } .chooser h1 { font-size: 28px; } }
+  .chooser h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.02em; text-align: center; } .chooser p.s { margin: -18px 0 0; color: var(--mute); }
+  .chs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; width: 100%; max-width: 1380px; }
+  @media (max-width: 900px) { .chs { grid-template-columns: 1fr; max-width: 460px; } }
+  .ch { border-radius: 22px; overflow: hidden; cursor: pointer; border: 2px solid var(--line); background: var(--glass); transition: .2s; position: relative; }
+  .ch:hover { transform: translateY(-5px); border-color: var(--c1); box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 0 5px color-mix(in srgb, var(--c1) 18%, transparent); }
+  .ch .im { height: 230px; background: #000 center/cover; position: relative; } .ch .im::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.85)); }
+  .ch .lg { position: absolute; left: 20px; bottom: -26px; z-index: 2; width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; font-weight: 900; font-size: 27px; color: #111; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 10px 26px rgba(0,0,0,.5); }
+  .ch .bd2 { padding: 36px 22px 20px; } .ch h2 { margin: 0; font-size: 24px; } .ch .ac { color: #c9ced8; font-size: 14px; margin-top: 4px; min-height: 42px; }
+  .ch .nb { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; } .ch .nb span { font-size: 12.5px; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--mute); }
+  .ch .last { position: absolute; top: 14px; right: 14px; z-index: 2; font-size: 11px; font-weight: 800; letter-spacing: .08em; padding: 4px 10px; border-radius: 8px; color: #111; background: linear-gradient(135deg, var(--c1), var(--c2)); }
+  /* catégories : chacune nettement séparée (numéro + couleur + repères) */
+  .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 22px; }
+  .cat { overflow: hidden; border-top: 5px solid var(--c); display: flex; flex-direction: column; transition: .2s; }
+  .cat:hover { transform: translateY(-3px); box-shadow: 0 18px 44px rgba(0,0,0,.45), 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent); }
+  .cat .im { height: 210px; background: #000 center/cover; position: relative; }
+  .cat .im::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.75)); }
+  .num { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-weight: 900; font-size: 22px; color: #111; background: var(--c); flex: none; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+  .cat .im .num { position: absolute; left: 18px; bottom: -22px; z-index: 2; }
+  .cat .bd { padding: 32px 20px 18px; flex: 1; display: flex; flex-direction: column; }
+  .cat h3 { margin: 0; font-size: 20px; } .cat .ct { color: #c9ced8; font-size: 14px; margin-top: 3px; }
+  .rep { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 4px; }
+  .rep span { font-size: 12.5px; padding: 5px 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); color: var(--txt); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .cat .acts { margin-top: auto; padding-top: 14px; }
+  .cat .acts .b.p { background: var(--c); color: #111; }
+  .fmtList { display: flex; flex-direction: column; gap: 8px; }
+  .frow { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 14px; border: 2px solid var(--line); cursor: pointer; transition: .15s; background: rgba(0,0,0,.25); }
+  .frow:hover { border-color: var(--line2); } .frow.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, rgba(0,0,0,.25)); }
+  .frow .num { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; box-shadow: none; }
+  .frow img { width: 64px; height: 44px; object-fit: cover; border-radius: 9px; flex: none; }
+  .frow b { display: block; font-size: 14px; } .frow span { color: var(--mute); font-size: 12.5px; }
+  .sec { display: flex; align-items: center; gap: 12px; margin: 26px 0 14px; padding-bottom: 10px; border-bottom: 2px solid color-mix(in srgb, var(--c) 40%, transparent); }
+  .sec:first-child { margin-top: 0; } .sec .num { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; box-shadow: none; }
+  .sec h2 { margin: 0; font-size: 19px; } .sec span { color: var(--mute); font-size: 13px; }
+  .wrapR { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 760px; }
+  .wrapR button { border: 1px solid var(--line2); background: rgba(0,0,0,.3); color: var(--mute); border-radius: 10px; padding: 8px 14px; font: 600 13.5px inherit; font-family: inherit; cursor: pointer; }
+  .wrapR button.on { color: #111; background: var(--a1); border-color: transparent; }
+  /* voix off */
+  .vdrop { border: 2px dashed var(--line2); border-radius: 13px; padding: 14px; text-align: center; color: var(--mute); cursor: pointer; transition: .15s; font-size: 14px; }
+  .vdrop:hover, .vdrop.over { border-color: var(--a1); color: var(--txt); background: rgba(255,203,61,.05); } .vdrop.ok { border-style: solid; border-color: var(--ok); color: var(--txt); }
+  .vx { margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13px; background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.35); }
+  .vx b { color: #b7f5db; } .vx audio { width: 100%; height: 34px; margin-top: 8px; }
+  .vx.vide { background: rgba(255,255,255,.03); border: 2px dashed var(--line2); color: var(--mute); text-align: center; }
+  .card.over { box-shadow: 0 0 0 3px var(--a1); }
+  /* prompts */
+  .pstep { padding: 18px 20px; margin-bottom: 14px; border-left: 5px solid var(--c); }
+  .pstep h3 { margin: 0 0 4px; font-size: 17px; } .pstep .aide { color: var(--mute); font-size: 14px; margin-bottom: 12px; }
+  .pstep pre { margin: 10px 0 0; padding: 14px 16px; max-height: 260px; overflow: auto; background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 12px; font-size: 13px; }
+  .pstep .acts { margin-top: 12px; } .pstep .acts .b.p { background: var(--c); color: #111; }
+  .pstep ol { margin: 6px 0 12px; padding-left: 20px; color: #cfd4de; font-size: 14px; } .pstep ol li { margin: 3px 0; }
+  .toast { position: fixed; right: 24px; bottom: 24px; background: #0f2a1f; border: 1px solid rgba(52,211,153,.5); color: #b7f5db; font-weight: 600; padding: 13px 18px; border-radius: 13px; display: none; z-index: 20; box-shadow: 0 16px 40px #000; }
+</style></head>
+<body>
+<aside class="rail">
+  <div class="brand" id="brand" title="Changer de chaîne" onclick="chooser()">D</div>
+  <div class="nav on" data-v="creer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Créer</div>
+  <div class="nav" data-v="categories"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13v8M13 17h8"/></svg>Catégories</div>
+  <div class="nav" data-v="prompts"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>Prompts</div>
+  <div class="nav" data-v="projets"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Projets<span class="dot" id="dProj" hidden></span></div>
+  <div class="nav" data-v="videos"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Vidéos<span class="dot" id="dVid" hidden></span></div>
+  <div class="nav" data-v="analyses"><svg viewBox="0 0 24 24"><path d="M4 16l4-4 4 4 8-8"/><path d="M14 8h6v6"/></svg>Analyses<span class="dot" id="dLot" hidden></span></div>
+  <div class="nav" data-v="regles"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Règles</div>
+</aside>
+<main class="main">
+  <!-- CRÉER -->
+  <section class="view on" id="v-creer">
+    <div class="top"><div><h1>Créer une <span>vidéo</span></h1><p>Choisis la catégorie, règle la vidéo, donne un titre.</p></div><div class="pill" id="chPill" style="cursor:pointer" onclick="chooser()" title="Changer de chaîne">Docs Et Faits · changer de chaîne ⇄</div></div>
+    <div class="create">
+      <div class="glass cfg">
+        <div><div class="lab">Catégorie de vidéo</div><div class="fmtList" id="fmts"></div></div>
+        <div><div class="lab">Type</div><div class="seg" id="segType"></div></div>
+        <div><div class="lab">Durée</div><div class="seg" id="segDuree"></div></div>
+        <div class="two"><div><div class="lab">Style des images</div><select id="style"></select></div><div><div class="lab">Voix</div><select id="voix"></select></div></div>
+        <div><div class="lab">Texte à l'écran</div><select id="texte"></select></div>
+        <div><div class="lab">Titre de la vidéo</div><input id="titre" placeholder="Ex. : Pourquoi la nouvelle capitale de l'Égypte est presque vide"></div>
+        <div><div class="lab">Notes (facultatif)</div><textarea id="notes" placeholder="Sujet, sources, liens, idées…"></textarea></div>
+        <div><div class="lab">Voix off (facultatif)</div><div class="vdrop" id="vCreer">🔊 Glisse ici le fichier audio de la voix (mp3, wav, m4a…) ou clique pour le choisir</div><input type="file" id="vCreerIn" accept="audio/*" hidden></div>
+        <button class="cta" id="go">Créer le projet ✦</button>
+      </div>
+      <div class="glass preview">
+        <div class="pv-img" id="pvImg"><div class="t"><small id="pvTag"></small><h2 id="pvTitre">Ton titre apparaîtra ici</h2></div></div>
+        <div class="stats" id="stats"></div>
+        <div class="desc" id="pvDesc"></div>
+      </div>
+    </div>
+  </section>
+  <!-- CATÉGORIES -->
+  <section class="view" id="v-categories">
+    <div class="top"><div><h1>Les <span>catégories</span> de la chaîne</h1><p>Chaque catégorie a son style, ses personnages, sa voix et ses règles. On ne les mélange jamais.</p></div></div>
+    <div class="cats" id="cats"></div>
+  </section>
+  <!-- PROMPTS -->
+  <section class="view" id="v-prompts">
+    <div class="top"><div><h1>Mes <span>prompts</span> ChatGPT</h1><p>Les prompts prêts à copier, rangés par catégorie. Écris ton sujet, copie, colle dans ChatGPT, puis envoie-moi le résultat.</p></div></div>
+    <div id="pcats"></div>
+  </section>
+  <!-- PROJETS -->
+  <section class="view" id="v-projets">
+    <div class="top"><div><h1>Mes <span>projets</span></h1><p>Chaque vidéo, son format et ses étapes.</p></div><button class="b p" onclick="show('creer')">+ Nouveau projet</button></div>
+    <div id="grid"></div>
+  </section>
+  <!-- VIDÉOS -->
+  <section class="view" id="v-videos">
+    <div class="top"><div><h1>Mes <span>vidéos</span></h1><p>Toutes les vidéos terminées (dossier <code>sorties</code>).</p></div></div>
+    <div id="vids"></div>
+  </section>
+  <!-- ANALYSES -->
+  <section class="view" id="v-analyses">
+    <div class="top"><div><h1>Envoyer à <span>analyser</span></h1><p>Dépose plusieurs images et vidéos d'un coup, dis à Claude quoi en tirer, envoie le lot.</p></div></div>
+    <div class="glass lotbox">
+      <div class="drop" id="drop"><div class="empty" id="dropEmpty"><div class="ic"><span>🖼️</span><span>🎬</span><span>🔊</span></div><b>Glisse ici tes captures et tes vidéos</b>ou clique pour les choisir · plusieurs fichiers à la fois</div><div class="tray" id="tray"></div></div>
+      <div class="side">
+        <div><div class="lab">Nom du lot</div><input id="lotNom" placeholder="Ex. : Chaîne Hors Cadre"></div>
+        <div><div class="lab">Qu'est-ce que Claude doit analyser ?</div><textarea id="lotDemande" style="min-height:130px" placeholder="Ex. : Analyse ces 3 vidéos et ces captures : style 3D, accroche, rythme, et dis-moi comment faire pareil."></textarea></div>
+        <button class="cta" id="sendLot" disabled>Envoyer le lot à Claude</button>
+        <div class="phrase" id="phrase">✔ Lot envoyé. Colle cette phrase à Claude :<code id="phraseTxt"></code></div>
+      </div>
+    </div>
+    <input type="file" id="fileIn" multiple hidden>
+    <div class="h2">Lots déjà envoyés</div>
+    <div class="lots" id="lots"></div>
+  </section>
+  <!-- RÈGLES -->
+  <section class="view" id="v-regles">
+    <div class="top"><div><h1>Règles du <span id="rgNom">format</span></h1><p>Ce que Claude applique pour ce format, et rien d'autre.</p></div><div class="wrapR" id="segRegles"></div></div>
+    <div class="glass"><pre id="reglesTxt"></pre></div>
+  </section>
+</main>
+<div class="modal" id="modal"><span class="x" onclick="closeModal()">✕</span><video id="mv" controls></video><img id="mi" style="display:none;max-width:92vw;max-height:86vh;border-radius:16px"></div>
+<input type="file" id="voixIn" accept="audio/*" hidden><input type="file" id="rushIn" accept="video/*" multiple hidden>
+<div class="toast" id="toast"></div>
+<div class="chooser" id="chooser"><h1>Sur quelle chaîne on travaille ?</h1><p class="s">Chaque chaîne a ses formats, ses projets, ses vidéos et ses fichiers à analyser, sans mélange.</p><div class="chs" id="chs"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+let F = {}, C = {}, CH = null, fmt = null, duree = null, voixPour = null, rushPour = null, pending = [];
+const q = (u, more = '') => u + (u.includes('?') ? '&' : '?') + 'chaine=' + CH + more;   // chaque appel ne voit que la chaîne choisie
+const toast = t => { $('toast').textContent = t; $('toast').style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => $('toast').style.display = 'none', 2800); };
+const mo = n => n > 1e9 ? (n / 1e9).toFixed(1) + ' Go' : n > 1e6 ? (n / 1e6).toFixed(1) + ' Mo' : Math.round(n / 1e3) + ' Ko';
+const date = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+const api = async (u, o) => (await fetch(u, o)).json();
+function show(v) { document.querySelectorAll('.nav').forEach(n => n.classList.toggle('on', n.dataset.v === v)); document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  ({ projets, videos, categories, prompts, analyses: lots, regles: () => regles(fmt) }[v] || (() => {}))(); }
+document.querySelectorAll('.nav').forEach(n => n.onclick = () => show(n.dataset.v));
+
+// ---------- créer ----------
+// ---------- choix de la chaîne (à chaque ouverture) ----------
+async function init() { C = await api('/api/chaines'); chooser(); }
+async function chooser() {
+  C = await api('/api/chaines'); const last = localStorage.getItem('chaine');
+  $('chs').innerHTML = Object.entries(C).map(([k, c]) => `<div class="ch" data-k="${k}" style="--c1:${c.couleurs[0]};--c2:${c.couleurs[1]}">
+    ${k === last ? '<span class="last">DERNIÈRE OUVERTE</span>' : ''}<div class="im" style="background-image:url(${c.image})"><div class="lg">${c.lettre}</div></div>
+    <div class="bd2"><h2>${c.nom}</h2><div class="ac">${c.accroche}</div>
+    <div class="nb"><span>${c.nb.projets} projet${c.nb.projets > 1 ? 's' : ''}</span><span>${c.nb.videos} vidéo${c.nb.videos > 1 ? 's' : ''}</span><span>${c.nb.lots} lot${c.nb.lots > 1 ? 's' : ''} à analyser</span><span>${c.youtube}</span></div></div></div>`).join('');
+  document.querySelectorAll('.ch').forEach(e => e.onclick = () => enter(e.dataset.k));
+  $('chooser').classList.add('on');
+}
+async function enter(k) {
+  CH = k; localStorage.setItem('chaine', k); const c = C[k];
+  document.documentElement.style.setProperty('--a1', c.couleurs[0]); document.documentElement.style.setProperty('--a2', c.couleurs[1]);
+  $('brand').textContent = c.lettre; $('chPill').textContent = c.nom + ' · changer de chaîne ⇄'; document.title = 'Studio · ' + c.nom;
+  $('titre').placeholder = c.exemple || ''; $('chooser').classList.remove('on');
+  pending = []; renderTray(); $('phrase').style.display = 'none';
+  await loadFormats(); show('creer');
+}
+async function loadFormats() {
+  F = await api(q('/api/formats'));
+  $('fmts').innerHTML = Object.entries(F).map(([k, f], i) => `<div class="frow" data-k="${k}" style="--c:${f.couleur}"><div class="num">${i + 1}</div><img src="${f.image}"><div><b>${f.nom}</b><span>${f.court || f.format}</span></div></div>`).join('');
+  document.querySelectorAll('.frow').forEach(e => e.onclick = () => choose(e.dataset.k));
+  $('segRegles').innerHTML = (C[CH].regles ? `<button data-k="_chaine">Toute la chaîne</button>` : '') + Object.entries(F).map(([k, f]) => `<button data-k="${k}">${f.nom}</button>`).join('');
+  document.querySelectorAll('#segRegles button').forEach(b => b.onclick = () => regles(b.dataset.k));
+  choose(Object.keys(F)[0]); $('titre').oninput = preview; counts();
+}
+function choose(k) {
+  fmt = k; const f = F[k];
+  document.querySelectorAll('.frow').forEach(e => e.classList.toggle('on', e.dataset.k === k));
+  const types = [...new Set(Object.values(F).map(ff => ff.type))];   // un bouton par type ; cliquer prend le 1er format de ce type
+  $('segType').innerHTML = types.map(t => `<button class="${t === f.type ? 'on' : ''}">${t}</button>`).join('');
+  document.querySelectorAll('#segType button').forEach(b => b.onclick = () => { if (b.textContent !== F[fmt].type) choose(Object.keys(F).find(kk => F[kk].type === b.textContent)); });
+  duree = f.durees[0];
+  $('segDuree').innerHTML = f.durees.map(d => `<button class="${d === duree ? 'on' : ''}">${d}</button>`).join('');
+  document.querySelectorAll('#segDuree button').forEach(b => b.onclick = () => { duree = b.textContent; document.querySelectorAll('#segDuree button').forEach(x => x.classList.toggle('on', x === b)); preview(); });
+  $('style').innerHTML = f.styles.map(s => `<option>${s}</option>`).join(''); $('voix').innerHTML = f.voix.map(s => `<option>${s}</option>`).join(''); $('texte').innerHTML = (f.textes || ['Sous-titres']).map(s => `<option>${s}</option>`).join(''); $('texte').onchange = preview;
+  preview();
+}
+function preview() {
+  const f = F[fmt], n = parseFloat(duree), sec = /min/.test(duree) ? n * 60 : n, mots = Math.round(sec / 60 * 150), long = /min/.test(duree);
+  $('pvImg').style.backgroundImage = `url(${f.image})`; $('pvTag').textContent = (f.etiquette || f.nom) + ' · ' + duree;
+  $('pvTitre').textContent = $('titre').value.trim() || 'Ton titre apparaîtra ici';
+  $('stats').innerHTML = [[duree, 'durée'], [mots + ' mots', 'script'], [long ? Math.max(6, Math.round(sec / 60)) + ' chap.' : (sec <= 35 ? '8 phr.' : Math.round(sec / 4.4) + ' phr.'), long ? 'chapitres' : 'phrases'], ['≈ ' + Math.max(2, Math.round(sec * 30 * .16 / 60)) + ' min', 'rendu']]
+    .map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('pvDesc').textContent = f.accroche + ' · Texte à l’écran : ' + $('texte').value.toLowerCase() + '.';
+}
+$('go').onclick = async () => {
+  const titre = $('titre').value.trim(); if (!titre) { $('titre').focus(); return toast('Écris d’abord le titre de la vidéo'); }
+  const pr = await api(q('/api/projets'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: fmt, titre, notes: $('notes').value.trim(), reglages: { type: F[fmt].type, duree, style: $('style').value, voix: $('voix').value, texte: $('texte').value } }) });
+  $('titre').value = $('notes').value = ''; preview();
+  if (voixCreer) { toast('Projet créé ✔ Envoi de la voix…'); await envoyerVoix(pr.dossier, voixCreer); voixCreer = null; $('vCreer').classList.remove('ok'); $('vCreer').textContent = '🔊 Glisse ici le fichier audio de la voix (mp3, wav, m4a…) ou clique pour le choisir'; }
+  else toast('Projet créé ✔'); show('projets');
+};
+
+// ---------- catégories ----------
+// range des éléments par catégorie (ordre des catégories de la chaîne), une section titrée par catégorie
+function groupe(items, cle, carte) {
+  const ordre = Object.keys(F), sec = (k, i, L) => { const f = F[k] || { nom: 'Autres', couleur: '#8b93a3' };
+    return `<div class="sec" style="--c:${f.couleur}"><div class="num">${i >= 0 ? i + 1 : '·'}</div><h2>${f.nom}</h2><span>${L.length} élément${L.length > 1 ? 's' : ''}</span></div><div class="grid">${L.map(carte).join('')}</div>`; };
+  let h = ordre.map((k, i) => { const L = items.filter(x => cle(x) === k); return L.length ? sec(k, i, L) : ''; }).join('');
+  const autres = items.filter(x => !ordre.includes(cle(x))); if (autres.length) h += sec(null, -1, autres);
+  return h;
+}
+async function categories() {
+  const [P, V] = await Promise.all([api(q('/api/projets')), api(q('/api/sorties'))]);
+  $('cats').innerHTML = Object.entries(F).map(([k, f], i) => { const np = P.filter(p => p.format === k).length;
+    return `<div class="glass cat" style="--c:${f.couleur}"><div class="im" style="background-image:url(${f.image})"><div class="num">${i + 1}</div></div>
+      <div class="bd"><h3>${f.nom}</h3><div class="ct">${f.court || f.accroche}</div>
+        <div class="rep">${(f.reperes || [f.format]).map(r => `<span>${r}</span>`).join('')}</div>
+        <div class="meta">${f.format} · ${np} projet${np > 1 ? 's' : ''}</div>
+        <div class="acts">${f.exemple && V.some(v => v.nom === f.exemple) ? `<button class="b" data-ex="/sorties/${encodeURIComponent(f.exemple)}">▶ Voir l’exemple</button>` : ''}<button class="b" data-rg="${k}">Règles</button><button class="b p" data-cr="${k}">Créer dans cette catégorie</button></div></div></div>`; }).join('');
+  document.querySelectorAll('#cats [data-ex]').forEach(b => b.onclick = () => openModal(b.dataset.ex));
+  document.querySelectorAll('#cats [data-rg]').forEach(b => b.onclick = () => { fmt = b.dataset.rg; show('regles'); });
+  document.querySelectorAll('#cats [data-cr]').forEach(b => b.onclick = () => { choose(b.dataset.cr); show('creer'); });
+}
+
+// ---------- prompts ChatGPT (une catégorie à la fois) ----------
+let PR = {}, PCAT = null, pVoix = null;
+async function prompts() {
+  PR = await api(q('/api/prompts'));
+  const ks = Object.keys(F).filter(k => PR[k]);
+  if (!ks.length) return $('pcats').innerHTML = '<div class="empty-s">Pas encore de prompts pour cette chaîne.</div>';
+  if (!PR[PCAT]) {   // aucun choix : seulement les boutons des catégories
+    $('pcats').innerHTML = `<div class="lab">Choisis la catégorie de ta vidéo</div><div class="fmtList" style="max-width:720px">${ks.map(x => `<div class="frow" data-pc="${x}" style="--c:${F[x].couleur}"><div class="num">${Object.keys(F).indexOf(x) + 1}</div><img src="${F[x].image}"><div><b>${F[x].nom}</b><span>${F[x].court || ''}</span></div></div>`).join('')}</div>`;
+    document.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { PCAT = b.dataset.pc; pVoix = null; prompts(); }); return;
+  }
+  const k = PCAT, f = F[k], P = PR[k], n = Object.keys(F).indexOf(k) + 1;
+  $('pcats').innerHTML = `<button class="b" id="pRetour" style="margin-bottom:18px">← Changer de catégorie</button>
+    <div class="sec" style="--c:${f.couleur}"><div class="num">${n}</div><h2>${f.nom}</h2><span>${f.court || ''}</span></div>
+    ${P.etapes.map(e => `<div class="glass pstep" style="--c:${f.couleur}" data-e="${e.id}"><h3>${e.titre}</h3><div class="aide">${e.aide}</div>
+      ${e.variable ? `<div class="lab">Ton sujet</div><input class="pvar" placeholder="${e.exemple ? 'Ex. : ' + e.exemple.replace(/"/g, '&quot;') : 'Écris ici le sujet choisi'}">` : ''}
+      <pre class="ptxt" style="display:none"></pre><div class="acts"><button class="b p" data-copy>Copier le prompt</button><button class="b" data-voir>Voir le prompt</button></div></div>`).join('')}
+    <div class="glass pstep" style="--c:${f.couleur}"><h3>3. Envoyer à Claude</h3><ol>${P.apres.map(a => `<li>${a}</li>`).join('')}</ol>
+      <div class="lab">Titre de la vidéo</div><input id="pTitre" placeholder="Ex. : Les six verres du marché">
+      <div class="lab" style="margin-top:12px">Réponse complète de ChatGPT</div><textarea id="pGpt" style="min-height:140px" placeholder="Colle ici tout ce que ChatGPT t'a répondu (A, B, C)…"></textarea>
+      ${k === 'motivation' ? '' : `<div class="lab" style="margin-top:12px">Voix off générée</div><div class="vdrop" id="pVoixDrop">🔊 Glisse ici le fichier audio de la voix (mp3, wav, m4a…) ou clique pour le choisir</div><input type="file" id="pVoixIn" accept="audio/*" hidden>`}
+      <div class="acts"><button class="b p" id="pGo">Créer le projet et préparer la demande</button></div></div>`;
+  $('pRetour').onclick = () => { PCAT = null; pVoix = null; prompts(); };
+  document.querySelectorAll('[data-voir]').forEach(b => b.onclick = () => { const pre = b.closest('.pstep').querySelector('.ptxt'), ouvert = pre.style.display !== 'none'; pre.style.display = ouvert ? 'none' : 'block'; b.textContent = ouvert ? 'Voir le prompt' : 'Masquer le prompt'; });
+  const sujet = () => { const v = document.querySelector('.pvar'); return v && v.value.trim() ? v.value.trim() : '[SUJET]'; };
+  const rendre = () => document.querySelectorAll('.pstep[data-e]').forEach(c => { const e = P.etapes.find(x => x.id === c.dataset.e);
+    c.querySelector('.ptxt').textContent = e.variable ? e.texte.split('[' + e.variable + ']').join(sujet()) : e.texte; });
+  rendre(); const pv = document.querySelector('.pvar'); if (pv) pv.oninput = () => { rendre(); if (!$('pTitre').dataset.touche) $('pTitre').value = pv.value.trim(); };
+  $('pTitre').oninput = () => $('pTitre').dataset.touche = 1;
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const c = b.closest('.pstep'), e = P.etapes.find(x => x.id === c.dataset.e);
+    if (e.variable && sujet() === '[SUJET]') { c.querySelector('.pvar').focus(); return toast('Écris d’abord ton sujet dans la case'); }
+    navigator.clipboard.writeText(c.querySelector('.ptxt').textContent); toast('Prompt copié ✔ Colle-le dans ChatGPT'); });
+  const vd = $('pVoixDrop'); if (vd) { const pick = fi => { if (!fi) return; pVoix = fi; vd.classList.add('ok'); vd.textContent = '✔ ' + fi.name; };
+    vd.onclick = () => $('pVoixIn').click(); $('pVoixIn').onchange = () => pick($('pVoixIn').files[0]);
+    vd.addEventListener('dragover', e => { e.preventDefault(); vd.classList.add('over'); }); vd.addEventListener('dragleave', () => vd.classList.remove('over'));
+    vd.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); vd.classList.remove('over'); pick(e.dataTransfer.files[0]); }); }
+  $('pGo').onclick = async () => {
+    const titre = $('pTitre').value.trim(), g = $('pGpt').value.trim();
+    if (!titre) { $('pTitre').focus(); return toast('Écris le titre de la vidéo'); }
+    if (!g) { $('pGpt').focus(); return toast('Colle la réponse de ChatGPT'); }
+    if (k !== 'motivation' && !pVoix) return toast('Dépose la voix off');
+    $('pGo').disabled = true; toast('Création du projet…');
+    const pr = await api(q('/api/projets'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: k, titre, notes: 'Créé depuis l’onglet Prompts', reglages: { type: f.type, duree: f.durees[0], style: f.styles[0], voix: f.voix[0], texte: (f.textes || [''])[0] } }) });
+    await fetch(`/api/projets/${pr.dossier}/chatgpt`, { method: 'POST', body: g });
+    let v = null; if (pVoix) v = await envoyerVoix(pr.dossier, pVoix);
+    await api(`/api/projets/${pr.dossier}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ etapes: { sujet: true, script: true } }) });
+    const demande = `Génère la vidéo du projet ${pr.dossier} (catégorie ${n} · ${f.nom}). Réponse de ChatGPT : projets/${pr.dossier}/CHATGPT.md` + (v && v.fichier ? ` ; voix : ${v.fichier}${v.duree ? ' (' + dureeTxt(v.duree) + ')' : ''}.` : '.');
+    navigator.clipboard.writeText(demande).catch(() => {});
+    $('pGo').disabled = false; pVoix = null; $('pGpt').value = ''; $('pTitre').value = ''; delete $('pTitre').dataset.touche;
+    $('pcats').insertAdjacentHTML('afterbegin', `<div class="phrase" style="display:block;margin-bottom:16px">✔ Projet créé, texte et voix enregistrés. Demande copiée, colle-la à Claude :<code>${demande}</code></div>`);
+    toast('Demande copiée ✔ Colle-la dans la conversation avec Claude'); window.scrollTo(0, 0); document.querySelector('.main').scrollTop = 0;
+  };
+}
+
+// ---------- projets ----------
+// rafraîchit les cartes toutes les 10 s pendant un rendu (barre + dernière image)
+setInterval(async () => { if (document.hidden || document.querySelector('.thumb.live')) return; const P = await api(q('/api/projets')).catch(() => []); const r = P.some(p => p.rendu); if ((r || window._rendu) && $('grid') && $('grid').offsetParent) projets(); window._rendu = r; }, 10000);
+async function projets() {
+  const P = await api(q('/api/projets')); counts();
+  if (!P.length) return $('grid').innerHTML = '<div class="empty-s">Aucun projet pour l’instant.</div>';
+  $('grid').innerHTML = groupe(P, p => p.format, p => {
+    const f = F[p.format] || { nom: p.format, couleur: '#888', etapes: [] }, R = p.reglages || {};
+    const done = e => p.etapes[e.id] || (e.auto && p.auto[e.auto]), n = f.etapes.filter(done).length, next = f.etapes.find(e => !done(e));
+    return `<div class="glass card" data-d="${p.dossier}" style="--c:${f.couleur}">
+      <div class="thumb" style="background-image:url(${p.rendu && p.rendu.img && !p.auto.sortie ? p.rendu.img : f.image})">${p.rendu && !p.auto.sortie ? `<span class="rendu"><b>Rendu en cours · ${Math.floor(100 * p.rendu.fait / p.rendu.total)} %</b><i style="width:${100 * p.rendu.fait / p.rendu.total}%"></i></span>` : ''}${p.auto.sortie ? `<video src="/sorties/${p.dossier}.mp4#t=3" muted preload="metadata"></video>` : ''}<span class="tag">${f.etiquette || f.nom}</span><span class="tag r">${R.duree || ''}</span></div>
+      <div class="bd"><h3>${p.titre}</h3><div class="meta">${[R.style, R.voix && 'voix ' + R.voix.toLowerCase(), R.texte && 'texte : ' + R.texte.toLowerCase()].filter(Boolean).join(' · ') || '&nbsp;'}</div>
+        <div class="bar"><i style="width:${100 * n / Math.max(1, f.etapes.length)}%"></i></div>
+        <div class="next">${n}/${f.etapes.length} étapes · ${next ? 'Prochaine : <b>' + next.nom + '</b>' : '<b>Terminé ✔</b>'}</div>
+        ${p.voix ? `<div class="vx">🔊 <b>Voix reçue</b>${p.voix.duree ? ' · ' + dureeTxt(p.voix.duree) : ''}${p.voix.nom ? ' · ' + p.voix.nom : ''}<br><span class="meta">${p.voix.fichier}</span><audio controls preload="none" src="/${p.voix.fichier}?v=${encodeURIComponent(p.voix.recu || '')}"></audio></div>` : `<div class="vx vide">🔊 Glisse ici le fichier audio de la voix off</div>`}
+        <ul class="steps">${f.etapes.map(e => `<li class="${done(e) ? 'done' : ''}" data-e="${e.id}" data-auto="${e.auto && p.auto[e.auto] ? 1 : ''}"><i>${done(e) ? '✓' : ''}</i>${e.nom}</li>`).join('')}</ul>
+        <div class="acts"><button class="b" data-a="open">Étapes</button><button class="b" data-a="voix">🔊 ${p.voix ? 'Remplacer la voix' : 'Déposer la voix'}</button>${f.etapes.some(e => e.auto === 'extraits') ? `<button class="b" data-a="rush">🎬 Extraits${p.auto.extraits ? ' (' + p.auto.extraits + ')' : ''}</button>` : ''}${p.auto.sortie ? `<button class="b" data-a="play">▶ Vidéo</button>` : ''}<button class="b p" data-a="say">Travailler avec Claude</button></div></div></div>`;
+  });
+  document.querySelectorAll('.card').forEach(c => { const d = c.dataset.d;
+    c.querySelector('[data-a=open]').onclick = () => c.classList.toggle('open');
+    c.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); c.classList.add('over'); });
+    c.addEventListener('dragleave', () => c.classList.remove('over'));
+    c.addEventListener('drop', async e => { e.preventDefault(); e.stopPropagation(); c.classList.remove('over'); const fi = [...e.dataTransfer.files].find(x => /^audio\//.test(x.type) || /\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(x.name)); if (fi) { await envoyerVoix(d, fi); projets(); } else toast('Dépose un fichier audio (mp3, wav, m4a…)'); });
+    c.querySelector('[data-a=voix]').onclick = () => { voixPour = d; $('voixIn').click(); };
+    const rb = c.querySelector('[data-a=rush]'); if (rb) rb.onclick = () => { rushPour = d; $('rushIn').click(); };
+    const pl = c.querySelector('[data-a=play]'); if (pl) pl.onclick = () => playInline(c.querySelector('.thumb'));
+    c.querySelector('[data-a=say]').onclick = () => { const f = F[P.find(x => x.dossier === d).format]; const pv = P.find(x => x.dossier === d).voix; navigator.clipboard.writeText(`On travaille sur le projet ${d} (chaîne ${C[CH].nom}, catégorie ${f.nom}).` + (pv ? ` Voix déposée : ${pv.fichier}${pv.duree ? ' (' + dureeTxt(pv.duree) + ')' : ''}.` : ' Pas encore de voix.')); toast('Phrase copiée : colle-la dans la conversation avec Claude'); };
+    c.querySelectorAll('.steps li').forEach(li => li.onclick = async () => {
+      if (li.dataset.auto) return toast('Cette étape se coche toute seule quand le fichier existe');
+      const p = (await api(q('/api/projets'))).find(x => x.dossier === d); p.etapes[li.dataset.e] = !p.etapes[li.dataset.e];
+      await api('/api/projets/' + d, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ etapes: p.etapes }) });
+      await projets(); document.querySelector(`.card[data-d="${d}"]`).classList.add('open');
+    });
+  });
+}
+const dureeTxt = s => s >= 60 ? `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')}` : `${Math.round(s)} s`;
+async function envoyerVoix(d, f) {   // n'importe quel format → audio/<projet>.mp3 (+ original et ancienne voix gardés)
+  toast('Envoi de la voix…'); const r = await fetch(`/api/projets/${d}/voix?nom=${encodeURIComponent(f.name)}`, { method: 'POST', body: f });
+  const j = await r.json().catch(() => ({})); toast(r.ok ? `Voix enregistrée ✔ ${j.fichier}${j.duree ? ' · ' + dureeTxt(j.duree) : ''}` : 'Erreur : ' + (j.erreur || 'envoi impossible')); return j; }
+$('voixIn').onchange = async () => { const f = $('voixIn').files[0]; $('voixIn').value = ''; if (!f || !voixPour) return; await envoyerVoix(voixPour, f); projets(); };
+let voixCreer = null;
+const vC = $('vCreer'), choisirVoix = f => { if (!f) return; voixCreer = f; vC.classList.add('ok'); vC.textContent = '✔ ' + f.name + ' (sera envoyée à la création du projet)'; };
+vC.onclick = () => $('vCreerIn').click(); $('vCreerIn').onchange = () => { choisirVoix($('vCreerIn').files[0]); $('vCreerIn').value = ''; };
+vC.addEventListener('dragover', e => { e.preventDefault(); vC.classList.add('over'); }); vC.addEventListener('dragleave', () => vC.classList.remove('over'));
+vC.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); vC.classList.remove('over'); choisirVoix(e.dataTransfer.files[0]); });
+
+// extraits vidéo réels (foot) : plusieurs fichiers d'un coup → foot/rushes/<dossier>/
+$('rushIn').onchange = async () => { const L = [...$('rushIn').files]; $('rushIn').value = ''; if (!L.length || !rushPour) return; let n = 0;
+  for (const f of L) { toast(`Envoi des extraits… ${n + 1}/${L.length}`); const r = await fetch(`/api/projets/${rushPour}/extraits?nom=${encodeURIComponent(f.name)}`, { method: 'POST', body: f }); if (r.ok) n++; }
+  toast(`${n} extrait${n > 1 ? 's' : ''} enregistré${n > 1 ? 's' : ''} ✔`); projets(); };
+
+// ---------- vidéos ----------
+async function videos() {
+  const V = await api(q('/api/sorties')); counts();
+  if (!V.length) return $('vids').innerHTML = '<div class="empty-s">Aucune vidéo terminée pour l’instant.</div>';
+  $('vids').innerHTML = groupe(V, v => v.projet ? v.projet.format : v.exemple, v => { const f = F[v.projet ? v.projet.format : v.exemple];
+    return `<div class="glass card vid" style="--c:${f ? f.couleur : '#8b93a3'}"><div class="thumb" data-src="/sorties/${encodeURIComponent(v.nom)}"><video src="/sorties/${encodeURIComponent(v.nom)}#t=4" muted preload="metadata"></video><div class="play"><span></span></div>${f ? `<span class="tag">${f.etiquette || f.nom}</span>` : ''}<span class="tag r">${mo(v.taille)}</span></div>
+      <div class="bd"><h3>${v.projet ? v.projet.titre : (v.exemple ? 'Exemple · ' : '') + v.nom.replace(/\.mp4$/, '')}</h3><div class="meta">${v.nom} · ${date(v.date)}</div>
+      <div class="acts"><button class="b p" data-inline>▶ Regarder ici</button><button class="b" data-big="/sorties/${encodeURIComponent(v.nom)}">⛶ Grand écran</button><a class="b" href="/sorties/${encodeURIComponent(v.nom)}" download>⬇ Télécharger</a></div></div></div>`; });
+  document.querySelectorAll('#vids .vid').forEach(c => { const th = c.querySelector('.thumb');
+    const play = () => playInline(th); th.onclick = e => { if (!th.classList.contains('live')) play(); }; c.querySelector('[data-inline]').onclick = play;
+    c.querySelector('[data-big]').onclick = () => { const v = th.querySelector('video'); openModal(c.querySelector('[data-big]').dataset.big, v && !v.paused ? v.currentTime : 0); stopInline(); }; });
+}
+function stopInline() { document.querySelectorAll('.thumb.live').forEach(th => { const v = th.querySelector('video'); v.pause(); v.controls = false; th.classList.remove('live'); th.querySelectorAll('.play,.tag').forEach(x => x.style.display = ''); }); }
+function playInline(th) {   // lecture directement dans la carte, une vidéo à la fois
+  stopInline(); const v = th.querySelector('video'); th.classList.add('live'); th.querySelectorAll('.play,.tag').forEach(x => x.style.display = 'none');
+  if (v.src.includes('#t=')) { v.src = v.src.split('#')[0]; } v.controls = true; v.muted = false; v.play();
+}
+function openModal(src, t0 = 0) { $('mv').src = src; $('modal').classList.add('on'); $('mv').currentTime = t0; $('mv').play(); }
+function openImg(src) { $('mi').src = src; $('mi').style.display = 'block'; $('mv').style.display = 'none'; $('modal').classList.add('on'); }
+function closeModal() { $('mv').pause(); $('mv').src = ''; $('mv').style.display = ''; $('mi').style.display = 'none'; $('modal').classList.remove('on'); }
+$('modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+
+// ---------- analyses (lots) ----------
+const kindOf = f => f.type.split('/')[0];
+function renderTray() {
+  $('dropEmpty').style.display = pending.length ? 'none' : ''; $('sendLot').disabled = !pending.length;
+  $('sendLot').textContent = pending.length ? `Envoyer le lot à Claude (${pending.length} fichier${pending.length > 1 ? 's' : ''})` : 'Envoyer le lot à Claude';
+  $('tray').innerHTML = pending.map((p, i) => `<div class="chip ${p.ok ? 'okk' : ''}" title="${p.file.name}">${kindOf(p.file) === 'image' ? `<img src="${p.url}">` : kindOf(p.file) === 'video' ? `<video src="${p.url}#t=1" muted></video>` : '<div style="display:grid;place-items:center;height:100%;font-size:30px">🔊</div>'}
+    <div class="n">${p.file.name}</div>${p.prog != null && !p.ok ? `<progress max="100" value="${p.prog}"></progress>` : ''}${p.prog == null ? `<div class="rm" data-i="${i}">✕</div>` : ''}</div>`).join('') + (pending.length ? '<div class="chip" style="display:grid;place-items:center;font-size:30px;color:var(--mute);cursor:pointer" id="addMore">+</div>' : '');
+  document.querySelectorAll('.chip .rm').forEach(r => r.onclick = e => { e.stopPropagation(); pending.splice(+r.dataset.i, 1); renderTray(); });
+  const am = $('addMore'); if (am) am.onclick = e => { e.stopPropagation(); $('fileIn').click(); };
+}
+function addFiles(list) {   // doublons (même nom, même taille) ignorés en silence
+  for (const f of list) if (!pending.some(p => p.file.name === f.name && p.file.size === f.size)) pending.push({ file: f, url: URL.createObjectURL(f) });
+  renderTray(); $('phrase').style.display = 'none'; }
+const drop = $('drop');
+drop.onclick = e => { if (e.target === drop || e.target.closest('#dropEmpty')) $('fileIn').click(); };
+$('fileIn').onchange = () => { addFiles($('fileIn').files); $('fileIn').value = ''; };
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('dragover', e => e.preventDefault()); document.addEventListener('drop', e => e.preventDefault());
+$('sendLot').onclick = async () => {
+  if (!pending.length) return; $('sendLot').disabled = true;
+  const nom = $('lotNom').value.trim() || 'Analyse', demande = $('lotDemande').value.trim();
+  const lot = await api('/api/lots', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chaine: CH, nom, demande, nb: pending.length }) });
+  await Promise.all(pending.map((p, i) => new Promise(ok => {
+    const x = new XMLHttpRequest(); x.open('POST', q(`/api/upload?lot=${encodeURIComponent(lot.id)}&nom=${encodeURIComponent(p.file.name)}`));
+    p.prog = 0; x.upload.onprogress = e => { p.prog = 100 * e.loaded / e.total; renderTray(); };
+    x.onload = () => { p.ok = true; try { p.doublon = JSON.parse(x.responseText).doublon; } catch (e) {} renderTray(); ok(); }; x.onerror = () => ok(); x.send(p.file);
+  })));
+  const fin = await api(q(`/api/lots/${encodeURIComponent(lot.id)}/fin`), { method: 'POST' }), nb = fin.nb, dbl = pending.filter(p => p.doublon).length;
+  if (!nb) { toast('Ces fichiers étaient déjà dans tes références : rien de nouveau à analyser'); setTimeout(() => { pending = []; $('lotNom').value = $('lotDemande').value = ''; renderTray(); lots(); }, 1200); return; }
+  const phrase = `Analyse le lot « ${nom} » (chaîne ${C[CH].nom}, dossier ${lot.dossier}, ${nb} fichier${nb > 1 ? 's' : ''}).` + (demande ? ` Consigne : ${demande}` : '');
+  $('phraseTxt').textContent = phrase; $('phrase').style.display = 'block'; navigator.clipboard.writeText(phrase).catch(() => {});
+  toast('Lot envoyé ✔ Phrase copiée : colle-la à Claude' + (dbl ? ` · ${dbl} doublon${dbl > 1 ? 's' : ''} supprimé${dbl > 1 ? 's' : ''}` : ''));
+  setTimeout(() => { pending = []; $('lotNom').value = $('lotDemande').value = ''; renderTray(); lots(); }, 1200);
+};
+async function lots() {
+  const L = await api(q('/api/lots')); counts();
+  const src = f => `/ref/${CH}/${f.chemin.split('/').map(encodeURIComponent).join('/')}`;
+  $('lots').innerHTML = L.length ? L.map(l => `<div class="glass lot"><div><h3>${l.nom} <span class="meta">· ${l.fichiers.length} fichier${l.fichiers.length > 1 ? 's' : ''} · ${date(l.cree)}</span></h3><div class="q">${l.demande || '<span class="meta">Pas de consigne</span>'}</div>
+    <div class="mini">${l.fichiers.slice(0, 10).map(f => f.type === 'image' ? `<img src="${src(f)}" loading="lazy">` : f.type === 'video' ? `<video src="${src(f)}#t=2" muted preload="metadata"></video>` : '<div class="ph">🔊</div>').join('')}</div></div>
+    <button class="b" data-p="${encodeURIComponent(`Analyse le lot « ${l.nom} » (chaîne ${C[CH].nom}, dossier ${l.dossier}, ${l.fichiers.length} fichiers).` + (l.demande ? ` Consigne : ${l.demande}` : ''))}">Copier la demande</button></div>`).join('')
+    : '<div class="empty-s">Aucun lot envoyé pour l’instant.</div>';
+  document.querySelectorAll('#lots .mini img, #lots .mini video').forEach(m => { m.style.cursor = 'zoom-in'; m.onclick = () => m.tagName === 'VIDEO' ? openModal(m.src.split('#')[0]) : openImg(m.src); });
+  document.querySelectorAll('#lots [data-p]').forEach(b => b.onclick = () => { navigator.clipboard.writeText(decodeURIComponent(b.dataset.p)); toast('Demande copiée : colle-la à Claude'); });
+}
+renderTray();
+
+// ---------- règles ----------
+async function regles(k) { k = k || fmt; document.querySelectorAll('#segRegles button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const fichier = k === '_chaine' ? C[CH].regles : F[k].regles;
+  $('rgNom').textContent = k === '_chaine' ? C[CH].nom : F[k].nom; $('reglesTxt').textContent = await (await fetch('/regles/' + fichier.split('/').pop())).text(); }
+
+async function counts() {
+  if (!CH) return;
+  const [P, V, L] = await Promise.all([api(q('/api/projets')), api(q('/api/sorties')), api(q('/api/lots'))]);
+  [['dProj', P.length], ['dVid', V.length], ['dLot', L.length]].forEach(([id, n]) => { $(id).textContent = n; $(id).hidden = !n; });
+}
+init();
+</script></body></html>

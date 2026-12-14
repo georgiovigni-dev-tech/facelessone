@@ -1,0 +1,25 @@
+{
+  "dossier": "coree-du-nord",
+  "titre": "Voici pourquoi fuir la Corée du Nord peut coûter la vie",
+  "chaine": "docs-et-faits",
+  "format": "documentaire-3d",
+  "reglages": {
+    "type": "Vidéo longue (16:9)",
+    "duree": "10 min",
+    "style": "3D studio argile + mannequins sans visage + inserts néon",
+    "voix": "Grave, cinématographique (ElevenLabs)",
+    "texte": "Titres de chapitres + étiquettes"
+  },
+  "notes": "Documentaire 100 % 3D de 10 min, voix off grave et cinématographique, 8 chapitres (accroche, pays fermé, pourquoi partir, premier danger, piège chinois, rapatriement, ceux qui s'échappent, conclusion). Témoignages réels racontés par la voix (Ji Seong-ho, Hyeonseo Lee, Joseph Kim, Oh Chong-song), sans visages. Script et plan d'images : projets/coree-du-nord/SCRIPT.md",
+  "cree": "2026-11-25T16:29:26.516Z",
+  "etapes": {
+    "sujet": true,
+    "youtube": false,
+    "script": true,
+    "voix": true,
+    "storyboard": true,
+    "montage": true,
+    "miniature": false,
+    "publie": false
+  }
+}

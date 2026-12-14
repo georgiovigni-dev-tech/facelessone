@@ -1,0 +1,1 @@
+ALTER TABLE "comptes" ALTER COLUMN "partage_apprentissage" SET DEFAULT true;

@@ -1,0 +1,37 @@
+{
+ "base": {
+  "fichier": "base.png",
+  "l": 343,
+  "h": 1219,
+  "teteY": 2,
+  "piedsX": 164
+ },
+ "montre": {
+  "fichier": "montre.png",
+  "l": 554,
+  "h": 1274,
+  "teteY": 1,
+  "piedsX": 190
+ },
+ "telephone": {
+  "fichier": "telephone.png",
+  "l": 369,
+  "h": 1273,
+  "teteY": 1,
+  "piedsX": 178
+ },
+ "surprise": {
+  "fichier": "surprise.png",
+  "l": 604,
+  "h": 1267,
+  "teteY": 1,
+  "piedsX": 284
+ },
+ "reflechit": {
+  "fichier": "reflechit.png",
+  "l": 356,
+  "h": 1289,
+  "teteY": 1,
+  "piedsX": 172
+ }
+}

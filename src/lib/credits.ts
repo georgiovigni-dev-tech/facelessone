@@ -1,0 +1,156 @@
+/**
+ * Le compteur de crédits : ce qui est consommé, remboursé, rechargé.
+ *
+ * ⚠ Ne PAS ajouter `import "server-only"` ici : ce fichier est partagé entre Next.js et le
+ * worker, qui est un process Node ordinaire. Aucun composant client ne doit l'importer —
+ * ils passent par /api/credits.
+ */
+import { and, desc, eq, gte, sql } from "drizzle-orm"
+import { db, comptes, mouvementsCredits, CREDITS_OFFERTS } from "@/db"
+
+export { CREDITS_OFFERTS }
+
+/**
+ * Ce que coûte une vidéo, selon qui fait le travail.
+ * - « connecte » : l'agent de l'utilisateur monte sur sa machine. On ne fournit que les
+ *   recettes et la mémoire, donc c'est bon marché.
+ * - « worker » : nos serveurs montent la vidéo. On paie le calcul et le modèle.
+ */
+export const COUTS: Record<string, number> = { connecte: 10, worker: 40 }
+
+export const coutDuCanal = (canal: string) => COUTS[canal] ?? COUTS.worker
+
+export type Motif = "video" | "remboursement" | "offert" | "achat" | "ajustement"
+
+export type Mouvement = {
+  id: string
+  variation: number
+  solde: number
+  motif: string
+  detail: string | null
+  renduId: string | null
+  le: string
+}
+
+/** Le solde du compte, et s'il est sans limite. */
+export async function etatCredits(compteId: string) {
+  const [c] = await db.select({ credits: comptes.credits, illimite: comptes.illimite })
+    .from(comptes).where(eq(comptes.id, compteId))
+  return { solde: c?.credits ?? 0, illimite: c?.illimite ?? false }
+}
+
+/** Le solde du compte. */
+export async function soldeDe(compteId: string) {
+  return (await etatCredits(compteId)).solde
+}
+
+/** Total déjà consommé par le compte (somme des mouvements négatifs). */
+export async function depenseDe(compteId: string) {
+  const [r] = await db.select({
+    total: sql<number>`coalesce(-sum(case when ${mouvementsCredits.variation} < 0 then ${mouvementsCredits.variation} else 0 end), 0)::int`,
+  }).from(mouvementsCredits).where(eq(mouvementsCredits.compteId, compteId))
+  return r?.total ?? 0
+}
+
+/**
+ * Retire des crédits, en une seule requête conditionnelle : la ligne n'est mise à jour que
+ * si le solde est suffisant. Deux vidéos lancées en même temps ne peuvent donc pas faire
+ * passer le compte sous zéro — la seconde repart avec `ok: false`.
+ */
+export async function debiter(
+  compteId: string,
+  montant: number,
+  info: { motif: Motif; detail?: string; renduId?: string },
+) {
+  if (montant <= 0) return { ok: true as const, solde: await soldeDe(compteId), illimite: false }
+
+  // Compte sans limite : on inscrit la dépense pour qu'elle reste visible, mais le solde
+  // ne bouge pas et rien ne peut bloquer.
+  const { solde, illimite } = await etatCredits(compteId)
+  if (illimite) {
+    await db.insert(mouvementsCredits).values({
+      compteId, variation: -montant, solde,
+      motif: info.motif, detail: info.detail ?? null, renduId: info.renduId ?? null,
+    })
+    return { ok: true as const, solde, illimite: true as const }
+  }
+
+  const [maj] = await db.update(comptes)
+    .set({ credits: sql`${comptes.credits} - ${montant}` })
+    .where(and(eq(comptes.id, compteId), gte(comptes.credits, montant)))
+    .returning({ solde: comptes.credits })
+
+  if (!maj) return { ok: false as const, solde, manque: montant }
+
+  await db.insert(mouvementsCredits).values({
+    compteId, variation: -montant, solde: maj.solde,
+    motif: info.motif, detail: info.detail ?? null, renduId: info.renduId ?? null,
+  })
+  return { ok: true as const, solde: maj.solde, illimite: false as const }
+}
+
+/** Ajoute des crédits : remboursement d'un échec, recharge, cadeau. */
+export async function crediter(
+  compteId: string,
+  montant: number,
+  info: { motif: Motif; detail?: string; renduId?: string },
+) {
+  if (montant <= 0) return { solde: await soldeDe(compteId) }
+
+  // Sur un compte sans limite, un remboursement n'a pas de solde à regonfler : on note
+  // seulement le mouvement, pour que la dépense affichée reste juste.
+  const etat = await etatCredits(compteId)
+  if (etat.illimite) {
+    await db.insert(mouvementsCredits).values({
+      compteId, variation: montant, solde: etat.solde,
+      motif: info.motif, detail: info.detail ?? null, renduId: info.renduId ?? null,
+    })
+    return { solde: etat.solde }
+  }
+
+  const [maj] = await db.update(comptes)
+    .set({ credits: sql`${comptes.credits} + ${montant}` })
+    .where(eq(comptes.id, compteId))
+    .returning({ solde: comptes.credits })
+  if (!maj) return { solde: 0 }
+
+  await db.insert(mouvementsCredits).values({
+    compteId, variation: montant, solde: maj.solde,
+    motif: info.motif, detail: info.detail ?? null, renduId: info.renduId ?? null,
+  })
+  return { solde: maj.solde }
+}
+
+/**
+ * Rend les crédits d'un rendu qui n'a rien produit (échec ou annulation), une seule fois.
+ * On vérifie l'historique : s'il porte déjà un remboursement pour ce rendu, on ne fait rien.
+ */
+export async function rembourserRendu(compteId: string, renduId: string, raison: string) {
+  const [deja] = await db.select({ id: mouvementsCredits.id }).from(mouvementsCredits)
+    .where(and(eq(mouvementsCredits.renduId, renduId), eq(mouvementsCredits.motif, "remboursement")))
+  if (deja) return null
+
+  const [pris] = await db.select({ variation: mouvementsCredits.variation }).from(mouvementsCredits)
+    .where(and(eq(mouvementsCredits.renduId, renduId), eq(mouvementsCredits.motif, "video")))
+  if (!pris) return null
+
+  return crediter(compteId, -pris.variation, { motif: "remboursement", detail: raison, renduId })
+}
+
+/** L'historique du compte, du plus récent au plus ancien. */
+export async function mouvementsDuCompte(compteId: string, limite = 50): Promise<Mouvement[]> {
+  const lignes = await db.select({
+    id: mouvementsCredits.id,
+    variation: mouvementsCredits.variation,
+    solde: mouvementsCredits.solde,
+    motif: mouvementsCredits.motif,
+    detail: mouvementsCredits.detail,
+    renduId: mouvementsCredits.renduId,
+    creeLe: mouvementsCredits.creeLe,
+  }).from(mouvementsCredits)
+    .where(eq(mouvementsCredits.compteId, compteId))
+    .orderBy(desc(mouvementsCredits.creeLe))
+    .limit(limite)
+
+  return lignes.map((l) => ({ ...l, le: l.creeLe.toISOString() }))
+}

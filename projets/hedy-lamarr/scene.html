@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hedy Lamarr : Short</title>
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #070708; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0; }
+  .shot { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+  .shot img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .shot .bg { filter: blur(38px) brightness(.45); }
+  .shot .fg { box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+  #neon { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #grain { position: absolute; inset: -40px; opacity: .10; mix-blend-mode: screen; }
+  #vig { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 62% at 50% 45%, rgba(0,0,0,0) 48%, rgba(0,0,0,.72) 100%); }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .tag { position: absolute; white-space: nowrap; font-family: 'Segoe UI', Arial, sans-serif; font-weight: 900; text-transform: uppercase;
+         letter-spacing: .03em; color: #fff; background: #14171c; padding: .24em .62em; border-radius: .2em;
+         box-shadow: 0 .25em .9em rgba(0,0,0,.5); font-size: 54px; display: none; }
+  .tag.red { background: #e1262d; } .tag.white { background: #fff; color: #14171c; } .tag.gold { background: #f2b51c; color: #14171c; }
+  .tag.big { font-size: 76px; } .tag.two { white-space: normal; text-align: center; line-height: 1.08; width: max-content; } .tag.huge { font-size: 150px; padding: .1em .45em; }
+  #cap { position: absolute; left: 50%; top: 1440px; width: 1000px; text-align: center; font-family: 'Segoe UI', Arial, sans-serif;
+         font-weight: 900; font-size: 92px; line-height: 1.05; color: #fff; text-transform: uppercase;
+         -webkit-text-stroke: 11px #000; paint-order: stroke fill; text-shadow: 0 8px 22px rgba(0,0,0,.6); }
+  #brand { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); color: #fff; font: 900 32px 'Segoe UI', Arial, sans-serif;
+           letter-spacing: .08em; text-shadow: 0 2px 10px rgba(0,0,0,.7); opacity: .85; }
+  #brand b { color: #f5b81c; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="shots"></div>
+  <svg id="neon" viewBox="0 0 1080 1920"></svg>
+  <canvas id="grain" width="580" height="1000"></canvas>
+  <div id="vig"></div>
+  <div id="flash"></div>
+  <div id="tags"></div>
+  <div id="brand">DOCS ET <b>FAITS</b></div>
+  <div id="cap"></div>
+</div>
+<script>window.READY = false; window.SIZE = [1080, 1920]; window.FIX = [[1, 3, 'Hedy'], [1, 4, 'Lamarr.'], [4, 12, 'Antheil'], [5, 14, 'ennemi.'], [11, 0, 'Hedy'], [11, 1, 'Lamarr']];</script>
+<script src="build/timeline.js"></script>
+<script type="module">
+// ---------- temps ----------
+const TL = window.TL;
+for (const [s, w, txt] of window.FIX) TL.segments[s].words[w].w = txt;
+const ALL = []; TL.segments.forEach(s => s.words.forEach(w => ALL.push(w)));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9'-]/g, '').replace(/^['-]+/, '');
+const K = (re, n = 0) => { const m = ALL.filter(w => re.test(norm(w.w))); if (!m.length) { console.error('mot introuvable', re); return 0; } return m[Math.min(n, m.length - 1)].s; };
+const KE = (re, n = 0) => { const m = ALL.filter(w => re.test(norm(w.w))); if (!m.length) { console.error('mot introuvable', re); return 0; } return m[Math.min(n, m.length - 1)].e; };
+const DUR = TL.duration + 1.2; window.DUR = DUR;
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const easeOut = k => 1 - Math.pow(1 - k, 3);
+const backE = k => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+
+const PROJ = await fetch('projet.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const SANS_TEXTE = /^aucun/i.test((PROJ.reglages || {}).texte || '');
+
+// ---------- mots clés ----------
+const T = {
+  wifi: K(/^wi$/), actrice: K(/^actrice/), appelait: K(/^appelait/), hedy: K(/^hedy/), nee: K(/^nee/), y1914: K(/^1914/),
+  belles: K(/^belles/), mais: K(/^mais/), visage: K(/^visage/), inventrice: K(/^inventrice/), pendant: K(/^pendant/),
+  george: K(/^george/), pour: K(/^pour/), torpilles: K(/^torpilles/), brouillage: K(/^brouillage/), en1942: K(/^1942/) - .2, y1942: K(/^1942/),
+  brevet: K(/^brevet/), un: K(/^systeme/, 1) - .1, changement: K(/^changement/), frequence: K(/^frequence/), plus: K(/^incroyable/),
+  leur: K(/^leur$/, 1), sansfil: K(/^sans$/), wifi2: K(/^wi$/, 1), bluetooth: K(/^bluetooth/), hedy2: K(/^hedy/, 1),
+  cinema: K(/^cinema/), cetait: K(/^c$/), inventrice2: K(/^inventrice/, 1), connue: K(/^connue/), abonnez: K(/^abonnez/),
+};
+window.T = T;
+
+// ---------- plans photo ----------
+// kind: 'cover' = plein écran ; 'framed' = photo entière au centre sur fond flou.
+// a/b = [zoom, fx, fy] au début / à la fin (fx, fy = point de l'image placé au centre, 0..1)
+const IMG = {
+  portrait: 'photos/01-portrait.jpg', plateau: 'photos/04-plateau-hollywood.jpg', radio: 'photos/03-radio-guerre.jpg',
+  p1: 'photos/brevet-p1.png', p2: 'photos/brevet-p2.png', p3: 'photos/brevet-p3.png',
+};
+const SHOTS = [
+  { src: 'portrait', t0: 0, t1: T.appelait - .2, kind: 'cover', a: [1.0, .5, .42], b: [1.22, .5, .38], f: 'grayscale(1) contrast(1.08)' },
+  { src: 'portrait', t0: T.appelait - .2, t1: T.nee - .15, kind: 'cover', a: [1.75, .5, .33], b: [2.0, .5, .32], f: 'grayscale(1) contrast(1.12)' },
+  { src: 'plateau', t0: T.nee - .15, t1: T.mais - .15, kind: 'cover', a: [1.15, .66, .3], b: [1.45, .66, .24], f: 'grayscale(1) contrast(1.05)' },
+  { src: 'portrait', t0: T.mais - .15, t1: T.inventrice - .2, kind: 'cover', a: [1.3, .5, .36], b: [1.9, .5, .31], f: 'grayscale(1) contrast(1.12)' },
+  { src: 'p1', t0: T.inventrice - .2, t1: T.pendant - .15, kind: 'cover', a: [1.05, .45, .3], b: [1.25, .35, .27], f: 'sepia(.55) brightness(.85) contrast(1.2)', lamp: true },
+  { src: 'radio', t0: T.pendant - .15, t1: T.george - .2, kind: 'framed', a: [1.0, .5, .5], b: [1.12, .55, .5], f: 'grayscale(1) contrast(1.05)' },
+  { src: 'p1', t0: T.george - .2, t1: T.torpilles - .25, kind: 'cover', a: [2.0, .6, .78], b: [2.3, .62, .77], f: 'sepia(.4) contrast(1.2)' },
+  { src: 'p2', t0: T.torpilles - .25, t1: T.en1942 - .15, kind: 'cover', a: [2.2, .42, .26], b: [2.5, .62, .26], f: 'sepia(.35) contrast(1.25)', jam: true },
+  { src: 'p1', t0: T.en1942 - .15, t1: T.un - .15, kind: 'cover', a: [2.6, .2, .115], b: [2.3, .5, .14], f: 'sepia(.4) contrast(1.2)' },
+  { neon: 'hop', t0: T.un - .15, t1: T.leur - .15 },
+  { src: 'p2', t0: T.leur - .15, t1: T.sansfil - .3, kind: 'cover', a: [2.3, .28, .44], b: [2.3, .7, .44], f: 'sepia(.35) contrast(1.25)' },
+  { neon: 'phone', t0: T.sansfil - .3, t1: T.hedy2 - .15 },
+  { src: 'plateau', t0: T.hedy2 - .15, t1: T.cetait - .15, kind: 'cover', a: [1.05, .6, .35], b: [1.4, .62, .25], f: 'grayscale(1) contrast(1.05)' },
+  { src: 'portrait', t0: T.cetait - .15, t1: DUR, kind: 'cover', a: [1.25, .5, .36], b: [1.95, .5, .33], f: 'grayscale(1) contrast(1.12)', fade: true },
+];
+window.CUTS = SHOTS.map(s => s.t0).filter(t => t > .3);
+
+const W = 1080, H = 1920;
+const shotsEl = document.getElementById('shots');
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+const IMGS = {}; await Promise.all(Object.entries(IMG).map(async ([k, v]) => IMGS[k] = await loadImg(v)));
+for (const s of SHOTS) {
+  s.el = document.createElement('div'); s.el.className = 'shot'; shotsEl.appendChild(s.el);
+  if (s.neon) { s.el.style.background = '#08080a'; continue; }
+  const im = IMGS[s.src];
+  if (s.kind === 'framed') { s.bgI = im.cloneNode(); s.bgI.className = 'bg'; s.el.appendChild(s.bgI); }
+  s.img = im.cloneNode(); s.img.className = s.kind === 'framed' ? 'fg' : ''; s.el.appendChild(s.img);
+  s.iw = im.naturalWidth; s.ih = im.naturalHeight;
+  if (s.lamp) { const g = document.createElement('div'); g.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at 70% 30%, rgba(255,190,90,.35), rgba(0,0,0,.55) 65%);mix-blend-mode:multiply'; s.el.appendChild(g); s.lampEl = g; }
+}
+function place(img, iw, ih, base, z, fx, fy, clampIt) {
+  const sc = base * z, w = iw * sc, h = ih * sc;
+  let x = W / 2 - fx * w, y = H / 2 - fy * h;
+  if (clampIt) { x = clamp(x, W - w, 0); y = clamp(y, H - h, 0); }
+  img.style.width = iw + 'px'; img.style.height = ih + 'px';
+  img.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+}
+
+// ---------- étiquettes ----------
+const tagsEl = document.getElementById('tags');
+const LBL = [];
+function label(text, t0, t1, cls = '', x = .5, y = .2) { if (SANS_TEXTE) return; const el = document.createElement('div'); el.className = 'tag ' + cls; el.innerHTML = text; tagsEl.appendChild(el); LBL.push({ el, t0, t1, x, y }); }
+label("L'actrice qui a<br>inventé ton Wi-Fi ?", 0, T.appelait - .2, 'gold big two', .5, .2);
+label('Hedy Lamarr', T.hedy - .05, T.nee - .2, 'white big', .5, .2);
+label('1914 · Autriche', T.nee, T.mais - .2, 'gold', .5, .2);
+label('Star de cinéma', T.belles - .1, T.mais - .2, 'white', .5, .27);
+label('Inventrice', T.inventrice - .1, T.pendant - .2, 'gold big', .5, .2);
+label('1939 – 1945', T.pendant, T.george - .25, 'white big', .5, .2);
+label('George Antheil', T.george - .1, T.torpilles - .3, 'white', .5, .2);
+label('Compositeur', T.george + .5, T.torpilles - .3, 'gold', .5, .27);
+label('Torpille', T.torpilles, T.brouillage - .1, 'white', .5, .2);
+label('Brouillée !', T.brouillage, T.en1942 - .2, 'red big', .5, .2);
+label('Brevet 1942', T.y1942, T.un - .2, 'gold big', .5, .2);
+label('Le plus incroyable ?', T.plus - .4, T.leur - .2, 'white', .5, .2);
+label('Inventrice', T.inventrice2 - .1, T.abonnez - .1, 'gold big', .5, .2);
+label('Docs Et Faits', T.abonnez, DUR, 'white big', .5, .2);
+
+// sous-titres : 2 mots, le 2e en couleur
+const WORDS = []; TL.segments.forEach(s => s.words.forEach(w => { if (w.w) WORDS.push({ ...w }); }));
+for (let i = WORDS.length - 1; i > 0; i--) if (/^['\-]/.test(WORDS[i].w)) { WORDS[i - 1].w += WORDS[i].w; WORDS[i - 1].e = WORDS[i].e; WORDS.splice(i, 1); }
+const GROUPS = []; { let g = []; WORDS.forEach((w, i) => { g.push(w); const end = /[.,?!:…]$/.test(w.w) || g.length >= 2 || (WORDS[i + 1] && WORDS[i + 1].s - w.e > .3); if (end) { GROUPS.push(g); g = []; } }); if (g.length) GROUPS.push(g); }
+const COLS = ['#ffd21f', '#ff4b4b', '#4be08a', '#48d6ff'];
+const capEl = document.getElementById('cap');
+
+// ---------- grain ----------
+const gc = document.getElementById('grain'), gx = gc.getContext('2d');
+const GR = rng(9), grainFrames = [];
+for (let f = 0; f < 8; f++) { const d = gx.createImageData(580, 1000); for (let i = 0; i < d.data.length; i += 4) { const v = GR() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } grainFrames.push(d); }
+
+// ---------- inserts néon ----------
+const neon = document.getElementById('neon');
+const Y = '#ffd21f', RED = '#ff3b3b';
+const glow = c => `filter="url(#glow)" stroke="${c}"`;
+const DEFS = `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+const NL = 8, LX0 = 110, LX1 = 970, LY0 = 500, LGAP = 105;
+const lineY = i => LY0 + i * LGAP;
+const HOPS = (() => { const r = rng(3), a = []; let p = 3; for (let i = 0; i < 40; i++) { let n; do n = Math.floor(r() * NL); while (n === p); a.push(n); p = n; } return a; })();
+function hopPath(k, x0, x1, rate) { // signal qui saute de ligne en ligne
+  const seg = (x1 - x0) / rate; let d = ''; const xe = x0 + (x1 - x0) * k;
+  for (let i = 0; i < rate; i++) { const xa = x0 + i * seg, xb = xa + seg; if (xa > xe) break;
+    const y = lineY(HOPS[i]); d += (i ? ` L${xa.toFixed(0)},${y}` : `M${xa.toFixed(0)},${y}`) + ` L${Math.min(xb, xe).toFixed(0)},${y}`; }
+  return { d, y: lineY(HOPS[Math.min(rate - 1, Math.floor(k * rate))]), x: xe };
+}
+function neonHop(t, s) {
+  const k = prog(t, s.t0 + .2, T.frequence + .2);
+  let o = DEFS;
+  for (let i = 0; i < NL; i++) o += `<line x1="${LX0}" x2="${LX1}" y1="${lineY(i)}" y2="${lineY(i)}" stroke="#3a3420" stroke-width="3"/><text x="${LX0 - 20}" y="${lineY(i) + 10}" fill="#6d6440" font: font-family="Segoe UI" font-size="28" font-weight="700" text-anchor="end">${i + 1}</text>`;
+  o += `<text x="540" y="380" fill="#fff" font-family="Segoe UI" font-weight="900" font-size="64" text-anchor="middle" letter-spacing="3">FRÉQUENCES</text>`;
+  // le signal d'Hedy (jaune)
+  const H1 = hopPath(k, LX0, LX1, 16);
+  o += `<path d="${H1.d}" fill="none" stroke-width="9" stroke-linejoin="round" ${glow(Y)}/>`;
+  o += `<circle cx="${H1.x}" cy="${H1.y}" r="16" fill="#fff" ${glow(Y)}/>`;
+  // l'ennemi (rouge) : vise une ligne, toujours la mauvaise
+  if (t > T.frequence + .3) {
+    const e = prog(t, T.frequence + .3, s.t1 - .2), tries = 6, i = Math.min(tries - 1, Math.floor(e * tries)), loc = (e * tries) % 1;
+    const target = (HOPS[i * 2] + 3) % NL, y = lineY(target), x = lerp(LX0 + 100, LX1 - 100, (i + loc) / tries);
+    o += `<line x1="${LX0}" x2="${LX1}" y1="${y}" y2="${y}" stroke-width="7" opacity="${(.4 + .6 * Math.sin(loc * Math.PI)).toFixed(2)}" ${glow(RED)}/>`;
+    if (loc > .55) { const c = 44 * easeOut(prog(loc, .55, .75)); o += `<g stroke-width="10" ${glow(RED)}><line x1="${x - c}" y1="${y - c}" x2="${x + c}" y2="${y + c}"/><line x1="${x + c}" y1="${y - c}" x2="${x - c}" y2="${y + c}"/></g>`; }
+    o += `<text x="540" y="1370" fill="${RED}" font-family="Segoe UI" font-weight="900" font-size="56" text-anchor="middle" letter-spacing="3" filter="url(#glow)">ENNEMI : RATÉ</text>`;
+  }
+  return o;
+}
+function neonPiano(t, s) {
+  let o = DEFS; const n = 88, x0 = 60, x1 = 1020, kw = (x1 - x0) / 52, y0 = 760, hW = 520, hB = 320;
+  const lit = Math.floor(easeOut(prog(t, s.t0 + .1, s.t1 - .5)) * n);
+  // touches blanches (52) et noires (36)
+  const isBlack = i => [1, 4, 6, 9, 11].includes((i + 9) % 12);
+  let wi = 0; const keys = [];
+  for (let i = 0; i < n; i++) { if (!isBlack(i)) { keys.push({ i, x: x0 + wi * kw, w: kw, b: false }); wi++; } else keys.push({ i, x: x0 + wi * kw - kw * .32, w: kw * .64, b: true }); }
+  for (const k of keys.filter(k => !k.b)) o += `<rect x="${k.x.toFixed(1)}" y="${y0}" width="${(k.w - 2).toFixed(1)}" height="${hW}" fill="${k.i < lit ? '#ffe58a' : '#1a1a1e'}" stroke="#3a3420" stroke-width="2" ${k.i < lit && k.i > lit - 6 ? 'filter="url(#glow)"' : ''}/>`;
+  for (const k of keys.filter(k => k.b)) o += `<rect x="${k.x.toFixed(1)}" y="${y0}" width="${k.w.toFixed(1)}" height="${hB}" fill="${k.i < lit ? '#f2b51c' : '#000'}" stroke="#3a3420" stroke-width="1.5"/>`;
+  // ondes au-dessus : une fréquence par touche
+  const cur = Math.max(0, lit - 1), kc = keys[cur], cx = kc.x + kc.w / 2;
+  for (let r = 0; r < 3; r++) { const rr = 40 + ((t * 2 + r / 3) % 1) * 160; o += `<path d="M${cx - rr},${y0 - 40} A${rr},${rr * .6} 0 0 1 ${cx + rr},${y0 - 40}" fill="none" stroke-width="6" opacity="${(1 - ((t * 2 + r / 3) % 1)).toFixed(2)}" ${glow(Y)}/>`; }
+  o += `<text x="540" y="560" fill="${Y}" font-family="Segoe UI" font-weight="900" font-size="200" text-anchor="middle" filter="url(#glow)">${lit}</text>`;
+  o += `<text x="540" y="1380" fill="#fff" font-family="Segoe UI" font-weight="900" font-size="58" text-anchor="middle" letter-spacing="3">TOUCHES = FRÉQUENCES</text>`;
+  return o;
+}
+function neonPhone(t, s) {
+  let o = DEFS; const k = easeOut(prog(t, s.t0, s.t0 + .6)), cx = 540, cy = 860, pw = 400, ph = 780;
+  o += `<g opacity="${k}" transform="translate(0,${(1 - k) * 80})">`;
+  o += `<rect x="${cx - pw / 2}" y="${cy - ph / 2}" width="${pw}" height="${ph}" rx="60" fill="#0d0d10" stroke-width="10" ${glow('#ffffff')}/>`;
+  o += `<rect x="${cx - 50}" y="${cy - ph / 2 + 30}" width="100" height="16" rx="8" fill="#fff" opacity=".6"/>`;
+  // Bluetooth
+  const bt = prog(t, T.bluetooth - .15, T.bluetooth + .3), wf = prog(t, T.wifi2 - .15, T.wifi2 + .3);
+  const bx = cx, by = cy - 140, bs = 1.4;
+  o += `<g transform="translate(${bx},${by}) scale(${bs * (.8 + .2 * backE(bt))})" opacity="${(.25 + .75 * bt).toFixed(2)}"><path d="M-30,-40 L30,20 L0,50 L0,-50 L30,-20 L-30,40" fill="none" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" ${glow('#48a8ff')}/></g>`;
+  // Wi-Fi
+  const wx = cx, wy = cy + 230;
+  o += `<g opacity="${(.25 + .75 * wf).toFixed(2)}" transform="translate(${wx},${wy}) scale(${(.8 + .2 * backE(wf)).toFixed(3)})">`;
+  for (let r = 0; r < 3; r++) { const rr = 45 + r * 50, on = ((t * 1.6) % 1) * 3 > r || wf < 1; o += `<path d="M${-rr * .78},${-rr * .62} A${rr},${rr} 0 0 1 ${rr * .78},${-rr * .62}" fill="none" stroke-width="12" stroke-linecap="round" opacity="${on ? 1 : .25}" ${glow(Y)}/>`; }
+  o += `<circle cx="0" cy="0" r="13" fill="${Y}" filter="url(#glow)"/></g>`;
+  o += `</g>`;
+  const k2 = prog(t, s.t0 + .1, s.t0 + .7);
+  o += `<text x="540" y="380" fill="#fff" font-family="Segoe UI" font-weight="900" font-size="60" text-anchor="middle" letter-spacing="2" opacity="${k2}">1942 → AUJOURD'HUI</text>`;
+  return o;
+}
+const NEON = { hop: neonHop, piano: neonPiano, phone: neonPhone };
+
+// ---------- rendu ----------
+const FADE = .3;
+function render(t) {
+  let neonHTML = '';
+  for (let i = 0; i < SHOTS.length; i++) {
+    const s = SHOTS[i], next = SHOTS[i + 1];
+    const fin = prog(t, s.t0, s.t0 + (i ? FADE : .01)), fout = next ? 1 - prog(t, s.t1, s.t1 + FADE) : 1;
+    const op = t < s.t0 || t > s.t1 + FADE ? 0 : Math.min(fin, fout);
+    s.el.style.opacity = op.toFixed(3); s.el.style.display = op > 0 ? '' : 'none';
+    if (op <= 0) continue;
+    if (s.neon) { if (t >= s.t0 && (t < s.t1 || !neonHTML)) neonHTML = NEON[s.neon](t, s); s.el.style.opacity = 1; continue; }
+    const k = ease(prog(t, s.t0, s.t1 + FADE));
+    const z = lerp(s.a[0], s.b[0], k), fx = lerp(s.a[1], s.b[1], k), fy = lerp(s.a[2], s.b[2], k);
+    if (s.kind === 'framed') {
+      place(s.bgI, s.iw, s.ih, Math.max(W / s.iw, H / s.ih), 1.1, .5, .5, true);
+      place(s.img, s.iw, s.ih, W / s.iw * .96, z, fx, fy, false);
+    } else place(s.img, s.iw, s.ih, Math.max(W / s.iw, H / s.ih), z, fx, fy, true);
+    let f = s.f;
+    if (s.jam && t > T.brouillage - .1) { // brouillage : l'image tremble et se dédouble en rouge
+      const j = prog(t, T.brouillage - .1, T.brouillage + .3), sh = Math.sin(t * 90) * 14 * j;
+      s.img.style.transform += ` translate(${sh.toFixed(1)}px,0)`; f += ` drop-shadow(${(18 * j).toFixed(0)}px 0 0 rgba(255,40,40,.8))`;
+    }
+    if (s.fade) f += ` brightness(${(1 - .55 * prog(t, T.connue, DUR)).toFixed(3)})`;
+    if (s.drawer) { // le brevet rapetisse et glisse dans un tiroir sombre
+      const d = ease(prog(t, T.tiroir - .6, T.tiroir + .4));
+      s.img.style.transform += ` `; s.el.style.background = '#050506';
+      const sc = Math.max(W / s.iw, H / s.ih);
+      const zz = lerp(1, .55, d);
+      const w = s.iw * sc * zz, h = s.ih * sc * zz;
+      s.img.style.transform = `translate(${((W - w) / 2).toFixed(1)}px,${(lerp((H - h) / 2, H * 1.05, ease(prog(t, T.tiroir - .2, T.tiroir + .5)))).toFixed(1)}px) scale(${(sc * zz).toFixed(4)})`;
+      if (!s.drawerEl) { s.drawerEl = document.createElement('div'); s.drawerEl.style.cssText = 'position:absolute;left:120px;right:120px;height:260px;background:linear-gradient(#2a2118,#120d09);border-top:6px solid #4a3a28;box-shadow:0 -20px 60px rgba(0,0,0,.8)'; s.el.appendChild(s.drawerEl); }
+      s.drawerEl.style.top = lerp(H + 20, H - 360, ease(prog(t, T.mais, T.tiroir - .4))) + 'px';
+    }
+    s.img.style.filter = f;
+    if (s.hl) { // surligneur jaune sur « 88 different carrier frequencies »
+      if (!s.hlEl) { s.hlEl = document.createElement('div'); s.hlEl.style.cssText = 'position:absolute;background:rgba(255,214,31,.55);mix-blend-mode:multiply;border-radius:6px'; s.el.appendChild(s.hlEl); }
+      const sc = Math.max(W / s.iw, H / s.ih) * z, ox = W / 2 - fx * s.iw * sc, oy = H / 2 - fy * s.ih * sc;
+      const hk = easeOut(prog(t, T.quatre + .1, T.quatre + .7));
+      const bx = 175, by = 1312, bw = 450 * hk, bh = 38;
+      s.hlEl.style.left = (ox + bx * sc) + 'px'; s.hlEl.style.top = (oy + by * sc) + 'px'; s.hlEl.style.width = (bw * sc) + 'px'; s.hlEl.style.height = (bh * sc) + 'px';
+    }
+  }
+  neon.innerHTML = neonHTML;
+  gx.putImageData(grainFrames[Math.floor(t * 24) % 8], 0, 0);
+  // étiquettes
+  for (const L of LBL) {
+    const on = t >= L.t0 && t < L.t1; L.el.style.display = on ? 'block' : 'none'; if (!on) continue;
+    const kin = backE(clamp((t - L.t0) / .25)), kout = clamp((L.t1 - t) / .18), sc = Math.max(0, kin) * kout;
+    L.el.style.left = L.x * W + 'px'; L.el.style.top = L.y * H + 'px'; L.el.style.transform = `translate(-50%,-50%) scale(${sc.toFixed(3)})`;
+  }
+  // sous-titres
+  const g = GROUPS.find(g => t >= g[0].s - .05 && t < g[g.length - 1].e + .2);
+  if (g && !SANS_TEXTE) { capEl.style.display = ''; const ci = GROUPS.indexOf(g) % COLS.length;
+    capEl.innerHTML = g.map((x, i) => `<span style="color:${i === g.length - 1 && g.length > 1 ? COLS[ci] : '#fff'}">${x.w.replace(/[.,:…]+$/, '')}</span>`).join(' ');
+    const k = backE(clamp((t - g[0].s + .05) / .16)); capEl.style.transform = `translateX(-50%) scale(${(.86 + .14 * k).toFixed(3)})`; }
+  else capEl.style.display = 'none';
+}
+window.render = render;
+window.onResize = () => { const sc = innerHeight / 1920; document.getElementById('stage').style.transform = `scale(${sc})`; };
+window.TEST_TIMES = Object.values(T).map(v => +(v + .4).toFixed(2)).sort((a, b) => a - b).filter((v, i, a) => i === 0 || v - a[i - 1] > 1.0);
+render(0); window.READY = true;
+</script>
+</body>
+</html>

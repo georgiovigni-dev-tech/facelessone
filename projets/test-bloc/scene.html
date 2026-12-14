@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Test kit-bloc</title>
+<style>
+  @font-face { font-family: Poppins; font-weight: 700; src: url(/assets/fonts/poppins-700.woff2); }
+  @font-face { font-family: Poppins; font-weight: 800; src: url(/assets/fonts/poppins-800.woff2); }
+  @font-face { font-family: Poppins; font-weight: 900; src: url(/assets/fonts/poppins-900.woff2); }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; inset: 0; pointer-events: none; font-family: Poppins, sans-serif; }
+  .cap { position: absolute; left: 0; right: 0; top: 60%; text-align: center; font-weight: 800; font-size: 86px; color: #fff; letter-spacing: -.01em;
+         -webkit-text-stroke: 14px #111; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(0,0,0,.35); transform-origin: 50% 50%; }
+  .cap.j { color: #ffd23a; }
+  .chap { position: absolute; left: 44px; top: 150px; background: #ffcf2e; color: #111; font-weight: 900; font-size: 38px; padding: 8px 20px 6px; border-radius: 10px; letter-spacing: .02em; transform-origin: 0 50%; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .nom { position: absolute; left: 60px; bottom: 420px; transform-origin: 0 50%; }
+  .nom b { display: block; background: #ffcf2e; color: #111; font-weight: 900; font-size: 64px; padding: 6px 26px 2px; border-radius: 12px 12px 12px 0; }
+  .nom i { display: inline-block; background: #111; color: #fff; font-style: normal; font-weight: 700; font-size: 34px; padding: 4px 18px; border-radius: 0 0 10px 10px; }
+  .chrono { position: absolute; left: 50%; top: 210px; transform: translateX(-50%); font-weight: 900; font-size: 96px; padding: 6px 36px; border-radius: 26px;
+            background: #1a0d10; border: 6px solid #ff3b45; color: #ff3b45; font-variant-numeric: tabular-nums; box-shadow: 0 0 40px rgba(255,59,69,.45); }
+  .tampon { position: absolute; left: 50%; top: 9%; font-weight: 900; font-size: 150px; color: #e8262f; border: 14px solid #e8262f; border-radius: 26px; padding: 0 40px;
+            transform-origin: 50% 50%; background: rgba(255,255,255,.12); letter-spacing: .02em; }
+  .tampon small { display: block; font-size: 70px; text-align: center; margin-top: -30px; }
+  .onomat { position: absolute; left: 50%; top: 21%; font-weight: 900; font-size: 140px; color: #ffcf2e; -webkit-text-stroke: 16px #111; paint-order: stroke fill; transform-origin: 50% 50%; }
+</style></head>
+<body><div id="hud"></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as K from '/faceless/kit/bloc.js';
+const { THREE } = K;
+window.READY = false; window.SIZE = [1080, 1920]; window.DUR = 10;
+await document.fonts.load('900 40px Poppins'); await document.fonts.load('800 40px Poppins'); await document.fonts.load('700 40px Poppins');
+
+const R = K.initRendu({ W: 1080, H: 1920 });
+K.ciel(R); K.lumiereJour(R, { soleil: [16, 24, 14], cible: [0, 0, -4], taille: 22 });
+K.montagnes(R); K.rue(R, { graine: 7 });
+
+// le panneau de la règle
+const pan = K.panneau({ w: 3.4, h: 2.3, hPieds: 1.3, lignes: [
+  { t: 'INTERDIT', taille: .5, couleur: '#c9302c' }, { t: 'DE RIRE', taille: .5, couleur: '#c9302c' }, { t: 'AMENDE : 100 €', taille: .26 } ] });
+K.at(pan, -2.4, .2, -4, .3); R.scene.add(pan);
+
+// le héros : Gérard, plombier
+const g = K.perso({ peau: '#efbf8f', cheveux: '#5a3522', haut: '#2f6fd0', bas: '#2a3a5c', chapeau: 'casquette', chapeauCouleur: '#d93a2f', motif: '#ffcf2e' });
+R.scene.add(g.root);
+// les habitants, tous très sérieux
+const H = [
+  K.perso({ peau: '#8d5a3b', coiffure: 'boucles', cheveux: '#1b1412', haut: '#e85d3a', bas: '#26282e' }),
+  K.perso({ peau: '#f2c9a0', coiffure: 'chignon', cheveux: '#b8632e', haut: '#9b59d0', bas: '#3b3b48' }),
+  K.perso({ peau: '#f4d2b0', cheveux: '#d8d8d8', haut: '#1f2430', bas: '#1f2430', chapeau: 'haut-de-forme', cravate: '#d82f3a' }),
+  K.perso({ peau: '#c68b5e', cheveux: '#2a1c14', haut: '#47b36b', bas: '#2a3a5c', lunettes: 1 }),
+  K.perso({ peau: '#e7b48a', coiffure: 'chignon', cheveux: '#3b2416', haut: '#f2bf3c', bas: '#5a4a8a', chapeau: 'bonnet' }),
+  K.perso({ peau: '#5e3b28', cheveux: '#111', haut: '#f4f4f4', bas: '#3a3f4a', cravate: '#2f6fd0' }),
+];
+const POS = [[-2.2, 0, -7, .3], [2.6, 0, -11, -.4], [-1.2, 0, -16, .1], [3.4, 0, -4.5, -1.2], [-3.4, .2, -12, .6], [1.2, 0, -21, 0]];
+H.forEach((h, i) => { K.at(h.root, ...POS[i]); R.scene.add(h.root); });
+
+// découpage : 4 plans
+const PLANS = [
+  { t: 0,   chap: 'LA RÈGLE', de: [.6, 2.3, 9.5], a: [.8, 2.6, 12], vise: [0, 2.2, -10], fov: 52 },
+  { t: 2.6, chap: 'MOI',      de: [2.1, 2.4, 6.2], a: [1.8, 2.35, 5.2], vise: [.9, 1.95, 0], fov: 42 },
+  { t: 5.0, chap: 'LE DÉFI',  de: [1.35, 2.7, 4.3], a: [1.1, 2.68, 3.6], vise: [.9, 2.55, 0], fov: 38, flou: 1 },
+  { t: 7.4, chap: 'LE DÉFI',  de: [-.2, 2.0, 6.2], a: [-1.3, 1.8, 5.5], vise: [.8, 2.3, 0], fov: 46 },
+];
+window.CUTS = PLANS.slice(1).map(p => p.t);
+// sous-titres mot par mot [début, mot, jaune?]
+const MOTS = [[.15, 'Dans'], [.4, 'cette'], [.62, 'ville,'], [1.05, 'il'], [1.2, 'est'], [1.38, 'interdit'], [1.85, 'de'], [2.0, 'rire.', 1],
+  [2.7, 'Moi,'], [3.15, "c'est"], [3.4, 'Gérard,', 1], [4.0, 'plombier.'],
+  [5.1, 'Et'], [5.3, "j'ai"], [5.5, 'le'], [5.62, 'fou'], [5.85, 'rire'], [6.2, 'facile.'],
+  [7.5, 'Beaucoup'], [8.0, 'trop'], [8.35, 'facile.', 1]];
+
+const hud = document.getElementById('hud');
+function render(t) {
+  const iP = PLANS.findLastIndex(p => t >= p.t), P = PLANS[iP], fin = (PLANS[iP + 1] || { t: window.DUR }).t;
+  K.cameraPlan(R, P, (t - P.t) / (fin - P.t));
+  // le héros
+  if (iP === 0) { K.at(g.root, .9, 0, K.lerp(-7, -.8, t / 2.6)); K.anime(g, 'marche', t); K.expression(g, 'sourire'); }
+  else { K.at(g.root, .9, 0, 0, 0); }
+  if (iP === 1) { K.anime(g, t < 3.9 ? 'repos' : 'salut', t); K.expression(g, t < 3.3 ? 'sourire' : 'fier'); }
+  if (iP === 2) { K.anime(g, 'repos', t); K.expression(g, t < 6.3 ? 'serieux' : 'retient'); g.tete.rotation.z = Math.sin(t * 30) * (t > 6.3 ? .03 : 0); }
+  if (iP === 3) { K.anime(g, 'rire', t); K.expression(g, 'rire'); }
+  // les habitants : sérieux, puis choqués quand il rit
+  H.forEach((h, i) => { K.anime(h, i === 1 || i === 4 ? 'marche' : 'repos', t + i);
+    if (i === 1) h.root.position.z = POS[i][2] + t * .6; if (i === 4) h.root.position.z = POS[i][2] - t * .5;
+    K.expression(h, iP === 3 && t > 8 ? (i % 2 ? 'surprise' : 'peur') : 'serieux');
+    if (iP === 3 && t > 8) h.root.rotation.y = Math.atan2(.9 - h.root.position.x, 0 - h.root.position.z); });
+  R.composer.render();
+
+  // ---- habillage ----
+  let html = '';
+  const ch = (t - P.t) / .35; html += `<div class="chap" style="transform:scale(${K.pop(ch)})">${P.chap}</div>`;
+  const m = MOTS.findLast(w => t >= w[0]);
+  if (m) { const k = (t - m[0]) / .16; html += `<div class="cap${m[2] ? ' j' : ''}" style="transform:scale(${.7 + .3 * K.pop(k)})">${m[1]}</div>`; }
+  if (iP === 1 && t > 3.3) { const k = K.easeOut((t - 3.3) / .35); html += `<div class="nom" style="transform:translateX(${(1 - k) * -700}px)"><b>GÉRARD</b><i>plombier</i></div>`; }
+  if (iP === 2) { const s = 9.2 + (t - 5) * .28, ss = Math.min(s, 9.99);
+    html += `<div class="chrono" style="transform:translateX(-50%) scale(${K.pop((t - 5) / .3)})">00:0${ss.toFixed(2).padStart(4, '0')}</div>`; }
+  if (iP === 3 && t > 8.3) { const k = (t - 8.3) / .22; html += `<div class="tampon" style="transform:translate(-50%,0) rotate(-12deg) scale(${K.lerp(2.2, 1, K.easeOut(k))});opacity:${K.clamp(k * 2)}">AMENDE<small>100 €</small></div>`; }
+  if (iP === 3 && t < 8.3) { const k = (t - 7.4) / .25; html += `<div class="onomat" style="transform:translateX(-50%) rotate(-6deg) scale(${K.pop(k)})">HA HA HA !</div>`; }
+  hud.innerHTML = html;
+}
+window.render = render; window.TEST_TIMES = [1.3, 3.8, 6.6, 8.9];
+render(0); window.READY = true;
+</script></body></html>

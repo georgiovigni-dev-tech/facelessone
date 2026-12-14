@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La plus belle femme du monde : Short</title>
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #070708; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0; }
+  .shot { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+  .shot img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .shot .bg { filter: blur(38px) brightness(.45); }
+  .shot .fg { box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+  #neon { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #grain { position: absolute; inset: -40px; opacity: .10; mix-blend-mode: screen; }
+  #vig { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 62% at 50% 45%, rgba(0,0,0,0) 48%, rgba(0,0,0,.72) 100%); }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .tag { position: absolute; white-space: nowrap; font-family: 'Segoe UI', Arial, sans-serif; font-weight: 900; text-transform: uppercase;
+         letter-spacing: .03em; color: #fff; background: #14171c; padding: .24em .62em; border-radius: .2em;
+         box-shadow: 0 .25em .9em rgba(0,0,0,.5); font-size: 54px; display: none; }
+  .tag.red { background: #e1262d; } .tag.white { background: #fff; color: #14171c; } .tag.gold { background: #f2b51c; color: #14171c; }
+  .tag.big { font-size: 76px; } .tag.two { white-space: normal; text-align: center; line-height: 1.08; width: max-content; } .tag.huge { font-size: 150px; padding: .1em .45em; }
+  #cap { position: absolute; left: 50%; top: 1440px; width: 1000px; text-align: center; font-family: 'Segoe UI', Arial, sans-serif;
+         font-weight: 900; font-size: 92px; line-height: 1.05; color: #fff; text-transform: uppercase;
+         -webkit-text-stroke: 11px #000; paint-order: stroke fill; text-shadow: 0 8px 22px rgba(0,0,0,.6); }
+  #brand { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); color: #fff; font: 900 32px 'Segoe UI', Arial, sans-serif;
+           letter-spacing: .08em; text-shadow: 0 2px 10px rgba(0,0,0,.7); opacity: .85; }
+  #brand b { color: #f5b81c; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="shots"></div>
+  <svg id="neon" viewBox="0 0 1080 1920"></svg>
+  <canvas id="grain" width="580" height="1000"></canvas>
+  <div id="vig"></div>
+  <div id="flash"></div>
+  <div id="tags"></div>
+  <div id="brand">DOCS ET <b>FAITS</b></div>
+  <div id="cap"></div>
+</div>
+<script>window.READY = false; window.SIZE = [1080, 1920]; window.FIX = [[2, 0, 'Mannequin']];</script>
+<script src="build/timeline.js"></script>
+<script type="module">
+// ---------- temps ----------
+const TL = window.TL;
+for (const [s, w, txt] of window.FIX) TL.segments[s].words[w].w = txt;
+const ALL = []; TL.segments.forEach(s => s.words.forEach(w => ALL.push(w)));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9'-]/g, '').replace(/^['-]+/, '');
+const K = (re, n = 0) => { const m = ALL.filter(w => re.test(norm(w.w))); if (!m.length) { console.error('mot introuvable', re); return 0; } return m[Math.min(n, m.length - 1)].s; };
+const KE = (re, n = 0) => { const m = ALL.filter(w => re.test(norm(w.w))); if (!m.length) { console.error('mot introuvable', re); return 0; } return m[Math.min(n, m.length - 1)].e; };
+const DUR = TL.duration + 1.2; window.DUR = DUR;
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const easeOut = k => 1 - Math.pow(1 - k, 3);
+const backE = k => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+
+const PROJ = await fetch('projet.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const SANS_TEXTE = /^aucun/i.test((PROJ.reglages || {}).texte || '');
+
+// ---------- mots clés ----------
+const T = {
+  appelle: K(/^appelle/), bella: K(/^bella/), mannequin: K(/^mannequin/), maisons: K(/^maisons/), couvertures: K(/^couvertures/),
+  mais: K(/^mais$/), visage: K(/^visage/), etudes: K(/^etudes/), nombre: K(/^nombre/), proportions: K(/^proportions/),
+  proches: K(/^proches/), beaute: K(/^beaute/), son: K(/^son$/, 1), elegance: K(/^elegance/), regard: K(/^regard/), charisme: K(/^charisme/),
+  icone: K(/^icone/), mais2: K(/^mais$/, 1), seule: K(/^seule/), et: K(/^et$/, 2), toi: K(/^toi/), abonne: K(/^abonne/),
+};
+window.T = T;
+
+const IMG = {}; for (let i = 1; i <= 7; i++) IMG['p' + i] = `photos/0${i}.jpg`;
+const F = 'contrast(1.04) saturate(1.05)';
+const SHOTS = [
+  { src: 'p5', t0: 0, t1: T.appelle - .25, kind: 'cover', a: [1.0, .45, .45], b: [1.15, .45, .42], f: F },
+  { src: 'p3', t0: T.appelle - .25, t1: T.mannequin - .2, kind: 'cover', a: [1.15, .55, .4], b: [1.3, .56, .38], f: F },
+  { src: 'p4', t0: T.mannequin - .2, t1: T.couvertures - .2, kind: 'cover', a: [1.0, .45, .45], b: [1.2, .45, .32], f: F },
+  { src: 'p2', t0: T.couvertures - .2, t1: T.mais - .15, kind: 'cover', a: [1.25, .45, .45], b: [1.05, .45, .5], f: F },
+  { src: 'p6', t0: T.mais - .15, t1: T.etudes - .2, kind: 'cover', a: [1.1, .5, .35], b: [1.6, .45, .3], f: F },
+  { src: 'p5', t0: T.etudes - .2, t1: T.son - .15, kind: 'cover', a: [1.05, .45, .48], b: [1.12, .45, .48], f: F + ' brightness(.72)', ov: 'phi' },
+  { src: 'p1', t0: T.son - .15, t1: T.regard - .1, kind: 'cover', a: [1.0, .5, .4], b: [1.15, .52, .3], f: F },
+  { src: 'p6', t0: T.regard - .1, t1: T.charisme - .1, kind: 'cover', a: [2.0, .4, .2], b: [2.3, .4, .2], f: F },
+  { src: 'p7', t0: T.charisme - .1, t1: T.mais2 - .15, kind: 'cover', a: [1.6, .55, .22], b: [1.0, .5, .45], f: F },
+  { neon: 'grid', t0: T.mais2 - .15, t1: T.et - .15 },
+  { src: 'p3', t0: T.et - .15, t1: T.abonne - .15, kind: 'cover', a: [1.2, .56, .38], b: [1.6, .57, .35], f: F },
+  { src: 'p5', t0: T.abonne - .15, t1: DUR, kind: 'cover', a: [1.1, .45, .45], b: [1.3, .45, .42], f: F, fade: true },
+];
+window.CUTS = SHOTS.map(s => s.t0).filter(t => t > .3);
+
+const W = 1080, H = 1920;
+const shotsEl = document.getElementById('shots');
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+const IMGS = {}; await Promise.all(Object.entries(IMG).map(async ([k, v]) => IMGS[k] = await loadImg(v)));
+for (const s of SHOTS) {
+  s.el = document.createElement('div'); s.el.className = 'shot'; shotsEl.appendChild(s.el);
+  if (s.neon) { s.el.style.background = '#08080a'; continue; }
+  const im = IMGS[s.src];
+  if (s.kind === 'framed') { s.bgI = im.cloneNode(); s.bgI.className = 'bg'; s.el.appendChild(s.bgI); }
+  s.img = im.cloneNode(); s.img.className = s.kind === 'framed' ? 'fg' : ''; s.el.appendChild(s.img);
+  s.iw = im.naturalWidth; s.ih = im.naturalHeight;
+  if (s.lamp) { const g = document.createElement('div'); g.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at 70% 30%, rgba(255,190,90,.35), rgba(0,0,0,.55) 65%);mix-blend-mode:multiply'; s.el.appendChild(g); s.lampEl = g; }
+}
+function place(img, iw, ih, base, z, fx, fy, clampIt) {
+  const sc = base * z, w = iw * sc, h = ih * sc;
+  let x = W / 2 - fx * w, y = H / 2 - fy * h;
+  if (clampIt) { x = clamp(x, W - w, 0); y = clamp(y, H - h, 0); }
+  img.style.width = iw + 'px'; img.style.height = ih + 'px';
+  img.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+}
+
+// ---------- étiquettes ----------
+const tagsEl = document.getElementById('tags');
+const LBL = [];
+function label(text, t0, t1, cls = '', x = .5, y = .2) { if (SANS_TEXTE) return; const el = document.createElement('div'); el.className = 'tag ' + cls; el.innerHTML = text; tagsEl.appendChild(el); LBL.push({ el, t0, t1, x, y }); }
+label('La plus belle<br>femme du monde ?', 0, T.appelle - .25, 'gold big two', .5, .2);
+label('Bella Hadid', T.bella - .05, T.mannequin - .25, 'white big', .5, .2);
+label('Mannequin · USA', T.mannequin, T.couvertures - .25, 'gold', .5, .2);
+label('Son visage', T.visage - .1, T.etudes - .25, 'white big', .5, .2);
+label('Le nombre d’or', T.nombre - .1, T.proches - .2, 'gold big', .5, .2);
+label('94,35 %', T.proches - .1, T.son - .2, 'gold huge', .5, .2);
+label('Élégance', T.elegance - .05, T.regard - .15, 'white', .5, .2);
+label('Regard', T.regard - .05, T.charisme - .15, 'white', .5, .2);
+label('Charisme', T.charisme - .05, T.icone - .15, 'white', .5, .2);
+label('Icône de la mode', T.icone - .1, T.mais2 - .2, 'gold big', .5, .2);
+label('Une seule ?', T.seule - .1, T.et - .2, 'red big', .5, .14);
+label('Et toi ?', T.toi - .1, T.abonne - .2, 'gold big', .5, .2);
+label('Dis-le en commentaire', T.toi + .5, T.abonne - .2, 'white', .5, .27);
+label('Docs Et Faits', T.abonne, DUR, 'white big', .5, .2);
+
+// sous-titres : 2 mots, le 2e en couleur
+const WORDS = []; TL.segments.forEach(s => s.words.forEach(w => { if (w.w) WORDS.push({ ...w }); }));
+for (let i = WORDS.length - 1; i > 0; i--) if (/^['\-]/.test(WORDS[i].w)) { WORDS[i - 1].w += WORDS[i].w; WORDS[i - 1].e = WORDS[i].e; WORDS.splice(i, 1); }
+const GROUPS = []; { let g = []; WORDS.forEach((w, i) => { g.push(w); const end = /[.,?!:…]$/.test(w.w) || g.length >= 2 || (WORDS[i + 1] && WORDS[i + 1].s - w.e > .3); if (end) { GROUPS.push(g); g = []; } }); if (g.length) GROUPS.push(g); }
+const COLS = ['#ffd21f', '#ff4b4b', '#4be08a', '#48d6ff'];
+const capEl = document.getElementById('cap');
+
+// ---------- grain ----------
+const gc = document.getElementById('grain'), gx = gc.getContext('2d');
+const GR = rng(9), grainFrames = [];
+for (let f = 0; f < 8; f++) { const d = gx.createImageData(580, 1000); for (let i = 0; i < d.data.length; i += 4) { const v = GR() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } grainFrames.push(d); }
+
+// ---------- inserts néon ----------
+const neon = document.getElementById('neon');
+const Y = '#ffd21f', RED = '#ff3b3b';
+const glow = c => `filter="url(#glow)" stroke="${c}"`;
+const DEFS = `<defs><filter id="glow" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1480" height="2320"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+const NL = 8, LX0 = 110, LX1 = 970, LY0 = 500, LGAP = 105;
+const lineY = i => LY0 + i * LGAP;
+const HOPS = (() => { const r = rng(3), a = []; let p = 3; for (let i = 0; i < 40; i++) { let n; do n = Math.floor(r() * NL); while (n === p); a.push(n); p = n; } return a; })();
+function hopPath(k, x0, x1, rate) { // signal qui saute de ligne en ligne
+  const seg = (x1 - x0) / rate; let d = ''; const xe = x0 + (x1 - x0) * k;
+  for (let i = 0; i < rate; i++) { const xa = x0 + i * seg, xb = xa + seg; if (xa > xe) break;
+    const y = lineY(HOPS[i]); d += (i ? ` L${xa.toFixed(0)},${y}` : `M${xa.toFixed(0)},${y}`) + ` L${Math.min(xb, xe).toFixed(0)},${y}`; }
+  return { d, y: lineY(HOPS[Math.min(rate - 1, Math.floor(k * rate))]), x: xe };
+}
+function neonHop(t, s) {
+  const k = prog(t, s.t0 + .2, T.frequence + .2);
+  let o = DEFS;
+  for (let i = 0; i < NL; i++) o += `<line x1="${LX0}" x2="${LX1}" y1="${lineY(i)}" y2="${lineY(i)}" stroke="#3a3420" stroke-width="3"/><text x="${LX0 - 20}" y="${lineY(i) + 10}" fill="#6d6440" font: font-family="Segoe UI" font-size="28" font-weight="700" text-anchor="end">${i + 1}</text>`;
+  o += `<text x="540" y="380" fill="#fff" font-family="Segoe UI" font-weight="900" font-size="64" text-anchor="middle" letter-spacing="3">FRÉQUENCES</text>`;
+  // le signal d'Hedy (jaune)
+  const H1 = hopPath(k, LX0, LX1, 16);
+  o += `<path d="${H1.d}" fill="none" stroke-width="9" stroke-linejoin="round" ${glow(Y)}/>`;
+  o += `<circle cx="${H1.x}" cy="${H1.y}" r="16" fill="#fff" ${glow(Y)}/>`;
+  // l'ennemi (rouge) : vise une ligne, toujours la mauvaise
+  if (t > T.frequence + .3) {
+    const e = prog(t, T.frequence + .3, s.t1 - .2), tries = 6, i = Math.min(tries - 1, Math.floor(e * tries)), loc = (e * tries) % 1;
+    const target = (HOPS[i * 2] + 3) % NL, y = lineY(target), x = lerp(LX0 + 100, LX1 - 100, (i + loc) / tries);
+    o += `<line x1="${LX0}" x2="${LX1}" y1="${y}" y2="${y}" stroke-width="7" opacity="${(.4 + .6 * Math.sin(loc * Math.PI)).toFixed(2)}" ${glow(RED)}/>`;
+    if (loc > .55) { const c = 44 * easeOut(prog(loc, .55, .75)); o += `<g stroke-width="10" ${glow(RED)}><line x1="${x - c}" y1="${y - c}" x2="${x + c}" y2="${y + c}"/><line x1="${x + c}" y1="${y - c}" x2="${x - c}" y2="${y + c}"/></g>`; }
+    o += `<text x="540" y="1370" fill="${RED}" font-family="Segoe UI" font-weight="900" font-size="56" text-anchor="middle" letter-spacing="3" filter="url(#glow)">ENNEMI : RATÉ</text>`;
+  }
+  return o;
+}
+function neonPiano(t, s) {
+  let o = DEFS; const n = 88, x0 = 60, x1 = 1020, kw = (x1 - x0) / 52, y0 = 760, hW = 520, hB = 320;
+  const lit = Math.floor(easeOut(prog(t, s.t0 + .1, s.t1 - .5)) * n);
+  // touches blanches (52) et noires (36)
+  const isBlack = i => [1, 4, 6, 9, 11].includes((i + 9) % 12);
+  let wi = 0; const keys = [];
+  for (let i = 0; i < n; i++) { if (!isBlack(i)) { keys.push({ i, x: x0 + wi * kw, w: kw, b: false }); wi++; } else keys.push({ i, x: x0 + wi * kw - kw * .32, w: kw * .64, b: true }); }
+  for (const k of keys.filter(k => !k.b)) o += `<rect x="${k.x.toFixed(1)}" y="${y0}" width="${(k.w - 2).toFixed(1)}" height="${hW}" fill="${k.i < lit ? '#ffe58a' : '#1a1a1e'}" stroke="#3a3420" stroke-width="2" ${k.i < lit && k.i > lit - 6 ? 'filter="url(#glow)"' : ''}/>`;
+  for (const k of keys.filter(k => k.b)) o += `<rect x="${k.x.toFixed(1)}" y="${y0}" width="${k.w.toFixed(1)}" height="${hB}" fill="${k.i < lit ? '#f2b51c' : '#000'}" stroke="#3a3420" stroke-width="1.5"/>`;
+  // ondes au-dessus : une fréquence par touche
+  const cur = Math.max(0, lit - 1), kc = keys[cur], cx = kc.x + kc.w / 2;
+  for (let r = 0; r < 3; r++) { const rr = 40 + ((t * 2 + r / 3) % 1) * 160; o += `<path d="M${cx - rr},${y0 - 40} A${rr},${rr * .6} 0 0 1 ${cx + rr},${y0 - 40}" fill="none" stroke-width="6" opacity="${(1 - ((t * 2 + r / 3) % 1)).toFixed(2)}" ${glow(Y)}/>`; }
+  o += `<text x="540" y="560" fill="${Y}" font-family="Segoe UI" font-weight="900" font-size="200" text-anchor="middle" filter="url(#glow)">${lit}</text>`;
+  o += `<text x="540" y="1380" fill="#fff" font-family="Segoe UI" font-weight="900" font-size="58" text-anchor="middle" letter-spacing="3">TOUCHES = FRÉQUENCES</text>`;
+  return o;
+}
+function neonPhone(t, s) {
+  let o = DEFS; const k = easeOut(prog(t, s.t0, s.t0 + .6)), cx = 540, cy = 860, pw = 400, ph = 780;
+  o += `<g opacity="${k}" transform="translate(0,${(1 - k) * 80})">`;
+  o += `<rect x="${cx - pw / 2}" y="${cy - ph / 2}" width="${pw}" height="${ph}" rx="60" fill="#0d0d10" stroke-width="10" ${glow('#ffffff')}/>`;
+  o += `<rect x="${cx - 50}" y="${cy - ph / 2 + 30}" width="100" height="16" rx="8" fill="#fff" opacity=".6"/>`;
+  // Bluetooth
+  const bt = prog(t, T.bluetooth - .15, T.bluetooth + .3), wf = prog(t, T.wifi2 - .15, T.wifi2 + .3);
+  const bx = cx, by = cy - 140, bs = 1.4;
+  o += `<g transform="translate(${bx},${by}) scale(${bs * (.8 + .2 * backE(bt))})" opacity="${(.25 + .75 * bt).toFixed(2)}"><path d="M-30,-40 L30,20 L0,50 L0,-50 L30,-20 L-30,40" fill="none" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" ${glow('#48a8ff')}/></g>`;
+  // Wi-Fi
+  const wx = cx, wy = cy + 230;
+  o += `<g opacity="${(.25 + .75 * wf).toFixed(2)}" transform="translate(${wx},${wy}) scale(${(.8 + .2 * backE(wf)).toFixed(3)})">`;
+  for (let r = 0; r < 3; r++) { const rr = 45 + r * 50, on = ((t * 1.6) % 1) * 3 > r || wf < 1; o += `<path d="M${-rr * .78},${-rr * .62} A${rr},${rr} 0 0 1 ${rr * .78},${-rr * .62}" fill="none" stroke-width="12" stroke-linecap="round" opacity="${on ? 1 : .25}" ${glow(Y)}/>`; }
+  o += `<circle cx="0" cy="0" r="13" fill="${Y}" filter="url(#glow)"/></g>`;
+  o += `</g>`;
+  const k2 = prog(t, s.t0 + .1, s.t0 + .7);
+  o += `<text x="540" y="380" fill="#fff" font-family="Segoe UI" font-weight="900" font-size="60" text-anchor="middle" letter-spacing="2" opacity="${k2}">1942 → AUJOURD'HUI</text>`;
+  return o;
+}
+// nombre d'or tracé sur le visage (coordonnées dans l'image 05, 0..1)
+const FACE = { top: .06, eyes: .385, nose: .575, lips: .67, chin: .785, l: .2, r: .7, cx: .45 };
+function ovPhi(t, s, toS) {
+  let o = DEFS; const k = n => easeOut(prog(t, s.t0 + .2 + n * .35, s.t0 + .7 + n * .35));
+  const ln = (u0, v0, u1, v1, c, w, kk) => { if (kk <= 0) return ''; const A = toS(u0, v0), B = toS(lerp(u0, u1, kk), lerp(v0, v1, kk)); return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke-width="${w}" stroke-linecap="round" ${glow(c)}/>`; };
+  ['top', 'eyes', 'nose', 'lips', 'chin'].forEach((r, i) => o += ln(FACE.l - .05, FACE[r], FACE.r + .05, FACE[r], Y, 5, k(i)));
+  o += ln(FACE.cx, FACE.top - .02, FACE.cx, FACE.chin + .02, Y, 4, k(1));
+  const kp = easeOut(prog(t, T.nombre, T.nombre + 1.4));
+  if (kp > 0) {
+    const ey = toS(.5, FACE.eyes)[1], h = 540, w = h * 1.618, x0 = 540 - w / 2, y0 = ey - h * .45;
+    o += `<rect x="${x0.toFixed(0)}" y="${y0.toFixed(0)}" width="${w.toFixed(0)}" height="${h}" fill="none" stroke-width="4" opacity="${(kp * .8).toFixed(2)}" ${glow(Y)}/>`;
+    let r = h, px = x0, py = y0 + h, d = `M${px.toFixed(0)},${py.toFixed(0)}`; const dirs = [[1, -1], [1, 1], [-1, 1], [-1, -1]];
+    for (let i = 0; i < 9; i++) { const [dx, dy] = dirs[i % 4]; const nx = px + dx * r, ny = py + dy * r; d += ` A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${nx.toFixed(1)},${ny.toFixed(1)}`; px = nx; py = ny; r /= 1.618; }
+    o += `<path d="${d}" fill="none" stroke-width="6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - kp).toFixed(3)}" ${glow(Y)}/>`;
+  }
+  const kt = easeOut(prog(t, T.nombre + .3, T.nombre + .9));
+  o += `<text x="540" y="1730" fill="${Y}" font-family="Segoe UI" font-weight="900" font-size="110" text-anchor="middle" opacity="${kt}" filter="url(#glow)">φ = 1,618</text>`;
+  return o;
+}
+function neonGrid(t, s) {
+  let o = DEFS; const order = ['p1', 'p2', 'p3', 'p4', 'p6', 'p7'], cw = 500, ch = 520, gx0 = 30, gy0 = 380, gap = 20;
+  order.forEach((p, i) => { const c = i % 2, r = Math.floor(i / 2), k = backE(clamp(prog(t, s.t0 + i * .18, s.t0 + i * .18 + .35)));
+    const x = gx0 + c * (cw + gap), y = gy0 + r * (ch + gap), sc = Math.max(0, k);
+    o += `<g transform="translate(${x + cw / 2},${y + ch / 2}) scale(${sc.toFixed(3)}) translate(${-cw / 2},${-ch / 2})"><clipPath id="c${i}"><rect width="${cw}" height="${ch}" rx="18"/></clipPath><image href="${IMG[p]}" width="${cw}" height="${ch}" preserveAspectRatio="xMidYMin slice" clip-path="url(#c${i})"/><rect width="${cw}" height="${ch}" rx="18" fill="none" stroke="#fff" stroke-width="4"/></g>`; });
+  if (t > T.seule - .3) { const i = Math.floor((t - T.seule + .3) * 3) % 6, c = i % 2, r = Math.floor(i / 2);
+    o += `<rect x="${gx0 + c * (cw + gap) - 6}" y="${gy0 + r * (ch + gap) - 6}" width="${cw + 12}" height="${ch + 12}" rx="22" fill="none" stroke-width="10" ${glow(Y)}/>`; }
+  return o;
+}
+const NEON = { hop: neonHop, piano: neonPiano, phone: neonPhone, grid: neonGrid };
+
+// ---------- rendu ----------
+const FADE = .3;
+function render(t) {
+  let neonHTML = '';
+  for (let i = 0; i < SHOTS.length; i++) {
+    const s = SHOTS[i], next = SHOTS[i + 1];
+    const fin = prog(t, s.t0, s.t0 + (i ? FADE : .01)), fout = next ? 1 - prog(t, s.t1, s.t1 + FADE) : 1;
+    const op = t < s.t0 || t > s.t1 + FADE ? 0 : Math.min(fin, fout);
+    s.el.style.opacity = op.toFixed(3); s.el.style.display = op > 0 ? '' : 'none';
+    if (op <= 0) continue;
+    if (s.neon) { if (t >= s.t0 && (t < s.t1 || !neonHTML)) neonHTML = NEON[s.neon](t, s); s.el.style.opacity = 1; continue; }
+    const k = ease(prog(t, s.t0, s.t1 + FADE));
+    const z = lerp(s.a[0], s.b[0], k), fx = lerp(s.a[1], s.b[1], k), fy = lerp(s.a[2], s.b[2], k);
+    if (s.kind === 'framed') {
+      place(s.bgI, s.iw, s.ih, Math.max(W / s.iw, H / s.ih), 1.1, .5, .5, true);
+      place(s.img, s.iw, s.ih, W / s.iw * .96, z, fx, fy, false);
+    } else place(s.img, s.iw, s.ih, Math.max(W / s.iw, H / s.ih), z, fx, fy, true);
+    let f = s.f;
+    if (s.jam && t > T.brouillage - .1) { // brouillage : l'image tremble et se dédouble en rouge
+      const j = prog(t, T.brouillage - .1, T.brouillage + .3), sh = Math.sin(t * 90) * 14 * j;
+      s.img.style.transform += ` translate(${sh.toFixed(1)}px,0)`; f += ` drop-shadow(${(18 * j).toFixed(0)}px 0 0 rgba(255,40,40,.8))`;
+    }
+    if (s.fade) f += ` brightness(${(1 - .5 * prog(t, DUR - 1.2, DUR)).toFixed(3)})`;
+    if (s.drawer) { // le brevet rapetisse et glisse dans un tiroir sombre
+      const d = ease(prog(t, T.tiroir - .6, T.tiroir + .4));
+      s.img.style.transform += ` `; s.el.style.background = '#050506';
+      const sc = Math.max(W / s.iw, H / s.ih);
+      const zz = lerp(1, .55, d);
+      const w = s.iw * sc * zz, h = s.ih * sc * zz;
+      s.img.style.transform = `translate(${((W - w) / 2).toFixed(1)}px,${(lerp((H - h) / 2, H * 1.05, ease(prog(t, T.tiroir - .2, T.tiroir + .5)))).toFixed(1)}px) scale(${(sc * zz).toFixed(4)})`;
+      if (!s.drawerEl) { s.drawerEl = document.createElement('div'); s.drawerEl.style.cssText = 'position:absolute;left:120px;right:120px;height:260px;background:linear-gradient(#2a2118,#120d09);border-top:6px solid #4a3a28;box-shadow:0 -20px 60px rgba(0,0,0,.8)'; s.el.appendChild(s.drawerEl); }
+      s.drawerEl.style.top = lerp(H + 20, H - 360, ease(prog(t, T.mais, T.tiroir - .4))) + 'px';
+    }
+    s.img.style.filter = f;
+    if (s.ov && t >= s.t0 && t < s.t1) { const sc = Math.max(W / s.iw, H / s.ih) * z; let ox = W / 2 - fx * s.iw * sc, oy = H / 2 - fy * s.ih * sc;
+      ox = clamp(ox, W - s.iw * sc, 0); oy = clamp(oy, H - s.ih * sc, 0);
+      const toS = (u, v) => [+(ox + u * s.iw * sc).toFixed(1), +(oy + v * s.ih * sc).toFixed(1)]; neonHTML = ovPhi(t, s, toS); }
+    if (s.hl) { // surligneur jaune sur « 88 different carrier frequencies »
+      if (!s.hlEl) { s.hlEl = document.createElement('div'); s.hlEl.style.cssText = 'position:absolute;background:rgba(255,214,31,.55);mix-blend-mode:multiply;border-radius:6px'; s.el.appendChild(s.hlEl); }
+      const sc = Math.max(W / s.iw, H / s.ih) * z, ox = W / 2 - fx * s.iw * sc, oy = H / 2 - fy * s.ih * sc;
+      const hk = easeOut(prog(t, T.quatre + .1, T.quatre + .7));
+      const bx = 175, by = 1312, bw = 450 * hk, bh = 38;
+      s.hlEl.style.left = (ox + bx * sc) + 'px'; s.hlEl.style.top = (oy + by * sc) + 'px'; s.hlEl.style.width = (bw * sc) + 'px'; s.hlEl.style.height = (bh * sc) + 'px';
+    }
+  }
+  neon.innerHTML = neonHTML;
+  gx.putImageData(grainFrames[Math.floor(t * 24) % 8], 0, 0);
+  // étiquettes
+  for (const L of LBL) {
+    const on = t >= L.t0 && t < L.t1; L.el.style.display = on ? 'block' : 'none'; if (!on) continue;
+    const kin = backE(clamp((t - L.t0) / .25)), kout = clamp((L.t1 - t) / .18), sc = Math.max(0, kin) * kout;
+    L.el.style.left = L.x * W + 'px'; L.el.style.top = L.y * H + 'px'; L.el.style.transform = `translate(-50%,-50%) scale(${sc.toFixed(3)})`;
+  }
+  // sous-titres
+  const g = GROUPS.find(g => t >= g[0].s - .05 && t < g[g.length - 1].e + .2);
+  if (g && !SANS_TEXTE) { capEl.style.display = ''; const ci = GROUPS.indexOf(g) % COLS.length;
+    capEl.innerHTML = g.map((x, i) => `<span style="color:${i === g.length - 1 && g.length > 1 ? COLS[ci] : '#fff'}">${x.w.replace(/[.,:…]+$/, '')}</span>`).join(' ');
+    const k = backE(clamp((t - g[0].s + .05) / .16)); capEl.style.transform = `translateX(-50%) scale(${(.86 + .14 * k).toFixed(3)})`; }
+  else capEl.style.display = 'none';
+}
+window.render = render;
+window.onResize = () => { const sc = innerHeight / 1920; document.getElementById('stage').style.transform = `scale(${sc})`; };
+window.TEST_TIMES = Object.values(T).map(v => +(v + .4).toFixed(2)).sort((a, b) => a - b).filter((v, i, a) => i === 0 || v - a[i - 1] > 1.0);
+render(0); window.READY = true;
+</script>
+</body>
+</html>

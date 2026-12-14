@@ -1,0 +1,17 @@
+{
+  "dossier": "comment-localiser-une-voiture",
+  "titre": "Comment localiser une voiture",
+  "chaine": "faceless-ia",
+  "format": "lemo-studio",
+  "reglages": {
+    "type": "Vertical (9:16)",
+    "duree": "45 s",
+    "style": "Explication au tableau blanc (whiteboard)",
+    "voix": "ElevenLabs (jamais Kokoro)",
+    "texte": "Sous-titres français incrustés par le style",
+    "orientation": "vertical"
+  },
+  "notes": "",
+  "cree": "2026-12-14T13:26:43.984Z",
+  "etapes": {}
+}

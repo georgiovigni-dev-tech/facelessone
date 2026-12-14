@@ -1,0 +1,1 @@
+ALTER TABLE "comptes" ADD COLUMN "rendus_serveur" boolean DEFAULT false NOT NULL;

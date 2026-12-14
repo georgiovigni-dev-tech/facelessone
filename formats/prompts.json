@@ -1,0 +1,422 @@
+{
+ "enigme": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 énigmes-démonstrations comme la corde de 150 m (défi concret, chiffres simples, astuce montrée pas à pas). Choisis-en une.",
+    "texte": "Tu es un scénariste de vidéos TikTok virales en français pour l'Afrique francophone.\nPropose-moi 15 énigmes-démonstrations pour des vidéos de 1 min 40 à 2 min 30.\n\nLe genre exact (exemple de style, à ne pas recopier) : « Tu es en haut d'un immeuble de 200 mètres. Tu as une corde de 150 mètres et un couteau. À 100 mètres de hauteur, il y a une plateforme. Comment descendre vivant ? » La solution : couper la corde, faire une boucle, plier l'autre morceau en deux, descendre, récupérer la corde, recommencer. On voit chaque étape à l'écran.\n\nRègles :\n- Un défi concret et visuel : le spectateur est coincé dans une situation et doit réussir avec quelques objets (corde, seaux, bidons, balance, sabliers, planches, bougies, pirogue, sacs, clés…).\n- Des chiffres simples et ronds (longueurs, litres, minutes, kilos), 4 nombres au maximum, seulement des additions, des soustractions et des moitiés. Jamais de règle de trois, de pourcentage, ni de division compliquée.\n- La solution est une ASTUCE (couper, plier, retourner, remplir, vider, peser en deux fois, utiliser un objet autrement) que presque personne ne trouve, mais que tout le monde comprend dès qu'on la voit.\n- La solution se montre en 4 à 7 étapes visuelles, chacune dessinable simplement.\n- Il existe une fausse piste évidente qui échoue.\n- Décors du quotidien ou d'aventure : immeuble, puits, rivière, marché, village, cuisine, chantier, île, grenier. Prénoms d'Afrique de l'Ouest si des personnages apparaissent.\n- Pas de violence, pas de mort montrée, pas de politique, pas de religion.\n\nPour chaque énigme, donne :\n- l'accroche (1re phrase, commence par « Tu… ») ;\n- la contrainte (ce qu'on a, ce qui est impossible) ;\n- la fausse piste et pourquoi elle échoue ;\n- la solution en étapes courtes ;\n- la phrase-leçon finale."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton énigme dans la case : elle est placée toute seule dans le prompt. Copie, colle dans ChatGPT, et tu obtiens le script (A), la liste des images (B) et la vérification (C).",
+    "variable": "SUJET",
+    "exemple": "Tu dois rapporter exactement 4 litres d'eau du puits, avec un bidon de 5 litres et un bidon de 3 litres",
+    "texte": "Tu es un scénariste de vidéos TikTok virales en français. Écris le script de voix off d'une vidéo « énigme-démonstration » sur ce sujet : [SUJET]\n\nExemple du genre (à ne pas recopier) : la vidéo de la corde de 150 mètres pour descendre d'un immeuble de 200 mètres, où l'on voit la solution se construire étape par étape.\n\nStructure obligatoire, dans cet ordre :\n1. ACCROCHE (1 à 3 phrases) : commence par « Tu… ». Le spectateur est coincé dans la situation. Donne la contrainte avec des chiffres simples.\n2. LA QUESTION : « Alors, comment tu fais ? »\n3. LA PAUSE : « Mets la vidéo en pause si tu veux réfléchir. Sinon, voici la solution. »\n4. LA FAUSSE PISTE : le réflexe que tout le monde a, puis « Mais… » et pourquoi ça échoue (avec un chiffre simple).\n5. LE CHANGEMENT DE POINT DE VUE : « Alors, on change de point de vue. » La vraie question cachée derrière l'énigme.\n6. LA SOLUTION PAS À PAS : 4 à 7 étapes très visuelles (« Commence par… Maintenant… Regarde ce que tu obtiens… »). Chaque étape = une action qu'on voit.\n7. LE DÉTAIL QUI TUE : le petit point malin qui fait que ça marche (par exemple : pas de nœud, pour pouvoir récupérer la corde).\n8. LA LEÇON en une phrase qui se retient (par exemple : « Parfois, la solution ne vient pas d'avoir plus. Elle vient de faire travailler deux fois la même chose. »).\n9. LA FIN : « Et si les énigmes comme celle-ci te plaisent, abonne-toi pour la prochaine. »\n\nRègles d'écriture :\n- Durée : 1 min 40 à 2 min 30, soit 350 à 500 mots.\n- Tutoiement tout le long, ton complice et calme, français simple et oral.\n- Phrases courtes (12 mots maximum), une idée par phrase.\n- Chiffres simples et ronds, écrits en lettres ; seulement des additions, des soustractions et des moitiés.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis (le texte sera lu par une voix de synthèse).\n\nDonne ensuite, séparément :\nA) Le script seul, prêt à coller dans ElevenLabs (une phrase par ligne).\nB) La liste des images : pour chaque phrase, ce qu'on voit à l'écran (décor, personnage, objets, chiffres affichés, flèches, mot clé).\nC) Une vérification : la solution marche-t-elle vraiment, sans faille ni tricherie ? Refais les étapes avec les chiffres en 5 lignes."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs : voix d'homme jeune, vitesse 1,1, stabilité 45 %, similarité 75 %, et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "histoire-blocs": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de cette catégorie. Choisis-en un.",
+    "texte": "Tu es un scénariste de vidéos TikTok virales en français.\nPropose-moi 15 idées d'histoires « Dans cette ville, [règle absurde] » pour des vidéos de 1 min 30 à 2 min 30, racontées à la première personne.\n\nRègles :\n- Une règle impossible mais simple à comprendre en une phrase (exemples du genre : « personne n'a le droit de dormir », « le premier qui se réveille devient roi pour la journée »). Ne recopie pas ces exemples.\n- Un héros ordinaire avec un défaut ou un manque, un enjeu personnel (un proche, un animal, beaucoup d'argent), un rival.\n- Une solution maligne qui retourne la règle, et une chute surprenante ou drôle.\n- Tout public : pas de violence, pas de politique, pas de religion.\n\nPour chaque idée, donne : l'accroche (« Dans cette ville, … »), le héros (« Moi, c'est …, … »), l'enjeu, le rival, la solution maligne, la chute."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "",
+    "texte": "Tu es un scénariste de vidéos TikTok virales en français. Écris le script de voix off d'une histoire racontée à la première personne sur ce sujet : [SUJET]\n\nStructure obligatoire :\n1. « Dans cette ville, [règle absurde]. » dès la première phrase.\n2. La règle montrée en 4 à 6 exemples rapides et drôles, une demi-phrase chacun.\n3. « Mais… » : ce qui rend la règle dure ou le défi impossible.\n4. « Moi, c'est [prénom], [métier ou âge]. » et son défaut.\n5. L'enjeu personnel, puis le rival.\n6. Le plan, avec une progression chiffrée (« Jour un… Jour dix… »).\n7. Le moment décisif avec un compte à rebours.\n8. La solution maligne qui retourne la règle.\n9. La chute : une dernière phrase drôle ou surprenante qui donne envie de revoir.\n\nRègles d'écriture :\n- Tutoiement, français simple et oral, phrases courtes.\n- Nombres écrits en lettres.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis : le texte sera lu par une voix de synthèse.\n- Durée : 1 min 40 à 2 min 20, soit 350 à 480 mots. Phrases de 5 à 9 mots. Une relance toutes les 10 à 15 secondes.\n\nDonne ensuite, séparément :\nA) Le script seul, une phrase par ligne, prêt pour ElevenLabs.\nB) Le découpage : une ligne par phrase avec le décor, les personnages, leur expression (joie, peur, sueur, larmes…) et l'action.\nC) Le titre de la vidéo (court, percutant) et 3 variantes."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs (voix d'homme, réglages de la catégorie) et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "motivation": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de cette catégorie. Choisis-en un.",
+    "texte": "Tu es un créateur de vidéos TikTok de motivation sans voix, en « X vs Y », qui font des millions de vues.\nPropose-moi 15 comparaisons pour des vidéos de 10 à 60 secondes en boucle.\n\nRègles :\n- Un conflit intérieur universel (exemples du genre : motivation contre discipline, perfectionniste contre opportuniste, travailler dur contre travailler malin). Ne recopie pas ces exemples.\n- Une mécanique physique simple et visuelle : deux (ou trois) bonshommes font la même tâche côte à côte (pousser un bloc, casser un rocher, monter une échelle, empiler des briques, porter des caisses…), de deux façons différentes.\n- La différence de méthode produit une différence de résultat visible, mesurée par un compteur.\n- Aucune voix : tout se comprend sans le son, en une seconde.\n\nPour chaque idée, donne : le titre « X vs Y », la tâche, ce que fait chaque bonhomme, le compteur, la phrase-leçon finale."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "",
+    "texte": "Tu es un créateur de vidéos TikTok de motivation sans voix. Écris le plan d'animation d'une vidéo « X vs Y » sur ce sujet : [SUJET]\n\nContraintes :\n- Durée : 15 à 30 secondes, et la fin rejoint le début pour tourner en boucle.\n- Écran coupé en 2 couloirs (ou 3), un bonhomme par couloir, vus de profil.\n- Textes très courts : un titre de 2 à 6 mots, une étiquette de 2 à 4 mots par couloir, un compteur par couloir, une phrase-leçon finale.\n- Aucune voix. Musique calme et régulière.\n\nDonne :\nA) Les textes à l'écran : titre de départ, étiquettes des couloirs, nom des compteurs, phrase-leçon finale.\nB) Le déroulé seconde par seconde : ce que fait chaque bonhomme, quand chaque compteur monte, les petits gags (étoiles, ampoule, bulle).\nC) Pourquoi la comparaison est juste et comprise sans le son, en 3 lignes."
+   }
+  ],
+  "apres": [
+   "Pas de voix pour cette catégorie : la musique est faite automatiquement.",
+   "Colle ci-dessous toute la réponse de ChatGPT, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "demonstration": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de cette catégorie. Choisis-en un.",
+    "texte": "Tu es un scénariste de vidéos TikTok sur l'argent pour l'Afrique francophone (montants en francs CFA).\nPropose-moi 15 sujets de vidéos de 2 à 4 minutes qui expliquent une question d'argent chiffre par chiffre.\n\nRègles :\n- Une idée reçue à bousculer ou une question d'argent concrète (épargne, petit business, crédit, investissement, dépenses du quotidien).\n- Un personnage ordinaire avec un prénom, un âge, une ville d'Afrique de l'Ouest ou centrale et une somme de départ ; si possible deux personnages qui font deux choix différents, et un mentor (tonton, tantie, grande sœur).\n- Des chiffres réalistes et locaux.\n\nPour chaque sujet, donne : l'accroche, les personnages, les deux choix, le résultat attendu, la question finale à deux choix."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "",
+    "texte": "Tu es un scénariste de vidéos TikTok sur l'argent pour l'Afrique francophone. Écris le script de voix off de ce sujet : [SUJET]\n\nStructure obligatoire :\n1. L'accroche : une idée reçue ou une question d'argent, avec un chiffre (« … Vraiment ? »).\n2. « Faisons le calcul, chiffre par chiffre. »\n3. Le personnage : prénom, âge, ville, métier, somme de départ.\n4. Le mentor qui donne le déclic en une phrase imagée.\n5. Le calcul pas à pas, en étapes nommées, un seul chiffre par phrase.\n6. « Et voici ce que peu de gens savent… » : l'idée maligne.\n7. Le résultat dans le temps, et la comparaison entre les deux choix.\n8. « Il faut être juste. » : les risques et les limites.\n9. « Alors, retiens bien ceci. » : trois à cinq leçons courtes.\n10. « Et toi, tu aurais fait comme … ou comme … ? Dis-le en commentaire, et partage cette vidéo avec quelqu'un qui … »\n\nRègles d'écriture :\n- Tutoiement, français simple et oral, phrases courtes.\n- Nombres écrits en lettres.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis : le texte sera lu par une voix de synthèse.\n- Montants en francs CFA, réalistes. Durée : 2 min 30 à 3 min 30, soit 400 à 560 mots, ton posé et chaleureux.\n\nDonne ensuite, séparément :\nA) Le script seul, une phrase par ligne, prêt pour ElevenLabs.\nB) Les cartes à afficher : pour chaque chiffre, le titre de la carte et le montant (exemple : « LE COÛT D'UN VERRE · 100 F »).\nC) La vérification : refais tous les calculs, et indique les chiffres à vérifier avec une source."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs (voix d'homme, réglages de la catégorie) et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "tableau-blanc": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de cette catégorie. Choisis-en un.",
+    "texte": "Tu es un créateur de vidéos TikTok « tableau blanc » sur l'argent pour l'Afrique francophone.\nPropose-moi 15 sujets de vidéos de 60 à 75 secondes.\n\nRègles :\n- Un petit montant du quotidien transformé en grosse somme (exemple du genre : « deux mille francs par jour, ça fait combien en un an ? »). Ne recopie pas l'exemple.\n- Un conseil simple et applicable tout de suite, et un petit défi pour le spectateur.\n- Tout doit pouvoir se dessiner au feutre avec des chiffres et des icônes simples.\n\nPour chaque sujet, donne : l'accroche chiffrée, le calcul choc, le conseil, le défi."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "",
+    "texte": "Tu es un créateur de vidéos TikTok « tableau blanc » sur l'argent. Écris le script de voix off de ce sujet : [SUJET]\n\nStructure : 1) le petit montant et la grosse somme dès la première phrase ; 2) où part cet argent (ce qui est nécessaire, ce qui est en plus) ; 3) le calcul sur un mois, six mois, un an ; 4) le conseil simple ; 5) le défi : « ta dépense à supprimer » ; 6) la question en commentaire et l'invitation à s'abonner.\n\nRègles d'écriture :\n- Tutoiement, français simple et oral, phrases courtes.\n- Nombres écrits en lettres.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis : le texte sera lu par une voix de synthèse.\n- Durée : 60 à 75 secondes, soit 160 à 200 mots, ton grave et posé. Calculs simples et justes.\n\nDonne ensuite :\nA) Le script seul, une phrase par ligne, prêt pour ElevenLabs.\nB) Ce que la main dessine à chaque phrase (chiffres, icônes, couleur du feutre : bleu, vert, orange, rouge pour ce qui compte).\nC) La vérification de tous les calculs."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs (voix d'homme, réglages de la catégorie) et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "illustration": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de cette catégorie. Choisis-en un.",
+    "texte": "Tu es un créateur de vidéos TikTok d'éducation financière pour l'Afrique francophone, en illustrations plates.\nPropose-moi 15 sujets de vidéos de 60 à 70 secondes.\n\nRègles :\n- Soit un piège financier de la vie courante (famille, amis, salaire, dettes), soit une idée de business à petit budget.\n- Des situations que tout le monde reconnaît, avec des personnages africains.\n- Une solution simple en étapes.\n\nPour chaque sujet, donne : l'accroche, les exemples concrets, la conséquence, la solution, la phrase morale."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "",
+    "texte": "Tu es un créateur de vidéos TikTok d'éducation financière. Écris le script de voix off de ce sujet : [SUJET]\n\nStructure : 1) l'accroche (« Le piège de celui qui… » ou « Tu cherches un business qui… ? ») ; 2) des exemples concrets en une demi-phrase chacun ; 3) la conséquence ; 4) la solution en étapes (« Premièrement… Deuxièmement… ») ; 5) la phrase morale qui se retient ; 6) la question en commentaire.\n\nRègles d'écriture :\n- Tutoiement, français simple et oral, phrases courtes.\n- Nombres écrits en lettres.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis : le texte sera lu par une voix de synthèse.\n- Durée : 60 à 70 secondes, soit 210 à 240 mots, ton rapide et chaleureux.\n\nDonne ensuite :\nA) Le script seul, une phrase par ligne, prêt pour ElevenLabs.\nB) Les images : pour chaque phrase, le ou les personnages, les objets, et le mot clé à mettre en couleur.\nC) Le titre de la vidéo et 3 variantes."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs (voix d'homme, réglages de la catégorie) et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "neon": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de cette catégorie. Choisis-en un.",
+    "texte": "Tu es un créateur de vidéos TikTok sur les business simples, en style néon sur fond noir.\nPropose-moi 15 sujets de vidéos de 80 à 100 secondes.\n\nRègles :\n- Des business qui ne paient pas de mine mais rapportent régulièrement (exemple du genre : la location de chaises en plastique). Ne recopie pas l'exemple.\n- Un objet qu'on achète une fois et qui travaille longtemps, ou un service que tout le monde utilise.\n- Réalistes en Afrique francophone.\n\nPour chaque sujet, donne : l'accroche paradoxale, la comparaison qui pique, le mécanisme en une phrase-slogan, la suite pour grandir."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "",
+    "texte": "Tu es un créateur de vidéos TikTok motivantes sur les business simples. Écris le script de voix off de ce sujet : [SUJET]\n\nStructure : 1) l'accroche paradoxale (« Les business qui ne sont pas rentables… mais qui rapportent énormément. ») ; 2) le sujet en trois mots ; 3) une comparaison qui pique avec une dépense inutile ; 4) le mécanisme en phrases-slogans ; 5) pourquoi les clients en ont toujours besoin ; 6) « pendant que tu dors, … travaille pour toi » ; 7) « Pas de patron, pas d'horaires… » ; 8) « Enregistre cette vidéo », puis la suite pour grandir et devenir un empire.\n\nRègles d'écriture :\n- Tutoiement, français simple et oral, phrases courtes.\n- Nombres écrits en lettres.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis : le texte sera lu par une voix de synthèse.\n- Durée : 80 à 100 secondes, soit 280 à 330 mots, ton rapide et motivant, très peu de chiffres.\n\nDonne ensuite :\nA) Le script seul, une phrase par ligne, prêt pour ElevenLabs.\nB) Pour chaque phrase : l'icône néon à afficher, sa couleur, et les mots clés à colorer.\nC) Le titre de la vidéo et 3 variantes."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs (voix d'homme, réglages de la catégorie) et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "infographie": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de cette catégorie. Choisis-en un.",
+    "texte": "Tu es un créateur de vidéos TikTok d'infographie sur l'Afrique (actualité, économie, géographie).\nPropose-moi 15 sujets de vidéos de 2 à 2 min 30.\n\nRègles :\n- Un fait surprenant sur un lieu précis (pays, région, ville, port, lac, mine…), qui étonne même les gens du pays.\n- Il faut un paradoxe ou une idée reçue à retourner.\n- Uniquement des faits vérifiables avec des sources sérieuses.\n\nPour chaque sujet, donne : l'accroche, les 4 à 6 chapitres, le paradoxe, la question finale, et les sources à consulter."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "",
+    "texte": "Tu es un créateur de vidéos TikTok d'infographie. Écris le script de voix off de ce sujet : [SUJET]\n\nStructure : 1) le fait choc en une phrase ; 2) quatre à six chapitres courts, chacun avec un titre (le chiffre clé, le paradoxe, sur le terrain, un peu d'histoire, mais aussi…) ; 3) la conclusion qui retourne l'idée reçue ; 4) « Et toi, tu savais que… ? Dis-le en commentaire. »\n\nRègles d'écriture :\n- Tutoiement, français simple et oral, phrases courtes.\n- Nombres écrits en lettres.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis : le texte sera lu par une voix de synthèse.\n- Durée : 2 min à 2 min 30, soit 300 à 380 mots, ton posé et journalistique.\n- Seulement des chiffres vérifiables, avec l'année.\n\nDonne ensuite :\nA) Le script seul, une phrase par ligne, prêt pour ElevenLabs.\nB) Les cartes à afficher : titre de chapitre, grand chiffre, photo à trouver, et la source sous chaque carte.\nC) La liste de toutes les sources (organisme, année) et les chiffres dont tu n'es pas certain."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs (voix d'homme, réglages de la catégorie) et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "liste": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de cette catégorie. Choisis-en un.",
+    "texte": "Tu es un créateur de vidéos TikTok « liste d'idées » pour l'Afrique francophone.\nPropose-moi 15 sujets de listes de 5 idées pour des vidéos de 60 à 75 secondes.\n\nRègles :\n- Une promesse chiffrée et rare (exemple du genre : « avec cent mille francs, cinq business que presque personne ne fait »). Ne recopie pas l'exemple.\n- Chaque idée doit être concrète, locale et faisable.\n- Le sujet doit pouvoir devenir une série.\n\nPour chaque sujet, donne : l'accroche et les 5 idées en une ligne chacune."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "",
+    "texte": "Tu es un créateur de vidéos TikTok « liste d'idées ». Écris le script de voix off de ce sujet : [SUJET]\n\nStructure : 1) la promesse chiffrée et rare ; 2) « Voici cinq idées… » ; 3) chaque idée en trois phrases au maximum (le nom avec « Numéro un… », le client, la raison qui fait revenir le client), avec une touche locale ; 4) la mise en garde ; 5) la phrase à retenir ; 6) « Abonne-toi, la série continue ! »\n\nRègles d'écriture :\n- Tutoiement, français simple et oral, phrases courtes.\n- Nombres écrits en lettres.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis : le texte sera lu par une voix de synthèse.\n- Durée : 60 à 75 secondes, soit 170 à 210 mots, phrases très courtes, ton dynamique.\n\nDonne ensuite :\nA) Le script seul, une phrase par ligne, prêt pour ElevenLabs.\nB) Pour chaque idée : le mot géant à afficher et l'émoji ou l'icône qui l'accompagne.\nC) Le titre de la vidéo et le titre du prochain épisode de la série."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs (voix d'homme, réglages de la catégorie) et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "corps-3d": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de cette catégorie. Choisis-en un.",
+    "texte": "Tu es un créateur de vidéos TikTok de vulgarisation sur le corps humain (sport, sommeil, alimentation), basées sur des études scientifiques.\nPropose-moi 15 sujets « A ou B ? » pour des vidéos de 45 à 60 secondes.\n\nRègles :\n- Deux options du quotidien face à face (exemple du genre : courir avec ou sans musique). Ne recopie pas l'exemple.\n- Une vraie étude scientifique publiée pour répondre (auteurs, revue, année).\n- Une réponse nuancée et un conseil pratique.\n\nPour chaque sujet, donne : les deux options, l'étude à citer, la réponse en une phrase, le conseil."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "",
+    "texte": "Tu es un créateur de vidéos TikTok de vulgarisation scientifique sur le corps. Écris le script de voix off de ce sujet : [SUJET]\n\nStructure : 1) les deux options face à face (« … ou … ? Même …, mais pas le même … ») ; 2) « Regarde ces deux… » ; 3) la donnée de l'étude (combien d'études ou de personnes, l'année) ; 4) le mécanisme en mots simples ; 5) la limite ; 6) le conseil pratique ; 7) « Team … ou team … ? » et l'invitation à s'abonner.\n\nRègles d'écriture :\n- Tutoiement, français simple et oral, phrases courtes.\n- Nombres écrits en lettres.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis : le texte sera lu par une voix de synthèse.\n- Durée : 45 à 60 secondes, soit 140 à 180 mots, ton posé et clair.\n- Uniquement des affirmations appuyées par l'étude citée.\n\nDonne ensuite :\nA) Le script seul, une phrase par ligne, prêt pour ElevenLabs.\nB) Les images : ce que font les deux mannequins 3D, les données à afficher, les moments en vue rayons X.\nC) La référence complète de l'étude et ce qu'il faut vérifier."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs (voix d'homme, réglages de la catégorie) et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "lemo-studio": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets pour ce style",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 12 sujets taillés pour le style que tu viens de choisir. Chaque style raconte bien certaines choses et mal d'autres — le prompt en tient compte. Choisis un sujet et écris-le dans la case au-dessus.",
+    "exemple": "Pourquoi la mer d'Aral a disparu",
+    "texte": "Tu m'aides à choisir le sujet d'une vidéo verticale (9:16) de 1 min 30 à 2 min 30, en français, pour YouTube Shorts et TikTok.\n\nParticularité : la vidéo est dessinée entièrement en code, image par image. Il n'y a ni tournage, ni photo, ni vidéo d'archive. La direction artistique est imposée : [STYLE].\n\nPropose-moi 12 sujets qui tirent vraiment parti de cette direction artistique.\n\nRègles :\n- Chaque sujet doit avoir besoin de ce rendu-là. Si le sujet marcherait aussi bien avec n'importe quelles images, écarte-le.\n- Du concret qui se dessine : un objet, un lieu, un mécanisme, un trajet, une transformation, un avant/après, un chiffre qui grandit. Évite les sujets abstraits qui ne donnent rien à voir.\n- Un fait vrai et vérifiable au cœur de chaque sujet, avec un chiffre ou une date.\n- Un sujet qui tient en 1 min 30 à 2 min 30 : une seule idée, pas un résumé d'encyclopédie.\n- Public francophone, Afrique comprise. Pas de culture américaine supposée connue.\n\nPour chacun des 12, donne-moi sur une ligne :\nTITRE (percutant, 8 mots maximum) — ce qu'on voit à l'écran en une phrase — le fait vrai avec son chiffre.\n\nClasse-les du plus fort au plus faible, et dis en une phrase pourquoi le n° 1 est le meilleur pour cette direction artistique."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script et le découpage",
+    "aide": "Remplace le sujet par celui que tu as choisi, colle le prompt dans ChatGPT, puis colle sa réponse entière plus bas. Ton agent se sert de A pour la voix et de B pour fabriquer les images.",
+    "variable": "SUJET",
+    "texte": "Écris le script d'une vidéo verticale (9:16) de 1 min 30 à 2 min 30, en français, sur ce sujet : [SUJET].\n\nLa vidéo est dessinée entièrement en code, image par image : aucune photo, aucune archive, aucun tournage. La direction artistique est imposée : [STYLE]. Tout ce que tu décris doit pouvoir être dessiné.\n\nDonne-moi exactement trois blocs, dans cet ordre.\n\nA. LE TEXTE DE LA VOIX\nLe texte seul, prêt à être lu, sans indication de mise en scène, sans titre, sans numéro.\n- Français simple : phrases courtes, mots courants, pas de style littéraire.\n- 230 à 380 mots.\n- Les 3 premières secondes posent le fait choc, sans « aujourd'hui je vais vous expliquer ».\n- Un chiffre vrai au moins toutes les 20 secondes.\n- La dernière phrase retourne la situation ou laisse une question ouverte.\n\nB. LE DÉCOUPAGE\nDécoupe le film en 4 à 6 scènes. Pour chaque scène :\n- la durée en secondes ;\n- la phrase exacte de A qui est dite pendant cette scène ;\n- ce qu'on voit, décrit comme un dessin à fabriquer : ce qui est à l'écran, ce qui bouge, ce qui entre, ce qui sort ;\n- le mouvement de caméra s'il y en a un.\nAucune scène ne dépasse 40 secondes.\n\nC. LES TEXTES À L'ÉCRAN\nLa liste des mots ou chiffres qui s'affichent, scène par scène. Trois mots maximum à chaque fois. Les sous-titres ne comptent pas, ils sont ajoutés automatiquement.\n\nNe commente pas ton travail, ne t'excuse pas, ne répète pas le sujet : donne A, B et C."
+   }
+  ],
+  "apres": [
+   "Colle le texte de la voix (A) dans ElevenLabs, en voix française, et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT (A, B et C), dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "documentaire-3d": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 12 histoires vraies assez fortes pour tenir 10 minutes. Choisis-en une et écris-la dans la case au-dessus.",
+    "exemple": "L'étudiant qui a fui la Corée du Nord",
+    "texte": "Tu m'aides à choisir le sujet d'un documentaire YouTube horizontal (16:9) de 10 à 20 minutes, en français.\n\nLa vidéo est jouée par des mannequins 3D sans visage, dans un studio sobre : on reconstitue les scènes, on ne montre ni vraies photos ni vraies archives. Tout doit donc pouvoir être rejoué par des personnages et des décors simples.\n\nPropose-moi 12 histoires vraies qui tiennent 10 minutes sans ennuyer.\n\nRègles :\n- Une histoire, une personne, un lieu. Pas un dossier général, pas un « top 10 ».\n- Il se passe quelque chose : une disparition, une fuite, une erreur, un procès, un sauvetage, une tromperie, une enquête. Le spectateur doit vouloir savoir comment ça finit.\n- Des faits vérifiables : dates, noms, lieux, chiffres. Rien d'inventé.\n- Un retournement au milieu, et une fin qu'on ne voit pas venir.\n- Ça se rejoue avec des personnages et des décors : une pièce, une route, un bureau, une forêt. Écarte ce qui demanderait des foules, des effets spectaculaires ou des visages reconnaissables.\n- Public francophone, Afrique comprise.\n\nPour chacune des 12, donne sur une ligne :\nTITRE (percutant, 9 mots maximum) — l'histoire en deux phrases — le retournement — pourquoi on regarde jusqu'au bout.\n\nClasse-les de la plus forte à la plus faible et explique en une phrase le choix du n° 1."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Remplace le sujet par celui que tu as choisi, colle le prompt dans ChatGPT, puis colle sa réponse entière plus bas.",
+    "variable": "SUJET",
+    "texte": "Écris le script d'un documentaire YouTube horizontal (16:9) de 10 à 15 minutes, en français, sur ce sujet : [SUJET].\n\nLa vidéo est jouée par des mannequins 3D sans visage dans un studio sobre. Chaque scène doit pouvoir être rejouée avec des personnages et des décors simples : ni photo, ni archive, ni foule.\n\nDonne-moi exactement trois blocs.\n\nA. LE TEXTE DE LA VOIX\nLe texte seul, prêt à être lu, sans indication de mise en scène.\n- 1 500 à 2 200 mots.\n- Français simple : phrases courtes, mots courants.\n- Les 20 premières secondes posent l'énigme ou le fait choc, sans « bonjour à tous » ni « dans cette vidéo ».\n- Le récit avance dans l'ordre, avec des dates et des noms.\n- Une relance toutes les 90 secondes : une question, un détail troublant, un chiffre.\n- Le retournement arrive entre la 5e et la 8e minute.\n\nB. LE DÉCOUPAGE\n8 à 12 chapitres. Pour chacun : son titre, sa durée, les phrases de A qui sont dites, et la scène à rejouer (le lieu, qui est là, ce qui se passe, le mouvement de caméra).\n\nC. LES CARTOUCHES\nLes étiquettes à afficher : dates, lieux, noms, sources. Chapitre par chapitre, cinq mots maximum à chaque fois.\n\nNe commente pas ton travail : donne A, B et C."
+   }
+  ],
+  "apres": [
+   "Colle le texte de la voix (A) dans ElevenLabs et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "short-3d": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets qui se racontent en vue en coupe, avec une fin choc. Choisis-en un.",
+    "exemple": "Le sous-marin qui a coulé en touchant sa cible",
+    "texte": "Tu m'aides à choisir le sujet d'un Short vertical (9:16) de 35 à 60 secondes, en français.\n\nLa vidéo est en 3D : on coupe un objet, un bâtiment, un corps ou un véhicule en deux pour montrer l'intérieur, et la caméra avance sans jamais couper. Le genre : Zack D. Films.\n\nPropose-moi 15 sujets faits pour ça.\n\nRègles :\n- Il y a un dedans à montrer : une machine, un sous-marin, une mine, un immeuble, un barrage, un organe, une grotte, un avion.\n- Le spectateur comprend le danger ou le mécanisme en voyant la coupe, sans explication longue.\n- Un fait vrai, avec un chiffre ou une date.\n- La fin surprend : ce qu'on croyait sûr lâche, ou ce qu'on croyait perdu s'en sort.\n- Ça tient en 40 secondes : une seule idée.\n- Public francophone, Afrique comprise.\n\nPour chacun des 15, donne sur une ligne :\nTITRE (7 mots maximum) — ce qu'on coupe et ce qu'on voit dedans — le fait vrai — la fin choc.\n\nClasse-les du plus fort au plus faible."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Remplace le sujet par celui que tu as choisi, colle le prompt dans ChatGPT, puis colle sa réponse entière plus bas.",
+    "variable": "SUJET",
+    "texte": "Écris le script d'un Short vertical (9:16) de 35 à 60 secondes, en français, sur ce sujet : [SUJET].\n\nLa vidéo est en 3D, en vue en coupe : on voit l'intérieur, la caméra avance en continu, sans coupe.\n\nDonne-moi exactement trois blocs.\n\nA. LE TEXTE DE LA VOIX\nLe texte seul, prêt à être lu.\n- 90 à 150 mots.\n- La première phrase fait 6 mots maximum et pose la situation.\n- Français simple, phrases courtes.\n- La dernière phrase est la chute : elle retourne ce qu'on croyait.\n\nB. LE DÉCOUPAGE\n5 à 8 moments. Pour chacun : la seconde de début, la phrase de A qui est dite, ce que la caméra voit dans la coupe, et son mouvement (elle avance, elle descend, elle traverse une paroi).\n\nC. LES TEXTES À L'ÉCRAN\nDeux mots maximum par moment, ou « aucun » si le plan se suffit.\n\nNe commente pas ton travail : donne A, B et C."
+   }
+  ],
+  "apres": [
+   "Colle le texte de la voix (A) dans ElevenLabs et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "foot-classement": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 classements qui se tiennent en 8 à 15 minutes. Choisis-en un.",
+    "exemple": "Les 10 joueurs les plus chers de l'histoire",
+    "texte": "Tu m'aides à choisir le sujet d'une vidéo YouTube horizontale (16:9) de 8 à 15 minutes sur le football, en français.\n\nLa vidéo est un classement compté à rebours, avec un podium, des barres et des compteurs animés, et des extraits que je fournis moi-même.\n\nPropose-moi 15 classements.\n\nRègles :\n- Un critère chiffré, clair et vérifiable : buts, transferts, records, âges, distances, salaires, titres.\n- Le classement doit réserver des surprises : des noms qu'on n'attend pas dans le haut ou le bas.\n- Du matériel facile à trouver : des joueurs connus, des actions célèbres.\n- Pas de classement d'opinion (« les plus beaux buts ») sauf s'il est adossé à un chiffre.\n- Intéresse autant un fan africain qu'européen.\n- Évite les sujets qui se périment en un mois.\n\nPour chacun des 15, donne sur une ligne :\nTITRE — le critère chiffré — la surprise du classement — pourquoi on regarde jusqu'au n° 1.\n\nClasse-les par potentiel de vues et explique le n° 1 en une phrase."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Remplace le sujet par celui que tu as choisi, colle le prompt dans ChatGPT, puis colle sa réponse entière plus bas.",
+    "variable": "SUJET",
+    "texte": "Écris le script d'une vidéo YouTube horizontale (16:9) de 8 à 12 minutes sur le football, en français : [SUJET].\n\nC'est un compte à rebours, avec podium, barres et compteurs animés, et des extraits vidéo que je fournis.\n\nDonne-moi exactement trois blocs.\n\nA. LE TEXTE DE LA VOIX\nLe texte seul, prêt à être lu.\n- 1 200 à 1 800 mots.\n- Les 15 premières secondes annoncent le n° 1 sans le nommer, pour donner envie d'attendre.\n- Français simple, ton de commentateur passionné mais jamais criard.\n- Chaque place : le nom, le chiffre, une anecdote vraie, et une phrase qui enchaîne sur la suivante.\n\nB. LE DÉCOUPAGE\nUne entrée par place, de la dernière à la première. Pour chacune : la durée, les phrases de A, le chiffre à afficher, et l'extrait à montrer (quelle action, quel match, quelle année).\n\nC. LES CARTOUCHES\nNom, chiffre, club, année. Quatre mots maximum par cartouche.\n\nSignale clairement si un chiffre demande d'être revérifié avant publication. Ne commente pas le reste : donne A, B et C."
+   }
+  ],
+  "apres": [
+   "Colle le texte de la voix (A) dans ElevenLabs et télécharge le fichier audio.",
+   "Vérifie chaque chiffre avant de publier : un classement faux se voit tout de suite en commentaires.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "foot-short": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de Short foot qui tiennent en 40 secondes. Choisis-en un.",
+    "exemple": "Le but que personne n'a vu partir",
+    "texte": "Tu m'aides à choisir le sujet d'un Short vertical (9:16) de 35 à 60 secondes sur le football, en français.\n\nLa vidéo mélange des extraits que je fournis et des graphiques 3D (terrain, trajectoires, compteurs).\n\nPropose-moi 15 sujets.\n\nRègles :\n- Un seul fait, raconté en 40 secondes : un but, un record, une statistique folle, une décision incroyable.\n- Il y a un chiffre à montrer : une vitesse, une distance, une minute, un nombre de buts.\n- Le fait doit être vérifiable, et rester vrai dans six mois.\n- La fin surprend : le chiffre réel, ou ce que le joueur a fait juste après.\n- Ça parle autant à un fan africain qu'européen : évite les anecdotes réservées à un seul championnat.\n\nPour chacun des 15, donne sur une ligne :\nTITRE (7 mots maximum) — le fait avec son chiffre — ce qu'on montre à l'écran — la chute.\n\nClasse-les du plus fort au plus faible."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Remplace le sujet par celui que tu as choisi, colle le prompt dans ChatGPT, puis colle sa réponse entière plus bas.",
+    "variable": "SUJET",
+    "texte": "Écris le script d'un Short vertical (9:16) de 35 à 60 secondes sur le football, en français : [SUJET].\n\nLa vidéo mélange des extraits que je fournis et des graphiques 3D : terrain vu du dessus, trajectoire du ballon, compteurs.\n\nDonne-moi exactement trois blocs.\n\nA. LE TEXTE DE LA VOIX\nLe texte seul, prêt à être lu.\n- 90 à 150 mots.\n- La première phrase fait 6 mots maximum.\n- Le chiffre clé arrive avant la 15e seconde.\n- La dernière phrase est la chute.\n\nB. LE DÉCOUPAGE\n5 à 8 moments. Pour chacun : la seconde de début, la phrase de A, et ce qu'on voit — soit l'extrait (quelle action, quel match, quelle année), soit le graphique 3D à dessiner.\n\nC. LES TEXTES À L'ÉCRAN\nDeux mots maximum, ou le score et la minute.\n\nNe commente pas ton travail : donne A, B et C."
+   }
+  ],
+  "apres": [
+   "Colle le texte de la voix (A) dans ElevenLabs et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "foot-resume": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Choisir le match et l'angle",
+    "aide": "ChatGPT ne connaît pas les matchs récents : c'est toi qui lui donnes la liste de ceux dont tu as les images. Il les classe par potentiel de vues et propose l'angle et le titre. Colle le prompt, ajoute ta liste à la fin.",
+    "exemple": "Barcelone - Celta Vigo, 3-2",
+    "texte": "Tu m'aides à choisir quel match raconter dans une vidéo YouTube horizontale (16:9) de 8 à 15 minutes, en français, à partir d'extraits que je possède déjà.\n\nTu ne connais pas les résultats récents : ne devine jamais un score, un buteur ou une date. Travaille uniquement avec la liste que je colle plus bas.\n\nPour chaque match de ma liste, donne-moi :\n- un titre percutant (9 mots maximum) qui donne envie sans mentir sur le résultat ;\n- l'angle : ce qui rend ce match racontable (une remontée, un record, une erreur, un retour, une rivalité) ;\n- les trois moments à ne pas rater ;\n- une note sur 10 de potentiel de vues, et pourquoi.\n\nClasse les matchs du plus fort au plus faible et recommande-m'en un.\n\nSi une information te manque pour juger, demande-la-moi au lieu de l'inventer.\n\nVoici ma liste de matchs (compétition, équipes, score, date, ce que j'ai comme images) :"
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script du résumé",
+    "aide": "Remplace le sujet par le match choisi, et colle à la suite du prompt la liste exacte des buts et des temps forts que tu as relevés dans tes images. Colle ensuite la réponse entière plus bas.",
+    "variable": "SUJET",
+    "texte": "Écris le script d'un résumé de match YouTube horizontal (16:9) de 8 à 12 minutes, en français, sur ce match : [SUJET].\n\nRègle absolue : n'invente aucune action, aucun buteur, aucune minute, aucune statistique. Utilise seulement ce que je te donne ci-dessous. Si une information manque, écris « À VÉRIFIER » au lieu de combler le trou.\n\nDonne-moi exactement trois blocs.\n\nA. LE TEXTE DE LA VOIX\nLe texte seul, prêt à être lu.\n- 1 200 à 1 800 mots.\n- Les 20 premières secondes posent l'enjeu du match sans donner le score final.\n- Ensuite : le contexte, puis chaque but dans l'ordre, puis les tournants, puis ce que ça change au classement ou à la saison.\n- Ton de commentateur passionné, français simple.\n\nB. LE DÉCOUPAGE\nUn chapitre par moment fort. Pour chacun : la durée, les phrases de A, l'extrait exact à montrer (minute du match), et le graphique éventuel (carte des tirs, trajectoire, score).\n\nC. LES CARTOUCHES\nScore, minute, nom du buteur, statistique. Quatre mots maximum.\n\nVoici les buts et les temps forts relevés dans mes images :"
+   }
+  ],
+  "apres": [
+   "Ne garde que les buts et les temps forts : coupe le tunnel, l'entrée sur le terrain, les alignements et les hymnes.",
+   "Colle le texte de la voix (A) dans ElevenLabs et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "openmotion-copie": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets pour ce gabarit",
+    "aide": "Ce format part d'une vidéo de référence déjà mesurée. Colle le prompt dans ChatGPT et décris ton gabarit à la fin : il te propose 12 sujets qui entrent dedans sans le déformer.",
+    "exemple": "Trois façons de garder l'eau fraîche sans frigo",
+    "texte": "Tu m'aides à trouver des sujets à couler dans un gabarit vidéo existant, en français.\n\nUn gabarit, ici, c'est une vidéo de référence dont j'ai mesuré la structure : le nombre de plans, leur durée, les mouvements, les textes à l'écran. Je vais réutiliser exactement cette structure avec un contenu neuf. Le sujet doit donc entrer dans le moule, pas l'inverse.\n\nPropose-moi 12 sujets qui tiennent dans ce gabarit.\n\nRègles :\n- Le sujet doit avoir le même nombre de parties que le gabarit, ni plus ni moins.\n- Chaque partie doit tenir dans la durée du plan correspondant.\n- Ce qui est montré doit pouvoir être dessiné ou reconstitué : pas d'archive, pas de visage réel.\n- Un fait vrai avec un chiffre dans chaque sujet.\n- Public francophone, Afrique comprise.\n\nPour chacun des 12, donne sur une ligne :\nTITRE — le contenu de chaque partie, dans l'ordre — le fait vrai avec son chiffre.\n\nClasse-les du mieux adapté au gabarit au moins adapté.\n\nVoici mon gabarit (nombre de plans, durée de chacun, ce qu'ils montrent, textes à l'écran) :"
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script dans le gabarit",
+    "aide": "Remplace le sujet par celui que tu as choisi, recolle la description du gabarit à la fin, puis colle la réponse entière plus bas.",
+    "variable": "SUJET",
+    "texte": "Écris le script d'une vidéo construite sur un gabarit existant, en français, sur ce sujet : [SUJET].\n\nLa structure est imposée par le gabarit décrit à la fin : même nombre de plans, mêmes durées, mêmes mouvements. Tu remplis le moule, tu ne le changes pas.\n\nDonne-moi exactement trois blocs.\n\nA. LE TEXTE DE LA VOIX\nLe texte seul, prêt à être lu, calé sur la durée totale du gabarit.\n- Français simple, phrases courtes.\n- Chaque phrase correspond à un plan : ne déborde jamais sur le suivant.\n\nB. LE DÉCOUPAGE\nPlan par plan, dans l'ordre du gabarit. Pour chacun : son numéro, sa durée exacte reprise du gabarit, la phrase de A qui est dite, et ce qu'on voit.\n\nC. LES TEXTES À L'ÉCRAN\nPlan par plan, en respectant le nombre de mots du gabarit.\n\nSi le sujet ne rentre pas dans un plan, dis-le au lieu de rallonger le plan.\n\nVoici mon gabarit :"
+   }
+  ],
+  "apres": [
+   "Compare le résultat au gabarit avec l'outil de mesure avant de publier.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix si le gabarit en demande une, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "pub-produit-3d": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des produits",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 idées de publicités produit. Choisis-en une.",
+    "texte": "Tu es directeur artistique de publicités produit en images de synthèse, dans l'esprit des films Rolex, Coca-Cola Zero et Apple.\n\nPropose-moi quinze idées de publicités de treize à trente secondes, en paysage, SANS voix et SANS personnage. Un seul objet par idée.\n\nRègles :\n- Pour chaque idée, choisis UNE des deux écoles et dis laquelle :\n  A. fond noir et lumière rasante : le produit sort de l'ombre, matières métal, verre, gouttes d'eau, rythme lent de deux à cinq plans.\n  B. fond clair et objets qui flottent : couleurs vives, produits qui tournent en apesanteur, rythme rapide jusqu'à un plan par seconde.\n- L'objet doit être simple et reconnaissable en une seconde.\n- Aucune marque réelle existante : invente un nom de marque court.\n\nPour chaque idée, donne : le produit, le nom de marque inventé, l'école choisie, l'ambiance de lumière en une phrase, et les deux ou trois mots en capitales qui s'afficheront à l'écran."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le plan de tournage",
+    "aide": "Écris ton produit dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "PRODUIT",
+    "exemple": "un flacon de parfum noir, marque MONAC, école A",
+    "texte": "Tu es directeur artistique de publicités produit en images de synthèse. Prépare la publicité de ce produit : [PRODUIT]\n\nDonne exactement trois parties.\n\nA. LE DÉCOUPAGE\nUn tableau des plans. Pour chaque plan : son numéro, sa durée en secondes, ce que fait la caméra en une phrase simple, ce qu'on voit, et le texte affiché s'il y en a un.\n- Durée totale entre treize et trente secondes, jamais plus.\n- École A : deux à cinq plans seulement. École B : jusqu'à un plan par seconde.\n- Le dernier plan est TOUJOURS le logo seul, centré, sur fond uni, pendant une seconde et demie.\n\nB. LES TEXTES\nLa liste des mots affichés. Deux à quatre mots par écran, en capitales, jamais une phrase entière. Maximum quatre écrans de texte pour toute la vidéo.\n\nC. LA LUMIÈRE ET LES MATIÈRES\nPour chaque plan : d'où vient la lumière, quelle matière on doit sentir, et la couleur d'accent unique de la vidéo.\n\nRègles :\n- Aucune voix, aucun sous-titre, aucun personnage.\n- Décris la musique en une phrase à la fin : son tempo et son instrument principal."
+   }
+  ],
+  "apres": [
+   "Pas de voix pour cette catégorie : passe directement au montage.",
+   "Colle ci-dessous toute la réponse de ChatGPT, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "marque-tuto": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets de vidéo de marque. Choisis-en un.",
+    "texte": "Tu es concepteur-rédacteur de films d'entreprise, dans l'esprit de MédecinDirect et des banques africaines comme BIIC ou Bank of Africa.\n\nPropose-moi quinze sujets de vidéos de marque de quarante-cinq secondes à une minute trente, en paysage, au ton calme et rassurant.\n\nRègles :\n- Pour chaque sujet, choisis UNE des trois mises en scène et dis laquelle :\n  A. le tutoriel : une liste d'étapes se coche à gauche pendant qu'un doigt utilise l'application sur un téléphone tenu en main.\n  B. la typographie sur vidéo réelle : fond uni dans la couleur de la marque, une phrase par plan, images calmes de vraies personnes.\n  C. la carte de communication : photo de fond assombrie, titre géant, une phrase qui change, bandeau avec le logo.\n- Le service doit se comprendre sans connaître la marque.\n- Pas de promesse chiffrée invérifiable, pas de superlatif.\n\nPour chaque sujet, donne : la marque et son secteur, le message en une phrase, la mise en scène choisie, et à qui ça parle."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "une banque explique comment faire un virement depuis son application",
+    "texte": "Tu es concepteur-rédacteur de films d'entreprise. Écris la vidéo de marque sur ce sujet : [SUJET]\n\nDonne exactement trois parties.\n\nA. LE SCRIPT\nLe texte exact de la voix off, une phrase par ligne. Entre cent et deux cent vingt mots, pour quarante-cinq secondes à une minute trente.\nStructure : une question ou un constat qui parle au client, puis ce que la marque propose, puis les étapes ou les bénéfices un par un, puis une phrase de fin avec ce qu'il faut faire.\n\nB. LE DÉCOUPAGE\nUn tableau des plans. Pour chaque plan : sa durée, ce qu'on voit, le texte affiché à l'écran, et la phrase de la voix qui l'accompagne.\n- Une coupe toutes les cinq à vingt-cinq secondes. JAMAIS plus rapide.\n- Si c'est un tutoriel : une seule action par plan, et la ligne correspondante se coche dans la liste de gauche.\n- Le dernier plan montre le logo et ce qu'il faut faire ensuite.\n\nC. LA VÉRIFICATION\nTrois points : la couleur unique de la marque utilisée, ce qui est promis et qui doit être vrai, et le mot le plus important de la vidéo.\n\nRègles d'écriture :\n- Vouvoiement, français simple et professionnel, phrases courtes.\n- Nombres écrits en lettres.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis : le texte sera lu par une voix de synthèse.\n- Ton calme et rassurant. Aucune urgence, aucun point d'exclamation en rafale."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs : voix posée, vitesse 1,0, stabilité 60 %, similarité 75 %, et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ }
+}

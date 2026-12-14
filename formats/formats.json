@@ -1,0 +1,1708 @@
+{
+ "documentaire-3d": {
+  "nom": "Documentaire 3D",
+  "accroche": "Vidéo longue horizontale, au moins 10 minutes, mannequins 3D dans un studio argile (style Hors Cadre / L'étudiant qui a fui la Corée du Nord), sans visage.",
+  "format": "16:9 · 1920x1080 · ≥ 10 min · script ≥ 1 500 mots",
+  "regles": "formats/documentaire-3d.md",
+  "exemples": [
+   "Mort de Jesús de Miguel (Hors Cadre)",
+   "L'étudiant qui a fui la Corée du Nord (Être Étudiant)"
+  ],
+  "couleur": "#f2b51c",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube (des vues existent)"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (≥ 1 500 mots, chapitres, sources)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "storyboard",
+    "nom": "Storyboard 3D fait"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Miniature, titre, description, chapitres"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié sur YouTube"
+   }
+  ],
+  "type": "Vidéo horizontale (16:9)",
+  "durees": [
+   "10 min",
+   "12 min",
+   "15 min",
+   "20 min"
+  ],
+  "styles": [
+   "Studio argile (mannequins, Hors Cadre)",
+   "Décors réalistes (mannequins, Corée du Nord)"
+  ],
+  "voix": [
+   "Calme et journalistique",
+   "Conteur dynamique",
+   "Familier et drôle"
+  ],
+  "image": "/assets/documentaire.jpg",
+  "etiquette": "DOCUMENTAIRE",
+  "textes": [
+   "Étiquettes + cartouches de source (Hors Cadre)"
+  ],
+  "chaine": "docs-et-faits"
+ },
+ "short-3d": {
+  "nom": "Short 3D",
+  "accroche": "Vidéo verticale de 30 à 60 s en 3D, vue en coupe ou mannequins, caméra continue, fin choc (style Zack D. Films / notre Turc).",
+  "format": "9:16 · 1080x1920 · 35 s par défaut (modèle sous-marin 38 M)",
+  "regles": "formats/short-3d.md",
+  "exemples": [
+   "Le sous-marin de la guerre de Sécession (38 M vues)",
+   "Le Turc mécanique (notre Short)"
+  ],
+  "couleur": "#e1262d",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube (des vues existent)"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (8 phrases, recette du sous-marin)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Short monté",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags, miniature"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (YouTube + TikTok + Instagram)"
+   }
+  ],
+  "type": "Short vertical (9:16)",
+  "durees": [
+   "35 s",
+   "45 s",
+   "60 s"
+  ],
+  "styles": [
+   "Vue en coupe (Zack D. Films)",
+   "Studio argile (mannequins)"
+  ],
+  "voix": [
+   "Calme et journalistique",
+   "Conteur dynamique",
+   "Familier et drôle"
+  ],
+  "image": "/assets/short.jpg",
+  "etiquette": "SHORT",
+  "textes": [
+   "Aucun (comme le sous-marin)",
+   "Sous-titres 2 mots (comme la piscine)"
+  ],
+  "chaine": "docs-et-faits"
+ },
+ "foot-resume": {
+  "chaine": "football",
+  "nom": "Résumé de match",
+  "accroche": "Un match raconté avec de vraies images (extraits coupés et montés ensemble) ou refait en 3D : contexte, chaque but, tournants, statistiques, conséquences.",
+  "format": "16:9 · 1920x1080 · ≥ 8 min (pubs au milieu)",
+  "regles": "formats/foot-resume.md",
+  "exemples": [
+   "À définir après analyse des chaînes de référence (yout foot/lots)"
+  ],
+  "couleur": "#4ade80",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Match choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube (des vues existent)"
+   },
+   {
+    "id": "faits",
+    "nom": "Faits vérifiés (buts, minutes, passeurs, stats, sources)"
+   },
+   {
+    "id": "extraits",
+    "nom": "Extraits vidéo déposés (si vidéos réelles)",
+    "auto": "extraits"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (≥ 1 200 mots, chapitres)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Miniature, titre, description, chapitres"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié sur YouTube"
+   }
+  ],
+  "type": "Vidéo horizontale (16:9)",
+  "durees": [
+   "8 min",
+   "10 min",
+   "12 min",
+   "15 min"
+  ],
+  "styles": [
+   "Vidéos réelles (extraits que tu fournis)",
+   "Mixte : vidéos réelles + graphiques 3D",
+   "3D (terrain + mannequins)"
+  ],
+  "voix": [
+   "Commentateur passionné",
+   "Analyste calme",
+   "Familier et drôle"
+  ],
+  "textes": [
+   "Score + minute + noms des buteurs",
+   "Sous-titres 2 mots"
+  ],
+  "image": "/assets/foot-resume.jpg",
+  "etiquette": "RÉSUMÉ",
+  "stylesAutorises": [
+   "telestrator",
+   "news-package",
+   "caption-news",
+   "visual-investigation",
+   "countdown",
+   "kino-montage",
+   "city-symphony"
+  ]
+ },
+ "foot-classement": {
+  "chaine": "football",
+  "nom": "Classement / Top",
+  "accroche": "Les meilleurs buteurs, les records, les plus gros transferts… compté à rebours avec de vraies images, et/ou podium, barres et compteurs 3D.",
+  "format": "16:9 · 1920x1080 · ≥ 8 min (pubs au milieu)",
+  "regles": "formats/foot-classement.md",
+  "exemples": [
+   "Les 10 joueurs qui ont marqué le plus de buts…"
+  ],
+  "couleur": "#14b8a6",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Classement choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube (des vues existent)"
+   },
+   {
+    "id": "faits",
+    "nom": "Chiffres vérifiés et datés (sources)"
+   },
+   {
+    "id": "extraits",
+    "nom": "Extraits vidéo déposés (si vidéos réelles)",
+    "auto": "extraits"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (≥ 1 200 mots)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Miniature, titre, description, chapitres"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié sur YouTube"
+   }
+  ],
+  "type": "Vidéo horizontale (16:9)",
+  "durees": [
+   "8 min",
+   "10 min",
+   "12 min",
+   "15 min"
+  ],
+  "styles": [
+   "Vidéos réelles (extraits que tu fournis)",
+   "Mixte : vidéos réelles + podium / barres 3D",
+   "3D (podium + barres + compteurs)"
+  ],
+  "voix": [
+   "Commentateur passionné",
+   "Analyste calme",
+   "Familier et drôle"
+  ],
+  "textes": [
+   "Chiffres + noms (cartouches)",
+   "Sous-titres 2 mots"
+  ],
+  "image": "/assets/foot-classement.jpg",
+  "etiquette": "TOP",
+  "stylesAutorises": [
+   "dataviz",
+   "data-physical",
+   "swiss-motion",
+   "pictogram-motion",
+   "spreadsheet",
+   "game-show",
+   "telestrator",
+   "news-package",
+   "caption-news"
+  ]
+ },
+ "foot-short": {
+  "chaine": "football",
+  "nom": "Short foot",
+  "accroche": "Un but légendaire, un record fou, un joueur hors norme : 30 à 60 s en vertical, en vraies images ou en 3D, fin choc.",
+  "format": "9:16 · 1080x1920 · 35 s par défaut",
+  "regles": "formats/foot-short.md",
+  "exemples": [
+   "À définir après analyse"
+  ],
+  "couleur": "#22c55e",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube (des vues existent)"
+   },
+   {
+    "id": "extraits",
+    "nom": "Extraits vidéo déposés (si vidéos réelles)",
+    "auto": "extraits"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (8 phrases)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Short monté",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (YouTube + TikTok + Instagram)"
+   }
+  ],
+  "type": "Short vertical (9:16)",
+  "durees": [
+   "35 s",
+   "45 s",
+   "60 s"
+  ],
+  "styles": [
+   "Vidéos réelles (extraits que tu fournis)",
+   "Mixte : vidéos réelles + graphiques 3D",
+   "3D (terrain + mannequins)"
+  ],
+  "voix": [
+   "Commentateur passionné",
+   "Analyste calme",
+   "Familier et drôle"
+  ],
+  "textes": [
+   "Aucun",
+   "Sous-titres 2 mots",
+   "Score + minute"
+  ],
+  "image": "/assets/foot-short.jpg",
+  "etiquette": "SHORT FOOT",
+  "stylesAutorises": [
+   "telestrator",
+   "caption-news",
+   "text-flash-cuts",
+   "countdown",
+   "visual-investigation"
+  ]
+ },
+ "histoire-blocs": {
+  "chaine": "faceless-ia",
+  "nom": "Histoire 3D en blocs",
+  "accroche": "« Dans cette ville, [règle absurde]… » : une histoire racontée à la 1re personne, personnages 3D en blocs au visage expressif, un plan toutes les 2-3 s, chute finale.",
+  "format": "9:16 · 1080x1920 · 1 min 30 à 3 min",
+  "regles": "formats/histoire-blocs.md",
+  "exemples": [
+   "Allô Doudou : 30 s sans danser pour 1 M €",
+   "Le premier qui se réveille est roi"
+  ],
+  "couleur": "#a78bfa",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Idée de règle absurde choisie"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube / TikTok"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (héros, enjeu, rival, compte à rebours, chute)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "storyboard",
+    "nom": "Découpage : 1 phrase = 1 plan"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (TikTok + YouTube Shorts + Instagram)"
+   }
+  ],
+  "type": "Vertical (9:16)",
+  "durees": [
+   "1 min 30",
+   "2 min",
+   "2 min 30",
+   "3 min"
+  ],
+  "styles": [
+   "Jouet en blocs, ville colorée de jour",
+   "Jouet en blocs, nuit / neige (drame)"
+  ],
+  "voix": [
+   "Narrateur enfant / ado (1re personne)",
+   "Conteur adulte posé",
+   "Familier et drôle"
+  ],
+  "textes": [
+   "Sous-titres mot par mot (blancs, contour noir)"
+  ],
+  "image": "/assets/fl-histoire.jpg",
+  "etiquette": "HISTOIRE",
+  "court": "Une histoire absurde racontée à la 1re personne",
+  "reperes": [
+   "Personnages 3D en blocs",
+   "Voix off 1re personne",
+   "1 min 30 à 3 min"
+  ],
+  "exemple": "test-bloc.mp4"
+ },
+ "motivation": {
+  "chaine": "faceless-ia",
+  "nom": "Motivation (comparaison)",
+  "accroche": "« X vs Y » sans voix : écran coupé en 2 ou 3 couloirs, personnages-bâtons 3D qui font la même tâche de deux façons, compteurs, une phrase finale. Musique seule.",
+  "format": "9:16 · 1080x1920 · 10 à 60 s, en boucle",
+  "regles": "formats/motivation.md",
+  "exemples": [
+   "Motivation vs Discipline (Captivioo, 4,9 M)",
+   "Opportuniste vs perfectionniste (15,6 M)"
+  ],
+  "couleur": "#e5e5e5",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Comparaison choisie (X vs Y)"
+   },
+   {
+    "id": "mecanique",
+    "nom": "Mécanique visuelle trouvée (même tâche, 2 méthodes)"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "musique",
+    "nom": "Musique libre de droits ajoutée"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre « X vs Y » + hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (TikTok + YouTube Shorts + Instagram)"
+   }
+  ],
+  "type": "Vertical (9:16)",
+  "durees": [
+   "15 s",
+   "30 s",
+   "60 s"
+  ],
+  "styles": [
+   "Fond clair, bonshommes noirs (Captivioo)",
+   "Fond sombre, bonshommes blancs"
+  ],
+  "voix": [
+   "Aucune (musique seule)"
+  ],
+  "textes": [
+   "Titre + étiquettes de couloir + compteurs"
+  ],
+  "image": "/assets/fl-motivation.jpg",
+  "etiquette": "MOTIVATION",
+  "court": "X vs Y : la même tâche faite de deux façons",
+  "reperes": [
+   "Bonshommes-bâtons 3D",
+   "Sans voix · musique",
+   "10 à 60 s, en boucle"
+  ],
+  "exemple": "ex-motivation.mp4"
+ },
+ "demonstration": {
+  "chaine": "faceless-ia",
+  "nom": "Démonstration (argent, chiffres)",
+  "accroche": "Une question d’argent expliquée avec un personnage et de vrais chiffres : cartes de calcul, listes de coûts, compteurs, « Il faut être juste », « Retiens bien ceci », question finale.",
+  "format": "9:16 · 1080x1920 · 1 à 7 min",
+  "regles": "formats/demonstration.md",
+  "exemples": [
+   "Qui paie Facebook, TikTok, WhatsApp ? (Idéo Stories)",
+   "Un hectare, 25 millions (Idéo Money)"
+  ],
+  "couleur": "#f6b52e",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Question d’argent choisie"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube / TikTok"
+   },
+   {
+    "id": "chiffres",
+    "nom": "Chiffres vérifiés + sources notées"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (personnage, calcul pas à pas, nuance, leçon)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, sources"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ],
+  "type": "Vertical (9:16)",
+  "durees": [
+   "1 min",
+   "2 min",
+   "4 min",
+   "7 min"
+  ],
+  "styles": [
+   "Studio crème + avatar réaliste détouré (homme de préférence)",
+   "Studio crème + avatar dessiné dans une pastille ronde",
+   "Plan isométrique (immersion)"
+  ],
+  "voix": [
+   "Conteur posé et chaleureux",
+   "Calme et journalistique"
+  ],
+  "textes": [
+   "Phrase entière, mot prononcé surligné orange"
+  ],
+  "image": "/assets/fl-demonstration.jpg",
+  "etiquette": "DÉMO",
+  "court": "Une question d’argent expliquée chiffre par chiffre",
+  "reperes": [
+   "Avatars réalistes (hommes)",
+   "Voix off posée",
+   "1 à 7 min"
+  ],
+  "exemple": "ex-demonstration.mp4"
+ },
+ "enigme": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Énigme / dilemme illustré",
+  "court": "Un casse-tête du quotidien résolu pas à pas",
+  "accroche": "« Tu es… » : une énigme ou un dilemme concret (qui paie l’ascenseur, la corde trop courte), pause pour réfléchir, solution maligne en illustration plate.",
+  "reperes": [
+   "Illustration plate 2D crème",
+   "Voix rapide, tutoiement",
+   "1 min 50 à 2 min 40"
+  ],
+  "format": "9:16 · 1080x1920 · 1 min 50 à 2 min 40",
+  "regles": "formats/enigme.md",
+  "exemples": [
+   "Qui paie l’ascenseur ? (immeuble de 4 étages)",
+   "La corde de 150 m"
+  ],
+  "couleur": "#38bdf8",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube / TikTok"
+   },
+   {
+    "id": "solution",
+    "nom": "Énigme + solution vérifiées"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (énoncé, pause, fausse piste, solution, piège, question)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (TikTok + YouTube Shorts + Instagram)"
+   }
+  ],
+  "durees": [
+   "1 min 30",
+   "2 min",
+   "2 min 30"
+  ],
+  "styles": [
+   "Illustration plate crème (immeubles en coupe)"
+  ],
+  "voix": [
+   "Homme, rapide et complice"
+  ],
+  "textes": [
+   "1-2 mots en capitales, mot clé jaune"
+  ],
+  "image": "/assets/fl-enigme.jpg",
+  "etiquette": "ÉNIGME"
+ },
+ "tableau-blanc": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Tableau blanc (main qui dessine)",
+  "court": "Une main dessine les chiffres d’un conseil d’argent",
+  "accroche": "Un petit chiffre du quotidien transformé en grosse somme (« 2 000 F par jour, ça fait combien en un an ? »), dessiné en direct au feutre par une main.",
+  "reperes": [
+   "Main qui dessine au feutre",
+   "Voix grave posée",
+   "1 min à 1 min 15"
+  ],
+  "format": "9:16 · 1080x1920 · 60 à 75 s",
+  "regles": "formats/tableau-blanc.md",
+  "exemples": [
+   "2 000 FCFA par jour (Mon Guide Financier)",
+   "1 500 FCFA par jour = 547 500 F par an"
+  ],
+  "couleur": "#fb7185",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube / TikTok"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (chiffre choc, calcul, conseil, défi, produit)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (TikTok + YouTube Shorts + Instagram)"
+   }
+  ],
+  "durees": [
+   "60 s",
+   "75 s"
+  ],
+  "styles": [
+   "Fond blanc, feutre bleu / vert / orange / rouge"
+  ],
+  "voix": [
+   "Homme, grave et posé"
+  ],
+  "textes": [
+   "Uniquement ce que la main écrit"
+  ],
+  "image": "/assets/fl-tableau.jpg",
+  "etiquette": "TABLEAU"
+ },
+ "illustration": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Leçon d’argent en illustration plate",
+  "court": "Un piège d’argent expliqué avec des personnages dessinés",
+  "accroche": "Un piège financier ou une idée de business expliqué avec des personnages africains en dessin plat, une phrase par image, mots clés en couleur.",
+  "reperes": [
+   "Personnages dessinés plats",
+   "Voix rapide",
+   "1 min à 1 min 10"
+  ],
+  "format": "9:16 · 1080x1920 · 60 à 70 s",
+  "regles": "formats/illustration.md",
+  "exemples": [
+   "Le sauveur de la famille qui reste pauvre",
+   "Business accessoires de téléphone"
+  ],
+  "couleur": "#fb923c",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube / TikTok"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (piège, exemples, conséquence, solution, produit)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (TikTok + YouTube Shorts + Instagram)"
+   }
+  ],
+  "durees": [
+   "60 s",
+   "70 s"
+  ],
+  "styles": [
+   "Fond crème + grand cercle pâle",
+   "Fond jaune doux"
+  ],
+  "voix": [
+   "Homme, rapide et chaleureux"
+  ],
+  "textes": [
+   "Phrase en haut, mots clés orange"
+  ],
+  "image": "/assets/fl-illustration.jpg",
+  "etiquette": "ILLUSTRATION"
+ },
+ "neon": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Business en néon",
+  "court": "Une idée de business racontée en icônes néon sur fond noir",
+  "accroche": "« Les business qui ne paient pas de mine mais rapportent énormément » : bonhomme blanc, icônes au trait néon, texte façon machine à écrire.",
+  "reperes": [
+   "Fond noir + icônes néon",
+   "Voix rapide",
+   "1 min 30"
+  ],
+  "format": "9:16 · 1080x1920 · 1 min 20 à 1 min 40",
+  "regles": "formats/neon.md",
+  "exemples": [
+   "La location de chaises en plastique"
+  ],
+  "couleur": "#a3e635",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube / TikTok"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (promesse, comparaison, mécanisme, « enregistre cette vidéo »)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (TikTok + YouTube Shorts + Instagram)"
+   }
+  ],
+  "durees": [
+   "1 min 20",
+   "1 min 40"
+  ],
+  "styles": [
+   "Noir + néon multicolore"
+  ],
+  "voix": [
+   "Homme, rapide et motivant"
+  ],
+  "textes": [
+   "Machine à écrire en haut, mots clés colorés"
+  ],
+  "image": "/assets/fl-neon.jpg",
+  "etiquette": "NÉON"
+ },
+ "infographie": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Infographie d’actualité",
+  "court": "Un fait marquant d’un pays expliqué en données et en sources",
+  "accroche": "« Presque tout l’or du Sénégal sort d’une seule région » : carte satellite sombre, titres surlignés jaunes, cartes de chiffres et photos, source sous chaque carte.",
+  "reperes": [
+   "Carte sombre + titres jaunes",
+   "Voix posée",
+   "2 min à 2 min 30"
+  ],
+  "format": "9:16 · 1080x1920 · 2 min à 2 min 30",
+  "regles": "formats/infographie.md",
+  "exemples": [
+   "Kédougou, la région de l’or (WorldDigitSn)"
+  ],
+  "couleur": "#ef4444",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube / TikTok"
+   },
+   {
+    "id": "chiffres",
+    "nom": "Chiffres vérifiés + sources notées"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (fait choc, chapitres, paradoxe, question)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (TikTok + YouTube Shorts + Instagram)"
+   }
+  ],
+  "durees": [
+   "2 min",
+   "2 min 30"
+  ],
+  "styles": [
+   "Carte satellite sombre + jaune"
+  ],
+  "voix": [
+   "Posée et journalistique"
+  ],
+  "textes": [
+   "Titre de chapitre surligné + cartes + sources"
+  ],
+  "image": "/assets/fl-infographie.jpg",
+  "etiquette": "INFOGRAPHIE"
+ },
+ "liste": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Liste d’idées en texte animé",
+  "court": "« 5 idées… » en gros mots animés et emojis",
+  "accroche": "« Avec 100 000 F, voici 5 idées que presque personne ne fait » : fond blanc, gros mots colorés qui rebondissent, emojis 3D, numéros #1 à #5.",
+  "reperes": [
+   "Typographie animée + emojis",
+   "Voix dynamique",
+   "1 min à 1 min 15"
+  ],
+  "format": "9:16 · 1080x1920 · 60 à 75 s",
+  "regles": "formats/liste.md",
+  "exemples": [
+   "5 business rares avec 100 000 F au Sénégal"
+  ],
+  "couleur": "#10b981",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube / TikTok"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (promesse chiffrée, 5 idées en 3 phrases, mise en garde, série)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (TikTok + YouTube Shorts + Instagram)"
+   }
+  ],
+  "durees": [
+   "60 s",
+   "75 s"
+  ],
+  "styles": [
+   "Fond blanc + couleurs vives"
+  ],
+  "voix": [
+   "Homme, dynamique"
+  ],
+  "textes": [
+   "Mots géants animés + sous-titre bas"
+  ],
+  "image": "/assets/fl-liste.jpg",
+  "etiquette": "LISTE"
+ },
+ "corps-3d": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Science du corps en 3D",
+  "court": "Ce que la science dit de ton corps, montré sur un mannequin 3D",
+  "accroche": "« Courir avec ou sans musique ? » : mannequins 3D dans un décor réel, données à l’écran (allure, bpm, nombre d’études), vue « rayons X », source affichée.",
+  "reperes": [
+   "Mannequins 3D + données",
+   "Voix posée",
+   "45 s à 1 min"
+  ],
+  "format": "9:16 · 1080x1920 · 45 à 60 s",
+  "regles": "formats/corps-3d.md",
+  "exemples": [
+   "Courir avec ou sans musique (Corps à l’effort)"
+  ],
+  "couleur": "#d4a373",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube / TikTok"
+   },
+   {
+    "id": "chiffres",
+    "nom": "Étude scientifique trouvée + source notée"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (deux options, donnée, mécanisme, conseil, team A ou B)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié (TikTok + YouTube Shorts + Instagram)"
+   }
+  ],
+  "durees": [
+   "45 s",
+   "60 s"
+  ],
+  "styles": [
+   "Mannequins 3D au parc / en ville"
+  ],
+  "voix": [
+   "Homme, posé et clair"
+  ],
+  "textes": [
+   "Sous-titres bas + étiquettes de données"
+  ],
+  "image": "/assets/fl-corps3d.jpg",
+  "etiquette": "CORPS 3D"
+ },
+ "lemo-studio": {
+  "nom": "Studio 99 styles",
+  "accroche": "Vidéo verticale dessinée entièrement en code dans une des directions artistiques de la bibliothèque, calée sur une voix ElevenLabs.",
+  "format": "9:16 · 1080x1920 · 45 s à 3 min",
+  "regles": "formats/lemo-studio.md",
+  "exemples": [
+   "Watercolor Brush — un lieu, un voyage",
+   "Precise Mechanism — comment un objet fonctionne",
+   "Visual Investigation — une énigme"
+  ],
+  "couleur": "#38bdf8",
+  "type": "Vertical (9:16)",
+  "etiquette": "99 STYLES",
+  "image": "/assets/faceless.jpg",
+  "durees": [
+   "45 s",
+   "1 min 30",
+   "2 min 30",
+   "3 min"
+  ],
+  "styles": [
+   "Au choix parmi 99 (voir formats/lemo-styles.json)"
+  ],
+  "voix": [
+   "ElevenLabs (jamais Kokoro)"
+  ],
+  "textes": [
+   "Sous-titres français incrustés par le style"
+  ],
+  "bibliotheque": "lemo-opuscar@lemolab",
+  "catalogueStyles": "formats/lemo-styles.json",
+  "stylesInterdits": [
+   "manga-panels",
+   "text-flash-cuts",
+   "comic-history"
+  ],
+  "chaine": "faceless-ia",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube (des vues existent)"
+   },
+   {
+    "id": "style",
+    "nom": "Style Lemo choisi (slug ou nom anglais exact)"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (recette de la catégorie d'origine)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "storyboard",
+    "nom": "Storyboard validé (obligatoire au 1er emploi du style)"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée par la bibliothèque",
+    "auto": "sortie"
+   },
+   {
+    "id": "credits",
+    "nom": "CREDITS relu (licences des sons, musiques, polices)"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags, miniature"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ]
+ },
+ "openmotion-copie": {
+  "nom": "Copie de référence",
+  "accroche": "Transformer une vidéo de référence en gabarit réutilisable : on mesure ses plans en images, on consigne, on reconstruit en scene.html et on compare.",
+  "format": "Gabarit · mesures en images · reconstruction scene.html",
+  "regles": "formats/openmotion-copie.md",
+  "exemples": [
+   "Mesurer un Short viral et en tirer un gabarit de chaîne"
+  ],
+  "couleur": "#f472b6",
+  "type": "Méthode (tous formats)",
+  "etiquette": "GABARIT",
+  "image": "/assets/faceless.jpg",
+  "voix": [
+   "Celle du format reconstruit"
+  ],
+  "skills": [
+   "openmotion-director",
+   "openmotion-recreate",
+   "openmotion-template-to-video",
+   "openmotion-video-to-template",
+   "openmotion-production"
+  ],
+  "moteurOpenmotionDisponible": false,
+  "moteurRaison": "Nécessite Node 26.11.1 + Chromium (machine en 24.18, Next 16), ou le MCP cloud OpenMotion (OAuth, envoie les contenus chez un tiers).",
+  "chaine": "faceless-ia",
+  "etapes": [
+   {
+    "id": "reference",
+    "nom": "Référence choisie et récupérée"
+   },
+   {
+    "id": "mesures",
+    "nom": "Fiche technique relevée (ffprobe : taille, fps, images, durée)"
+   },
+   {
+    "id": "plans",
+    "nom": "Coupes repérées en plein cadre (fps=4 scale=760), confirmées image par image"
+   },
+   {
+    "id": "template",
+    "nom": "TEMPLATE.md écrit (segments, texte, ce qui change)"
+   },
+   {
+    "id": "reconstruction",
+    "nom": "Reconstruit dans projets/<dossier>/scene.html"
+   },
+   {
+    "id": "comparaison",
+    "nom": "Comparé segment par segment, écarts consignés"
+   },
+   {
+    "id": "gabarit",
+    "nom": "Gabarit validé et réutilisable"
+   }
+  ],
+  "stylesAutorises": []
+ },
+ "pub-produit-3d": {
+  "chaine": "faceless-ia",
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/format-pub-produit-3d.webp",
+  "nom": "Publicité produit 3D",
+  "accroche": "Un seul objet filmé comme un bijou : 13 à 31 secondes en paysage, pas de voix, pas de personnage. Fond noir et lumière rasante, ou fond clair et objets qui flottent. Fin sur le logo seul.",
+  "format": "16:9 · 1920x1080 · 13 à 31 s · sans voix",
+  "regles": "formats/pub-produit-3d.md",
+  "exemples": [
+   "Rolex Submariner (Blender)",
+   "Coke Zero (Third Dimension Studios)",
+   "Apple Christmas Ad",
+   "Energy Air Pods"
+  ],
+  "couleur": "#c9a227",
+  "etapes": [
+   {
+    "id": "produit",
+    "nom": "Produit et école choisis (fond noir ou fond clair)"
+   },
+   {
+    "id": "plans",
+    "nom": "Plans décidés (2 à 5 lents, ou coupe rapide)"
+   },
+   {
+    "id": "textes",
+    "nom": "Textes écrits (2 à 4 mots par écran, capitales)"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "musique",
+    "nom": "Musique libre de droits ajoutée (-14 LUFS)"
+   },
+   {
+    "id": "publie",
+    "nom": "Publiée"
+   }
+  ]
+ },
+ "marque-tuto": {
+  "chaine": "faceless-ia",
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/format-marque-tuto.webp",
+  "nom": "Publicité de marque et tutoriel",
+  "accroche": "Une marque explique un service ou montre comment utiliser son application. Ton calme, 45 s à 1 min 30, une coupe toutes les 5 à 25 secondes. Liste qui se coche, téléphone tenu en main, logo à la fin.",
+  "format": "16:9 · 1920x1080 · 45 s à 1 min 30 · voix calme ou musique seule",
+  "regles": "formats/marque-tuto.md",
+  "exemples": [
+   "MédecinDirect fait peau neuve",
+   "BIIC Mobile : effectuer un virement",
+   "Bank of Africa : achats en ligne sécurisés",
+   "BIIC : Excellent mois de septembre"
+  ],
+  "couleur": "#0f766e",
+  "etapes": [
+   {
+    "id": "marque",
+    "nom": "Marque et message choisis"
+   },
+   {
+    "id": "mise-en-scene",
+    "nom": "Mise en scène choisie (tutoriel, typographie, carte)"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (ton calme, une phrase par plan)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "publie",
+    "nom": "Publiée"
+   }
+  ]
+ },
+ "dessin-anime-3d": {
+  "nom": "Dessin animé 3D",
+  "accroche": "Histoire vraie et drôle en 55-70 s : personnages de dessin animé plats dans une ville 3D peinte, caméra qui glisse, voix off, aucun texte à l'écran.",
+  "format": "9:16 · 1440x2560 (travail en 1080x1920) · 30 i/s · 55 à 70 s",
+  "regles": "formats/dessin-anime-3d.md",
+  "exemples": [
+   "Le pont qu'une chanson a fait tomber (1831)",
+   "Pourquoi les soldats rompent le pas sur un pont"
+  ],
+  "couleur": "#f97316",
+  "type": "Vertical (9:16)",
+  "etiquette": "3D CARTOON",
+  "image": "/assets/faceless.jpg",
+  "durees": [
+   "55 s",
+   "1 min",
+   "1 min 10"
+  ],
+  "voix": [
+   "ElevenLabs (jamais Kokoro)"
+  ],
+  "textes": [
+   "Aucun texte à l'écran : titre et leçon dans la description"
+  ],
+  "bibliotheque": "cartoon-3d-short (github.com/mromidev/claude-animated-shorts, MIT)",
+  "chaine": "faceless-ia",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi (fait vrai, cause physique visible)"
+   },
+   {
+    "id": "youtube",
+    "nom": "Titre vérifié sur YouTube (des vues existent)"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit (8 temps, 55-70 s, sources en tête)"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs déposée + temps des mots corrigés",
+    "auto": "audio"
+   },
+   {
+    "id": "storyboard",
+    "nom": "Plan de tournage (plans, caméras, flou, accessoires)"
+   },
+   {
+    "id": "montage",
+    "nom": "Monde, personnages, son, rendu 2K",
+    "auto": "sortie"
+   },
+   {
+    "id": "credits",
+    "nom": "CREDITS relu (licences : MIT du skill, sons, polices)"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags, miniature"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ]
+ },
+ "faux-sms": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Faux SMS (conversation)",
+  "court": "Une conversation de messages qui s'affichent un par un",
+  "accroche": "Deux personnes s'écrivent : bulles qui arrivent une à une, « en train d'écrire… », chute finale qui fait commenter.",
+  "reperes": [
+   "Bulles de discussion",
+   "Suspense message par message",
+   "45 s à 1 min"
+  ],
+  "format": "9:16 · 1080x1920 · 45 s à 1 min",
+  "regles": "formats/faux-sms.md",
+  "exemples": [
+   "Mon coloc m'a écrit à 3 h du matin…"
+  ],
+  "couleur": "#22c55e",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ],
+  "durees": [
+   "45 s",
+   "1 min"
+  ],
+  "styles": [
+   "Discussion sombre, bulles vertes et grises",
+   "Discussion claire, bulles bleues et grises"
+  ],
+  "voix": [
+   "Narrateur unique, rapide et complice"
+  ],
+  "textes": [
+   "Aucun sous-titre (les messages sont le texte)"
+  ],
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-faux-sms.webp",
+  "etiquette": "SMS"
+ },
+ "tweet-x": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Post commenté (façon X)",
+  "court": "Une publication choc à l'écran, commentée par la voix",
+  "accroche": "Une publication de réseau social qui fait réagir, posée à l'écran, puis décortiquée en 30 à 45 s.",
+  "reperes": [
+   "Carte de publication",
+   "Avis tranché",
+   "30 à 45 s"
+  ],
+  "format": "9:16 · 1080x1920 · 30 s à 45 s",
+  "regles": "formats/tweet-x.md",
+  "exemples": [
+   "« Le salariat, c'est l'esclavage moderne » : vrai ou faux ?"
+  ],
+  "couleur": "#0ea5e9",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ],
+  "durees": [
+   "30 s",
+   "45 s"
+  ],
+  "styles": [
+   "Carte blanche sur fond flou sombre",
+   "Carte sombre sur fond dégradé"
+  ],
+  "voix": [
+   "Homme, posé et tranchant"
+  ],
+  "textes": [
+   "Sous-titres mot par mot en bas"
+  ],
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-tweet-x.webp",
+  "etiquette": "POST"
+ },
+ "tu-preferes": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Tu préfères… ?",
+  "court": "Deux choix face à face, le public vote",
+  "accroche": "Écran coupé en deux : option A en haut, option B en bas, compte à rebours, puis le pourcentage de ceux qui ont choisi chaque option.",
+  "reperes": [
+   "Écran partagé A / B",
+   "Compte à rebours",
+   "Pourcentages"
+  ],
+  "format": "9:16 · 1080x1920 · 45 s à 1 min",
+  "regles": "formats/tu-preferes.md",
+  "exemples": [
+   "Tu préfères ne plus jamais dormir ou ne plus jamais manger ?"
+  ],
+  "couleur": "#a855f7",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ],
+  "durees": [
+   "45 s",
+   "1 min"
+  ],
+  "styles": [
+   "Rouge contre bleu, fond plein"
+  ],
+  "voix": [
+   "Homme, rapide et joueur"
+  ],
+  "textes": [
+   "Aucun sous-titre (les choix sont à l'écran)"
+  ],
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-tu-preferes.webp",
+  "etiquette": "CHOIX"
+ },
+ "classement": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Classement (du 10e au 1er)",
+  "court": "Un top 10 qui monte jusqu'au numéro 1",
+  "accroche": "Un classement chiffré qui part du 10e et monte jusqu'au 1er : chaque rang a son chiffre, son image et sa phrase.",
+  "reperes": [
+   "Liste qui se remplit",
+   "Chiffres",
+   "45 s à 1 min 30"
+  ],
+  "format": "9:16 · 1080x1920 · 45 s à 1 min 30",
+  "regles": "formats/classement.md",
+  "exemples": [
+   "Les 10 pays où le salaire va le plus loin"
+  ],
+  "couleur": "#f59e0b",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ],
+  "durees": [
+   "45 s",
+   "1 min",
+   "1 min 30"
+  ],
+  "styles": [
+   "Fond sombre, colonne de rangs dorés"
+  ],
+  "voix": [
+   "Homme, dynamique"
+  ],
+  "textes": [
+   "Sous-titres mot par mot en bas"
+  ],
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-classement.webp",
+  "etiquette": "TOP"
+ },
+ "quiz": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Quiz (compte à rebours)",
+  "court": "Questions, 3 choix, 3 secondes pour répondre",
+  "accroche": "Le spectateur joue : une question, trois réponses, un compte à rebours, la bonne réponse s'allume, et le score à la fin.",
+  "reperes": [
+   "Question + 3 choix",
+   "Compte à rebours",
+   "Score final"
+  ],
+  "format": "9:16 · 1080x1920 · 45 s à 1 min",
+  "regles": "formats/quiz.md",
+  "exemples": [
+   "5 questions que 90 % des gens ratent"
+  ],
+  "couleur": "#14b8a6",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ],
+  "durees": [
+   "45 s",
+   "1 min"
+  ],
+  "styles": [
+   "Plateau de jeu télé, fond bleu nuit"
+  ],
+  "voix": [
+   "Homme, animateur enjoué"
+  ],
+  "textes": [
+   "Aucun sous-titre (questions à l'écran)"
+  ],
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-quiz.webp",
+  "etiquette": "QUIZ"
+ },
+ "histoire-reddit": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Histoire façon Reddit",
+  "court": "Un récit de forum lu, sur fond animé hypnotique",
+  "accroche": "La carte du post apparaît (titre accrocheur), puis l'histoire est lue mot par mot avec de gros sous-titres sur un fond animé qui retient l'œil.",
+  "reperes": [
+   "Carte de post",
+   "Gros sous-titres",
+   "1 à 1 min 30"
+  ],
+  "format": "9:16 · 1080x1920 · 1 min à 1 min 30",
+  "regles": "formats/histoire-reddit.md",
+  "exemples": [
+   "J'ai découvert que mon voisin vivait dans mon grenier"
+  ],
+  "couleur": "#f97316",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ],
+  "durees": [
+   "1 min",
+   "1 min 30"
+  ],
+  "styles": [
+   "Fond animé hypnotique (formes qui roulent, parcours)"
+  ],
+  "voix": [
+   "Narrateur jeune, 1re personne"
+  ],
+  "textes": [
+   "Sous-titres mot par mot, centrés et énormes"
+  ],
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-histoire-reddit.webp",
+  "etiquette": "RÉCIT"
+ }
+}

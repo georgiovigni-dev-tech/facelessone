@@ -1,0 +1,1 @@
+ALTER TABLE "chaines" ADD COLUMN "type" text DEFAULT 'chaine' NOT NULL;

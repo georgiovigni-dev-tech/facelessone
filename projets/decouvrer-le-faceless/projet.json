@@ -1,0 +1,26 @@
+{
+  "dossier": "decouvrer-le-faceless",
+  "titre": "Découvrer le faceless",
+  "chaine": "faceless-ia",
+  "format": "motion-video",
+  "reglages": {
+    "type": "Vidéo horizontale (16:9)",
+    "duree": "8 min",
+    "style": "Motion design épuré (typo + icônes + infographies)",
+    "voix": "Calme et posé (explicatif)",
+    "texte": "Mots clés animés à l'écran"
+  },
+  "notes": "Création de vidéo animé",
+  "cree": "2026-11-29T23:45:12.153Z",
+  "etapes": {
+    "sujet": false,
+    "youtube": false,
+    "script": false,
+    "voix": false,
+    "storyboard": false,
+    "visuels": false,
+    "montage": false,
+    "miniature": false,
+    "publie": false
+  }
+}

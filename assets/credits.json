@@ -1,0 +1,92 @@
+{
+  "hdris/kloofendal_48d_partly_cloudy_puresky": {
+    "file": "hdris/kloofendal_48d_partly_cloudy_puresky",
+    "source": "Poly Haven",
+    "title": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+    "author": "Greg Zaal, Jarod Guest",
+    "licence": "CC0 1.0",
+    "attribution": "",
+    "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky"
+  },
+  "3d/worker.glb": {
+    "file": "3d/worker.glb",
+    "source": "Poly Pizza",
+    "title": "Worker",
+    "author": "Quaternius",
+    "licence": "CC0 1.0",
+    "attribution": "\"Worker\" by Quaternius, https://poly.pizza/m/Yg2bQZO6Hj. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://poly.pizza/m/Yg2bQZO6Hj"
+  },
+  "3d/man.glb": {
+    "file": "3d/man.glb",
+    "source": "Poly Pizza",
+    "title": "Man",
+    "author": "Quaternius",
+    "licence": "CC0 1.0",
+    "attribution": "\"Man\" by Quaternius, https://poly.pizza/m/HMnuH5geEG. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://poly.pizza/m/HMnuH5geEG"
+  },
+  "hdris/snow_field": {
+    "file": "hdris/snow_field",
+    "source": "Poly Haven",
+    "title": "Snow Field",
+    "author": "Sergej Majboroda",
+    "licence": "CC0 1.0",
+    "attribution": "",
+    "url": "https://polyhaven.com/a/snow_field"
+  },
+  "hdris/combination_room": {
+    "file": "hdris/combination_room",
+    "source": "Poly Haven",
+    "title": "Combination Room",
+    "author": "Sergej Majboroda",
+    "licence": "CC0 1.0",
+    "attribution": "",
+    "url": "https://polyhaven.com/a/combination_room"
+  },
+  "textures/dark_wood": {
+    "file": "textures/dark_wood",
+    "source": "Poly Haven",
+    "title": "Dark Wood",
+    "author": "Dario Barresi, Dimitrios Savva, Rico Cilliers",
+    "licence": "CC0 1.0",
+    "attribution": "",
+    "url": "https://polyhaven.com/a/dark_wood"
+  },
+  "textures/diagonal_parquet": {
+    "file": "textures/diagonal_parquet",
+    "source": "Poly Haven",
+    "title": "Diagonal Parquet",
+    "author": "Jenelle van Heerden, Sergej Majboroda",
+    "licence": "CC0 1.0",
+    "attribution": "",
+    "url": "https://polyhaven.com/a/diagonal_parquet"
+  },
+  "ual/mannequin_ual.glb": {
+    "file": "ual/mannequin_ual.glb",
+    "source": "Quaternius (itch.io)",
+    "title": "Universal Animation Library 1 & 2 (Standard)",
+    "author": "Quaternius",
+    "licence": "CC0 1.0",
+    "attribution": "",
+    "url": "https://quaternius.com/packs/universalanimationlibrary.html"
+  },
+  "ual/mannequin_ual2.glb": {
+    "file": "ual/mannequin_ual2.glb",
+    "source": "Quaternius (itch.io)",
+    "title": "Universal Animation Library 1 & 2 (Standard)",
+    "author": "Quaternius",
+    "licence": "CC0 1.0",
+    "attribution": "",
+    "url": "https://quaternius.com/packs/universalanimationlibrary.html"
+  },
+  "ual/mannequin_femme.glb": {
+    "file": "ual/mannequin_femme.glb",
+    "source": "Quaternius (itch.io)",
+    "title": "Universal Animation Library 1 & 2 (Standard)",
+    "author": "Quaternius",
+    "licence": "CC0 1.0",
+    "attribution": "",
+    "url": "https://quaternius.com/packs/universalanimationlibrary.html"
+  }
+}

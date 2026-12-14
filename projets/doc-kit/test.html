@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Essai studio argile</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0d0d0e; }
+  #ui { position: absolute; inset: 0; pointer-events: none; font-family: 'Segoe UI', Arial, sans-serif; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lab { position: absolute; transform: translate(-50%, -100%); background: #f4f2ee; color: #1a1a1a; font-weight: 700; font-size: 22px;
+         padding: 6px 14px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.35); white-space: nowrap; }
+  .pola { position: absolute; width: 150px; background: #fff; padding: 9px 9px 30px; box-shadow: 0 8px 24px rgba(0,0,0,.45); transform: rotate(-4deg); }
+  .pola div { width: 132px; height: 150px; background: linear-gradient(160deg, #3a4048, #15181c); }
+  .pola span { position: absolute; bottom: 7px; left: 0; right: 0; text-align: center; font: 600 15px 'Segoe UI'; color: #222; }
+  .title { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); color: #f3f3f3; font: 800 64px 'Segoe UI'; letter-spacing: .04em; text-shadow: 0 4px 20px rgba(0,0,0,.6); }
+</style></head>
+<body><div id="ui"><svg id="lines"></svg></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0e0e10); scene.fog = new THREE.Fog(0x0e0e10, 14, 34);
+const cam = new THREE.PerspectiveCamera(32, W / H, .1, 200);
+// studio : sol argile + tache de lumière
+const floorMat = new THREE.MeshStandardMaterial({ color: 0xd9d2c5, roughness: .95 });
+const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 64), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 4.68, 96), new THREE.MeshBasicMaterial({ color: 0xa9a294 })); ring.rotation.x = -Math.PI / 2; ring.position.y = .01; scene.add(ring);
+const line = new THREE.Mesh(new THREE.PlaneGeometry(.08, 60), new THREE.MeshBasicMaterial({ color: 0xa9a294 })); line.rotation.x = -Math.PI / 2; line.position.y = .01; scene.add(line);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a342c, .55));
+const spot = new THREE.SpotLight(0xfff3e2, 260, 60, .55, .8, 1.6); spot.position.set(4, 18, 8); spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.radius = 6; scene.add(spot);
+// gradins stylisés au fond
+for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(60, .5, 1), new THREE.MeshStandardMaterial({ color: 0x8f897d, roughness: 1 })); s.position.set(0, .25 + i * .5, -16 - i); scene.add(s); }
+const clay = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: 0 });
+new GLTFLoader().load('/assets/ual/mannequin_ual.glb', g => {
+  const mk = (anim, color, x, z, rot, t0) => {
+    const o = SkeletonUtils.clone(g.scene); o.position.set(x, 0, z); o.rotation.y = rot;
+    o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.material = m.material.name === 'M_Joints' ? clay(0x555555) : clay(color); } });
+    scene.add(o); const mx = new THREE.AnimationMixer(o); mx.clipAction(g.animations.find(a => a.name === anim)).play(); mx.setTime(t0); return o;
+  };
+  const a = mk('Sprint_Loop', 0xe9e6e0, -1.2, 1, Math.PI / 2.2, .3);
+  const b = mk('Sprint_Loop', 0xe8a91c, 1.6, -.4, -Math.PI / 1.8, .6);
+  mk('Jog_Fwd_Loop', 0x9a9a9a, -4, -3, Math.PI / 3, .1); mk('Jog_Fwd_Loop', 0x9a9a9a, 3.8, -5, -Math.PI / 4, .4);
+  cam.position.set(0, 3.2, 9.5); cam.lookAt(0, .9, 0); cam.updateMatrixWorld();
+  renderer.render(scene, cam);
+  // étiquettes à trait + point rouge
+  const svg = document.getElementById('lines'), ui = document.getElementById('ui');
+  const tag = (txt, o, dx, dy) => { const p = new THREE.Vector3(); o.getWorldPosition(p); p.y += 1.25; p.project(cam);
+    const x = (p.x * .5 + .5) * W, y = (-p.y * .5 + .5) * H;
+    svg.insertAdjacentHTML('beforeend', `<line x1="${x}" y1="${y}" x2="${x + dx}" y2="${y + dy}" stroke="#f4f2ee" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="#e1262d" stroke="#fff" stroke-width="2"/>`);
+    ui.insertAdjacentHTML('beforeend', `<div class="lab" style="left:${x + dx}px;top:${y + dy}px">${txt}</div>`); };
+  tag('Attaquant', a, -120, -140); tag('Gardien', b, 130, -150);
+  ui.insertAdjacentHTML('beforeend', `<div class="pola" style="left:60px;top:${H - 300}px"><div></div><span>Le joueur</span></div><div class="title">UN SEUL CHOC</div>`);
+  window.READY = true;
+});
+</script></body></html>
