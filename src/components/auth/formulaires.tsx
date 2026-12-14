@@ -1,10 +1,10 @@
 "use client"
 
 import Link from "next/link"
-
 import { useState } from "react"
 import { useClerk, useSignIn, useSignUp } from "@clerk/nextjs"
 import { Loader2 } from "lucide-react"
+import { VerificationHumaine, verificationAttendue } from "@/components/auth/verification-humaine"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -98,6 +98,7 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
   const [etape, setEtape] = useState<"identifiants" | "code">("identifiants")
   const [erreur, setErreur] = useState("")
   const [occupe, setOccupe] = useState(false)
+  const [humain, setHumain] = useState(!verificationAttendue)
 
   async function finir() {
     const { error } = await signIn.finalize({ navigate: naviguer(entrer(suite)) })
@@ -138,7 +139,7 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
 
   return (
     <div>
-      <Reseaux lancer={reseau} occupe={occupe} />
+      <Reseaux lancer={reseau} occupe={occupe || !humain} />
       <form onSubmit={envoyer} className="grid gap-4">
         {etape === "identifiants" ? (
           <>
@@ -159,7 +160,9 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
           </div>
         )}
         {erreur ? <p role="alert" className="text-sm text-destructive">{erreur}</p> : null}
-        <Button type="submit" disabled={occupe} className={BOUTON}>{etape === "identifiants" ? "Se connecter" : "Valider le code"}</Button>
+        <Button type="submit" disabled={occupe || !humain} className={BOUTON}>{etape === "identifiants" ? "Se connecter" : "Valider le code"}</Button>
+        {/* Vérification Cloudflare, en bas du formulaire : les boutons s'ouvrent une fois réussie. */}
+        <VerificationHumaine onValide={setHumain} />
       </form>
     </div>
   )
@@ -175,6 +178,7 @@ export function FormulaireInscription() {
   const [etape, setEtape] = useState<"compte" | "code">("compte")
   const [erreur, setErreur] = useState("")
   const [occupe, setOccupe] = useState(false)
+  const [humain, setHumain] = useState(!verificationAttendue)
 
   // Après l'inscription, la page de connexion affiche « en attente d'approbation ».
   async function finir() {
@@ -212,7 +216,7 @@ export function FormulaireInscription() {
 
   return (
     <div>
-      <Reseaux lancer={reseau} occupe={occupe} />
+      <Reseaux lancer={reseau} occupe={occupe || !humain} />
       <form onSubmit={envoyer} className="grid gap-4">
         {etape === "compte" ? (
           <>
@@ -239,7 +243,8 @@ export function FormulaireInscription() {
         {/* Protection anti-robots de Clerk : invisible, sauf si une vérification est nécessaire. */}
         <div id="clerk-captcha" />
         {erreur ? <p role="alert" className="text-sm text-destructive">{erreur}</p> : null}
-        <Button type="submit" disabled={occupe} className={BOUTON}>{etape === "compte" ? "Créer mon compte" : "Valider le code"}</Button>
+        <Button type="submit" disabled={occupe || !humain} className={BOUTON}>{etape === "compte" ? "Créer mon compte" : "Valider le code"}</Button>
+        <VerificationHumaine onValide={setHumain} />
         <p className="text-center text-xs leading-relaxed text-muted-foreground">
           En créant un compte, vous acceptez les{" "}
           <Link href="/conditions-utilisation" className="underline underline-offset-2 hover:text-foreground">conditions d&apos;utilisation</Link> et la{" "}

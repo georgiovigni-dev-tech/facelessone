@@ -1434,9 +1434,9 @@
     "semantic_hash": ""
   },
   "src/lib/session.ts": {
-    "mtime": 1797273604.8290794,
-    "seen": 1797273884.9641817,
-    "ast_hash": "2186f7f7490a603d35fcaeb1a42c28d1",
+    "mtime": 1797274095.1680331,
+    "seen": 1797274203.8251364,
+    "ast_hash": "48951574be1b73813b7f0756f8e03776",
     "semantic_hash": ""
   },
   "src/lib/studio.ts": {
@@ -2904,9 +2904,9 @@
     "semantic_hash": ""
   },
   "src/components/auth/formulaires.tsx": {
-    "mtime": 1797272736.5128398,
-    "seen": 1797272749.4608452,
-    "ast_hash": "8e064c7da6f11122385d1b8bc3972813",
+    "mtime": 1797274151.055238,
+    "seen": 1797274203.7994244,
+    "ast_hash": "4aec217b78b127f35dd66c45a091a9ef",
     "semantic_hash": ""
   },
   "drizzle/meta/0017_snapshot.json": {
@@ -3165,6 +3165,24 @@
     "mtime": 1797273662.1390247,
     "seen": 1797273884.9525323,
     "ast_hash": "997c562f602b99138bb8cc5b8346498e",
+    "semantic_hash": ""
+  },
+  "src/app/api/humain/route.ts": {
+    "mtime": 1797274094.938645,
+    "seen": 1797274203.7722769,
+    "ast_hash": "7f43e36bf821a586d0810ace9bd8617e",
+    "semantic_hash": ""
+  },
+  "src/components/auth/verification-humaine.tsx": {
+    "mtime": 1797274095.0086272,
+    "seen": 1797274203.7994308,
+    "ast_hash": "3d599e7f47230b8dedea329ac4fc5851",
+    "semantic_hash": ""
+  },
+  "src/lib/humain.ts": {
+    "mtime": 1797274094.8775723,
+    "seen": 1797274203.818268,
+    "ast_hash": "19aa22b5cf9a951721fddb880d8828ce",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

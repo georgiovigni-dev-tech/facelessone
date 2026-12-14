@@ -42,6 +42,12 @@ export const compteClerk = cache(async () => {
     .where(and(eq(comptes.email, email), isNull(comptes.clerkId))).returning(CHAMPS)
   if (rattache) return rattache
 
+  // Nouveau compte : la vérification Cloudflare du formulaire doit avoir réussi (cookie signé).
+  // Un robot qui crée un compte Clerk sans passer par nos formulaires n'obtient rien ici.
+  const { COOKIE_HUMAIN, cookieValide } = await import("@/lib/humain")
+  const { cookies } = await import("next/headers")
+  if (!cookieValide((await cookies()).get(COOKIE_HUMAIN)?.value)) return null
+
   const nom = [u.firstName, u.lastName].filter(Boolean).join(" ").trim() || email.split("@")[0]
   const [nouveau] = await db.insert(comptes).values({
     nom, email, clerkId: userId, role: "membre", statut: "en-attente",
