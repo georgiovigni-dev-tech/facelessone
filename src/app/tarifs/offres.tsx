@@ -88,8 +88,8 @@ export function Offres() {
         {OFFRES.map((o) => <Carte key={o.id} o={o} annuel={annuel} />)}
       </div>
 
-      <section id="comparatif" className="mx-auto mt-32 max-w-[1320px] scroll-mt-28 px-4 text-left sm:px-6">
-        <h2 className="text-center text-[clamp(2.2rem,4.4vw,3.8rem)] leading-none font-bold tracking-[-0.055em]">Compare les offres</h2>
+      <section id="comparatif" className="mx-auto mt-32 hidden max-w-[1320px] scroll-mt-28 px-4 text-left sm:px-6 md:block">
+        <h2 className="text-center text-[clamp(2.2rem,4.4vw,3.8rem)] leading-none font-bold tracking-[-0.055em]">Comparez les offres</h2>
         {/* Le tableau glisse sur le côté quand l'écran est étroit : c'est voulu, et c'est
             pour ça que l'en-tête ne colle qu'à partir de lg. Un thead « sticky » dans un
             conteneur défilant s'échappe du conteneur et fait glisser la page entière. */}

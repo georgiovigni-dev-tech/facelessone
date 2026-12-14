@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react"
 import { AlertTriangle, Check, Cpu, ExternalLink, Gift, HardDrive, Key, Loader2, RefreshCw, Save, Trash2, Zap } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { choisirCerveauAction, choisirPaiementsAction, basculerGratuiteAction, listerModelesAction, poserCleAction, retirerCleAction, testerCleAction, type EtatCles } from "../actions"
+import { choisirCerveauAction, choisirPaiementsAction, basculerGratuiteAction, listerModelesAction, poserLimitesAction, poserCleAction, retirerCleAction, testerCleAction, type EtatCles } from "../actions"
 import type { ModeleDispo } from "@/lib/ia/catalogue"
 import {
   Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator,
@@ -271,7 +271,7 @@ function ChoixModele({ fournisseur, defaut, valeur, onChange, cleePosee }: {
   )
 }
 
-export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, r2Manque, choix, paiements, gratuite }: {
+export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, r2Manque, choix, paiements, gratuite, limites }: {
   fournisseurs: Fournisseur[]
   clesR2: string[]
   etats: Record<string, EtatSecret>
@@ -281,6 +281,7 @@ export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, 
   choix: { fournisseur: string; modele: string }
   paiements: { id: string; nom: string; detail: string; cle: string; allume: boolean }[]
   gratuite: boolean
+  limites: { appelsMinute: number; videosJour: number }
 }) {
   const [enChoisissant, choisir, choixEnCours] = useActionState<EtatCles, FormData>(choisirCerveauAction, {})
   const [prefere, setPrefere] = useState(choix.fournisseur)
@@ -416,6 +417,7 @@ export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, 
 
       {/* -------- Agrégateurs de paiement -------- */}
       <ChoixGratuite gratuite={gratuite} />
+      <ChoixLimites limites={limites} />
       <ChoixPaiements paiements={paiements} etats={etats} />
 
       {/* -------- Moneroo -------- */}
@@ -478,6 +480,35 @@ function ChoixGratuite({ gratuite }: { gratuite: boolean }) {
         </button>
         {etat.message ? <span className="w-full text-sm text-emerald-700">{etat.message}</span> : null}
         {etat.erreur ? <span className="w-full text-sm text-destructive">{etat.erreur}</span> : null}
+      </form>
+    </section>
+  )
+}
+
+/** Limites anti-abus. Le super admin et les comptes « Illimité » n'y sont jamais soumis. */
+function ChoixLimites({ limites }: { limites: { appelsMinute: number; videosJour: number } }) {
+  const [etat, action, enCours] = useActionState<EtatCles, FormData>(poserLimitesAction, {})
+  const champ = "h-10 w-full rounded-lg border bg-background px-3 text-sm tabular-nums"
+  return (
+    <section className="rounded-2xl border bg-card p-4">
+      <h2 className="text-[15px] font-semibold">Limites anti-abus</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Au-delà, l&apos;action est refusée. Vous et les comptes « Illimité » (dans /admin/utilisateurs) n&apos;êtes jamais limités.
+      </p>
+      <form action={action} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+        <label className="grid min-w-0 gap-1 text-sm">
+          Appels au serveur MCP par minute
+          <input name="appels" type="number" min={1} max={10000} required defaultValue={limites.appelsMinute} className={champ} />
+        </label>
+        <label className="grid min-w-0 gap-1 text-sm">
+          Vidéos lancées par jour
+          <input name="videos" type="number" min={1} max={1000} required defaultValue={limites.videosJour} className={champ} />
+        </label>
+        <button type="submit" disabled={enCours} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-foreground px-4 text-sm font-medium text-background disabled:opacity-60">
+          {enCours ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Enregistrer
+        </button>
+        {etat.message ? <span className="text-sm text-emerald-700 sm:col-span-3">{etat.message}</span> : null}
+        {etat.erreur ? <span className="text-sm text-destructive sm:col-span-3">{etat.erreur}</span> : null}
       </form>
     </section>
   )

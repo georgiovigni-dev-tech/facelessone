@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { compteConnecte } from "@/lib/session"
 import { origineDe } from "@/lib/oauth"
 import { agregateursActifs, ouvrir } from "@/lib/paiement"
+import { plateformeGratuite } from "@/lib/credits"
 
 /**
  * Bouton « Choisir Créateur / Pro » de /tarifs.
@@ -13,6 +14,8 @@ export async function POST(req: Request) {
   const form = await req.formData()
   const offre = String(form.get("offre") ?? ""), periode = String(form.get("periode") ?? "mensuel")
   const demande = String(form.get("fournisseur") ?? "")
+  // Plateforme gratuite : aucun achat possible, on renvoie vers la page qui l'explique.
+  if (await plateformeGratuite()) return NextResponse.redirect(`${origine}/tarifs/payer?offre=${encodeURIComponent(offre)}`, 303)
   const compte = await compteConnecte()
   if (!compte) return NextResponse.redirect(`${origine}/connexion?suite=${encodeURIComponent("/tarifs")}`, 303)
   const actifs = await agregateursActifs()

@@ -96,38 +96,6 @@ export async function deposerSurR2(
 }
 
 /**
- * Adresse d'envoi signée (« presigned PUT ») : quiconque la tient peut déposer CE fichier-là,
- * à CETTE clé, pendant `duree` secondes, sans connaître nos clés. Sert aux agents MCP qui
- * livrent leur vidéo : `curl -X PUT --upload-file video.mp4 "<adresse>"`.
- */
-export function adresseEnvoiR2(r2: ReglagesR2, cle: string, duree = 900) {
-  const hote = `${r2.compte}.r2.cloudflarestorage.com`
-  const chemin = `/${r2.seau}/${cle.split("/").map(encodeURIComponent).join("/")}`
-  const maintenant = new Date().toISOString().replace(/[-:]|\.\d{3}/g, "")
-  const jour = maintenant.slice(0, 8)
-  const portee = `${jour}/${REGION}/${SERVICE}/aws4_request`
-  const params: Record<string, string> = {
-    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
-    "X-Amz-Credential": `${r2.cleId}/${portee}`,
-    "X-Amz-Date": maintenant,
-    "X-Amz-Expires": String(duree),
-    "X-Amz-SignedHeaders": "host",
-  }
-  const requete = Object.keys(params).sort()
-    .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`).join("&")
-  const canonique = ["PUT", chemin, requete, `host:${hote}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n")
-  const aSigner = ["AWS4-HMAC-SHA256", maintenant, portee, sha256(canonique)].join("\n")
-  const signature = createHmac(
-    "sha256",
-    hmac(hmac(hmac(hmac(`AWS4${r2.cleSecrete}`, jour), REGION), SERVICE), "aws4_request"),
-  ).update(aSigner).digest("hex")
-  return {
-    envoi: `https://${hote}${chemin}?${requete}&X-Amz-Signature=${signature}`,
-    publique: `${r2.urlPublique}/${cle.split("/").map(encodeURIComponent).join("/")}`,
-  }
-}
-
-/**
  * Efface un fichier du seau. Rend `true` s'il n'est plus là après coup — R2 répond 204
  * aussi bien pour un fichier effacé que pour un fichier qui n'existait pas, et c'est très
  * bien ainsi : on veut l'absence, pas l'événement.

@@ -21,8 +21,8 @@ export async function nouvelleCleApi(compteId: string) {
 export async function compteParCle(entete: string | null) {
   const cle = entete?.match(/^Bearer\s+(fo_live_[\w-]+)$/i)?.[1]
   if (!cle) return null
-  const [c] = await db.select({ id: comptes.id, nom: comptes.nom, email: comptes.email, role: comptes.role, statut: comptes.statut })
+  const [c] = await db.select({ id: comptes.id, nom: comptes.nom, email: comptes.email, role: comptes.role, illimite: comptes.illimite, statut: comptes.statut })
     .from(comptes).where(eq(comptes.cleApi, empreinte(cle)))
   if (!c || c.statut !== "actif") return null
-  return { id: c.id, nom: c.nom, email: c.email, role: c.role }
+  return { id: c.id, nom: c.nom, email: c.email, role: c.role, illimite: c.illimite }
 }

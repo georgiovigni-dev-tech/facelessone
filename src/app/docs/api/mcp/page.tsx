@@ -57,7 +57,6 @@ const GROUPES: { titre: string; outils: Outil[] }[] = [
     { nom: "lister_rendus", portee: "lecture", role: "Les rendus récents, pour reprendre un travail interrompu." },
   ] },
   { titre: "Bibliothèque", outils: [
-    { nom: "envoyer_video", portee: "ecriture", role: "Donne une adresse d'envoi privée, valable 15 minutes, pour déposer le fichier MP4 rendu sur la machine de l'agent.", params: [["fichier", "nom du fichier, ex. ma-video.mp4 (.mp4, .mov ou .webm)"]] },
     { nom: "lister_videos", portee: "lecture", role: "Les vidéos rendues : fichier, titre, durée, format d'image, statut." },
     { nom: "enregistrer_video", portee: "ecriture", role: "Ajoute ou met à jour une vidéo finale dans la bibliothèque.", params: [["fichier", "nom du fichier, ex. coree-du-nord.mp4"], ["dossier", "projet lié (facultatif)"], ["titre", "facultatif"], ["duree_s", "durée en secondes (facultatif)"], ["largeur / hauteur", "en pixels (facultatif)"], ["url", "adresse publique du fichier (facultatif)"]] },
   ] },
@@ -198,7 +197,7 @@ async function Corps() {
             "lister_styles puis lire_style : le style décide de l'allure des images, le format du reste.",
             "creer_projet, puis demarrer_rendu (les crédits sont prélevés ici).",
             "À chaque étape finie : cocher_etapes et avancer_rendu. Vous suivez tout en direct dans le studio.",
-            "Vidéo rendue : envoyer_video, dépôt du fichier à l'adresse reçue, enregistrer_video avec l'adresse publique, puis terminer_rendu.",
+            "enregistrer_video quand le fichier est rendu, puis terminer_rendu. La vidéo reste sur votre ordinateur.",
           ].map((t, i) => (
             <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-3 border-b py-3">
               <span className="font-mono text-sm text-brand">0{i + 1}</span><span>{t}</span>

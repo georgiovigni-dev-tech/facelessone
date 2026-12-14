@@ -4,6 +4,7 @@ import { db, formats, projets } from "@/db"
 import { creerRendu, rendusDuCompte, terminerRendu } from "@/lib/rendus"
 import { coutDuCanal, debiter, etatCredits, plateformeGratuite } from "@/lib/credits"
 import { noter } from "@/lib/journal"
+import { delaiLisible, rendreVideo, reserverVideo } from "@/lib/limites"
 
 /**
  * GET /api/rendus → les rendus du compte, les plus récents d'abord.
@@ -61,6 +62,16 @@ export async function POST(requete: Request) {
     }, { status: 402 })
   }
 
+  // Plafond de vidéos par jour (le super admin et les comptes « Illimité » n'en ont pas).
+  const limite = { id: compte.id, role: compte.role, illimite: avant.illimite }
+  const quota = await reserverVideo(limite)
+  if (!quota.ok) {
+    return Response.json(
+      { erreur: `Limite atteinte : ${quota.limite} vidéos par jour. La prochaine sera possible ${delaiLisible(quota.reessayerDans)}.` },
+      { status: 429, headers: quota.entetes },
+    )
+  }
+
   const demande = demandeLibre ?? `Monte la vidéo du projet « ${p!.titre} ».`
   const r = await creerRendu({
     compteId: compte.id, projetId: p?.id ?? null, formatId: p?.formatId ?? null,
@@ -73,6 +84,7 @@ export async function POST(requete: Request) {
   if (!paiement.ok) {
     // Un autre rendu a vidé le compte entre-temps : on referme celui-ci proprement.
     await terminerRendu(compte.id, r.id, { statut: "echoue", erreur: "Crédits insuffisants." })
+    await rendreVideo(limite)
     return Response.json({ erreur: `Crédits insuffisants : il en reste ${paiement.solde}.` }, { status: 402 })
   }
 

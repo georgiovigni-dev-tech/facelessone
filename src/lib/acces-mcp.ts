@@ -16,9 +16,9 @@ import { db, comptes } from "@/db"
  * encore approuvé — se fait refuser avant même d'atteindre les outils.
  */
 
-export type CompteMcp = { id: string; nom: string; email: string; role: string }
+export type CompteMcp = { id: string; nom: string; email: string; role: string; illimite: boolean }
 
-const CHAMPS = { id: comptes.id, nom: comptes.nom, email: comptes.email, role: comptes.role, statut: comptes.statut }
+const CHAMPS = { id: comptes.id, nom: comptes.nom, email: comptes.email, role: comptes.role, illimite: comptes.illimite, statut: comptes.statut }
 
 /** Fabrique un jeton : « m_ » puis 32 octets au hasard. */
 const nouveauJeton = () => `m_${randomBytes(32).toString("base64url")}`
@@ -48,5 +48,5 @@ export async function compteParJetonMcp(jeton: string | undefined): Promise<Comp
   if (!jeton || !/^m_[\w-]{20,}$/.test(jeton)) return null
   const [c] = await db.select(CHAMPS).from(comptes).where(eq(comptes.jetonMcp, jeton))
   if (!c || c.statut !== "actif") return null
-  return { id: c.id, nom: c.nom, email: c.email, role: c.role }
+  return { id: c.id, nom: c.nom, email: c.email, role: c.role, illimite: c.illimite }
 }

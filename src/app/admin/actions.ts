@@ -248,3 +248,18 @@ export async function basculerGratuiteAction(_: EtatCles, form: FormData): Promi
   revalidatePath("/admin/cles")
   return { message: gratuite ? "La plateforme est gratuite : rien ne bloque, les crédits restent comptés." : "La plateforme est payante : les crédits limitent à nouveau les vidéos." }
 }
+
+/** Les deux limites anti-abus, réglables depuis /admin/cles. */
+export async function poserLimitesAction(_: EtatCles, form: FormData): Promise<EtatCles> {
+  const admin = await exigerSuperAdmin()
+  const { CLE_LIMITE_APPELS, CLE_LIMITE_VIDEOS } = await import("@/lib/limites")
+  const appels = Number.parseInt(String(form.get("appels") ?? ""), 10)
+  const videos = Number.parseInt(String(form.get("videos") ?? ""), 10)
+  if (!(appels >= 1 && appels <= 10000) || !(videos >= 1 && videos <= 1000)) {
+    return { erreur: "Entrez des nombres entiers : 1 à 10 000 appels par minute, 1 à 1 000 vidéos par jour." }
+  }
+  await poserSecret(CLE_LIMITE_APPELS, String(appels), admin.id)
+  await poserSecret(CLE_LIMITE_VIDEOS, String(videos), admin.id)
+  revalidatePath("/admin/cles")
+  return { message: `Limites enregistrées : ${appels} appels par minute, ${videos} vidéos par jour.` }
+}

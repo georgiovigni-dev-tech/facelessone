@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "src/app/docs/api/mcp/page.tsx": {
-    "mtime": 1797268829.1227307,
-    "seen": 1797269212.3737981,
-    "ast_hash": "2bb8af907edee284961ad0f17c55e3e2",
+    "mtime": 1797269402.12922,
+    "seen": 1797269617.4429862,
+    "ast_hash": "da23a5a53d757bb0a3d51bd4f79896ea",
     "semantic_hash": ""
   },
   "src/app/error.tsx": {
@@ -3033,6 +3033,12 @@
     "mtime": 1797268184.5413618,
     "seen": 1797268333.3018372,
     "ast_hash": "0508fe69d3567e977e20cb11bb6bf13b",
+    "semantic_hash": ""
+  },
+  "src/app/docs/api/mcp/sommaire.tsx": {
+    "mtime": 1797269562.9956913,
+    "seen": 1797269617.4429944,
+    "ast_hash": "569abde24655d7a85a6f47e99fae797b",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

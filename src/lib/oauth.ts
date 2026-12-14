@@ -248,7 +248,7 @@ export async function rafraichirJeton(d: { jeton: string; clientOauthId: string 
 }
 
 export type AccesMcp = {
-  compte: { id: string; nom: string; email: string; role: string }
+  compte: { id: string; nom: string; email: string; role: string; illimite: boolean }
   portees: Portee[]
   clientOauthId: string
 }
@@ -270,7 +270,7 @@ export async function accesParJetonOauth(entete: string | null | undefined): Pro
   if (!a || a.retireLe) return null
 
   const [c] = await db.select({
-    id: comptes.id, nom: comptes.nom, email: comptes.email, role: comptes.role, statut: comptes.statut,
+    id: comptes.id, nom: comptes.nom, email: comptes.email, role: comptes.role, illimite: comptes.illimite, statut: comptes.statut,
   }).from(comptes).where(eq(comptes.id, j.compteId))
   if (!c || c.statut !== "actif") return null
 
@@ -278,7 +278,7 @@ export async function accesParJetonOauth(entete: string | null | undefined): Pro
   await db.update(jetonsOauth).set({ dernierUsageLe: new Date() }).where(eq(jetonsOauth.id, j.id))
 
   return {
-    compte: { id: c.id, nom: c.nom, email: c.email, role: c.role },
+    compte: { id: c.id, nom: c.nom, email: c.email, role: c.role, illimite: c.illimite },
     portees: j.portees as Portee[],
     clientOauthId: j.clientOauthId,
   }

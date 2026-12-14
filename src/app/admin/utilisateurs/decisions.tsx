@@ -60,7 +60,7 @@ export function Credits({ id, solde, illimite }: { id: string; solde: number; il
       ) : null}
       <form action={basculer}>
         <input type="hidden" name="id" value={id} />
-        <button type="submit" disabled={basculeEnCours} title={illimite ? "Rétablir une limite" : "Rendre ce compte illimité"}
+        <button type="submit" disabled={basculeEnCours} title={illimite ? "Rétablir les limites (crédits, appels MCP, vidéos par jour)" : "Rendre ce compte illimité : crédits, appels MCP et vidéos par jour"}
           className="grid size-8 place-items-center rounded-lg border hover:bg-muted disabled:opacity-60">
           {basculeEnCours ? <Loader2 className="size-3.5 animate-spin" /> : <Illimite className="size-3.5" />}
         </button>

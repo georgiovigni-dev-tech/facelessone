@@ -10,11 +10,11 @@ import { avancerRendu, creerRendu, ETAPES, rendusDuCompte, terminerRendu } from 
 import { coutDuCanal, debiter, etatCredits, plateformeGratuite, rembourserRendu } from "@/lib/credits"
 import { PORTEES, type Portee } from "@/lib/oauth"
 import { noter } from "@/lib/journal"
-import { adresseEnvoiR2, reglagesR2 } from "@/lib/r2"
+import { delaiLisible, rendreVideo, reserverVideo } from "@/lib/limites"
 import { STYLES_LEMO } from "@/lib/styles-lemo"
 import { accepteLemo, FICHE_LEMO, formatPourLemo, libelleLemo, METHODE_STYLE, PRIORITE_STYLE, resumeLemo, stylesDuFormat, trouverLemo, trouverPropre } from "@/lib/mcp/styles"
 
-type Compte = { id: string; nom: string; role: string }
+type Compte = { id: string; nom: string; role: string; illimite?: boolean }
 
 const INSTRUCTIONS = `Faceless One est l'atelier de vidéos sans visage de l'utilisateur.
 
@@ -45,10 +45,8 @@ Déroulé d'une vidéo :
     L'utilisateur peut aussi partir d'un style seul : creer_projet accepte un style sans format et choisit le bon format.
 3. creer_projet (ou lire_projet si le projet existe déjà), puis demarrer_rendu.
 4. Produis la vidéo (script, voix, storyboard, montage) en suivant les règles. À chaque étape finie : cocher_etapes ET avancer_rendu.
-5. Livraison : envoyer_video donne une adresse d'envoi (valable 15 min) ; envoie le MP4 avec la
-   commande fournie (curl -X PUT --upload-file), puis enregistrer_video avec l'url publique
-   rendue, puis terminer_rendu. Sans cet envoi, la vidéo reste sur la machine et n'apparaît
-   pas dans « Mes créations ».
+5. enregistrer_video quand le fichier final est rendu, puis terminer_rendu. La vidéo reste sur la
+   machine de l'utilisateur : dis-lui où se trouve le fichier.
 6. Performances publiées : lister_performances puis lire_performance (captures en images) ; analyse les chiffres et enregistre_analyse (constats, causes, actions).
 Réponds à l'utilisateur en français.`
 
@@ -154,7 +152,7 @@ const PORTEE_DES_OUTILS: Record<string, Portee> = {
   lister_projets: "lecture", lire_projet: "lecture", lister_videos: "lecture",
   lister_rendus: "lecture", solde_credits: "lecture",
   lister_performances: "lecture", lire_performance: "lecture",
-  creer_projet: "ecriture", cocher_etapes: "ecriture", enregistrer_video: "ecriture", envoyer_video: "ecriture",
+  creer_projet: "ecriture", cocher_etapes: "ecriture", enregistrer_video: "ecriture",
   enregistrer_analyse: "ecriture",
   demarrer_rendu: "rendu", avancer_rendu: "rendu", terminer_rendu: "rendu",
 }
@@ -426,33 +424,6 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     return texte(vs.map((v) => ({ fichier: v.fichier, titre: v.titre, duree_s: v.dureeS, largeur: v.largeur, hauteur: v.hauteur, statut: v.statut, url: v.url })))
   })
 
-  s.registerTool("envoyer_video", {
-    title: "Obtenir une adresse d'envoi pour la vidéo finale",
-    description:
-      "Donne une adresse d'envoi signée, valable 15 minutes, pour déposer le MP4 final dans le "
-      + "stockage de Faceless One. Envoie le fichier avec la commande fournie, puis appelle "
-      + "enregistrer_video avec `url_publique` : la vidéo apparaît alors dans « Mes créations ».",
-    inputSchema: {
-      fichier: z.string().describe("nom du fichier final, ex. mon-enigme.mp4"),
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  }, async (a) => {
-    const nom = path.basename(a.fichier).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "")
-    if (!/\.(mp4|mov|webm)$/.test(nom)) return erreur("Le fichier doit être une vidéo .mp4, .mov ou .webm.")
-    const r2 = await reglagesR2()
-    if (!r2.ok) return erreur("Le stockage des vidéos n'est pas encore configuré sur Faceless One. Préviens l'utilisateur.")
-    const cle = `videos/${compte.id}/${Date.now().toString(36)}-${nom}`
-    const { envoi, publique } = adresseEnvoiR2(r2.r2, cle, 900)
-    return texte({
-      adresse_envoi: envoi,
-      commande: `curl -fsS -X PUT --upload-file "<chemin du fichier>" "${envoi}"`,
-      url_publique: publique,
-      expire_dans_s: 900,
-      ensuite: "Après l'envoi réussi : enregistrer_video avec fichier et url = url_publique, puis terminer_rendu.",
-    })
-  })
-
   s.registerTool("enregistrer_video", {
     title: "Enregistrer une vidéo rendue",
     description: "Ajoute (ou met à jour) une vidéo finale dans la bibliothèque, liée à un projet si donné.",
@@ -513,6 +484,15 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
       )
     }
 
+    // Plafond de vidéos par jour (le super admin et les comptes « Illimité » n'en ont pas).
+    const quota = await reserverVideo(compte)
+    if (!quota.ok) {
+      return erreur(
+        `Limite atteinte : ${quota.limite} vidéos par jour au maximum. La prochaine sera possible ${delaiLisible(quota.reessayerDans)}. `
+        + "Dis-le à l'utilisateur et ne relance pas avant.",
+      )
+    }
+
     const r = await creerRendu({
       compteId: compte.id, projetId: p?.id ?? null, formatId: f?.id ?? null,
       demande: a.demande, canal: "connecte",
@@ -524,6 +504,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     if (!paiement.ok) {
       // Un autre rendu a vidé le compte entre-temps : on referme celui-ci proprement.
       await terminerRendu(compte.id, r.id, { statut: "echoue", erreur: "Crédits insuffisants." })
+      await rendreVideo(compte)
       return erreur(`Crédits insuffisants : il en reste ${paiement.solde} et cette vidéo en coûte ${cout}.`)
     }
 
