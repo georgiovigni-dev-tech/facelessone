@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+
 import { useState } from "react"
 import { useClerk, useSignIn, useSignUp } from "@clerk/nextjs"
 import { Loader2 } from "lucide-react"
@@ -238,6 +240,11 @@ export function FormulaireInscription() {
         <div id="clerk-captcha" />
         {erreur ? <p role="alert" className="text-sm text-destructive">{erreur}</p> : null}
         <Button type="submit" disabled={occupe} className={BOUTON}>{etape === "compte" ? "Créer mon compte" : "Valider le code"}</Button>
+        <p className="text-center text-xs leading-relaxed text-muted-foreground">
+          En créant un compte, vous acceptez les{" "}
+          <Link href="/conditions-utilisation" className="underline underline-offset-2 hover:text-foreground">conditions d&apos;utilisation</Link> et la{" "}
+          <Link href="/confidentialite" className="underline underline-offset-2 hover:text-foreground">politique de confidentialité</Link>.
+        </p>
       </form>
     </div>
   )

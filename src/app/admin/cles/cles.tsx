@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react"
 import { AlertTriangle, Check, Cpu, ExternalLink, Gift, HardDrive, Key, Loader2, RefreshCw, Save, Trash2, Zap } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { choisirCerveauAction, choisirPaiementsAction, basculerGratuiteAction, listerModelesAction, poserLimitesAction, poserCleAction, retirerCleAction, testerCleAction, type EtatCles } from "../actions"
+import { choisirCerveauAction, choisirPaiementsAction, basculerGratuiteAction, listerModelesAction, poserLegalAction, poserLimitesAction, poserCleAction, retirerCleAction, testerCleAction, type EtatCles } from "../actions"
 import type { ModeleDispo } from "@/lib/ia/catalogue"
 import {
   Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator,
@@ -271,7 +271,7 @@ function ChoixModele({ fournisseur, defaut, valeur, onChange, cleePosee }: {
   )
 }
 
-export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, r2Manque, choix, paiements, gratuite, limites }: {
+export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, r2Manque, choix, paiements, gratuite, limites, legal }: {
   fournisseurs: Fournisseur[]
   clesR2: string[]
   etats: Record<string, EtatSecret>
@@ -282,6 +282,7 @@ export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, 
   paiements: { id: string; nom: string; detail: string; cle: string; allume: boolean }[]
   gratuite: boolean
   limites: { appelsMinute: number; videosJour: number }
+  legal: { editeur: string; email: string | null; adresse: string | null }
 }) {
   const [enChoisissant, choisir, choixEnCours] = useActionState<EtatCles, FormData>(choisirCerveauAction, {})
   const [prefere, setPrefere] = useState(choix.fournisseur)
@@ -418,6 +419,7 @@ export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, 
       {/* -------- Agrégateurs de paiement -------- */}
       <ChoixGratuite gratuite={gratuite} />
       <ChoixLimites limites={limites} />
+      <ChoixLegal legal={legal} />
       <ChoixPaiements paiements={paiements} etats={etats} />
 
       {/* -------- Moneroo -------- */}
@@ -480,6 +482,41 @@ function ChoixGratuite({ gratuite }: { gratuite: boolean }) {
         </button>
         {etat.message ? <span className="w-full text-sm text-emerald-700">{etat.message}</span> : null}
         {etat.erreur ? <span className="w-full text-sm text-destructive">{etat.erreur}</span> : null}
+      </form>
+    </section>
+  )
+}
+
+/** Informations affichées sur les pages légales (mentions, conditions, confidentialité). */
+function ChoixLegal({ legal }: { legal: { editeur: string; email: string | null; adresse: string | null } }) {
+  const [etat, action, enCours] = useActionState<EtatCles, FormData>(poserLegalAction, {})
+  const champ = "h-10 w-full min-w-0 rounded-lg border bg-background px-3 text-sm"
+  return (
+    <section className="rounded-2xl border bg-card p-4">
+      <h2 className="text-[15px] font-semibold">Informations légales</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Affichées sur les pages légales (pied de page). Laissez vide pour rester général : l&apos;éditeur s&apos;affiche alors « Faceless One ». Droit applicable : Bénin.
+      </p>
+      <form action={action} className="mt-3 grid grid-cols-1 gap-3">
+        <label className="grid min-w-0 gap-1 text-sm">
+          Nom de l&apos;éditeur
+          <input name="editeur" defaultValue={legal.editeur === "Faceless One" ? "" : legal.editeur} placeholder="Faceless One" className={champ} />
+        </label>
+        <label className="grid min-w-0 gap-1 text-sm">
+          E-mail de contact (contact, données personnelles, signalements)
+          <input name="email" type="email" defaultValue={legal.email ?? ""} placeholder="contact@exemple.com" className={champ} />
+        </label>
+        <label className="grid min-w-0 gap-1 text-sm">
+          Adresse (facultative)
+          <input name="adresse" defaultValue={legal.adresse ?? ""} placeholder="Ville, pays" className={champ} />
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" disabled={enCours} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-foreground px-4 text-sm font-medium text-background disabled:opacity-60">
+            {enCours ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Enregistrer
+          </button>
+          {etat.message ? <span className="text-sm text-emerald-700">{etat.message}</span> : null}
+          {etat.erreur ? <span className="text-sm text-destructive">{etat.erreur}</span> : null}
+        </div>
       </form>
     </section>
   )

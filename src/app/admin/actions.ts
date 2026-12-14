@@ -263,3 +263,21 @@ export async function poserLimitesAction(_: EtatCles, form: FormData): Promise<E
   revalidatePath("/admin/cles")
   return { message: `Limites enregistrées : ${appels} appels par minute, ${videos} vidéos par jour.` }
 }
+
+/** Informations légales affichées sur les pages légales (éditeur, e-mail, adresse). Vide = valeur par défaut. */
+export async function poserLegalAction(_: EtatCles, form: FormData): Promise<EtatCles> {
+  const admin = await exigerSuperAdmin()
+  const { CLES_LEGAL } = await import("@/lib/legal")
+  const champs = {
+    editeur: String(form.get("editeur") ?? "").trim().slice(0, 120),
+    email: String(form.get("email") ?? "").trim().slice(0, 200),
+    adresse: String(form.get("adresse") ?? "").trim().slice(0, 300),
+  }
+  if (champs.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(champs.email)) return { erreur: "Adresse e-mail invalide." }
+  for (const k of ["editeur", "email", "adresse"] as const) {
+    if (champs[k]) await poserSecret(CLES_LEGAL[k], champs[k], admin.id)
+    else await effacerSecret(CLES_LEGAL[k])
+  }
+  revalidatePath("/admin/cles")
+  return { message: "Informations légales enregistrées. Elles s'affichent sur les pages légales." }
+}
