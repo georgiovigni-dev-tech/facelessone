@@ -3018,15 +3018,21 @@
     "semantic_hash": ""
   },
   "src/app/oauth/autorise/page.tsx": {
-    "mtime": 1797267937.570966,
-    "seen": 1797268015.0408797,
-    "ast_hash": "3f62582ab3504ddb534c78863ef87bdd",
+    "mtime": 1797268087.243703,
+    "seen": 1797268333.3214602,
+    "ast_hash": "650927818874a81975d7e61b4a6d9d01",
     "semantic_hash": ""
   },
   "src/app/oauth/autorise/retour.tsx": {
     "mtime": 1797267841.3673704,
     "seen": 1797268015.040885,
     "ast_hash": "e5e4932fd0e02a3cc6d1358062960491",
+    "semantic_hash": ""
+  },
+  "scripts/audit-mcp.ts": {
+    "mtime": 1797268184.5413618,
+    "seen": 1797268333.3018372,
+    "ast_hash": "0508fe69d3567e977e20cb11bb6bf13b",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

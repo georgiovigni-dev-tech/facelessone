@@ -1,17 +1,17 @@
 # Graph Report - FacelessOne  (2026-12-14)
 
 ## Corpus Check
-- 500 files · ~557,598 words
+- 502 files · ~558,194 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: .woff2 7, .glb 5, (none) 3)
 
 ## Summary
-- 3945 nodes · 6805 edges · 318 communities (279 shown, 39 thin omitted)
+- 3952 nodes · 6825 edges · 319 communities (280 shown, 39 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 72 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5b6c4006`
+- Built from commit: `3eb5bccf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,17 +21,17 @@
 - app/page.tsx
 - offres.tsx
 - produire.ts
-- accueil-cal.tsx
-- atelier.ts
+- @base-ui/react
+- entrainement.ts
 - Composants UI avatar
-- utilisateurs/page.tsx
+- admin/actions.ts
 - realisations.tsx
 - client.ts
 - core.js
 - Barre et navigation
 - dropdown-menu (Radix `DropdownMenu` → Base UI `Menu`)
+- worker/index.ts
 - rendus.ts
-- mes-chaines.tsx
 - authorize/page.tsx
 - Design Systems from DESIGN.md
 - dependencies
@@ -48,17 +48,18 @@
 - json
 - preparer_poste.mjs
 - ref_node_path
-- mes-chaines.tsx
-- sheet.tsx
+- chaines/actions.ts
+- lucide-react
 - connexion/page.tsx
 - montage_resume.py
 - capturer.mjs
 - copier-base.ts
 - make_sfx.py
 - Pourquoi le site était lent, et ce qui a été fait
+- .claude/skills/openmotion-template-to-video/SKILL.md
 - oauth.ts
 - origineDe
-- accueil.tsx
+- credits.ts
 - Groupe 45
 - Lakebase Postgres Branching
 - .claude/skills/openmotion-recreate/references/verify.md
@@ -75,7 +76,7 @@
 - The Design System Page
 - Chaîne Football : analyse des chaînes de référence
 - compilerOptions
-- lucide-react
+- admin/page.tsx
 - Neon AI Gateway
 - 动作脚本：决策记录与按需展开
 - Lakebase Postgres
@@ -84,7 +85,7 @@
 - Scripts et sons des vidéos virales de référence + propositions (2026-11-30)
 - check.js
 - Faceless One
-- admin/actions.ts
+- studio.ts
 - Neon Object Storage
 - Client-side reactivity
 - showcase-coverage.mjs
@@ -99,7 +100,7 @@
 - Customization & Theming
 - styles-lemo.ts
 - r2.ts
-- entrainement.tsx
+- entrainement/page.tsx
 - 共享上下文与执行边界
 - Function Triggers
 - Optimistic mutations
@@ -116,15 +117,15 @@
 - alert-dialog
 - Defining queries
 - 动态表现：把质量目标落实为可见的编排
-- payer/page.tsx
-- sections-client.tsx
+- fedapay.ts
+- faux-rendu.ts
 - Tools
 - shadcn/ui
 - MontageCl : vidéos verticales animées par code
 - 2. L'image : ce qui les rend « pro »
 - Voici pourquoi fuir la Corée du Nord peut coûter la vie
 - references.tsx
-- schema.ts
+- styles-lemo.ts
 - enregistrer_creation.mjs
 - Plan : choisir une niche YouTube long format
 - 正反例：学习决定的理由，不复制事件顺序
@@ -166,12 +167,12 @@
 - .claude/skills/openmotion-recreate/assets/reconstruction.js
 - Registry Authoring and Addresses
 - Base vs Radix
-- Typography for motion
+- .agents/skills/openmotion-recreate/scripts/observe_marks.py
 - PRODUCTION RAPIDE — chaîne Faceless IA créative (à lire SEULE au démarrage)
 - 共享修改流程
 - Read and measure a reference video
 - OpenMotion Template to Video
-- .agents/skills/openmotion-recreate/scripts/observe_marks.py
+- logo.py
 - form
 - Mastra agents with Mastra Studio observability
 - Shipping native binaries with a Function
@@ -194,7 +195,7 @@
 - Intake, decisions and handoff
 - OpenMotion runtime adapter · phase one
 - Review and delivery verification
-- outils.ts
+- Check and deliver the project
 - compteConnecte
 - Template adaptation recipes
 - Class-string rewrites (layer 2)
@@ -237,7 +238,7 @@
 - Native template catalog capabilities
 - OpenMotion Production
 - Template adaptation recipes
-- rendus-direct.tsx
+- Guidance sources and limits
 - Foundations
 - interface
 - Demande de licence commerciale — Lemo-Opuscar
@@ -249,7 +250,7 @@
 - Catégorie 2 : Motivation en comparaison (chaîne Faceless IA créative)
 - Catégorie 7 : Business en néon (chaîne Faceless IA créative)
 - Catégorie 5 : Tableau blanc, main qui dessine (chaîne Faceless IA créative)
-- revoke/route.ts
+- autorise/page.tsx
 - Faceless One
 - Vidéos à produire : chaîne « Docs & Faits » (@DocsEtFaits)
 - interface
@@ -297,8 +298,8 @@
 - Logs: CLI, Loki, and SDK pagination
 - color-pair.tsx
 - allowBuilds
-- First-run template experience
-- cles.tsx
+- OpenMotion Video to Template
+- carrousel-idee.tsx
 - overlays.md
 - neon/references/function-triggers.md
 - parse-env.md
@@ -324,17 +325,18 @@
 - build.sh
 - faire_video.sh
 - 20261124-1312-la-plus-belle-femme-du-monde/DEMANDE.md
-- Schema
+- ruban-videos.tsx
 - Portable HyperFrames template project
-- secrets.ts
+- moneroo.ts
 - First-run template experience
+- Record reference measurements
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 140 edges
-2. `react` - 73 edges
-3. `next` - 68 edges
+2. `react` - 75 edges
+3. `next` - 69 edges
 4. `compteConnecte()` - 65 edges
-5. `lucide-react` - 45 edges
+5. `lucide-react` - 46 edges
 6. `drizzle-orm` - 40 edges
 7. `db` - 38 edges
 8. `creerServeurMcp()` - 29 edges
@@ -342,65 +344,65 @@
 10. `Studio()` - 26 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Ce qui n'était PAS la cause` --references--> `etatLocal()`  [INFERRED]
+  docs/performance.md → src/lib/atelier.ts
 - `Type scale` --references--> `cn()`  [INFERRED]
   .claude/skills/shadcn/design-system.md → src/lib/utils.ts
 - `Use cn() for conditional classes` --references--> `cn()`  [INFERRED]
   .claude/skills/shadcn/rules/styling.md → src/lib/utils.ts
 - `Styling & Tailwind → [styling.md](./rules/styling.md)` --references--> `cn()`  [INFERRED]
   .claude/skills/shadcn/SKILL.md → src/lib/utils.ts
-- `Ce qui n'était PAS la cause` --references--> `etatLocal()`  [INFERRED]
-  docs/performance.md → src/lib/atelier.ts
 - `Le paiement n'est pas branché` --references--> `crediter()`  [INFERRED]
   docs/mise-en-ligne.md → src/lib/credits.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (318 total, 39 thin omitted)
+## Communities (319 total, 39 thin omitted)
 
 ### Community 0 - "empreintes.ts"
-Cohesion: 0.10
-Nodes (35): main(), contexte(), DELETE(), POST(), PUT(), ajouterAuLot(), creerLot(), supprimerAudiosDuLot() (+27 more)
+Cohesion: 0.09
+Nodes (40): main(), contexte(), DELETE(), POST(), PUT(), ajouterAuLot(), creerLot(), EtatLocal (+32 more)
 
 ### Community 1 - "serveur.ts"
-Cohesion: 0.10
-Nodes (33): @modelcontextprotocol/sdk, CompteMcp, coutDuCanal(), chaineParSlug(), Compte, creerServeurMcp(), erreur(), formatParSlug() (+25 more)
+Cohesion: 0.16
+Nodes (24): chaineParSlug(), Compte, creerServeurMcp(), erreur(), formatParSlug(), PORTEE_DES_OUTILS, POSTE, projetParDossier() (+16 more)
 
 ### Community 2 - "app/page.tsx"
-Cohesion: 0.12
-Nodes (34): Accueil(), BANDE, BoutonBlanc(), BoutonNoir(), Carte(), CREATIONS, Creations(), DEMANDES (+26 more)
+Cohesion: 0.07
+Nodes (56): Accueil(), BANDE, BoutonBlanc(), BoutonNoir(), Carte(), CREATIONS, Creations(), DEMANDES (+48 more)
 
 ### Community 3 - "offres.tsx"
-Cohesion: 0.25
-Nodes (13): Bascule(), Carte(), Offres(), prix(), Valeur(), metadata, PageTarifs(), Pied() (+5 more)
+Cohesion: 0.17
+Nodes (19): Bascule(), Carte(), Offres(), prix(), Valeur(), metadata, PageTarifs(), Choix() (+11 more)
 
 ### Community 4 - "produire.ts"
+Cohesion: 0.15
+Nodes (19): assembler(), capturer(), IMAGES_MAX, lancer(), mesurer(), Enregistrer, ProductionImpossible, produire() (+11 more)
+
+### Community 5 - "@base-ui/react"
 Cohesion: 0.14
-Nodes (21): cerveauxDisponibles(), assembler(), capturer(), IMAGES_MAX, lancer(), mesurer(), ceQuiManque(), Enregistrer (+13 more)
+Nodes (10): @base-ui/react, class-variance-authority, Badge(), badgeVariants, Separator(), TabsContent(), TabsList(), tabsListVariants (+2 more)
 
-### Community 5 - "accueil-cal.tsx"
-Cohesion: 0.21
-Nodes (12): UrlMcp(), Copier(), CreationCal, DemandeQuiSEcrit(), Ligne, OngletsAgents(), OngletsConnexion(), Seance() (+4 more)
-
-### Community 6 - "atelier.ts"
-Cohesion: 0.09
-Nodes (33): dotenv, lire(), lireTexte(), main(), RACINE, sonde(), main(), t() (+25 more)
+### Community 6 - "entrainement.ts"
+Cohesion: 0.06
+Nodes (46): dotenv, racine, lire(), lireTexte(), main(), RACINE, sonde(), main() (+38 more)
 
 ### Community 7 - "Composants UI avatar"
-Cohesion: 0.06
-Nodes (48): defaultStates, previewState(), StateMatrix(), States Without Interaction, class-variance-authority@^0.7.1, @base-ui/react, class-variance-authority, Apparition() (+40 more)
+Cohesion: 0.07
+Nodes (51): EtatCles, AIDES_R2, ChampCle(), ChoixGratuite(), ChoixModele(), ChoixPaiements(), ClesPlateforme(), Fournisseur (+43 more)
 
-### Community 8 - "utilisateurs/page.tsx"
-Cohesion: 0.10
-Nodes (28): basculerIllimite(), basculerRendusServeur(), EtatEntrainement, supprimerCompteAdmin(), Activite(), Contenu(), metadata, LIBELLES (+20 more)
+### Community 8 - "admin/actions.ts"
+Cohesion: 0.07
+Nodes (54): basculerGratuiteAction(), basculerIllimite(), basculerRendusServeur(), choisirCerveauAction(), choisirPaiementsAction(), collecterAction(), deciderInscription(), EtatEntrainement (+46 more)
 
 ### Community 9 - "realisations.tsx"
-Cohesion: 0.15
-Nodes (19): Contenu(), metadata, PageRealisations(), Filtre(), Ligne, Realisations(), STATUTS, CarteCreation() (+11 more)
+Cohesion: 0.12
+Nodes (25): defaultStates, previewState(), StateMatrix(), States Without Interaction, react, Contenu(), metadata, PageRealisations() (+17 more)
 
 ### Community 10 - "client.ts"
-Cohesion: 0.16
-Nodes (17): anthropic, AppelOutil, discuter(), ErreurIA, gemini, Message, openai, raisonLisible() (+9 more)
+Cohesion: 0.11
+Nodes (24): anthropic, AppelOutil, discuter(), ErreurIA, gemini, Message, openai, Outil (+16 more)
 
 ### Community 11 - "core.js"
 Cohesion: 0.09
@@ -408,23 +410,23 @@ Nodes (74): backE(), backpack(), BASE, basic(), bloom, box(), camera, camPath() 
 
 ### Community 12 - "Barre et navigation"
 Cohesion: 0.13
-Nodes (18): Barre(), Chaine, Credits, ONGLETS, PRINCIPAUX, useDeconnexion(), DropdownMenu(), DropdownMenuCheckboxItem() (+10 more)
+Nodes (19): choisirChaine(), Barre(), Chaine, Credits, ONGLETS, PRINCIPAUX, useDeconnexion(), DropdownMenu() (+11 more)
 
 ### Community 13 - "dropdown-menu (Radix `DropdownMenu` → Base UI `Menu`)"
 Cohesion: 0.04
 Nodes (48): Arrow / Item / Group / Label / CheckboxItem / RadioGroup / RadioItem / ItemIndicator / Separator / Sub / SubTrigger / SubContent, Arrow → Menu.Arrow, Base UI only, data attributes, CSS variables, Base UI only props worth knowing (Menu), Base UI only props worth knowing (NavigationMenu), CheckboxItem → Menu.CheckboxItem, Content → ContextMenu.Portal > Positioner > Popup, Content → Menu.Portal > Menu.Positioner > Menu.Popup (+40 more)
 
-### Community 14 - "rendus.ts"
-Cohesion: 0.09
-Nodes (36): drizzle-orm, A, canal, dormir(), echec, main(), SCENARIO, DELETE() (+28 more)
+### Community 14 - "worker/index.ts"
+Cohesion: 0.25
+Nodes (13): rembourserRendu(), avancerRendu(), contexteDuTravail(), prendreUnTravail(), Annule, boucle(), log(), reposer() (+5 more)
 
-### Community 15 - "mes-chaines.tsx"
-Cohesion: 0.22
-Nodes (9): Envoi, Performances(), envoyer(), phrase(), Markdown(), ORIENTATIONS, plateforme(), PLATEFORMES (+1 more)
+### Community 15 - "rendus.ts"
+Cohesion: 0.16
+Nodes (12): GET(), GET(), ABANDON_MINUTES, empreinte(), EN_VIE, Etape, ETAPES, Fin (+4 more)
 
 ### Community 16 - "authorize/page.tsx"
-Cohesion: 0.16
-Nodes (17): deciderAutorisation(), Ecran(), Portee, Contenu(), erreurVers(), lire(), metadata, PageAutoriser() (+9 more)
+Cohesion: 0.17
+Nodes (16): deciderAutorisation(), Ecran(), Portee, Contenu(), erreurVers(), lire(), metadata, PageAutoriser() (+8 more)
 
 ### Community 17 - "Design Systems from DESIGN.md"
 Cohesion: 0.10
@@ -432,11 +434,11 @@ Nodes (20): Contents, Coverage check, Dark mode, Design Systems from DESIGN.md, 
 
 ### Community 18 - "dependencies"
 Cohesion: 0.11
-Nodes (18): dependencies, @base-ui/react@^1.9.0, @clerk/nextjs@7.15.0, clsx@^2.1.1, drizzle-orm@^0.45.4, lucide-react@^1.85.0, @modelcontextprotocol/sdk@^1.32.2, next@16.4.6 (+10 more)
+Nodes (18): dependencies, @base-ui/react@^1.9.0, class-variance-authority@^0.7.1, @clerk/nextjs@7.15.0, clsx@^2.1.1, drizzle-orm@^0.45.4, lucide-react@^1.85.0, next@16.4.6 (+10 more)
 
 ### Community 19 - "studio.tsx"
-Cohesion: 0.18
-Nodes (20): EtatCreation, AvecChatGPT(), Chaine, Choix(), Fenetre(), libelleStyle(), Segments(), SelecteurFormat() (+12 more)
+Cohesion: 0.12
+Nodes (28): EtatCreation, EN_VIE(), heure(), Ligne, RendusDirect(), RenduVue, Tuile(), visible() (+20 more)
 
 ### Community 20 - "toolbar"
 Cohesion: 0.04
@@ -444,7 +446,7 @@ Nodes (46): accordion, Accordion.Content → Accordion.Panel, Accordion.Header �
 
 ### Community 21 - "formulaires.tsx"
 Cohesion: 0.14
-Nodes (24): Step 5: Map Component Recipes to Variants, react, Erreur(), entrer(), Erreur, FormulaireConnexion(), envoyer(), finir() (+16 more)
+Nodes (23): Step 5: Map Component Recipes to Variants, Erreur(), entrer(), Erreur, FormulaireConnexion(), envoyer(), finir(), reseau() (+15 more)
 
 ### Community 22 - "select"
 Cohesion: 0.04
@@ -459,8 +461,8 @@ Cohesion: 0.11
 Nodes (18): 10. L'interface : tout voir pendant que ça se fait, 11. L'ordre de construction, 1. L'objectif, 2. Pourquoi Vercel ne peut pas le faire, 3. L'architecture retenue, 4 bis. L'ancienne idée : Claude Agent SDK (conservée pour mémoire), 4. Le cerveau : un seul appel, pas une boucle d'agent (révisé le 2026-12-08), 5. La table « rendus » (à ajouter) (+10 more)
 
 ### Community 25 - "Page clés IA"
-Cohesion: 0.12
-Nodes (23): Contenu(), metadata, PageCles(), Cerveau, cerveau(), etatDesCerveaux(), Demande, Reponse (+15 more)
+Cohesion: 0.11
+Nodes (27): Contenu(), metadata, PageCles(), cache, demander(), ModeleDispo, modelesDisponibles(), Cerveau (+19 more)
 
 ### Community 26 - "Neon Auth"
 Cohesion: 0.06
@@ -471,8 +473,8 @@ Cohesion: 0.10
 Nodes (29): arbre(), bloc(), cameraPlan(), clamp(), dessineVisage(), ease(), easeOut(), EXPR (+21 more)
 
 ### Community 28 - "session.ts"
-Cohesion: 0.14
-Nodes (15): nextConfig, next, seDeconnecter(), EtatSuppression, supprimerMonCompte(), Compte, Credits, MOTIFS (+7 more)
+Cohesion: 0.10
+Nodes (23): nextConfig, next, seDeconnecter(), EtatSuppression, supprimerMonCompte(), Compte, Credits, MonCompte() (+15 more)
 
 ### Community 29 - "json"
 Cohesion: 0.12
@@ -486,17 +488,17 @@ Nodes (9): ARGS, INSTALLER, JSON_OUT, LIB, MARQUEURS, rapport, setup, SYSTEME (+
 Cohesion: 0.26
 Nodes (4): byteRange(), main(), page(), playbackServer()
 
-### Community 33 - "mes-chaines.tsx"
-Cohesion: 0.20
-Nodes (15): Règles à tenir, enregistrerChaine(), EtatChaine, lireReseaux(), slugDe(), supprimerChaine(), BadgeReseau(), Chaine (+7 more)
+### Community 33 - "chaines/actions.ts"
+Cohesion: 0.08
+Nodes (35): Règles à tenir, zod, COULEURS, enregistrerChaine(), EtatChaine, lireReseaux(), Schema, slugDe() (+27 more)
 
-### Community 34 - "sheet.tsx"
-Cohesion: 0.24
-Nodes (13): BarreBas(), MenuMobile(), Logo(), Sheet(), SheetClose(), SheetContent(), SheetDescription(), SheetFooter() (+5 more)
+### Community 34 - "lucide-react"
+Cohesion: 0.11
+Nodes (29): lucide-react, Avatar(), Garde(), LayoutAdmin(), metadata, actif(), NavAdmin(), NavAdminMobile() (+21 more)
 
 ### Community 35 - "connexion/page.tsx"
 Cohesion: 0.10
-Nodes (25): @clerk/nextjs, lucide-react, Contenu(), metadata, PageCompteEnAttente(), Contenu(), destination(), metadata (+17 more)
+Nodes (24): @clerk/nextjs, Contenu(), metadata, PageCompteEnAttente(), Contenu(), destination(), metadata, PageConnexion() (+16 more)
 
 ### Community 36 - "montage_resume.py"
 Cohesion: 0.11
@@ -518,6 +520,10 @@ Nodes (19): smooth(), write(), env(), lowpass(), save(), bande(), cloche(), ding
 Cohesion: 0.22
 Nodes (8): 1. Base rapprochée — FAIT le 2026-12-07, 2. Le réveil du compute, 3. Redis ?, Ce qui n'était PAS la cause, Ce qui reste à gagner, La cause, Pourquoi le site était lent, et ce qui a été fait, Vérifier après changement
 
+### Community 41 - ".claude/skills/openmotion-template-to-video/SKILL.md"
+Cohesion: 0.23
+Nodes (4): Import a native ZIP into Studio, Portable HyperFrames template project, First-run experience defaults, First-run template experience
+
 ### Community 42 - "oauth.ts"
 Cohesion: 0.14
 Nodes (7): RFC-8252, AccesMcp, DemandeEnregistrement, EchecOauth, RFC-7591, RFC-8414, RFC-9728
@@ -526,9 +532,9 @@ Nodes (7): RFC-8252, AccesMcp, DemandeEnregistrement, EchecOauth, RFC-7591, RFC-
 Cohesion: 0.29
 Nodes (7): GET(), RFC-8414, GET(), RFC-9728, ENTETES_PUBLIQUES, metadonnees(), origineDe()
 
-### Community 44 - "accueil.tsx"
-Cohesion: 0.27
-Nodes (9): Accueil(), Chaine, ETAPES, F, MaChaine, orientation(), plage(), choisirChaine() (+1 more)
+### Community 44 - "credits.ts"
+Cohesion: 0.32
+Nodes (10): ajusterCredits(), POST(), coutDuCanal(), crediter(), debiter(), etatCredits(), Motif, Mouvement (+2 more)
 
 ### Community 46 - "Lakebase Postgres Branching"
 Cohesion: 0.08
@@ -586,9 +592,9 @@ Nodes (18): 1. LE COACH : « Barça 1-2 Real : Mourinho a-t-il piégé le Barça
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
-### Community 61 - "lucide-react"
-Cohesion: 0.31
-Nodes (11): Avatar(), Garde(), LayoutAdmin(), metadata, actif(), NavAdmin(), NavAdminMobile(), ONGLETS_ADMIN (+3 more)
+### Community 61 - "admin/page.tsx"
+Cohesion: 0.25
+Nodes (11): Activite(), Contenu(), metadata, LIBELLES, AccueilConsole(), Carte(), Contenu(), salutation() (+3 more)
 
 ### Community 62 - "Neon AI Gateway"
 Cohesion: 0.11
@@ -622,9 +628,9 @@ Nodes (12): a, { chromium }, fs, http, path, srv, { chromium }, fs (+4 more)
 Cohesion: 0.12
 Nodes (15): 10. Règles de travail pour un agent IA sur ce projet, 1. Le problème résolu, 2. Les mots du projet, 3. Comment on crée une vidéo, 4. Les écrans, 5. Les agents IA (MCP), 6. Architecture technique, 7. Comptes, isolement, données (+7 more)
 
-### Community 70 - "admin/actions.ts"
-Cohesion: 0.10
-Nodes (25): server-only, ajusterCredits(), deciderInscription(), MonCompte(), Contenu(), MESSAGES, metadata, PageCompte() (+17 more)
+### Community 70 - "studio.ts"
+Cohesion: 0.14
+Nodes (18): drizzle-orm, server-only, TYPES, ATTENTES, db, fetchAvecReprise(), pourquoi(), RACINE (+10 more)
 
 ### Community 71 - "Neon Object Storage"
 Cohesion: 0.12
@@ -675,16 +681,16 @@ Cohesion: 0.14
 Nodes (14): 1. Built-in variants, 2. Tailwind classes via `className`, 3. Add a new variant, 4. Wrapper components, Adding Custom Colors, Border Radius, Changing the Theme, Checking for Updates (+6 more)
 
 ### Community 83 - "styles-lemo.ts"
-Cohesion: 0.39
-Nodes (6): metadata, PageStyles(), Carte(), phrase(), StylesLemo(), copier()
+Cohesion: 0.38
+Nodes (6): PageStyles(), Carte(), phrase(), StylesLemo(), copier(), StyleLemo
 
 ### Community 84 - "r2.ts"
-Cohesion: 0.33
-Nodes (10): supprimerVideo(), effacer(), cleDepuisUrl(), deposerSurR2(), effacerSurR2(), hmac(), ReglagesR2, reglagesR2() (+2 more)
+Cohesion: 0.32
+Nodes (11): EtatSuppression, supprimerVideo(), effacer(), cleDepuisUrl(), deposerSurR2(), effacerSurR2(), hmac(), ReglagesR2 (+3 more)
 
-### Community 85 - "entrainement.tsx"
-Cohesion: 0.14
-Nodes (20): collecterAction(), examinerAction(), lancerEntrainement(), publierCatalogueAction(), CarteExamen(), Echantillon, Entrainement(), ETAPES (+12 more)
+### Community 85 - "entrainement/page.tsx"
+Cohesion: 0.33
+Nodes (7): Contenu(), metadata, PageEntrainement(), historiqueEntrainements(), DELAI_JOURS, fileDExamen(), statsJeuDeDonnees()
 
 ### Community 86 - "共享上下文与执行边界"
 Cohesion: 0.15
@@ -750,13 +756,13 @@ Nodes (12): Authorization, Contents, Defining queries, Exposing an endpoint, Exp
 Cohesion: 0.17
 Nodes (11): 从内容中选出值得记住的视觉事件, 先定义这次要达到的体验, 动态表现：把质量目标落实为可见的编排, 参考机制与适用边界, 声音与动作共同构成短句, 检查是否真正做到了, 相邻段落共享注意力，不必共享物体, 组织整片的差异与统一 (+3 more)
 
-### Community 102 - "payer/page.tsx"
-Cohesion: 0.24
-Nodes (10): Choix(), prix(), fcfa(), metadata, PagePayer(), BoutonsCompte(), lireCookie(), rien() (+2 more)
+### Community 102 - "fedapay.ts"
+Cohesion: 0.30
+Nodes (9): POST(), acces(), confirmerPaiementFedapay(), DEVISE_FEDAPAY, ouvrirPaiementFedapay(), signatureFedapayValide(), tarifFcfa(), Transaction (+1 more)
 
-### Community 103 - "sections-client.tsx"
-Cohesion: 0.21
-Nodes (8): DefileCreations(), CasUsage, CasUsages(), ChoixFormat(), Creation, DefileCreations(), SORTIES, VideoVitrine()
+### Community 103 - "faux-rendu.ts"
+Cohesion: 0.31
+Nodes (8): A, canal, dormir(), echec, main(), SCENARIO, creerRendu(), terminerRendu()
 
 ### Community 104 - "Tools"
 Cohesion: 0.17
@@ -779,12 +785,12 @@ Cohesion: 0.17
 Nodes (11): 1. L'accroche (0:00 – 0:45), 2. Un pays fermé (0:45 – 2:00), 3. Pourquoi partir ? (2:00 – 3:30), 4. Le premier danger (3:30 – 5:00), 5. Le piège chinois (5:00 – 6:30), 6. Le retour qui peut tout détruire (6:30 – 8:00), 7. Ceux qui arrivent à s'échapper (8:00 – 9:15), 8. La conclusion (9:15 – 10:00) (+3 more)
 
 ### Community 109 - "references.tsx"
-Cohesion: 0.18
-Nodes (12): Contenu(), metadata, PageReferences(), CarteLot(), media(), phrase(), phraseAudio(), References() (+4 more)
+Cohesion: 0.24
+Nodes (8): CarteLot(), media(), phrase(), phraseAudio(), References(), envoyer(), importerAudio(), Lot
 
-### Community 110 - "schema.ts"
-Cohesion: 0.13
-Nodes (14): accordsOauth, clientsOauth, codesOauth, CREDITS_OFFERTS, echantillons, entrainements, jetonsOauth, mouvementsCredits (+6 more)
+### Community 110 - "styles-lemo.ts"
+Cohesion: 0.32
+Nodes (5): metadata, ATTRIBUTION_LEMO, Brut, FAMILLES_LEMO, STYLES_LEMO
 
 ### Community 111 - "enregistrer_creation.mjs"
 Cohesion: 0.17
@@ -915,8 +921,8 @@ Cohesion: 0.22
 Nodes (9): baton(), BLANC, cles(), melange(), NOIR, os(), POSES, three@^0.187.0 (+1 more)
 
 ### Community 144 - "Native source and useful editing boundaries"
-Cohesion: 0.06
-Nodes (24): Import a native ZIP into Studio, Portable HyperFrames template project, Record reference measurements, TEMPLATE.md, What goes where, Group by behavior, Inspect actual results, Make common edits discoverable (+16 more)
+Cohesion: 0.33
+Nodes (6): Group by behavior, Inspect actual results, Make common edits discoverable, Native source and useful editing boundaries, Rebuild mixed-media shots, Use assets and text appropriately
 
 ### Community 145 - ".agents/skills/openmotion-recreate/assets/reconstruction.js"
 Cohesion: 0.42
@@ -950,9 +956,9 @@ Nodes (9): Address Schemes, Build and Verify, GitHub Registries, Include, Item D
 Cohesion: 0.22
 Nodes (9): Accordion, Base vs Radix, Button / trigger as non-button element (base only), Composition: asChild (radix) vs render (base), Contents, Select, Select — multiple selection and object values (base only), Slider (+1 more)
 
-### Community 153 - "Typography for motion"
-Cohesion: 0.40
-Nodes (5): Choose from the content, Compose with the real words, Diagnose a typography complaint, Typography for motion, Use the face that was chosen
+### Community 153 - ".agents/skills/openmotion-recreate/scripts/observe_marks.py"
+Cohesion: 0.48
+Nodes (5): export_sprites(), main(), observe(), quantiles(), write_sheet()
 
 ### Community 154 - "PRODUCTION RAPIDE — chaîne Faceless IA créative (à lire SEULE au démarrage)"
 Cohesion: 0.22
@@ -969,10 +975,6 @@ Nodes (8): Check fidelity and edit dependencies, Choose an editable representati
 ### Community 157 - "OpenMotion Template to Video"
 Cohesion: 0.25
 Nodes (8): Browse or recommend catalog templates, Keep the template's real composition intact, Open the editable result, Open the supplied project, OpenMotion Template to Video, Scope and shared execution, Unchanged: open it in the editor; changed: edit the working project, Verify and deliver
-
-### Community 158 - ".agents/skills/openmotion-recreate/scripts/observe_marks.py"
-Cohesion: 0.17
-Nodes (6): export_sprites(), main(), observe(), quantiles(), write_sheet(), txt()
 
 ### Community 159 - "form"
 Cohesion: 0.25
@@ -1007,8 +1009,8 @@ Cohesion: 0.25
 Nodes (8): Browse or recommend catalog templates, Keep the template's real composition intact, Open the editable result, Open the supplied project, OpenMotion Template to Video, Scope and shared execution, Unchanged: open it in the editor; changed: edit the working project, Verify and deliver
 
 ### Community 167 - "mcp/page.tsx"
-Cohesion: 0.21
-Nodes (13): CLIENTS(), Code(), Corps(), DocMcp(), ETIQUETTE, EXEMPLE_CURL(), GROUPES, json() (+5 more)
+Cohesion: 0.17
+Nodes (15): CLIENTS(), Code(), Corps(), DocMcp(), ETIQUETTE, EXEMPLE_CURL(), GROUPES, json() (+7 more)
 
 ### Community 168 - "Forms & Inputs"
 Cohesion: 0.25
@@ -1039,8 +1041,8 @@ Cohesion: 0.25
 Nodes (8): scripts, build, dev, doublons, lint, start, studio, worker
 
 ### Community 176 - "mcp/route.ts"
-Cohesion: 0.15
-Nodes (14): DELETE, GET, POST, traiter(), CORS, DELETE, demanderAutorisation(), GET (+6 more)
+Cohesion: 0.12
+Nodes (17): @modelcontextprotocol/sdk@^1.32.2, @modelcontextprotocol/sdk, DELETE, GET, POST, traiter(), CORS, DELETE (+9 more)
 
 ### Community 177 - "动作短句：用对照校准表现力"
 Cohesion: 0.29
@@ -1058,13 +1060,13 @@ Nodes (7): Choose one final-video preview, Delivery scope, Execution, Final vide
 Cohesion: 0.29
 Nodes (7): 1. Visual self-check: make the film specific, 2. Defect and repair record, 3. Technical checks on the completed MP4, 4. Playback checks on the final file, 5. Final record and handoff, Review and delivery verification, Verification scope
 
-### Community 181 - "outils.ts"
-Cohesion: 0.24
-Nodes (8): Outil, Boite, executer(), COMMANDES_PERMISES, dansLAtelier(), lancer(), MOTIFS_INTERDITS, SortieDAtelier
+### Community 181 - "Check and deliver the project"
+Cohesion: 0.33
+Nodes (6): 1. Inspect the project, 2. Export and compare with the original, 3. Package the native project, 4. Verify the delivered copy, 5. Delivery, Check and deliver the project
 
 ### Community 182 - "compteConnecte"
 Cohesion: 0.07
-Nodes (61): Ce qui a été corrigé, GET(), GET(), GET(), Contenu(), metadata, PageChaines(), Contenu() (+53 more)
+Nodes (46): Ce qui a été corrigé, GET(), Accueil(), Chaine, ETAPES, F, MaChaine, orientation() (+38 more)
 
 ### Community 183 - "Template adaptation recipes"
 Cohesion: 0.33
@@ -1215,8 +1217,8 @@ Cohesion: 0.33
 Nodes (6): Brief fields, Collect only missing essentials, Intake, decisions and handoff, Production folder, Resume contract, Storyboard contract
 
 ### Community 222 - "声音执行与声画核对"
-Cohesion: 0.33
-Nodes (6): 制作与受限修改, 声画锚点：有声音职责时使用, 声音执行与声画核对, 审听与比较, 跨镜配乐, 配音与可编辑字幕协同
+Cohesion: 0.16
+Nodes (11): 制作与受限修改, 声画锚点：有声音职责时使用, 声音执行与声画核对, 审听与比较, 跨镜配乐, 配音与可编辑字幕协同, Choose from the content, Compose with the real words (+3 more)
 
 ### Community 223 - "Native template catalog capabilities"
 Cohesion: 0.33
@@ -1230,9 +1232,9 @@ Nodes (6): 1. 恢复本轮范围, 2. 工程操作与交付, OpenMotion Productio
 Cohesion: 0.33
 Nodes (6): Custom direction, `detail-led` — a product through tangible details, `product-proof` — show one useful transformation, `reference-rhythm` — follow an inspected reference's pacing, Selection card and lock-in, Template adaptation recipes
 
-### Community 226 - "rendus-direct.tsx"
-Cohesion: 0.39
-Nodes (7): EN_VIE(), heure(), Ligne, RendusDirect(), RenduVue, Tuile(), visible()
+### Community 226 - "Guidance sources and limits"
+Cohesion: 0.50
+Nodes (3): Guidance sources and limits, Local observations, Material actually reviewed
 
 ### Community 227 - "Foundations"
 Cohesion: 0.25
@@ -1278,9 +1280,9 @@ Nodes (5): Accroches proposées (originales), Catégorie 7 : Business en néon (
 Cohesion: 0.33
 Nodes (5): Accroches proposées (originales), Catégorie 5 : Tableau blanc, main qui dessine (chaîne Faceless IA créative), Image, Script, Son (mesuré)
 
-### Community 238 - "revoke/route.ts"
-Cohesion: 0.33
-Nodes (4): RFC-7009, ENTETES, POST(), clientParId()
+### Community 238 - "autorise/page.tsx"
+Cohesion: 0.21
+Nodes (9): RFC-7009, Contenu(), degrade(), metadata, PageAutorise(), Retour(), ENTETES, POST() (+1 more)
 
 ### Community 239 - "Faceless One"
 Cohesion: 0.25
@@ -1315,8 +1317,8 @@ Cohesion: 0.40
 Nodes (5): Compare prepared faces with actual copy, Curated font resources, Prepare only the selected resource, Read candidates, not the whole library, Use the normal project write boundary
 
 ### Community 247 - "tableau-de-bord/actions.ts"
-Cohesion: 0.08
-Nodes (38): 12. Connexion par URL et crédits (2026-12-07), Crédits, Inscriptions fermées par défaut, Plus de clé à gérer : une URL personnelle, zod, racine, basculerPartage(), creerVideo() (+30 more)
+Cohesion: 0.09
+Nodes (39): 12. Connexion par URL et crédits (2026-12-07), Crédits, Inscriptions fermées par défaut, Plus de clé à gérer : une URL personnelle, envoyer(), GET(), refuse(), POST() (+31 more)
 
 ### Community 248 - "Icons"
 Cohesion: 0.40
@@ -1458,9 +1460,9 @@ Nodes (3): Record reference measurements, TEMPLATE.md, What goes where
 Cohesion: 0.60
 Nodes (5): ColorPair(), contrast(), luminance(), toHex(), toRgb()
 
-### Community 288 - "cles.tsx"
-Cohesion: 0.10
-Nodes (38): basculerGratuiteAction(), choisirCerveauAction(), choisirPaiementsAction(), EtatCles, listerModelesAction(), poserCleAction(), retirerCleAction(), testerCleAction() (+30 more)
+### Community 287 - "OpenMotion Video to Template"
+Cohesion: 0.50
+Nodes (4): Choose an editable representation, Make and check the work, OpenMotion Video to Template, Understand the requested result
 
 ### Community 293 - "声音叙事：先定职责，再选声音"
 Cohesion: 0.33
@@ -1470,29 +1472,33 @@ Nodes (6): 从观众体验建立判断, 制作与受限修改, 声音叙事：�
 Cohesion: 0.40
 Nodes (5): Choose from the content, Compose with the real words, Diagnose a typography complaint, Typography for motion, Use the face that was chosen
 
-### Community 316 - "secrets.ts"
-Cohesion: 0.09
-Nodes (33): GET(), POST(), POST(), POST(), reglagesPlateforme, acces(), confirmerPaiementFedapay(), DEVISE_FEDAPAY (+25 more)
+### Community 316 - "moneroo.ts"
+Cohesion: 0.18
+Nodes (16): GET(), POST(), POST(), CLE_PAIEMENTS_ACTIFS, cle(), confirmerPaiement(), DEVISE, ouvrirPaiement() (+8 more)
+
+### Community 318 - "Record reference measurements"
+Cohesion: 0.67
+Nodes (3): Record reference measurements, TEMPLATE.md, What goes where
 
 ## Knowledge Gaps
-- **10 isolated node(s):** `RFC-7591`, `RFC-7009`, `RFC-9728`, `RFC-7591`, `RFC-8252` (+5 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2224 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 isolated node(s):** `RFC-7591`, `RFC-9728`, `RFC-7591`, `RFC-7009`, `RFC-8252` (+5 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2225 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `Composants UI avatar` to `offres.tsx`, `realisations.tsx`, `Barre et navigation`, `mes-chaines.tsx`, `Design Systems from DESIGN.md`, `studio.tsx`, `formulaires.tsx`, `color-pair.tsx`, `cles.tsx`, `mes-chaines.tsx`, `sheet.tsx`, `connexion/page.tsx`, `Critical Rules`, `compteConnecte`, `agents.tsx`, `lucide-react`, `styles-lemo.ts`, `Styling & Customization`, `sections-client.tsx`, `references.tsx`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `cn()` connect `Composants UI avatar` to `app/page.tsx`, `offres.tsx`, `@base-ui/react`, `realisations.tsx`, `Barre et navigation`, `Design Systems from DESIGN.md`, `studio.tsx`, `formulaires.tsx`, `color-pair.tsx`, `carrousel-idee.tsx`, `chaines/actions.ts`, `lucide-react`, `connexion/page.tsx`, `Critical Rules`, `compteConnecte`, `agents.tsx`, `ruban-videos.tsx`, `styles-lemo.ts`, `Styling & Customization`, `references.tsx`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `cn()` (e.g. with `Type scale` and `Use cn() for conditional classes`) actually correct?**
   _`cn()` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-7591`, `RFC-7009`, `RFC-9728` to the rest of the system?**
+- **What connects `RFC-7591`, `RFC-9728`, `RFC-7591` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `empreintes.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.09957325746799431 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `formulaires.tsx` to `app/page.tsx`, `offres.tsx`, `accueil-cal.tsx`, `Composants UI avatar`, `utilisateurs/page.tsx`, `realisations.tsx`, `Barre et navigation`, `mes-chaines.tsx`, `authorize/page.tsx`, `dependencies`, `studio.tsx`, `Page clés IA`, `session.ts`, `color-pair.tsx`, `cles.tsx`, `mes-chaines.tsx`, `sheet.tsx`, `connexion/page.tsx`, `mcp/page.tsx`, `accueil.tsx`, `devDependencies`, `compteConnecte`, `agents.tsx`, `lucide-react`, `admin/actions.ts`, `styles-lemo.ts`, `entrainement.tsx`, `rendus-direct.tsx`, `payer/page.tsx`, `sections-client.tsx`, `references.tsx`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _Cohesion score 0.0919661733615222 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `realisations.tsx` to `app/page.tsx`, `offres.tsx`, `Composants UI avatar`, `admin/actions.ts`, `Barre et navigation`, `authorize/page.tsx`, `dependencies`, `studio.tsx`, `formulaires.tsx`, `Page clés IA`, `session.ts`, `color-pair.tsx`, `carrousel-idee.tsx`, `chaines/actions.ts`, `lucide-react`, `connexion/page.tsx`, `mcp/page.tsx`, `devDependencies`, `compteConnecte`, `agents.tsx`, `ruban-videos.tsx`, `admin/page.tsx`, `studio.ts`, `styles-lemo.ts`, `entrainement/page.tsx`, `references.tsx`, `autorise/page.tsx`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `compteConnecte()` (e.g. with `Inscriptions fermées par défaut` and `Ce qui a été corrigé`) actually correct?**
   _`compteConnecte()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Should `serveur.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.1039136302294197 - nodes in this community are weakly interconnected._
+- **Should `app/page.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.0662004662004662 - nodes in this community are weakly interconnected._

@@ -7,12 +7,12 @@ import { Retour } from "./retour"
 
 export const metadata = { title: "Agent connecté · Faceless One" }
 
-/** Un dégradé stable tiré de l'adresse, comme les avatars par défaut de Vercel. */
-function degrade(graine: string) {
+/** Avatar façon Google quand il n'y a pas de photo : l'initiale sur une couleur tirée du nom. */
+const COULEURS = ["#1a73e8", "#d93025", "#188038", "#e37400", "#9334e6", "#c5221f", "#12857a", "#b06000", "#3949ab", "#ad1457"]
+function couleurDe(graine: string) {
   let h = 0
   for (const c of graine) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  const a = h % 360, b = (a + 40 + (h >> 9) % 80) % 360
-  return `conic-gradient(from ${h % 360}deg, hsl(${a} 85% 60%), hsl(${b} 85% 55%), hsl(${(b + 60) % 360} 80% 65%), hsl(${a} 85% 60%))`
+  return COULEURS[h % COULEURS.length]
 }
 
 /**
@@ -30,6 +30,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<Record<string, 
   try { const u = new URL(vers); base = `${u.origin}${u.pathname}` } catch { redirect("/") }
   const [client, moi] = await Promise.all([clientParId(clientId), currentUser()])
   if (!client || !redirectionAutorisee(client.redirections, base)) redirect("/")
+  const nom = moi?.firstName || moi?.fullName || moi?.username || moi?.primaryEmailAddress?.emailAddress || "?"
 
   return (
     <main className="grid min-h-svh place-items-center bg-[#fafafa] px-6">
@@ -48,8 +49,10 @@ async function Contenu({ searchParams }: { searchParams: Promise<Record<string, 
             // eslint-disable-next-line @next/next/no-img-element
             <img src={moi.imageUrl} alt="" width={80} height={80} className="size-20 rounded-full border bg-white object-cover" />
           ) : (
-            // Sans photo : un dégradé propre à la personne (même adresse = mêmes couleurs).
-            <span aria-hidden className="size-20 rounded-full border" style={{ background: degrade(moi?.primaryEmailAddress?.emailAddress ?? client.clientId) }} />
+            // Sans photo : l'initiale de la personne, comme l'avatar par défaut de Google.
+            <span aria-hidden className="grid size-20 place-items-center rounded-full text-[34px] font-medium text-white" style={{ background: couleurDe(nom) }}>
+              {nom.trim().slice(0, 1).toUpperCase() || "?"}
+            </span>
           )}
         </div>
         <div className="grid gap-3">
