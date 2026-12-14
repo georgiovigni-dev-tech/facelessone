@@ -33,6 +33,7 @@ type Outil = { nom: string; role: string; params?: [string, string][] ; portee: 
 const GROUPES: { titre: string; outils: Outil[] }[] = [
   { titre: "Démarrage", outils: [
     { nom: "preparer_poste", portee: "lecture", role: "Dit ce qu'il faut installer sur la machine de l'agent pour monter les vidéos. Une fois par machine, avant la première production." },
+    { nom: "signaler_probleme", portee: "lecture", role: "Signale un problème à l'équipe Faceless One. L'agent l'appelle dès qu'une erreur bloque la production.", params: [["probleme", "ce qui ne marche pas"], ["details", "message d'erreur exact (facultatif)"]] },
     { nom: "solde_credits", portee: "lecture", role: "Crédits restants sur le compte et coût d'une vidéo." },
   ] },
   { titre: "Chaînes et formats", outils: [

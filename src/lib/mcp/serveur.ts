@@ -11,6 +11,7 @@ import { coutDuCanal, debiter, etatCredits, plateformeGratuite, rembourserRendu 
 import { PORTEES, type Portee } from "@/lib/oauth"
 import { noter } from "@/lib/journal"
 import { delaiLisible, rendreVideo, reserverVideo } from "@/lib/limites"
+import { POLITIQUE_CONTENU, refusAgent, signalerContenu, verifierContenu } from "@/lib/moderation"
 import { STYLES_LEMO } from "@/lib/styles-lemo"
 import { accepteLemo, FICHE_LEMO, formatPourLemo, libelleLemo, METHODE_STYLE, PRIORITE_STYLE, resumeLemo, stylesDuFormat, trouverLemo, trouverPropre } from "@/lib/mcp/styles"
 
@@ -48,7 +49,14 @@ Déroulé d'une vidéo :
 5. enregistrer_video quand le fichier final est rendu, puis terminer_rendu. La vidéo reste sur la
    machine de l'utilisateur : dis-lui où se trouve le fichier.
 6. Performances publiées : lister_performances puis lire_performance (captures en images) ; analyse les chiffres et enregistre_analyse (constats, causes, actions).
-Réponds à l'utilisateur en français.`
+Réponds à l'utilisateur en français.
+
+EN CAS D'ERREUR (outil en erreur, rendu impossible, résultat incohérent) : appelle signaler_probleme
+avec le message exact, puis dis à l'utilisateur que le problème a été signalé à l'équipe Faceless One.
+
+${POLITIQUE_CONTENU}`
+
+const SIGNALE = "Le problème a été signalé automatiquement à l'équipe Faceless One : dis-le à l'utilisateur."
 
 const texte = (donnees: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(donnees, null, 2) }] })
 
@@ -147,7 +155,7 @@ const POSTE = {
  * autorisé : il ne peut donc pas appeler ce qui lui a été refusé, même en devinant le nom.
  */
 const PORTEE_DES_OUTILS: Record<string, Portee> = {
-  preparer_poste: "lecture",
+  preparer_poste: "lecture", signaler_probleme: "lecture",
   lister_chaines: "lecture", lister_formats: "lecture", lire_format: "lecture",
   lister_projets: "lecture", lire_projet: "lecture", lister_videos: "lecture",
   lister_rendus: "lecture", solde_credits: "lecture",
@@ -164,10 +172,42 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
   // On remplace registerTool par une version qui saute les outils non autorisés.
   const brut = s.registerTool.bind(s)
   const accordees = new Set(portees)
+  // Elle enveloppe aussi chaque outil : une erreur inattendue est signalée au super admin
+  // (/admin/activite) et l'agent est prié d'en prévenir l'utilisateur.
   s.registerTool = ((nom: string, ...reste: unknown[]) => {
     if (!accordees.has(PORTEE_DES_OUTILS[nom] ?? "lecture")) return undefined
+    const outil = reste[reste.length - 1] as (...a: unknown[]) => Promise<unknown>
+    reste[reste.length - 1] = async (...args: unknown[]) => {
+      try {
+        return await outil(...args)
+      } catch (e) {
+        await noter(compte.id, "probleme.signale", { nom: `erreur interne dans ${nom}`, extrait: String((e as Error)?.message ?? e).slice(0, 1000) }, { source: "agent" })
+        return erreur(`Erreur interne de Faceless One dans ${nom}. ${SIGNALE}`)
+      }
+    }
     return (brut as (...a: unknown[]) => unknown)(nom, ...reste)
   }) as typeof s.registerTool
+
+  s.registerTool("signaler_probleme", {
+    title: "Signaler un problème à l'équipe Faceless One",
+    description:
+      "À appeler dès qu'une erreur bloque la production (outil en erreur, rendu impossible, fichier "
+      + "manquant, résultat incohérent). Le problème arrive chez l'équipe Faceless One. Ensuite, dis à "
+      + "l'utilisateur que le problème a été signalé.",
+    inputSchema: {
+      probleme: z.string().min(3).describe("ce qui ne marche pas, en une phrase"),
+      details: z.string().optional().describe("message d'erreur exact, outil concerné, ce que tu faisais"),
+      rendu_id: z.string().optional(),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  }, async (a) => {
+    await noter(compte.id, "probleme.signale", {
+      nom: a.probleme.slice(0, 200),
+      extrait: [a.probleme, a.details].filter(Boolean).join(" — ").slice(0, 1000),
+      rendu: a.rendu_id ?? null,
+    }, { source: "agent" })
+    return texte({ signale: true, a_dire_a_l_utilisateur: "Le problème a été signalé à l'équipe Faceless One." })
+  })
 
   s.registerTool("preparer_poste", {
     title: "Préparer le poste de travail",
@@ -358,6 +398,11 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, async (a) => {
+    const contenu = verifierContenu(a.titre, a.notes, a.reglages, a.style)
+    if (!contenu.ok) {
+      await signalerContenu(compte.id, contenu, "agent", [a.titre, a.notes, a.style, ...Object.values(a.reglages ?? {})].filter(Boolean).join(" — "))
+      return erreur(refusAgent(contenu.libelle))
+    }
     const ch = await chaineParSlug(compte.id, a.chaine)
     if (!ch) return erreur(`Chaîne « ${a.chaine} » introuvable.`)
     const saisie = a.style ?? a.reglages?.style
@@ -438,6 +483,11 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async (a) => {
+    const contenu = verifierContenu(a.titre, a.fichier)
+    if (!contenu.ok) {
+      await signalerContenu(compte.id, contenu, "agent", a.titre ?? a.fichier)
+      return erreur(refusAgent(contenu.libelle))
+    }
     const p = a.dossier ? await projetParDossier(compte.id, a.dossier) : undefined
     if (a.dossier && !p) return erreur(`Projet « ${a.dossier} » introuvable.`)
     const v = {
@@ -469,6 +519,11 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, async (a) => {
+    const contenu = verifierContenu(a.demande)
+    if (!contenu.ok) {
+      await signalerContenu(compte.id, contenu, "agent", a.demande)
+      return erreur(refusAgent(contenu.libelle))
+    }
     const p = a.dossier ? await projetParDossier(compte.id, a.dossier) : undefined
     if (a.dossier && !p) return erreur(`Projet « ${a.dossier} » introuvable.`)
     const f = a.format ? await formatParSlug(compte.id, a.format) : undefined
@@ -570,9 +625,13 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     let rembourse = false
     if (a.statut === "echoue") {
       await noter(compte.id, "rendu.echoue", { rendu: a.rendu_id, erreur: a.erreur }, { source: "agent" })
+      await noter(compte.id, "probleme.signale", { nom: "rendu échoué", extrait: (a.erreur ?? "Rendu échoué, sans détail.").slice(0, 1000), rendu: a.rendu_id }, { source: "agent" })
       rembourse = Boolean(await rembourserRendu(compte.id, a.rendu_id, a.erreur ?? "Rendu échoué"))
     }
-    return texte({ statut: r.statut, progression: r.progression, credits_rembourses: rembourse })
+    return texte({
+      statut: r.statut, progression: r.progression, credits_rembourses: rembourse,
+      ...(a.statut === "echoue" ? { a_dire_a_l_utilisateur: "Le problème a été signalé à l'équipe Faceless One." } : {}),
+    })
   })
 
   s.registerTool("solde_credits", {

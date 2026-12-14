@@ -7,6 +7,10 @@ export type TypeEvenement = "projet.cree" | "voix.recue" | "etapes.cochees" | "v
   | "agent.autorise" | "agent.retire"
   // Anti-abus : un compte a atteint une limite (appels MCP par minute ou vidéos par jour)
   | "limite.depassee"
+  // Modération : une demande au contenu interdit a été refusée (src/lib/moderation.ts)
+  | "contenu.refuse"
+  // Un agent IA (ou une erreur interne d'un outil MCP) a signalé un problème
+  | "probleme.signale"
   | "paiement.reussi" | "paiement.ecart"
 
 /**

@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { connection } from "next/server"
 import { Activity, ArrowRight, BrainCircuit, Clapperboard, Film, Info, Send, Share2, Sparkles, UserPlus, Users } from "lucide-react"
-import { activite, exigerSuperAdmin, vueEnsemble } from "@/lib/admin"
+import { activite, alertesRecentes, exigerSuperAdmin, vueEnsemble } from "@/lib/admin"
 import { ilYa } from "@/lib/donnees"
 import { LIBELLES } from "./libelles"
 
@@ -26,7 +26,8 @@ function Carte({ Icone, valeur, libelle, aide }: { Icone: React.ComponentType<{ 
 
 async function Contenu() {
   await connection()
-  const [moi, s, dernieres] = await Promise.all([exigerSuperAdmin(), vueEnsemble(), activite(8)])
+  const [moi, s, dernieres, alertes] = await Promise.all([exigerSuperAdmin(), vueEnsemble(), activite(8), alertesRecentes()])
+  const nbRefus = alertes["contenu.refuse"] ?? 0, nbProblemes = alertes["probleme.signale"] ?? 0, nbLimites = alertes["limite.depassee"] ?? 0
   const prenom = moi.nom
   const max = Math.max(1, ...s.parJour.map((j) => j.creations))
   const maxUsage = Math.max(1, ...s.usage.map((u) => u.n))
@@ -45,6 +46,17 @@ async function Contenu() {
     <main className="p-6 sm:p-10">
       <h1 className="text-[clamp(2.2rem,4vw,3.6rem)] leading-[1.02] font-semibold tracking-[-0.055em]">{salutation()} {prenom} !</h1>
       <p className="mt-3 text-[17px] text-muted-foreground">{conseil}</p>
+
+      {nbRefus + nbProblemes + nbLimites ? (
+        <Link href="/admin/activite" className="mt-6 flex min-w-0 items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm hover:bg-destructive/10">
+          <span className="size-2.5 shrink-0 rounded-full bg-destructive" />
+          <span className="min-w-0 flex-1">
+            <strong className="text-destructive">Alertes des 7 derniers jours :</strong>{" "}
+            {[nbRefus ? `${nbRefus} demande${nbRefus > 1 ? "s" : ""} interdite${nbRefus > 1 ? "s" : ""}` : "", nbProblemes ? `${nbProblemes} problème${nbProblemes > 1 ? "s" : ""} signalé${nbProblemes > 1 ? "s" : ""}` : "", nbLimites ? `${nbLimites} dépassement${nbLimites > 1 ? "s" : ""} de limite` : ""].filter(Boolean).join(" · ")}
+          </span>
+          <ArrowRight className="size-4 shrink-0 text-destructive" />
+        </Link>
+      ) : null}
 
       <div className="mt-8 flex flex-wrap gap-3">
         {actions.map(({ href, label, Icone, mise }) => (
@@ -115,7 +127,7 @@ async function Contenu() {
               <li key={a.id} className="flex items-center gap-3 px-5 py-3.5 text-sm">
                 <span className={`size-2 shrink-0 rounded-full ${a.source === "agent" ? "bg-brand" : "bg-primary"}`} />
                 <span className="font-medium">{a.compte}</span>
-                <span className={a.type === "limite.depassee" ? "font-medium text-destructive" : "text-muted-foreground"}>{LIBELLES[a.type] ?? a.type}</span>
+                <span className={a.type === "limite.depassee" || a.type === "contenu.refuse" || a.type === "probleme.signale" ? "font-medium text-destructive" : "text-muted-foreground"}>{LIBELLES[a.type] ?? a.type}</span>
                 <span className="min-w-0 flex-1 truncate">{String(d.titre ?? d.dossier ?? d.nom ?? "")}</span>
                 <span className="shrink-0 text-xs text-muted-foreground">{a.source === "agent" ? "agent IA · " : ""}{ilYa(a.creeLe)}</span>
               </li>

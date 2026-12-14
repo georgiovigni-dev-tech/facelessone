@@ -15,6 +15,7 @@ import { chainesDuCompte, COOKIE_CHAINE } from "@/lib/studio"
 import { ecrireProjetJson, espaceDe } from "@/lib/atelier"
 import { noter } from "@/lib/journal"
 import { retirerDonneesCompte } from "@/lib/entrainement"
+import { refusStudio, signalerContenu, verifierContenu } from "@/lib/moderation"
 
 export type EtatCle = { cle?: string; erreur?: string }
 
@@ -78,6 +79,11 @@ export async function creerVideo(_: EtatCreation, form: FormData): Promise<EtatC
   if (!compte) return { erreur: "Session expirée, reconnectez-vous." }
   const r = Schema.safeParse(Object.fromEntries(form))
   if (!r.success) return { erreur: r.error.issues[0].message }
+  const contenu = verifierContenu(r.data)
+  if (!contenu.ok) {
+    await signalerContenu(compte.id, contenu, "studio", [r.data.titre, r.data.notes, r.data.chatgpt].filter(Boolean).join(" — "))
+    return { erreur: refusStudio(contenu.libelle) }
+  }
   const { active } = await chainesDuCompte(compte)
   if (!active) return { erreur: "Aucune chaîne sur ce compte." }
   const [f] = await db.select().from(formats).where(and(eq(formats.chaineId, active.id), eq(formats.slug, r.data.format)))

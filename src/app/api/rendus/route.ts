@@ -5,6 +5,7 @@ import { creerRendu, rendusDuCompte, terminerRendu } from "@/lib/rendus"
 import { coutDuCanal, debiter, etatCredits, plateformeGratuite } from "@/lib/credits"
 import { noter } from "@/lib/journal"
 import { delaiLisible, rendreVideo, reserverVideo } from "@/lib/limites"
+import { refusStudio, signalerContenu, verifierContenu } from "@/lib/moderation"
 
 /**
  * GET /api/rendus → les rendus du compte, les plus récents d'abord.
@@ -40,6 +41,11 @@ export async function POST(requete: Request) {
   const demandeLibre = corps?.demande?.trim()
   if (!dossier && !demandeLibre) {
     return Response.json({ erreur: "Donnez un projet ou une demande." }, { status: 400 })
+  }
+  const contenu = verifierContenu(demandeLibre)
+  if (!contenu.ok) {
+    await signalerContenu(compte.id, contenu, "studio", demandeLibre ?? "")
+    return Response.json({ erreur: refusStudio(contenu.libelle) }, { status: 422 })
   }
 
   // Un projet du compte, s'il y en a un : c'est lui qui porte le format et les réglages.

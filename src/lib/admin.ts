@@ -1,6 +1,6 @@
 import "server-only"
 import { notFound, redirect } from "next/navigation"
-import { desc, eq, gte, sql } from "drizzle-orm"
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm"
 import { db, chaines, comptes, entrainements, formats, journal, projets, videos } from "@/db"
 import { compteConnecte } from "@/lib/session"
 
@@ -85,6 +85,17 @@ export async function realisations() {
 export async function activite(limite = 100) {
   return db.select({ id: journal.id, type: journal.type, source: journal.source, donnees: journal.donnees, creeLe: journal.creeLe, compte: comptes.nom })
     .from(journal).innerJoin(comptes, eq(journal.compteId, comptes.id)).orderBy(desc(journal.creeLe)).limit(limite)
+}
+
+/** Types du journal qui demandent l'attention du super admin. */
+export const TYPES_ALERTE = ["contenu.refuse", "probleme.signale", "limite.depassee"] as const
+
+/** Alertes des 7 derniers jours, par type. */
+export async function alertesRecentes() {
+  const depuis = new Date(Date.now() - 7 * 24 * 3600 * 1000)
+  const lignes = await db.select({ type: journal.type, n: sql<number>`count(*)::int` })
+    .from(journal).where(and(inArray(journal.type, [...TYPES_ALERTE]), gte(journal.creeLe, depuis))).groupBy(journal.type)
+  return Object.fromEntries(lignes.map((l) => [l.type, l.n])) as Partial<Record<(typeof TYPES_ALERTE)[number], number>>
 }
 
 export async function historiqueEntrainements() {
