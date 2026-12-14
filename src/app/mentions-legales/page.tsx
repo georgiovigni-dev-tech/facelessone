@@ -6,8 +6,6 @@ export const metadata = { title: "Mentions légales · Faceless One" }
 export default function MentionsLegales() {
   return (
     <PageLegale titre="Mentions légales" chemin="/mentions-legales">
-      <h2>Éditeur du site</h2>
-      <p>Le site et le service Faceless One sont édités par :</p>
       <Editeur />
 
       <h2>Hébergement</h2>
@@ -29,7 +27,7 @@ export default function MentionsLegales() {
       </p>
 
       <h2>Signaler un contenu ou un problème</h2>
-      <p>Pour signaler un contenu illicite ou un problème, contactez-nous <Contact />.</p>
+      <Contact bloc avant="Pour signaler un contenu illicite ou un problème, écrivez-nous" apres="." />
 
       <h2>Droit applicable</h2>
       <p>Les présentes mentions sont régies par le droit de la République du Bénin.</p>

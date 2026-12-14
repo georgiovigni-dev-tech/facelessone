@@ -73,8 +73,8 @@ export default function ConditionsVente() {
 
       <h2>9. Réclamations et litiges</h2>
       <p>
-        Pour toute réclamation sur un achat, contactez-nous <Contact />, en indiquant la date et la référence du
-        paiement. Ces conditions sont régies par le droit de la République du Bénin.
+        <Contact avant="Pour toute réclamation sur un achat, écrivez-nous" apres=", en indiquant la date et la référence du paiement. " />
+        Ces conditions sont régies par le droit de la République du Bénin.
       </p>
     </PageLegale>
   )

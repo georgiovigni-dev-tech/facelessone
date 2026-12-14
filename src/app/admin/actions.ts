@@ -290,9 +290,10 @@ export async function poserLegalAction(_: EtatCles, form: FormData): Promise<Eta
     editeur: String(form.get("editeur") ?? "").trim().slice(0, 120),
     email: String(form.get("email") ?? "").trim().slice(0, 200),
     adresse: String(form.get("adresse") ?? "").trim().slice(0, 300),
+    pays: String(form.get("pays") ?? "").trim().slice(0, 80),
   }
   if (champs.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(champs.email)) return { erreur: "Adresse e-mail invalide." }
-  for (const k of ["editeur", "email", "adresse"] as const) {
+  for (const k of ["editeur", "email", "adresse", "pays"] as const) {
     if (champs[k]) await poserSecret(CLES_LEGAL[k], champs[k], admin.id)
     else await effacerSecret(CLES_LEGAL[k])
   }

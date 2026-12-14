@@ -17,7 +17,8 @@ export default function Confidentialite() {
       <h2>1. Responsable du traitement</h2>
       <p>
         Le responsable du traitement est l&apos;éditeur de Faceless One (voir les{" "}
-        <Link href="/mentions-legales" className={lien}>mentions légales</Link>). Vous pouvez le joindre <Contact />.
+        <Link href="/mentions-legales" className={lien}>mentions légales</Link>).
+        <Contact avant=" Vous pouvez le joindre par e-mail" apres="." />
       </p>
 
       <h2>2. Données traitées</h2>
@@ -77,7 +78,7 @@ export default function Confidentialite() {
       <p>
         Vous pouvez accéder à vos données, les rectifier, les effacer, en limiter le traitement, vous y opposer,
         les recevoir dans un format lisible et retirer votre consentement à tout moment. Vous pouvez supprimer
-        votre compte vous-même depuis votre espace. Pour exercer vos droits, contactez-nous <Contact />.
+        votre compte vous-même depuis votre espace. <Contact avant=" Pour exercer vos droits, écrivez-nous" apres="." />
       </p>
       <p>
         Vous pouvez aussi saisir l&apos;Autorité de Protection des Données à caractère Personnel (APDP) du Bénin,

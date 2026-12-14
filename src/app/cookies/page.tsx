@@ -29,7 +29,7 @@ export default function Cookies() {
       </p>
 
       <h2>4. Contact</h2>
-      <p>Pour toute question, contactez-nous <Contact />.</p>
+      <Contact bloc avant="Pour toute question, écrivez-nous" apres="." />
     </PageLegale>
   )
 }

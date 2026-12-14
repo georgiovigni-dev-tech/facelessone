@@ -114,7 +114,7 @@ export default function ConditionsUtilisation() {
       </p>
 
       <h2>Contact</h2>
-      <p>Pour toute question, contactez-nous <Contact />.</p>
+      <Contact bloc avant="Pour toute question, écrivez-nous" apres="." />
     </PageLegale>
   )
 }
