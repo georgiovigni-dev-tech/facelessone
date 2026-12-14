@@ -2,6 +2,7 @@ import "server-only"
 import { Redis } from "@upstash/redis"
 import { Ratelimit } from "@upstash/ratelimit"
 import { secrets } from "@/lib/secrets"
+import { noter } from "@/lib/journal"
 
 /**
  * Limites anti-abus, comptées dans Redis (Upstash).
@@ -10,7 +11,9 @@ import { secrets } from "@/lib/secrets"
  * - appels au serveur MCP : fenêtre glissante d'une minute par compte ;
  * - vidéos lancées : plafond par compte et par jour (remise à zéro à minuit UTC).
  *
- * Un dépassement est simplement refusé : HTTP 429 (RFC 6585) avec l'en-tête Retry-After
+ * Un dépassement est refusé et signalé dans /admin/activite (au plus une fois toutes les
+ * 10 minutes pour les appels, une fois par jour pour les vidéos, pour ne pas noyer le journal).
+ * Le refus suit les normes : HTTP 429 (RFC 6585) avec l'en-tête Retry-After
  * (RFC 9110) et les en-têtes RateLimit-* (brouillon IETF « RateLimit header fields »).
  *
  * Jamais limités : le super administrateur (rôle admin) et les comptes « Illimité »
@@ -69,6 +72,14 @@ function entetes(limite: number, reste: number, resetMs: number) {
   }
 }
 
+/** Note le dépassement dans le journal, une seule fois par période (verrou Redis). */
+async function signaler(compteId: string, quoi: "appels" | "videos", libelle: string, periodeS: number) {
+  try {
+    const premier = await redis!.set(`fo:signale:${quoi}:${compteId}`, 1, { nx: true, ex: periodeS })
+    if (premier) await noter(compteId, "limite.depassee", { nom: libelle, limite: quoi }, { source: "agent" })
+  } catch {}
+}
+
 /** Un appel au serveur MCP. */
 export async function verifierAppelMcp(compte: CompteLimite): Promise<Verdict> {
   if (estExempte(compte) || !redis) return PASSE
@@ -82,6 +93,7 @@ export async function verifierAppelMcp(compte: CompteLimite): Promise<Verdict> {
     const e = entetes(r.limit, r.remaining, r.reset)
     if (r.success) return { ok: true, entetes: e }
     const attente = Math.max(1, Number(e["RateLimit-Reset"]))
+    await signaler(compte.id, "appels", `${r.limit} appels MCP par minute`, 600)
     return { ok: false, entetes: { ...e, "Retry-After": String(attente) }, reessayerDans: attente, limite: r.limit }
   } catch {
     return PASSE
@@ -102,6 +114,7 @@ export async function reserverVideo(compte: CompteLimite): Promise<Verdict> {
     const e = entetes(videosJour, videosJour - n, minuit)
     if (n <= videosJour) return { ok: true, entetes: e }
     await redis.decr(cle)
+    await signaler(compte.id, "videos", `${videosJour} vidéos par jour`, Math.max(60, Math.ceil((minuit - Date.now()) / 1000)))
     const attente = Math.max(1, Number(e["RateLimit-Reset"]))
     return { ok: false, entetes: { ...e, "RateLimit-Remaining": "0", "Retry-After": String(attente) }, reessayerDans: attente, limite: videosJour }
   } catch {

@@ -1,30 +1,30 @@
 # Graph Report - FacelessOne  (2026-12-14)
 
 ## Corpus Check
-- 504 files · ~559,578 words
+- 505 files · ~560,557 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: .woff2 7, .glb 5, (none) 3)
 
 ## Summary
-- 3964 nodes · 6874 edges · 308 communities (269 shown, 39 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 73 edges (avg confidence: 0.89)
+- 3886 nodes · 6881 edges · 288 communities (271 shown, 17 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 74 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4b30f046`
+- Built from commit: `b11a4da4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- atelier.ts
+- studio.tsx
 - serveur.ts
 - app/page.tsx
 - offres.tsx
 - produire.ts
-- .claude/skills/openmotion-recreate/scripts/measure_frame.mjs
-- entrainement.ts
+- .agents/skills/openmotion-recreate/scripts/measure_frame.mjs
+- session.ts
 - Composants UI avatar
-- exigerSuperAdmin
+- cles.tsx
 - realisations.tsx
 - client.ts
 - core.js
@@ -35,17 +35,18 @@
 - authorize/page.tsx
 - Design Systems from DESIGN.md
 - dependencies
-- studio.tsx
+- chaines/actions.ts
 - toolbar
 - formulaires.tsx
 - select
 - Neon
 - Architecture : rendre les vidéos sur notre infrastructure
-- secrets.ts
+- cles/page.tsx
 - Neon Auth
 - bloc.js
-- entrainement.ts
+- next
 - json
+- .agents/skills/openmotion-template-to-video/SKILL.md
 - preparer_poste.mjs
 - ref_node_path
 - empreintes.ts
@@ -56,7 +57,8 @@
 - copier-base.ts
 - make_sfx.py
 - Motion 审片：按意图验证，不按效果计数
-- oauth.ts
+- .claude/skills/openmotion-template-to-video/SKILL.md
+- register/route.ts
 - origineDe
 - admin/actions.ts
 - Groupe 45
@@ -65,7 +67,7 @@
 - devDependencies
 - Per-component notes
 - pathlib
-- .agents/skills/openmotion-recreate/scripts/measure_frame.mjs
+- acces-mcp.ts
 - studio.js
 - .agents/skills/openmotion-template-to-video/scripts/delivery.mjs
 - Neon Functions
@@ -84,7 +86,7 @@
 - Scripts et sons des vidéos virales de référence + propositions (2026-11-30)
 - check.js
 - Faceless One
-- db/index.ts
+- compteConnecte
 - Neon Object Storage
 - Client-side reactivity
 - showcase-coverage.mjs
@@ -99,7 +101,7 @@
 - Customization & Theming
 - styles.tsx
 - r2.ts
-- admin/layout.tsx
+- sheet.tsx
 - 共享上下文与执行边界
 - Function Triggers
 - Optimistic mutations
@@ -111,12 +113,12 @@
 - Chaîne Faceless IA créative : règles communes (à lire avant tout format de cette chaîne)
 - Format : Studio 99 styles (Lemo-Opuscar)
 - Catégorie 12 · Publicité de marque et tutoriel d'application
-- Chaînes analysées
+- limites.ts
 - 动态表现：把质量目标落实为可见的编排
 - alert-dialog
 - Defining queries
 - 动态表现：把质量目标落实为可见的编排
-- token/route.ts
+- oauth.ts
 - mcp/route.ts
 - Tools
 - shadcn/ui
@@ -124,9 +126,9 @@
 - 2. L'image : ce qui les rend « pro »
 - Voici pourquoi fuir la Corée du Nord peut coûter la vie
 - references.tsx
-- listProjects
+- secrets.ts
 - enregistrer_creation.mjs
-- Plan : choisir une niche YouTube long format
+- fedapay.ts
 - 正反例：学习决定的理由，不复制事件顺序
 - OpenMotion Director
 - express.ts
@@ -166,12 +168,12 @@
 - .claude/skills/openmotion-recreate/assets/reconstruction.js
 - Registry Authoring and Addresses
 - Base vs Radix
-- .agents/skills/openmotion-recreate/scripts/observe_marks.py
+- entrainement/page.tsx
 - PRODUCTION RAPIDE — chaîne Faceless IA créative (à lire SEULE au démarrage)
 - 共享修改流程
 - Read and measure a reference video
 - OpenMotion Template to Video
-- logo.py
+- .agents/skills/openmotion-recreate/scripts/observe_marks.py
 - form
 - Mastra agents with Mastra Studio observability
 - Shipping native binaries with a Function
@@ -180,22 +182,22 @@
 - 共享修改流程
 - Read and measure a reference video
 - OpenMotion Template to Video
-- credits.ts
+- POST
 - Forms & Inputs
 - Critical Rules
 - Réglages YouTube : F360 (@ffootball360)
-- Barça 4-1 Celta (Liga J15) — VIDÉO MONTÉE
+- rendus-direct.tsx
 - Chaîne Football : règles communes (à lire avant tout format foot)
 - Format : Short 3D (vidéo verticale)
 - scripts
 - mix.py
-- dotenv
+- ref_node_crypto
 - 动作短句：用对照校准表现力
 - Intake, decisions and handoff
 - OpenMotion runtime adapter · phase one
 - Review and delivery verification
 - 声音叙事：先定职责，再选声音
-- compteConnecte
+- studio.ts
 - Template adaptation recipes
 - Class-string rewrites (layer 2)
 - display-misc.md
@@ -207,7 +209,7 @@
 - 动作短句：用对照校准表现力
 - OpenMotion runtime adapter · phase one
 - Review and delivery verification
-- Typography for motion
+- Step 4: Map Tokens to the Theme
 - Poste de travail : avoir en ligne exactement ce qu'on a en local
 - Analyse du lot « Faceless deux formats : Motivation et démonstration » (2026-11-30)
 - Catégorie 10 : Science du corps en 3D (chaîne Faceless IA créative)
@@ -218,7 +220,7 @@
 - Attribution — formats/lemo-styles.json
 - Format : Copie d'une vidéo de référence (méthode OpenMotion)
 - ref_fs
-- Vidéos de référence déjà analysées
+- revoke/route.ts
 - Icons
 - 声音执行与声画核对
 - Native template catalog capabilities
@@ -237,8 +239,8 @@
 - Native template catalog capabilities
 - OpenMotion Production
 - Template adaptation recipes
-- First-run template experience
-- Foundations
+- Check and deliver the project
+- Guidance sources and limits
 - interface
 - Demande de licence commerciale — Lemo-Opuscar
 - eslint.config.mjs
@@ -251,9 +253,10 @@
 - Catégorie 5 : Tableau blanc, main qui dessine (chaîne Faceless IA créative)
 - autorise/page.tsx
 - Faceless One
-- Vidéos à produire : chaîne « Docs & Faits » (@DocsEtFaits)
+- OpenMotion Video to Template
 - interface
 - Curated font resources
+- Record reference measurements
 - Separator.Root → Separator
 - interface
 - Curated font resources
@@ -281,7 +284,6 @@
 - Template adaptation, dense outlines and partial previews
 - Unchanged template file export
 - interface
-- Barça 4-1 Celta (Liga J15) — titre et description
 - Format : Short foot (chaîne Football)
 - Docs Et Faits : paramètres de mise en ligne par défaut
 - Hedy Lamarr — script du Short (≈ 45 s, voix ElevenLabs)
@@ -290,34 +292,14 @@
 - Record reference measurements
 - Faceless One
 - Logs: CLI, Loki, and SDK pagination
-- color-pair.tsx
 - allowBuilds
 - overlays.md
 - neon/references/function-triggers.md
 - parse-env.md
 - sdk.md
-- Typography for motion
-- 20261130-0047-video-pro/DEMANDE.md
-- 20261130-0950-faceless-deux-formats-motivation-et-demo/DEMANDE.md
-- 20261130-1137-anayse-faceless/DEMANDE.md
-- 20261208-0848-etude/DEMANDE.md
-- 20261123-2008-analyse/DEMANDE.md
-- 20261123-2013-analyse/DEMANDE.md
-- 20261123-2021-analyse/DEMANDE.md
-- 20261123-2034-analyse/DEMANDE.md
-- 20261123-2035-analyse/DEMANDE.md
-- 20261123-2037-analyse/DEMANDE.md
-- 20261123-2045-analyse/DEMANDE.md
-- 20261123-2056-analyse/DEMANDE.md
-- 20261123-2100-analyse/DEMANDE.md
-- 20261123-2101-analyse/DEMANDE.md
-- 20261206-1104-niche-fotball/DEMANDE.md
 - enigme-prompts-chatgpt.md
 - build.sh
 - faire_video.sh
-- 20261124-1312-la-plus-belle-femme-du-monde/DEMANDE.md
-- Portable HyperFrames template project
-- First-run template experience
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 142 edges
@@ -327,15 +309,15 @@
 5. `lucide-react` - 47 edges
 6. `drizzle-orm` - 41 edges
 7. `db` - 39 edges
-8. `creerServeurMcp()` - 31 edges
-9. `chainesDuCompte()` - 27 edges
-10. `Studio()` - 26 edges
+8. `creerServeurMcp()` - 32 edges
+9. `exigerSuperAdmin()` - 27 edges
+10. `chainesDuCompte()` - 27 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Le paiement n'est pas branché` --references--> `crediter()`  [INFERRED]
-  docs/mise-en-ligne.md → src/lib/credits.ts
 - `Ce qui n'était PAS la cause` --references--> `etatLocal()`  [INFERRED]
   docs/performance.md → src/lib/atelier.ts
+- `Le paiement n'est pas branché` --references--> `crediter()`  [INFERRED]
+  docs/mise-en-ligne.md → src/lib/credits.ts
 - `Type scale` --references--> `cn()`  [INFERRED]
   .claude/skills/shadcn/design-system.md → src/lib/utils.ts
 - `Use cn() for conditional classes` --references--> `cn()`  [INFERRED]
@@ -346,51 +328,51 @@
 ## Import Cycles
 - None detected.
 
-## Communities (308 total, 39 thin omitted)
+## Communities (288 total, 17 thin omitted)
 
-### Community 0 - "atelier.ts"
-Cohesion: 0.14
-Nodes (23): appliquer, main(), contexte(), DELETE(), POST(), PUT(), ajouterAuLot(), creerLot() (+15 more)
+### Community 0 - "studio.tsx"
+Cohesion: 0.09
+Nodes (37): Contenu(), PageCreer(), AvecChatGPT(), Chaine, Choix(), Fenetre(), libelleStyle(), Segments() (+29 more)
 
 ### Community 1 - "serveur.ts"
-Cohesion: 0.11
-Nodes (31): @modelcontextprotocol/sdk, CompteMcp, ecrireProjetJson(), chaineParSlug(), Compte, creerServeurMcp(), erreur(), formatParSlug() (+23 more)
+Cohesion: 0.12
+Nodes (31): coutDuCanal(), chaineParSlug(), Compte, creerServeurMcp(), erreur(), formatParSlug(), PORTEE_DES_OUTILS, POSTE (+23 more)
 
 ### Community 2 - "app/page.tsx"
 Cohesion: 0.06
 Nodes (61): geistMono, metadata, Accueil(), BANDE, BoutonBlanc(), BoutonNoir(), Carte(), CREATIONS (+53 more)
 
 ### Community 3 - "offres.tsx"
-Cohesion: 0.12
-Nodes (24): Bascule(), Carte(), Offres(), prix(), Valeur(), metadata, PageTarifs(), Choix() (+16 more)
+Cohesion: 0.15
+Nodes (21): Bascule(), Carte(), Offres(), prix(), Valeur(), metadata, PageTarifs(), Choix() (+13 more)
 
 ### Community 4 - "produire.ts"
-Cohesion: 0.18
-Nodes (17): assembler(), capturer(), IMAGES_MAX, lancer(), mesurer(), Enregistrer, ProductionImpossible, produire() (+9 more)
+Cohesion: 0.14
+Nodes (21): cerveauxDisponibles(), assembler(), capturer(), IMAGES_MAX, lancer(), mesurer(), ceQuiManque(), Enregistrer (+13 more)
 
-### Community 5 - ".claude/skills/openmotion-recreate/scripts/measure_frame.mjs"
-Cohesion: 0.11
-Nodes (18): bundled, fail(), ffmpeg, ffprobe, frameSelection(), mix, mixFrame, out (+10 more)
+### Community 5 - ".agents/skills/openmotion-recreate/scripts/measure_frame.mjs"
+Cohesion: 0.05
+Nodes (36): bundled, fail(), ffmpeg, ffprobe, frameSelection(), mix, mixFrame, out (+28 more)
 
-### Community 6 - "entrainement.ts"
-Cohesion: 0.07
-Nodes (30): lire(), lireTexte(), main(), RACINE, sonde(), main(), t(), lire() (+22 more)
+### Community 6 - "session.ts"
+Cohesion: 0.06
+Nodes (62): dotenv, drizzle-orm, server-only, appel(), main(), outil(), racine, lire() (+54 more)
 
 ### Community 7 - "Composants UI avatar"
-Cohesion: 0.05
-Nodes (59): defaultStates, previewState(), StateMatrix(), States Without Interaction, @base-ui/react, class-variance-authority, ChoixModele(), charger() (+51 more)
+Cohesion: 0.06
+Nodes (47): defaultStates, previewState(), StateMatrix(), States Without Interaction, @base-ui/react, class-variance-authority, Apparition(), BarreOmbre() (+39 more)
 
-### Community 8 - "exigerSuperAdmin"
-Cohesion: 0.19
-Nodes (16): basculerIllimite(), basculerRendusServeur(), deciderInscription(), EtatEntrainement, supprimerCompteAdmin(), Credits(), Decider(), RenduServeur() (+8 more)
+### Community 8 - "cles.tsx"
+Cohesion: 0.15
+Nodes (24): EtatCles, AIDES_R2, ChampCle(), ChoixGratuite(), ChoixLimites(), ChoixModele(), charger(), ChoixPaiements() (+16 more)
 
 ### Community 9 - "realisations.tsx"
-Cohesion: 0.14
-Nodes (20): Contenu(), metadata, PageRealisations(), Filtre(), Ligne, Realisations(), STATUTS, CarteCreation() (+12 more)
+Cohesion: 0.13
+Nodes (23): lucide-react, react, Contenu(), metadata, PageRealisations(), Filtre(), Ligne, Realisations() (+15 more)
 
 ### Community 10 - "client.ts"
 Cohesion: 0.10
-Nodes (26): anthropic, AppelOutil, Demande, discuter(), ErreurIA, gemini, Message, openai (+18 more)
+Nodes (29): Cerveau, cerveau(), anthropic, AppelOutil, Demande, discuter(), ErreurIA, gemini (+21 more)
 
 ### Community 11 - "core.js"
 Cohesion: 0.09
@@ -410,23 +392,23 @@ Nodes (8): 1. Base rapprochée — FAIT le 2026-12-07, 2. Le réveil du compute,
 
 ### Community 15 - "rendus.ts"
 Cohesion: 0.10
-Nodes (30): A, canal, dormir(), echec, main(), SCENARIO, GET(), ABANDON_MINUTES (+22 more)
+Nodes (29): A, canal, dormir(), echec, main(), SCENARIO, GET(), rembourserRendu() (+21 more)
 
 ### Community 16 - "authorize/page.tsx"
-Cohesion: 0.16
-Nodes (17): deciderAutorisation(), Ecran(), Portee, Contenu(), erreurVers(), lire(), metadata, PageAutoriser() (+9 more)
+Cohesion: 0.20
+Nodes (14): deciderAutorisation(), Ecran(), Portee, Contenu(), erreurVers(), lire(), metadata, PageAutoriser() (+6 more)
 
 ### Community 17 - "Design Systems from DESIGN.md"
-Cohesion: 0.10
-Nodes (20): Contents, Coverage check, Dark mode, Design Systems from DESIGN.md, Elevation, Focus, Fonts, Inputs to Confirm (+12 more)
+Cohesion: 0.17
+Nodes (12): Contents, Coverage check, Design Systems from DESIGN.md, Inputs to Confirm, Known traps, Picking a style, Report Back, Step 1: Scaffold (+4 more)
 
 ### Community 18 - "dependencies"
-Cohesion: 0.10
-Nodes (21): dependencies, @base-ui/react@^1.9.0, class-variance-authority@^0.7.1, @clerk/localizations@^4.29.5, @clerk/nextjs@7.15.0, clsx@^2.1.1, drizzle-orm@^0.45.4, lucide-react@^1.85.0 (+13 more)
+Cohesion: 0.08
+Nodes (25): dependencies, @base-ui/react@^1.9.0, class-variance-authority@^0.7.1, @clerk/localizations@^4.29.5, @clerk/nextjs@7.15.0, clsx@^2.1.1, drizzle-orm@^0.45.4, lucide-react@^1.85.0 (+17 more)
 
-### Community 19 - "studio.tsx"
-Cohesion: 0.06
-Nodes (53): Accueil(), Chaine, ETAPES, F, MaChaine, orientation(), plage(), choisirChaine() (+45 more)
+### Community 19 - "chaines/actions.ts"
+Cohesion: 0.08
+Nodes (34): Règles à tenir, zod, COULEURS, enregistrerChaine(), EtatChaine, lireReseaux(), Schema, slugDe() (+26 more)
 
 ### Community 20 - "toolbar"
 Cohesion: 0.04
@@ -434,7 +416,7 @@ Nodes (46): accordion, Accordion.Content → Accordion.Panel, Accordion.Header �
 
 ### Community 21 - "formulaires.tsx"
 Cohesion: 0.14
-Nodes (24): Step 5: Map Component Recipes to Variants, react, Erreur(), entrer(), Erreur, FormulaireConnexion(), envoyer(), finir() (+16 more)
+Nodes (23): Step 5: Map Component Recipes to Variants, Erreur(), entrer(), Erreur, FormulaireConnexion(), envoyer(), finir(), reseau() (+15 more)
 
 ### Community 22 - "select"
 Cohesion: 0.04
@@ -445,12 +427,12 @@ Cohesion: 0.05
 Nodes (36): Auth, 1. Install the Neon CLI, 2. Install the Neon MCP Server, 3. Install Neon Agent Skills, 4. Link Your Project and Get Started, Architecture: How to Use Neon, Backend Primitives, Bootstrap a New Project (+28 more)
 
 ### Community 24 - "Architecture : rendre les vidéos sur notre infrastructure"
-Cohesion: 0.11
-Nodes (18): 10. L'interface : tout voir pendant que ça se fait, 11. L'ordre de construction, 1. L'objectif, 2. Pourquoi Vercel ne peut pas le faire, 3. L'architecture retenue, 4 bis. L'ancienne idée : Claude Agent SDK (conservée pour mémoire), 4. Le cerveau : un seul appel, pas une boucle d'agent (révisé le 2026-12-08), 5. La table « rendus » (à ajouter) (+10 more)
+Cohesion: 0.10
+Nodes (20): 10. L'interface : tout voir pendant que ça se fait, 11. L'ordre de construction, 12. Connexion par URL et crédits (2026-12-07), 1. L'objectif, 2. Pourquoi Vercel ne peut pas le faire, 3. L'architecture retenue, 4 bis. L'ancienne idée : Claude Agent SDK (conservée pour mémoire), 4. Le cerveau : un seul appel, pas une boucle d'agent (révisé le 2026-12-08) (+12 more)
 
-### Community 25 - "secrets.ts"
-Cohesion: 0.06
-Nodes (53): server-only, Contenu(), metadata, PageCles(), GET(), POST(), POST(), POST() (+45 more)
+### Community 25 - "cles/page.tsx"
+Cohesion: 0.13
+Nodes (21): Contenu(), metadata, PageCles(), paiements, etatDesCerveaux(), CLE_FOURNISSEUR_DEFAUT, CLE_GRATUITE, CLE_MODELE_DEFAUT (+13 more)
 
 ### Community 26 - "Neon Auth"
 Cohesion: 0.06
@@ -460,41 +442,45 @@ Nodes (33): Auth emails, Cross-subdomain vs bearer JWT, Data API identity, Envir
 Cohesion: 0.10
 Nodes (29): arbre(), bloc(), cameraPlan(), clamp(), dessineVisage(), ease(), easeOut(), EXPR (+21 more)
 
-### Community 28 - "entrainement.ts"
+### Community 28 - "next"
 Cohesion: 0.09
-Nodes (32): racine, Contenu(), metadata, PageEntrainement(), seDeconnecter(), EtatSuppression, supprimerMonCompte(), Compte (+24 more)
+Nodes (30): nextConfig, next, POST(), seDeconnecter(), EtatSuppression, supprimerMonCompte(), Compte, Credits (+22 more)
 
 ### Community 29 - "json"
 Cohesion: 0.12
 Nodes (19): main(), measure_video(), suppression_warning(), track_frames(), estimate_transform(), main(), rectangle(), main() (+11 more)
+
+### Community 30 - ".agents/skills/openmotion-template-to-video/SKILL.md"
+Cohesion: 0.23
+Nodes (4): Import a native ZIP into Studio, Portable HyperFrames template project, First-run experience defaults, First-run template experience
 
 ### Community 31 - "preparer_poste.mjs"
 Cohesion: 0.12
 Nodes (9): ARGS, INSTALLER, JSON_OUT, LIB, MARQUEURS, rapport, setup, SYSTEME (+1 more)
 
 ### Community 32 - "ref_node_path"
-Cohesion: 0.19
-Nodes (8): byteRange(), main(), page(), playbackServer(), byteRange(), main(), page(), playbackServer()
+Cohesion: 0.23
+Nodes (4): byteRange(), main(), page(), playbackServer()
 
 ### Community 33 - "empreintes.ts"
-Cohesion: 0.15
-Nodes (20): dansUnLot(), DejaLa, DOSSIERS_EXCLUS, DOSSIERS_HISTORIQUES, ecrire(), EN_MEMOIRE, enregistrer(), Entree (+12 more)
+Cohesion: 0.09
+Nodes (37): appliquer, main(), contexte(), DELETE(), POST(), PUT(), ajouterAuLot(), creerLot() (+29 more)
 
 ### Community 34 - "mcp/page.tsx"
-Cohesion: 0.11
-Nodes (31): CLIENTS(), Code(), Corps(), DocMcp(), ETIQUETTE, EXEMPLE_CURL(), GROUPES, json() (+23 more)
+Cohesion: 0.16
+Nodes (19): CLIENTS(), Code(), Corps(), DocMcp(), ETIQUETTE, EXEMPLE_CURL(), GROUPES, json() (+11 more)
 
 ### Community 35 - "connexion/page.tsx"
-Cohesion: 0.09
-Nodes (26): @clerk/nextjs, lucide-react, Contenu(), metadata, PageCompteEnAttente(), Contenu(), destination(), metadata (+18 more)
+Cohesion: 0.10
+Nodes (24): @clerk/nextjs, Contenu(), metadata, PageCompteEnAttente(), Contenu(), destination(), metadata, PageConnexion() (+16 more)
 
 ### Community 36 - "montage_resume.py"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (14): annotations(), Cadre, chaine_flou(), decouper(), ecrire(), habillage_f360(), main(), masques_laliga() (+6 more)
 
 ### Community 37 - "capturer.mjs"
-Cohesion: 0.12
-Nodes (11): [atelier, page, images, fps, largeur, hauteur, sortie, onglets], debut, DOSSIER, F, H, L, N, onglet() (+3 more)
+Cohesion: 0.17
+Nodes (11): playwright@^1.64.1, playwright, [atelier, page, images, fps, largeur, hauteur, sortie, onglets], debut, DOSSIER, F, H, L (+3 more)
 
 ### Community 38 - "copier-base.ts"
 Cohesion: 0.33
@@ -502,23 +488,27 @@ Nodes (6): @neondatabase/serverless@^1.2.2, @neondatabase/serverless, Colonne, c
 
 ### Community 39 - "make_sfx.py"
 Cohesion: 0.14
-Nodes (19): smooth(), write(), env(), lowpass(), save(), bande(), cloche(), ding() (+11 more)
+Nodes (20): Le son, smooth(), write(), env(), lowpass(), save(), bande(), cloche() (+12 more)
 
 ### Community 40 - "Motion 审片：按意图验证，不按效果计数"
 Cohesion: 0.18
 Nodes (11): Motion 审片：按意图验证，不按效果计数, PPT 感的诊断路径, Typography complaints, 声画对应复核, 强 Motion 目标的参考对照, 核心判断, 检查声画是否一起接过切点, 症状到修正 (+3 more)
 
-### Community 42 - "oauth.ts"
-Cohesion: 0.11
-Nodes (13): RFC-8252, ENTETES, POST(), refus(), RFC-7591, AccesMcp, DemandeEnregistrement, EchecOauth (+5 more)
+### Community 41 - ".claude/skills/openmotion-template-to-video/SKILL.md"
+Cohesion: 0.23
+Nodes (4): Import a native ZIP into Studio, Portable HyperFrames template project, First-run experience defaults, First-run template experience
+
+### Community 42 - "register/route.ts"
+Cohesion: 0.33
+Nodes (7): ENTETES, POST(), refus(), RFC-7591, clientsOauth, enregistrerClient(), redirectionAcceptable()
 
 ### Community 43 - "origineDe"
-Cohesion: 0.29
-Nodes (7): GET(), RFC-8414, GET(), RFC-9728, ENTETES_PUBLIQUES, metadonnees(), origineDe()
+Cohesion: 0.23
+Nodes (9): GET(), GET(), RFC-8414, GET(), RFC-9728, ENTETES_PUBLIQUES, metadonnees(), origineDe() (+1 more)
 
 ### Community 44 - "admin/actions.ts"
 Cohesion: 0.08
-Nodes (54): Règles à tenir, basculerGratuiteAction(), choisirCerveauAction(), choisirPaiementsAction(), collecterAction(), EtatCles, examinerAction(), lancerEntrainement() (+46 more)
+Nodes (53): basculerGratuiteAction(), basculerIllimite(), basculerRendusServeur(), choisirCerveauAction(), choisirPaiementsAction(), collecterAction(), deciderInscription(), EtatEntrainement (+45 more)
 
 ### Community 46 - "Lakebase Postgres Branching"
 Cohesion: 0.08
@@ -529,20 +519,20 @@ Cohesion: 0.08
 Nodes (22): Assets, text and fonts in this package, Choose an editable representation, Establish a difficult visual system, Measure with the pinned CLI, Read the whole reference, Rebuild and compare while working, Rebuild the reference, Integrate the units (+14 more)
 
 ### Community 48 - "devDependencies"
-Cohesion: 0.13
-Nodes (21): description, devDependencies, shadcn@^4.23.1, tailwindcss@4.3.3, @tailwindcss/turbopack@4.3.3, tsx@^4.23.15, @types/node@^20, @types/react@^19 (+13 more)
+Cohesion: 0.10
+Nodes (24): description, devDependencies, dotenv@^18.0.10, drizzle-kit@^0.31.11, shadcn@^4.23.1, tailwindcss@4.3.3, @tailwindcss/turbopack@4.3.3, tsx@^4.23.15 (+16 more)
 
 ### Community 49 - "Per-component notes"
 Cohesion: 0.08
 Nodes (24): accordion, asChild -> render, breadcrumb / marker (Slot users), Coverage matrix, CSS custom properties, Data attributes / class hooks, dialog / alert-dialog / sheet, Doc-validation TODOs (before specs are final) (+16 more)
 
-### Community 51 - ".agents/skills/openmotion-recreate/scripts/measure_frame.mjs"
-Cohesion: 0.11
-Nodes (18): bundled, fail(), ffmpeg, ffprobe, frameSelection(), mix, mixFrame, out (+10 more)
+### Community 51 - "acces-mcp.ts"
+Cohesion: 0.17
+Nodes (17): Plus de clé à gérer : une URL personnelle, @modelcontextprotocol/sdk, DELETE, GET, POST, traiter(), Portee, PORTEES (+9 more)
 
 ### Community 52 - "studio.js"
-Cohesion: 0.11
-Nodes (16): crypto, empreintes, { exec }, fs, http, indexEmpreintes(), MIME, path (+8 more)
+Cohesion: 0.10
+Nodes (27): CHAINES(), chOf(), crypto, empreintes, { exec }, filesIn(), FORMATS(), fs (+19 more)
 
 ### Community 53 - ".agents/skills/openmotion-template-to-video/scripts/delivery.mjs"
 Cohesion: 0.22
@@ -557,16 +547,16 @@ Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
 ### Community 56 - "agents.tsx"
-Cohesion: 0.13
-Nodes (16): EtatAgent, EtatUrlMcp, Agent, AGENTS, Agents(), Autorise, Code(), FAMILLES (+8 more)
+Cohesion: 0.14
+Nodes (15): EtatAgent, EtatUrlMcp, Agent, AGENTS, Agents(), Autorise, Code(), FAMILLES (+7 more)
 
 ### Community 57 - "正反例：学习决定的理由，不复制事件顺序"
 Cohesion: 0.18
 Nodes (11): 1. 自动整理：信息关系驱动, 2. 克制品牌：材质与停顿驱动, 3. 文字节奏：语言与声音驱动, 4. 数据解释：比较基准驱动, 5. 实拍蒙太奇：剪辑驱动, 6. 局部修复：保护已有表达, 7. 相同内容也可以有不同的合格表达, 8. 可编辑产品：从展示入口到展示改变 (+3 more)
 
 ### Community 58 - "The Design System Page"
-Cohesion: 0.17
-Nodes (12): Block anatomy, Checklist, Components: Tiers and Block Anatomy, Contents, Do and Don't, Edge Cases, Helpers, Page Outline (+4 more)
+Cohesion: 0.09
+Nodes (25): ColorPair(), contrast(), luminance(), toHex(), toRgb(), Block anatomy, Checklist, Color roles (+17 more)
 
 ### Community 59 - "Chaîne Football : analyse des chaînes de référence"
 Cohesion: 0.11
@@ -577,8 +567,8 @@ Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 61 - "admin/page.tsx"
-Cohesion: 0.24
-Nodes (12): Activite(), Contenu(), metadata, LIBELLES, AccueilConsole(), Carte(), Contenu(), salutation() (+4 more)
+Cohesion: 0.25
+Nodes (11): Activite(), Contenu(), metadata, LIBELLES, AccueilConsole(), Carte(), Contenu(), salutation() (+3 more)
 
 ### Community 62 - "Neon AI Gateway"
 Cohesion: 0.11
@@ -597,8 +587,8 @@ Cohesion: 0.12
 Nodes (17): A. 对象、状态与空间, B. 动作事件, C. 镜头与构图, D. 镜头交接, E. 文字、数据与声音, F. 实现交接, 全片层记录, 动作脚本：决策记录与按需展开 (+9 more)
 
 ### Community 66 - "Commands"
-Cohesion: 0.12
-Nodes (17): `add` — Add components, `apply` — Apply a preset to an existing project, `build` — Build a custom registry, Commands, Contents, `diff` — Check for updates, `docs` — Get component documentation URLs, Dry-Run Mode (+9 more)
+Cohesion: 0.17
+Nodes (12): `add` — Add components, `apply` — Apply a preset to an existing project, `build` — Build a custom registry, Commands, `diff` — Check for updates, `docs` — Get component documentation URLs, Dry-Run Mode, `info` — Project information (+4 more)
 
 ### Community 67 - "Scripts et sons des vidéos virales de référence + propositions (2026-11-30)"
 Cohesion: 0.12
@@ -612,9 +602,9 @@ Nodes (12): a, { chromium }, fs, http, path, srv, { chromium }, fs (+4 more)
 Cohesion: 0.12
 Nodes (15): 10. Règles de travail pour un agent IA sur ce projet, 1. Le problème résolu, 2. Les mots du projet, 3. Comment on crée une vidéo, 4. Les écrans, 5. Les agents IA (MCP), 6. Architecture technique, 7. Comptes, isolement, données (+7 more)
 
-### Community 70 - "db/index.ts"
-Cohesion: 0.08
-Nodes (35): drizzle-orm, zod, envoyer(), GET(), refuse(), TYPES, creerVideo(), dossierDepuis() (+27 more)
+### Community 70 - "compteConnecte"
+Cohesion: 0.10
+Nodes (36): Inscriptions fermées par défaut, envoyer(), GET(), refuse(), POST(), PUT(), POST(), DELETE() (+28 more)
 
 ### Community 71 - "Neon Object Storage"
 Cohesion: 0.12
@@ -669,12 +659,12 @@ Cohesion: 0.39
 Nodes (6): metadata, PageStyles(), Carte(), phrase(), StylesLemo(), copier()
 
 ### Community 84 - "r2.ts"
-Cohesion: 0.34
-Nodes (11): EtatSuppression, supprimerVideo(), adresseEnvoiR2(), cleDepuisUrl(), deposerSurR2(), effacerSurR2(), hmac(), ReglagesR2 (+3 more)
+Cohesion: 0.36
+Nodes (10): EtatSuppression, supprimerVideo(), cleDepuisUrl(), deposerSurR2(), effacerSurR2(), hmac(), ReglagesR2, reglagesR2() (+2 more)
 
-### Community 85 - "admin/layout.tsx"
-Cohesion: 0.32
-Nodes (10): Avatar(), Garde(), LayoutAdmin(), metadata, actif(), NavAdmin(), NavAdminMobile(), ONGLETS_ADMIN (+2 more)
+### Community 85 - "sheet.tsx"
+Cohesion: 0.13
+Nodes (27): Avatar(), Garde(), LayoutAdmin(), metadata, actif(), NavAdmin(), NavAdminMobile(), ONGLETS_ADMIN (+19 more)
 
 ### Community 86 - "共享上下文与执行边界"
 Cohesion: 0.15
@@ -717,12 +707,12 @@ Cohesion: 0.15
 Nodes (12): Enregistrer la création (obligatoire), Fiche technique, Format : Studio 99 styles (Lemo-Opuscar), La voix (règle non négociable), Le déroulé, Le principe, Les 3 styles interdits ici, Licences (+4 more)
 
 ### Community 96 - "Catégorie 12 · Publicité de marque et tutoriel d'application"
-Cohesion: 0.15
-Nodes (12): A · Le tutoriel (BIIC virement) — le modèle pour « montre comment faire », B · La typographie sur vidéo réelle (MédecinDirect) — le plus haut de gamme, C · La carte de communication (BIIC septembre, Bank of Africa), Catégorie 12 · Publicité de marque et tutoriel d'application, Ce qu'il ne faut jamais faire ici, Ce qui définit la catégorie, Cinq accroches pour démarrer, Format (mesuré sur les 4 références) (+4 more)
+Cohesion: 0.17
+Nodes (11): A · Le tutoriel (BIIC virement) — le modèle pour « montre comment faire », B · La typographie sur vidéo réelle (MédecinDirect) — le plus haut de gamme, C · La carte de communication (BIIC septembre, Bank of Africa), Catégorie 12 · Publicité de marque et tutoriel d'application, Ce qu'il ne faut jamais faire ici, Ce qui définit la catégorie, Cinq accroches pour démarrer, Format (mesuré sur les 4 références) (+3 more)
 
-### Community 97 - "Chaînes analysées"
-Cohesion: 0.15
-Nodes (12): 1. GoDocs (@GoDocumentaries) : vidéo analysée « How a Country With Zero Rivers Drinks Water (Saudi Arabia) » (9 min 33, 7,7 M vues), 2. Fern (@fern-tv) : vidéo analysée « NATO's Plan If Russia Attacks Tomorrow » (17 min 32, 5,1 M vues en 3 semaines), 3. The Last Day (@TheLastDay01) : vidéo analysée « Nepal's 2026 Disaster Explained: The Glacier That Wiped Out a Valley » (19 min 19), 4. Shorts 3D en coupe (captures du 2026-11-23), 5. Vidéo « je lance une chaîne Shorts et vise 1 M de vues en 7 jours » (créateur Isaac, transcription du 2026-11-23), 6. Être Étudiant : « L'étudiant qui a fui la Corée du Nord » (5 min 10, 279 k vues en 10 jours ; analysée le 2026-11-23), 7. HORS CADRE : « Mort de Jesús de Miguel : comment un seul choc peut arrêter un cœur » (7 min 46, 389 k vues en 2 semaines ; analysée le 2026-11-23) : MODÈLE CIBLE, 8. … (à venir) (+4 more)
+### Community 97 - "limites.ts"
+Cohesion: 0.17
+Nodes (17): RFC-6585, RFC-9110, CLE_LIMITE_APPELS, CLE_LIMITE_VIDEOS, CompteLimite, entetes(), entier(), estExempte() (+9 more)
 
 ### Community 98 - "动态表现：把质量目标落实为可见的编排"
 Cohesion: 0.17
@@ -740,13 +730,13 @@ Nodes (12): Authorization, Contents, Defining queries, Exposing an endpoint, Exp
 Cohesion: 0.17
 Nodes (11): 从内容中选出值得记住的视觉事件, 先定义这次要达到的体验, 动态表现：把质量目标落实为可见的编排, 参考机制与适用边界, 声音与动作共同构成短句, 检查是否真正做到了, 相邻段落共享注意力，不必共享物体, 组织整片的差异与统一 (+3 more)
 
-### Community 102 - "token/route.ts"
-Cohesion: 0.33
-Nodes (9): champs(), ENTETES, POST(), refus(), consommerCode(), creerJetons(), egal(), empreinteDe() (+1 more)
+### Community 102 - "oauth.ts"
+Cohesion: 0.15
+Nodes (18): RFC-8252, champs(), ENTETES, POST(), refus(), AccesMcp, consommerCode(), creerCode() (+10 more)
 
 ### Community 103 - "mcp/route.ts"
-Cohesion: 0.12
-Nodes (20): 12. Connexion par URL et crédits (2026-12-07), Crédits, Inscriptions fermées par défaut, Plus de clé à gérer : une URL personnelle, DELETE, GET, POST, traiter() (+12 more)
+Cohesion: 0.24
+Nodes (8): CORS, DELETE, demanderAutorisation(), GET, POST, traiter(), RFC-9728, accesParJetonOauth()
 
 ### Community 104 - "Tools"
 Cohesion: 0.17
@@ -772,17 +762,17 @@ Nodes (11): 1. L'accroche (0:00 – 0:45), 2. Un pays fermé (0:45 – 2:00), 3.
 Cohesion: 0.24
 Nodes (8): CarteLot(), media(), phrase(), phraseAudio(), References(), envoyer(), importerAudio(), Lot
 
-### Community 110 - "listProjects"
-Cohesion: 0.29
-Nodes (11): CHAINES(), chOf(), filesIn(), FORMATS(), kind(), listLots(), listProjects(), listSorties() (+3 more)
+### Community 110 - "secrets.ts"
+Cohesion: 0.24
+Nodes (13): POST(), cle(), confirmerPaiement(), DEVISE, ouvrirPaiement(), signatureValide(), tarifDe(), chiffrer() (+5 more)
 
 ### Community 111 - "enregistrer_creation.mjs"
 Cohesion: 0.17
 Nodes (9): A, dest, dp, etapes, [largeur, hauteur], RACINE, requis, sql (+1 more)
 
-### Community 112 - "Plan : choisir une niche YouTube long format"
-Cohesion: 0.17
-Nodes (11): 1. Point de départ : ce qu'on a analysé (dossier `yout/`), 2. Questions à trancher (dans l'ordre), 3 bis. Les 10 premières vidéos proposées (2026-11-23), 3. Pistes de niches (à compléter et noter), 4. Vérifications avant de décider, 5. Adapter l'outil (après le choix), 5 bis. Méthode de production (proposée le 2026-11-22), 5 ter. Ressources libres de droits (recherche du 2026-11-22) (+3 more)
+### Community 112 - "fedapay.ts"
+Cohesion: 0.30
+Nodes (9): POST(), acces(), confirmerPaiementFedapay(), DEVISE_FEDAPAY, ouvrirPaiementFedapay(), signatureFedapayValide(), tarifFcfa(), Transaction (+1 more)
 
 ### Community 113 - "正反例：学习决定的理由，不复制事件顺序"
 Cohesion: 0.18
@@ -793,8 +783,8 @@ Cohesion: 0.18
 Nodes (11): 1. 形成创作判断, 2. 把判断转成动作脚本, 3. 先验证最大创作风险, 4. 完成实现与全片, 5. 观看、修正、交付, OpenMotion Director, 从零制作工作流, 先选工作范围 (+3 more)
 
 ### Community 115 - "express.ts"
-Cohesion: 0.42
-Nodes (9): Cerveau, discuterAvecReprise(), consigne(), demanderPlan(), extraireJson(), Plan, PlanInvalide, reparerScene() (+1 more)
+Cohesion: 0.50
+Nodes (8): discuterAvecReprise(), consigne(), demanderPlan(), extraireJson(), Plan, PlanInvalide, reparerScene(), reproches()
 
 ### Community 116 - "OpenMotion Recreate — reference video → the user's own film"
 Cohesion: 0.18
@@ -845,8 +835,8 @@ Cohesion: 0.18
 Nodes (10): A · Fond noir, lumière rasante (Rolex, Coke Zero, Monac, Dior, NYFTER), B · Fond clair, objets qui flottent (Apple Christmas, Energy Air Pods), Catégorie 11 · Publicité produit 3D, Ce qui définit la catégorie, Cinq accroches pour démarrer, Format (mesuré sur les 7 références), Le son, Le texte (+2 more)
 
 ### Community 129 - "render.js"
-Cohesion: 0.18
-Nodes (8): playwright@^1.64.1, playwright, { chromium }, fs, http, MIME, path, ROOT
+Cohesion: 0.22
+Nodes (6): { chromium }, fs, http, MIME, path, ROOT
 
 ### Community 130 - "sfxlist.js"
 Cohesion: 0.18
@@ -905,8 +895,8 @@ Cohesion: 0.22
 Nodes (9): baton(), BLANC, cles(), melange(), NOIR, os(), POSES, three@^0.187.0 (+1 more)
 
 ### Community 144 - "Native source and useful editing boundaries"
-Cohesion: 0.06
-Nodes (24): Import a native ZIP into Studio, Portable HyperFrames template project, Record reference measurements, TEMPLATE.md, What goes where, Group by behavior, Inspect actual results, Make common edits discoverable (+16 more)
+Cohesion: 0.33
+Nodes (6): Group by behavior, Inspect actual results, Make common edits discoverable, Native source and useful editing boundaries, Rebuild mixed-media shots, Use assets and text appropriately
 
 ### Community 145 - ".agents/skills/openmotion-recreate/assets/reconstruction.js"
 Cohesion: 0.42
@@ -933,16 +923,16 @@ Cohesion: 0.42
 Nodes (7): between(), createParticleField(), colouredSprite(), createTextureLayer(), dimensions(), randomAt(), surface()
 
 ### Community 151 - "Registry Authoring and Addresses"
-Cohesion: 0.22
-Nodes (9): Address Schemes, Build and Verify, GitHub Registries, Include, Item Definitions, Mental Model, Registry Authoring and Addresses, Registry Dependencies (+1 more)
+Cohesion: 0.12
+Nodes (14): Contents, Presets, shadcn CLI Reference, Switching Presets, Templates, Address Schemes, Build and Verify, GitHub Registries (+6 more)
 
 ### Community 152 - "Base vs Radix"
 Cohesion: 0.22
 Nodes (9): Accordion, Base vs Radix, Button / trigger as non-button element (base only), Composition: asChild (radix) vs render (base), Contents, Select, Select — multiple selection and object values (base only), Slider (+1 more)
 
-### Community 153 - ".agents/skills/openmotion-recreate/scripts/observe_marks.py"
-Cohesion: 0.48
-Nodes (5): export_sprites(), main(), observe(), quantiles(), write_sheet()
+### Community 153 - "entrainement/page.tsx"
+Cohesion: 0.33
+Nodes (7): Contenu(), metadata, PageEntrainement(), historiqueEntrainements(), DELAI_JOURS, fileDExamen(), statsJeuDeDonnees()
 
 ### Community 154 - "PRODUCTION RAPIDE — chaîne Faceless IA créative (à lire SEULE au démarrage)"
 Cohesion: 0.22
@@ -959,6 +949,10 @@ Nodes (8): Check fidelity and edit dependencies, Choose an editable representati
 ### Community 157 - "OpenMotion Template to Video"
 Cohesion: 0.25
 Nodes (8): Browse or recommend catalog templates, Keep the template's real composition intact, Open the editable result, Open the supplied project, OpenMotion Template to Video, Scope and shared execution, Unchanged: open it in the editor; changed: edit the working project, Verify and deliver
+
+### Community 158 - ".agents/skills/openmotion-recreate/scripts/observe_marks.py"
+Cohesion: 0.17
+Nodes (6): export_sprites(), main(), observe(), quantiles(), write_sheet(), txt()
 
 ### Community 159 - "form"
 Cohesion: 0.25
@@ -992,9 +986,9 @@ Nodes (8): Check fidelity and edit dependencies, Choose an editable representati
 Cohesion: 0.25
 Nodes (8): Browse or recommend catalog templates, Keep the template's real composition intact, Open the editable result, Open the supplied project, OpenMotion Template to Video, Scope and shared execution, Unchanged: open it in the editor; changed: edit the working project, Verify and deliver
 
-### Community 167 - "credits.ts"
-Cohesion: 0.15
-Nodes (22): ajusterCredits(), DELETE(), GET(), POST(), Contenu(), MESSAGES, metadata, PageCompte() (+14 more)
+### Community 167 - "POST"
+Cohesion: 0.67
+Nodes (6): ajusterCredits(), POST(), crediter(), debiter(), etatCredits(), soldeDe()
 
 ### Community 168 - "Forms & Inputs"
 Cohesion: 0.25
@@ -1008,9 +1002,9 @@ Nodes (8): Chat & Messaging → [chat.md](./rules/chat.md), CLI, Component Struc
 Cohesion: 0.25
 Nodes (7): 1. Personnalisation > Profil, 2. Personnalisation > Image de marque > Filigrane, 3. Paramètres > Chaîne > Informations générales, 4. Paramètres > Chaîne > Paramètres avancés, 5. Paramètres > Valeurs par défaut pour les mises en ligne, 6. À faire une seule fois, Réglages YouTube : F360 (@ffootball360)
 
-### Community 171 - "Barça 4-1 Celta (Liga J15) — VIDÉO MONTÉE"
-Cohesion: 0.25
-Nodes (7): Barça 4-1 Celta (Liga J15) — VIDÉO MONTÉE, Conduite du montage, Droits (`formats/football.md`), Faits vérifiés image par image, Habillage F360 (noir et blanc, comme le logo), Principe retenu (version 4, validée), Reste à faire
+### Community 171 - "rendus-direct.tsx"
+Cohesion: 0.39
+Nodes (7): EN_VIE(), heure(), Ligne, RendusDirect(), RenduVue, Tuile(), visible()
 
 ### Community 172 - "Chaîne Football : règles communes (à lire avant tout format foot)"
 Cohesion: 0.25
@@ -1024,9 +1018,9 @@ Nodes (7): Fiche technique, Format : Short 3D (vidéo verticale), Le principe, L
 Cohesion: 0.25
 Nodes (8): scripts, build, dev, doublons, lint, start, studio, worker
 
-### Community 176 - "dotenv"
-Cohesion: 0.31
-Nodes (7): dotenv@^18.0.10, drizzle-kit@^0.31.11, dotenv, drizzle-kit, appel(), main(), outil()
+### Community 176 - "ref_node_crypto"
+Cohesion: 0.36
+Nodes (4): byteRange(), main(), page(), playbackServer()
 
 ### Community 177 - "动作短句：用对照校准表现力"
 Cohesion: 0.29
@@ -1048,9 +1042,9 @@ Nodes (7): 1. Visual self-check: make the film specific, 2. Defect and repair re
 Cohesion: 0.33
 Nodes (6): 从观众体验建立判断, 制作与受限修改, 声音叙事：先定职责，再选声音, 审听与比较, 建立本片的声音关系, 正反例：理由可复用，音色和结构不可照搬
 
-### Community 182 - "compteConnecte"
-Cohesion: 0.07
-Nodes (63): Ce qui a été corrigé, nextConfig, next, GET(), POST(), PUT(), POST(), Contenu() (+55 more)
+### Community 182 - "studio.ts"
+Cohesion: 0.12
+Nodes (31): Ce qui a été corrigé, GET(), Accueil(), Chaine, ETAPES, F, MaChaine, orientation() (+23 more)
 
 ### Community 183 - "Template adaptation recipes"
 Cohesion: 0.33
@@ -1096,9 +1090,9 @@ Nodes (7): Choose one final-video preview, Delivery scope, Execution, Final vide
 Cohesion: 0.29
 Nodes (7): 1. Visual self-check: make the film specific, 2. Defect and repair record, 3. Technical checks on the completed MP4, 4. Playback checks on the final file, 5. Final record and handoff, Review and delivery verification, Verification scope
 
-### Community 195 - "Typography for motion"
-Cohesion: 0.40
-Nodes (5): Choose from the content, Compose with the real words, Diagnose a typography complaint, Typography for motion, Use the face that was chosen
+### Community 195 - "Step 4: Map Tokens to the Theme"
+Cohesion: 0.25
+Nodes (8): Dark mode, Elevation, Focus, Fonts, Radius, Role mapping, Step 4: Map Tokens to the Theme, Type scale
 
 ### Community 196 - "Poste de travail : avoir en ligne exactement ce qu'on a en local"
 Cohesion: 0.29
@@ -1140,17 +1134,17 @@ Nodes (6): Ce qu'on ne copie jamais, ⚠ Ce qui marche aujourd'hui et ce qui ne 
 Cohesion: 0.29
 Nodes (4): apresVoix, C, fs, P
 
-### Community 206 - "Vidéos de référence déjà analysées"
-Cohesion: 0.29
-Nodes (6): 1. « Créer des vidéos avec Claude Code ou Claude Desktop sans utiliser Remotion ou HyperFrames » (2026-11-01), 2. « Créer des vidéos faceless avec Claude Code et aucune autre IA de génération vidéo. » (analysée 2026-11-01), 3. « L'IA rend-elle les développeurs plus rapides _ L'étude METR (2025 → 2026) » (analysée 2026-11-01), 4. « histoire.mp4 » (analysée 2026-11-23) : détroit de Gibraltar, short vertical 576x1024, 60 s, Vidéo Postiz (2026-11-01) : pas de référence externe, demande de l'utilisateur, Vidéos de référence déjà analysées
+### Community 206 - "revoke/route.ts"
+Cohesion: 0.33
+Nodes (5): RFC-7009, ENTETES, POST(), jetonsOauth, clientParId()
 
 ### Community 207 - "Icons"
 Cohesion: 0.40
 Nodes (4): Icons, Icons in Button use data-icon attribute, No sizing classes on icons inside components, Pass icons as component objects, not string keys
 
 ### Community 208 - "声音执行与声画核对"
-Cohesion: 0.33
-Nodes (6): 制作与受限修改, 声画锚点：有声音职责时使用, 声音执行与声画核对, 审听与比较, 跨镜配乐, 配音与可编辑字幕协同
+Cohesion: 0.16
+Nodes (11): 制作与受限修改, 声画锚点：有声音职责时使用, 声音执行与声画核对, 审听与比较, 跨镜配乐, 配音与可编辑字幕协同, Choose from the content, Compose with the real words (+3 more)
 
 ### Community 209 - "Native template catalog capabilities"
 Cohesion: 0.33
@@ -1201,8 +1195,8 @@ Cohesion: 0.33
 Nodes (6): Brief fields, Collect only missing essentials, Intake, decisions and handoff, Production folder, Resume contract, Storyboard contract
 
 ### Community 222 - "声音执行与声画核对"
-Cohesion: 0.33
-Nodes (6): 制作与受限修改, 声画锚点：有声音职责时使用, 声音执行与声画核对, 审听与比较, 跨镜配乐, 配音与可编辑字幕协同
+Cohesion: 0.16
+Nodes (11): 制作与受限修改, 声画锚点：有声音职责时使用, 声音执行与声画核对, 审听与比较, 跨镜配乐, 配音与可编辑字幕协同, Choose from the content, Compose with the real words (+3 more)
 
 ### Community 223 - "Native template catalog capabilities"
 Cohesion: 0.33
@@ -1216,9 +1210,13 @@ Nodes (6): 1. 恢复本轮范围, 2. 工程操作与交付, OpenMotion Productio
 Cohesion: 0.33
 Nodes (6): Custom direction, `detail-led` — a product through tangible details, `product-proof` — show one useful transformation, `reference-rhythm` — follow an inspected reference's pacing, Selection card and lock-in, Template adaptation recipes
 
-### Community 227 - "Foundations"
-Cohesion: 0.25
-Nodes (8): Color roles, Elevation, Foundations, Motion and icons, Palette, Radius, Spacing, Typography
+### Community 226 - "Check and deliver the project"
+Cohesion: 0.33
+Nodes (6): 1. Inspect the project, 2. Export and compare with the original, 3. Package the native project, 4. Verify the delivered copy, 5. Delivery, Check and deliver the project
+
+### Community 227 - "Guidance sources and limits"
+Cohesion: 0.50
+Nodes (3): Guidance sources and limits, Local observations, Material actually reviewed
 
 ### Community 228 - "interface"
 Cohesion: 0.33
@@ -1261,16 +1259,16 @@ Cohesion: 0.33
 Nodes (5): Accroches proposées (originales), Catégorie 5 : Tableau blanc, main qui dessine (chaîne Faceless IA créative), Image, Script, Son (mesuré)
 
 ### Community 238 - "autorise/page.tsx"
-Cohesion: 0.19
-Nodes (10): RFC-7009, Contenu(), couleurDe(), COULEURS, metadata, PageAutorise(), Retour(), ENTETES (+2 more)
+Cohesion: 0.39
+Nodes (6): Contenu(), couleurDe(), COULEURS, metadata, PageAutorise(), Retour()
 
 ### Community 239 - "Faceless One"
 Cohesion: 0.25
 Nodes (7): Démarrer en local, Faceless One, Fonctionnement, Mise en ligne, Organisation du code, Pile technique, Variables d'environnement
 
-### Community 240 - "Vidéos à produire : chaîne « Docs & Faits » (@DocsEtFaits)"
-Cohesion: 0.33
-Nodes (5): Idées venant de l IA de YouTube (2026-11-23), adaptées en Shorts 3D, PROCHAINS SUJETS (fin de séance du 2026-11-23) : priorité « Pourquoi » et chiffres, Short test (avant la 1re vidéo longue) : 2026-11-23, Vidéos à produire : chaîne « Docs & Faits » (@DocsEtFaits), Vérifications de demande (YouTube)
+### Community 240 - "OpenMotion Video to Template"
+Cohesion: 0.50
+Nodes (4): Choose an editable representation, Make and check the work, OpenMotion Video to Template, Understand the requested result
 
 ### Community 241 - "interface"
 Cohesion: 0.40
@@ -1279,6 +1277,10 @@ Nodes (4): interface, default_prompt, display_name, short_description
 ### Community 242 - "Curated font resources"
 Cohesion: 0.40
 Nodes (5): Compare prepared faces with actual copy, Curated font resources, Prepare only the selected resource, Read candidates, not the whole library, Use the normal project write boundary
+
+### Community 243 - "Record reference measurements"
+Cohesion: 0.67
+Nodes (3): Record reference measurements, TEMPLATE.md, What goes where
 
 ### Community 244 - "Separator.Root → Separator"
 Cohesion: 0.40
@@ -1388,10 +1390,6 @@ Nodes (4): Deterministic host helpers, Read once, then execute, Reuse and timing
 Cohesion: 0.50
 Nodes (3): interface, display_name, short_description
 
-### Community 276 - "Barça 4-1 Celta (Liga J15) — titre et description"
-Cohesion: 0.50
-Nodes (3): Barça 4-1 Celta (Liga J15) — titre et description, Description, Titre
-
 ### Community 277 - "Format : Short foot (chaîne Football)"
 Cohesion: 0.50
 Nodes (3): Format : Short foot (chaîne Football), Le principe, Les images
@@ -1416,33 +1414,25 @@ Nodes (3): framework, regions, $schema
 Cohesion: 0.67
 Nodes (3): Record reference measurements, TEMPLATE.md, What goes where
 
-### Community 285 - "color-pair.tsx"
-Cohesion: 0.60
-Nodes (5): ColorPair(), contrast(), luminance(), toHex(), toRgb()
-
-### Community 294 - "Typography for motion"
-Cohesion: 0.40
-Nodes (5): Choose from the content, Compose with the real words, Diagnose a typography complaint, Typography for motion, Use the face that was chosen
-
 ## Knowledge Gaps
-- **10 isolated node(s):** `RFC-9728`, `RFC-7591`, `RFC-7009`, `RFC-8252`, `RFC-7591` (+5 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2227 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **12 isolated node(s):** `RFC-8414`, `RFC-9728`, `RFC-9728`, `RFC-7591`, `RFC-7009` (+7 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2142 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `Composants UI avatar` to `mcp/page.tsx`, `offres.tsx`, `connexion/page.tsx`, `app/page.tsx`, `Critical Rules`, `realisations.tsx`, `admin/actions.ts`, `Barre et navigation`, `references.tsx`, `Design Systems from DESIGN.md`, `studio.tsx`, `styles.tsx`, `admin/layout.tsx`, `compteConnecte`, `formulaires.tsx`, `agents.tsx`, `Styling & Customization`, `color-pair.tsx`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `cn()` connect `Composants UI avatar` to `studio.tsx`, `mcp/page.tsx`, `Step 4: Map Tokens to the Theme`, `offres.tsx`, `connexion/page.tsx`, `app/page.tsx`, `cles.tsx`, `Critical Rules`, `realisations.tsx`, `Barre et navigation`, `references.tsx`, `chaines/actions.ts`, `styles.tsx`, `sheet.tsx`, `formulaires.tsx`, `agents.tsx`, `The Design System Page`, `Styling & Customization`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `cn()` (e.g. with `Type scale` and `Use cn() for conditional classes`) actually correct?**
   _`cn()` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-9728`, `RFC-7591`, `RFC-7009` to the rest of the system?**
-  _10 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `atelier.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.1402116402116402 - nodes in this community are weakly interconnected._
-- **Why does `playwright` connect `render.js` to `devDependencies`, `check.js`, `capturer.mjs`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+- **What connects `RFC-8414`, `RFC-9728`, `RFC-9728` to the rest of the system?**
+  _12 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `studio.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.09408033826638477 - nodes in this community are weakly interconnected._
+- **Why does `three` connect `baton.js` to `devDependencies`, `core.js`, `bloc.js`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `compteConnecte()` (e.g. with `Inscriptions fermées par défaut` and `Ce qui a été corrigé`) actually correct?**
   _`compteConnecte()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `serveur.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10810810810810811 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12100840336134454 - nodes in this community are weakly interconnected._

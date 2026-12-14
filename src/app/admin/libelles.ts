@@ -6,4 +6,5 @@ export const LIBELLES: Record<string, string> = {
   "references.envoyees": "a envoyé des références",
   "performances.envoyees": "a envoyé des performances",
   "performances.analysees": "a fait analyser ses performances",
+  "limite.depassee": "a dépassé une limite :",
 }

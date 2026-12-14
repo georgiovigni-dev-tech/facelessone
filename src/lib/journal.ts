@@ -5,6 +5,8 @@ export type TypeEvenement = "projet.cree" | "voix.recue" | "etapes.cochees" | "v
   // Rendus : un travail de production, du lancement à la livraison (docs/architecture-rendu.md)
   | "rendu.lance" | "rendu.annule" | "rendu.echoue"
   | "agent.autorise" | "agent.retire"
+  // Anti-abus : un compte a atteint une limite (appels MCP par minute ou vidéos par jour)
+  | "limite.depassee"
   | "paiement.reussi" | "paiement.ecart"
 
 /**

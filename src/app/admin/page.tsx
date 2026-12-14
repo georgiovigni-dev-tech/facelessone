@@ -115,7 +115,7 @@ async function Contenu() {
               <li key={a.id} className="flex items-center gap-3 px-5 py-3.5 text-sm">
                 <span className={`size-2 shrink-0 rounded-full ${a.source === "agent" ? "bg-brand" : "bg-primary"}`} />
                 <span className="font-medium">{a.compte}</span>
-                <span className="text-muted-foreground">{LIBELLES[a.type] ?? a.type}</span>
+                <span className={a.type === "limite.depassee" ? "font-medium text-destructive" : "text-muted-foreground"}>{LIBELLES[a.type] ?? a.type}</span>
                 <span className="min-w-0 flex-1 truncate">{String(d.titre ?? d.dossier ?? d.nom ?? "")}</span>
                 <span className="shrink-0 text-xs text-muted-foreground">{a.source === "agent" ? "agent IA · " : ""}{ilYa(a.creeLe)}</span>
               </li>
