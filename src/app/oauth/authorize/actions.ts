@@ -62,5 +62,6 @@ export async function deciderAutorisation(form: FormData) {
   await noter(compte.id, "agent.autorise", { client: client.nom, portees: accordees }, { source: "studio" })
 
   retour.searchParams.set("code", code)
-  redirect(retour.toString())
+  // Écran de réussite à nos couleurs, puis retour automatique vers l'agent.
+  redirect(`/oauth/autorise?client_id=${encodeURIComponent(client.clientId)}&vers=${encodeURIComponent(retour.toString())}`)
 }
