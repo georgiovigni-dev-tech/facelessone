@@ -7,6 +7,7 @@ import { Entete, Pied } from "@/components/landing/cadre"
 import { PORTEES_LIBELLES } from "@/lib/oauth"
 import { COUTS } from "@/lib/credits"
 import { ETAPES } from "@/lib/rendus"
+import { SommaireLateral, SommaireMobile } from "./sommaire"
 
 export const metadata = {
   title: "Serveur MCP · Documentation · Faceless One",
@@ -235,18 +236,13 @@ export default function DocMcp() {
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <Entete />
-      <main className="mx-auto grid w-full max-w-[1320px] flex-1 gap-10 px-4 pt-14 sm:px-6 lg:grid-cols-[220px_1fr] lg:gap-16">
-        <aside className="lg:sticky lg:top-28 lg:self-start">
-          <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">Documentation</p>
-          <p className="mt-3 text-sm font-semibold">API</p>
-          <nav className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-l lg:flex-col lg:flex-nowrap">
-            {SOMMAIRE.map(([id, l]) => (
-              <a key={id} href={`#${id}`} className="-ml-px border-l border-transparent py-1 pl-3 text-[14.5px] text-muted-foreground hover:border-brand hover:text-foreground">{l}</a>
-            ))}
-          </nav>
-        </aside>
-        <article className="max-w-3xl min-w-0">
-          <p className="text-sm text-muted-foreground">Documentation · API</p>
+      <main className="mx-auto grid w-full max-w-[1320px] flex-1 grid-cols-1 px-4 pt-8 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12 lg:px-8 lg:pt-14">
+        <SommaireLateral sommaire={SOMMAIRE} />
+        <article className="w-full max-w-[720px] min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">Documentation · API</p>
+            <SommaireMobile sommaire={SOMMAIRE} />
+          </div>
           <h1 className="mt-2 text-[clamp(2.4rem,4.6vw,3.6rem)] leading-none font-bold tracking-[-0.055em]">Serveur MCP</h1>
           <p className="mt-4 text-[17px] text-muted-foreground">Pilotez Faceless One depuis votre agent IA, en une phrase.</p>
           <div className="mt-6 flex flex-wrap gap-2">
