@@ -17,8 +17,8 @@ async function Choix({ searchParams }: { searchParams: Promise<{ offre?: string;
   if (gratuite) {
     return (
       <>
-        <h1 className="cal-titre text-[34px] leading-tight sm:text-[44px]">Faceless One est gratuit pour le moment</h1>
-        <p className="mt-3 text-[17px] text-muted-foreground">Aucun abonnement n&apos;est nécessaire : créez vos vidéos librement.</p>
+        <h1 className="cal-titre text-center text-[34px] leading-tight sm:text-[44px]">Faceless One est gratuit pour le moment</h1>
+        <p className="mt-3 text-center text-[17px] text-muted-foreground">Aucun abonnement n&apos;est nécessaire : créez vos vidéos librement.</p>
         <div className="mt-8 flex justify-center">
           <Link href="/tableau-de-bord" className="inline-flex h-11 items-center gap-1.5 rounded-[12px] bg-[#242424] px-5 text-[15px] font-medium text-white hover:bg-[#3a3a3a]">Ouvrir le studio <ArrowRight className="size-4" /></Link>
         </div>
