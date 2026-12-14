@@ -91,7 +91,7 @@ function Seance({ s }: { s: (typeof SEANCES)[number] }) {
     )
   }
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {s.lignes.map((l, i) => l.qui === "moi" ? (
         <p key={i} className="ml-auto max-w-[85%] rounded-[20px] bg-[#f3f4f6] px-4 py-2.5 text-[14px] leading-relaxed text-[#242424]">{l.t}</p>
       ) : l.qui === "outil" ? (

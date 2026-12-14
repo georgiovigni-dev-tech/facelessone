@@ -43,7 +43,7 @@ function Etiquette({ children }: { children: React.ReactNode }) {
 /** En-tête de section façon cal.com : étiquette + grand titre à gauche, texte gris et boutons à droite. */
 function TeteSection({ etiquette, titre, texte, boutons }: { etiquette?: string; titre: React.ReactNode; texte?: string; boutons?: React.ReactNode }) {
   return (
-    <div className="grid gap-8 lg:grid-cols-2 lg:items-end">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-end">
       <div>
         {etiquette ? <Etiquette>{etiquette}</Etiquette> : null}
         <h2 className="cal-titre mt-5 max-w-[13ch] text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">{titre}</h2>
@@ -63,12 +63,12 @@ function TeteSection({ etiquette, titre, texte, boutons }: { etiquette?: string;
 function Heros() {
   return (
     <section className={`${LARGEUR} pt-16 text-center sm:pt-24`}>
-      <Link href="/docs/api/mcp" className="group inline-flex h-10 items-center gap-2 rounded-full bg-[#242424] pr-3 pl-1.5 text-[13px] font-semibold whitespace-nowrap sm:h-11 sm:gap-3 sm:pr-4 sm:text-[15px] text-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] transition hover:bg-[#3a3a3a]">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12px] font-bold tracking-wide text-[#242424]">
+      <Link href="/docs/api/mcp" className="group inline-flex h-10 max-w-full items-center gap-2 rounded-full bg-[#242424] pr-3 pl-1.5 text-[13px] font-semibold whitespace-nowrap sm:h-11 sm:gap-3 sm:pr-4 sm:text-[15px] text-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] transition hover:bg-[#3a3a3a]">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12px] font-bold tracking-wide text-[#242424]">
           <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-75 motion-reduce:animate-none" /><span className="relative inline-flex size-2 rounded-full bg-emerald-500" /></span>
           NOUVEAU
         </span>
-        Serveur MCP pour vos agents IA <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        <span className="min-w-0 truncate">Serveur MCP pour vos agents IA</span> <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
       </Link>
       <h1 className="cal-titre mx-auto mt-8 max-w-[15ch] text-[clamp(2.6rem,6.2vw,5rem)] leading-[1.08] tracking-[-0.01em] text-[#242424]">
         Des vidéos{" "}
@@ -133,7 +133,7 @@ const RENDUS = [
 
 function UnePhrase() {
   return (
-    <section className={`${LARGEUR} grid gap-10 py-[72px] sm:py-28 lg:grid-cols-2 lg:items-center`}>
+    <section className={`${LARGEUR} grid grid-cols-1 gap-10 py-[72px] sm:py-28 lg:grid-cols-2 lg:items-center`}>
       <div>
         <h2 className="cal-titre max-w-[14ch] text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">D&apos;une phrase à la vidéo publiée.</h2>
         <AccordeonPhrase items={PHRASE} />
@@ -230,7 +230,7 @@ function Studio() {
   return (
     <section id="studio" className={`${LARGEUR} scroll-mt-24 py-[72px] sm:py-28`}>
       <TeteSection titre="Un studio complet, du script à la publication." />
-      <div className="mt-12 grid gap-3 lg:grid-cols-3">
+      <div className="mt-12 grid grid-cols-1 gap-3 lg:grid-cols-3">
         <Carte large titre="Des formats éprouvés" texte="Énigmes, Shorts 3D, documentaires, histoires : chaque format applique les codes qui retiennent l'attention.">
           <div className="group/defile relative h-full w-full overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
             <div className="flex h-full w-max animate-defile items-center gap-3 px-1.5 group-hover/defile:[animation-play-state:paused] motion-reduce:animate-none">
@@ -266,8 +266,8 @@ function Studio() {
           </Fenetre>
         </Carte>
         <Carte large titre="Tous les cadrages" texte="Vertical, horizontal ou carré : le bon format pour chaque réseau, en un clic.">
-          <div className="flex items-end gap-2 sm:gap-4">
-            {[["9:16", "w-[72px] sm:w-[130px]", "Shorts, TikTok, Reels", "short", "aspect-[9/16]"], ["16:9", "w-[150px] sm:w-[340px]", "YouTube", "coree-large", "aspect-video"], ["1:1", "w-[84px] sm:w-[190px]", "Fil Instagram", "coupe", "aspect-square"]].map(([r, c, l, v, a]) => (
+          <div className="flex w-full items-end justify-center gap-2 px-2 sm:w-auto sm:gap-4 sm:px-0">
+            {[["9:16", "w-[22%] sm:w-[130px]", "Shorts, TikTok, Reels", "short", "aspect-[9/16]"], ["16:9", "w-[46%] sm:w-[340px]", "YouTube", "coree-large", "aspect-video"], ["1:1", "w-[26%] sm:w-[190px]", "Fil Instagram", "coupe", "aspect-square"]].map(([r, c, l, v, a]) => (
               <div key={r} className={`${c} shrink-0 text-center`}>
                 <Fenetre className={`${a} relative w-full overflow-hidden p-1`}>
                   <div className="relative size-full overflow-hidden rounded-[8px] bg-black"><VideoVitrine nom={v} alt={`Vidéo au format ${r}`} /></div>
@@ -354,7 +354,7 @@ function Integrations() {
         boutons={<><BoutonNoir href="/inscription">Commencer <ArrowRight className="size-3.5" /></BoutonNoir><BoutonBlanc href="/docs/api/mcp">Voir la doc <ArrowRight className="size-3.5" /></BoutonBlanc></>} />
       <div className="mt-12 rounded-[28px] bg-[#0f234b]/[0.045] p-4 sm:p-10">
         <div className="hidden md:block"><Schema /></div>
-        <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           {INTEGRATIONS.map(({ m, d }) => (
             <div key={m} className="flex gap-3">
               <LogoMarque m={m} className="mt-0.5 size-5 shrink-0" />
@@ -380,7 +380,7 @@ async function UrlMcp() {
 
 function PourTesAgents() {
   return (
-    <section id="agents" className={`${LARGEUR} grid scroll-mt-24 gap-10 py-[72px] sm:py-28 lg:grid-cols-2 lg:items-center`}>
+    <section id="agents" className={`${LARGEUR} grid grid-cols-1 scroll-mt-24 gap-10 py-[72px] sm:py-28 lg:grid-cols-2 lg:items-center`}>
       <div>
         <h2 className="cal-titre max-w-[13ch] text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">Donnez à vos agents un studio vidéo.</h2>
         <p className="mt-5 max-w-xl text-[17px] sm:text-[clamp(1.1rem,1.7vw,1.5rem)] leading-snug text-[#858993]">Claude, Claude Code, ChatGPT, Gemini ou votre propre agent : connectez-le au serveur MCP et il produit vos vidéos de bout en bout.</p>
@@ -456,7 +456,7 @@ function UnePhraseSuffit() {
       <TeteSection etiquette="Studio" titre="Décrivez votre vidéo. Nous la produisons."
         texte="Formulez votre idée comme vous la présenteriez à un monteur. Structure, script, voix et montage s'enchaînent automatiquement."
         boutons={<BoutonNoir href="/inscription">Créer ma première vidéo <ArrowRight className="size-3.5" /></BoutonNoir>} />
-      <div className="mt-12 grid gap-2 rounded-[28px] bg-white p-2 shadow-[0_0_0_1px_rgba(15,35,75,0.07)] lg:grid-cols-2">
+      <div className="mt-12 grid grid-cols-1 gap-2 rounded-[28px] bg-white p-2 shadow-[0_0_0_1px_rgba(15,35,75,0.07)] lg:grid-cols-2">
         <div className="p-6 sm:p-10">
           <p className="flex items-center gap-2 text-[14px] font-semibold text-[#242424]"><span className="grid size-5 grid-cols-2 gap-[2px]"><span className="rounded-full bg-[#242424]" /><span className="rounded-full bg-[#242424]" /><span className="rounded-[2px] bg-[#242424]" /><span className="rounded-full bg-[#242424]/40" /></span>Faceless One <span className="rounded-[6px] bg-[#f3f4f6] px-1.5 text-[11px] text-[#6a6e78]">Studio</span></p>
           <div className="mt-10"><DemandeQuiSEcrit phrases={DEMANDES} /></div>
@@ -493,7 +493,7 @@ function Modeles() {
             <span className="rounded-[10px] bg-[#f3f4f6] px-2.5 py-1">Réseaux sociaux</span>
             <span className="rounded-[10px] bg-[#f3f4f6] px-2.5 py-1">9:16</span>
           </div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {MODELES_VITRINE.map((m) => (
               <Link key={m.image} href="/tableau-de-bord/modeles" className="group">
                 <div className="overflow-hidden rounded-[16px] bg-[#f3f4f6]">
@@ -524,7 +524,7 @@ const FAQ = [
 
 function Faq() {
   return (
-    <section id="faq" className={`${LARGEUR} grid scroll-mt-24 gap-10 py-[72px] sm:py-28 lg:grid-cols-2`}>
+    <section id="faq" className={`${LARGEUR} grid grid-cols-1 scroll-mt-24 gap-10 py-[72px] sm:py-28 lg:grid-cols-2`}>
       <div>
         <h2 className="cal-titre text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">Questions fréquentes.</h2>
         <p className="mt-5 max-w-md text-[17px] sm:text-[clamp(1.1rem,1.7vw,1.5rem)] leading-snug text-[#858993]">Les réponses courtes sont ici. Pour le reste, écrivez-nous.</p>

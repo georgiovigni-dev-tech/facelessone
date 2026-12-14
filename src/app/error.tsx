@@ -10,10 +10,10 @@ import { Button } from "@/components/ui/button"
  * pile d'appels. La cause réelle est dans les logs du serveur. Le visiteur n'a qu'une
  * chose à faire : réessayer.
  *
- * `reset()` rejoue le rendu du segment sans recharger toute l'application : si la
- * panne était passagère (base qui sort de veille), la page revient d'un clic.
+ * « Réessayer » recharge vraiment la page : `reset()` seul rejouait le rendu côté navigateur
+ * sans redemander les données au serveur, et l'erreur restait affichée.
  */
-export default function Erreur({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function Erreur({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
     // Le navigateur ne reçoit qu'un identifiant anonyme (`digest`) : c'est lui qui permet
     // de retrouver la vraie erreur dans les logs du serveur, sans rien exposer ici.
@@ -26,7 +26,7 @@ export default function Erreur({ error, reset }: { error: Error & { digest?: str
         Quelque chose n&apos;a pas fonctionné
       </h1>
       <div className="mt-8 flex items-center gap-3">
-        <Button size="lg" onClick={reset}>Réessayer</Button>
+        <Button size="lg" onClick={() => window.location.reload()}>Réessayer</Button>
         <Button size="lg" variant="outline" nativeButton={false} render={<Link href="/" />}>Retour à l&apos;accueil</Button>
       </div>
     </main>
