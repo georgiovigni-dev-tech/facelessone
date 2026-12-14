@@ -447,13 +447,13 @@ function UnePhraseSuffit() {
       <TeteSection etiquette="Studio" titre="Décrivez votre vidéo. Nous la produisons."
         texte="Formulez votre idée comme vous la présenteriez à un monteur. Structure, script, voix et montage s'enchaînent automatiquement."
         boutons={<BoutonNoir href="/inscription">Créer ma première vidéo <ArrowRight className="size-3.5" /></BoutonNoir>} />
-      <div className="mt-12 grid grid-cols-1 gap-2 rounded-[28px] bg-white p-2 shadow-[0_0_0_1px_rgba(15,35,75,0.07)] lg:grid-cols-2">
-        <div className="p-6 sm:p-10">
+      <div className="mt-12 grid grid-cols-1 gap-2 rounded-[28px] border border-[#d1d5db] bg-white p-2 shadow-[0_8px_24px_-12px_rgba(15,35,75,0.18)] lg:grid-cols-2">
+        <div className="p-6 sm:p-8">
           <p className="flex items-center gap-2 text-[14px] font-semibold text-[#242424]"><span className="grid size-5 grid-cols-2 gap-[2px]"><span className="rounded-full bg-[#242424]" /><span className="rounded-full bg-[#242424]" /><span className="rounded-[2px] bg-[#242424]" /><span className="rounded-full bg-[#242424]/40" /></span>Faceless One <span className="rounded-[6px] bg-[#f3f4f6] px-1.5 text-[11px] text-[#6a6e78]">Studio</span></p>
-          <div className="mt-10"><DemandeQuiSEcrit phrases={DEMANDES} /></div>
+          <div className="mt-8"><DemandeQuiSEcrit phrases={DEMANDES} /></div>
         </div>
-        <div className="flex items-center justify-center rounded-[18px] bg-[#f3f4f6] p-8">
-          <div className="relative aspect-[9/16] w-full max-w-[280px] overflow-hidden rounded-[14px] bg-black shadow-[0_12px_32px_-8px_rgba(0,0,0,0.3)]">
+        <div className="flex items-center justify-center rounded-[18px] bg-[#f3f4f6] p-6">
+          <div className="relative aspect-[9/16] w-full max-w-[230px] overflow-hidden rounded-[14px] bg-black shadow-[0_12px_32px_-8px_rgba(0,0,0,0.3)]">
             <VideoVitrine nom="short" alt="Exemple de Short 3D produit à partir d'une phrase" />
           </div>
         </div>

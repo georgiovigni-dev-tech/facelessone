@@ -55,12 +55,13 @@ function Reseaux({ lancer, occupe }: { lancer: (s: "oauth_google" | "oauth_faceb
   const enCours = (s: "oauth_google" | "oauth_facebook") => occupe && clique === s
   return (
     <>
-      <div className="grid gap-3">
-        <Button type="button" variant="outline" disabled={occupe} onClick={() => partir("oauth_google")} className="h-11 gap-2.5 rounded-xl text-[15px] font-medium">
-          {enCours("oauth_google") ? <><Loader2 className="size-[18px] animate-spin" /> Ouverture de Google…</> : <><LogoGoogle /> Continuer avec Google</>}
+      {/* Côte à côte : « Google » et « Facebook » seuls, « Continuer avec » ne tiendrait pas sur deux colonnes. */}
+      <div className="grid grid-cols-2 gap-3">
+        <Button type="button" variant="outline" disabled={occupe} onClick={() => partir("oauth_google")} aria-label="Continuer avec Google" className="h-11 min-w-0 gap-2.5 rounded-xl text-[15px] font-medium">
+          {enCours("oauth_google") ? <Loader2 className="size-[18px] animate-spin" /> : <LogoGoogle />} Google
         </Button>
-        <Button type="button" variant="outline" disabled={occupe} onClick={() => partir("oauth_facebook")} className="h-11 gap-2.5 rounded-xl text-[15px] font-medium">
-          {enCours("oauth_facebook") ? <><Loader2 className="size-[18px] animate-spin" /> Ouverture de Facebook…</> : <><LogoFacebook /> Continuer avec Facebook</>}
+        <Button type="button" variant="outline" disabled={occupe} onClick={() => partir("oauth_facebook")} aria-label="Continuer avec Facebook" className="h-11 min-w-0 gap-2.5 rounded-xl text-[15px] font-medium">
+          {enCours("oauth_facebook") ? <Loader2 className="size-[18px] animate-spin" /> : <LogoFacebook />} Facebook
         </Button>
       </div>
       <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">

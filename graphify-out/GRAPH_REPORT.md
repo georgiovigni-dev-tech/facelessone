@@ -1,7 +1,7 @@
 # Graph Report - FacelessOne  (2026-12-14)
 
 ## Corpus Check
-- 530 files · ~579,688 words
+- 530 files · ~579,739 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: .woff2 7, .glb 5, (none) 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0db7ca10`
+- Built from commit: `e828ddac`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -315,8 +315,8 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 144 edges
-2. `react` - 81 edges
-3. `next` - 81 edges
+2. `next` - 81 edges
+3. `react` - 81 edges
 4. `compteConnecte()` - 65 edges
 5. `lucide-react` - 49 edges
 6. `drizzle-orm` - 42 edges
@@ -1467,7 +1467,7 @@ Nodes (8): discuterAvecReprise(), consigne(), demanderPlan(), extraireJson(), Pl
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `Composants UI avatar` to `cles.tsx`, `app/page.tsx`, `Barre et navigation`, `color-pair.tsx`, `chaines/actions.ts`, `formulaires.tsx`, `studio.tsx`, `connexion/page.tsx`, `Critical Rules`, `agents.tsx`, `creer/page.tsx`, `Step 4: Map Tokens to the Theme`, `admin/layout.tsx`, `Styling & Customization`, `styles.tsx`, `references.tsx`, `fedapay.ts`, `react`, `sheet.tsx`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `cn()` (e.g. with `Type scale` and `Use cn() for conditional classes`) actually correct?**
   _`cn()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-9728`, `RFC-7591`, `RFC-6585` to the rest of the system?**
@@ -1475,7 +1475,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `cles.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.14814814814814814 - nodes in this community are weakly interconnected._
 - **Why does `next` connect `next` to `app/page.tsx`, `admin/actions.ts`, `@clerk/nextjs`, `Barre et navigation`, `tableau-de-bord/actions.ts`, `authorize/page.tsx`, `dependencies`, `chaines/actions.ts`, `formulaires.tsx`, `cles/page.tsx`, `credits.ts`, `chaines/actions.ts`, `studio.tsx`, `app/layout.tsx`, `humain.ts`, `admin/page.tsx`, `connexion/page.tsx`, `entrainement/page.tsx`, `devDependencies`, `agents.tsx`, `moneroo.ts`, `creer/page.tsx`, `utilisateurs/page.tsx`, `session.ts`, `[...chemin]/route.ts`, `admin/layout.tsx`, `fedapay.ts`, `references.tsx`, `fedapay.ts`, `autorise/page.tsx`, `react`, `sheet.tsx`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `compteConnecte()` (e.g. with `Inscriptions fermées par défaut` and `Ce qui a été corrigé`) actually correct?**
   _`compteConnecte()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `app/page.tsx` be split into smaller, more focused modules?**

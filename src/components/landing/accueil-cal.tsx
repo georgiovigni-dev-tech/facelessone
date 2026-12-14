@@ -245,7 +245,7 @@ export function DemandeQuiSEcrit({ phrases }: { phrases: { avant: string; cle: s
   const d = p.apres.slice(0, Math.max(0, k - p.avant.length - p.cle.length))
   return (
     <div>
-      <p className="cal-titre min-h-[8.5em] text-[clamp(1.6rem,3vw,2.75rem)] leading-[1.15] text-[#858993]">
+      <p className="cal-titre min-h-[4.8em] text-[clamp(1.6rem,3vw,2.75rem)] leading-[1.15] text-[#858993]">
         {a}{c ? <span className="rounded-[6px] bg-[#e5e7eb] text-[#242424]">{c}</span> : null}{d}<span className="ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.1em] animate-pulse bg-[#242424]" />
       </p>
       <span className="mt-6 inline-flex items-center gap-2 rounded-[8px] bg-[#f3f4f6] px-2.5 py-1 text-[12.5px] text-[#6a6e78]">
