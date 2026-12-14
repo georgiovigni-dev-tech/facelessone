@@ -24,7 +24,7 @@ async function Contenu() {
       </h1>
       <p className="mt-3 text-[15px] leading-relaxed text-[#676b75]">
         {attente
-          ? <>Vous aurez accès lorsque votre compte <strong className="text-[#242424]">{compte.email}</strong> sera validé.</>
+          ? "Vous aurez accès lorsque votre compte sera validé."
           : "Contactez-nous si vous pensez qu'il s'agit d'une erreur."}
       </p>
       <div className="mt-8"><BoutonDeconnexion className="h-11 rounded-[12px] border bg-white px-5 text-[15px] font-medium text-[#242424] hover:bg-[#f9fafb]" /></div>

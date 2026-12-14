@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { connection } from "next/server"
 import { currentUser } from "@clerk/nextjs/server"
 import { clientParId, redirectionAutorisee } from "@/lib/oauth"
+import { compteClerk } from "@/lib/session"
 import { Retour } from "./retour"
 
 export const metadata = { title: "Agent connecté · Faceless One" }
@@ -30,7 +31,9 @@ async function Contenu({ searchParams }: { searchParams: Promise<Record<string, 
   try { const u = new URL(vers); base = `${u.origin}${u.pathname}` } catch { redirect("/") }
   const [client, moi] = await Promise.all([clientParId(clientId), currentUser()])
   if (!client || !redirectionAutorisee(client.redirections, base)) redirect("/")
-  const nom = moi?.firstName || moi?.fullName || moi?.username || moi?.primaryEmailAddress?.emailAddress || "?"
+  // Le nom de la personne (Google), sinon son adresse : on a toujours une lettre à afficher.
+  const compte = moi ? null : await compteClerk()
+  const nom = moi?.firstName || moi?.fullName || moi?.username || moi?.primaryEmailAddress?.emailAddress || compte?.nom || compte?.email || "Faceless One"
 
   return (
     <main className="grid min-h-svh place-items-center bg-[#fafafa] px-6">
@@ -50,8 +53,8 @@ async function Contenu({ searchParams }: { searchParams: Promise<Record<string, 
             <img src={moi.imageUrl} alt="" width={80} height={80} className="size-20 rounded-full border bg-white object-cover" />
           ) : (
             // Sans photo : l'initiale de la personne, comme l'avatar par défaut de Google.
-            <span aria-hidden className="grid size-20 place-items-center rounded-full text-[34px] font-medium text-white" style={{ background: couleurDe(nom) }}>
-              {nom.trim().slice(0, 1).toUpperCase() || "?"}
+            <span aria-hidden className="grid size-20 place-items-center rounded-full text-[36px] leading-none font-normal text-white"  style={{ background: couleurDe(nom) }}>
+              {nom.trim().slice(0, 1).toUpperCase()}
             </span>
           )}
         </div>

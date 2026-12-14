@@ -1,7 +1,4 @@
-import { Suspense } from "react"
 import Link from "next/link"
-import { headers } from "next/headers"
-import { connection } from "next/server"
 import { ArrowRight, AudioLines, BarChart3, Check, ChevronDown, Clapperboard, Code2, LayoutGrid, MonitorSmartphone, Radio } from "lucide-react"
 import { Pied } from "@/components/landing/cadre"
 import { EnteteCal } from "@/components/landing/entete-cal"
@@ -372,19 +369,13 @@ function Integrations() {
 
 /* ---------------- 6. Donne à tes agents un studio vidéo ---------------- */
 
-async function UrlMcp() {
-  await connection()
-  const h = await headers()
-  return <OngletsConnexion url={`${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/api/mcp`} />
-}
-
 function PourTesAgents() {
   return (
     <section id="agents" className={`${LARGEUR} grid grid-cols-1 scroll-mt-24 gap-10 py-[72px] sm:py-28 lg:grid-cols-2 lg:items-center`}>
       <div>
         <h2 className="cal-titre max-w-[13ch] text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">Donnez à vos agents un studio vidéo.</h2>
         <p className="mt-5 max-w-xl text-[17px] sm:text-[clamp(1.1rem,1.7vw,1.5rem)] leading-snug text-[#858993]">Claude, Claude Code, ChatGPT, Gemini ou votre propre agent : connectez-le au serveur MCP et il produit vos vidéos de bout en bout.</p>
-        <Suspense fallback={<div className="mt-8 h-[230px] rounded-[18px] border border-[#dee1e6]" />}><UrlMcp /></Suspense>
+        <OngletsConnexion />
         <div className="mt-6 flex flex-wrap gap-2">
           <BoutonNoir href="/docs/api/mcp">Lire la doc MCP <ArrowRight className="size-3.5" /></BoutonNoir>
           <BoutonBlanc href="/tarifs">Voir les tarifs <ArrowRight className="size-3.5" /></BoutonBlanc>

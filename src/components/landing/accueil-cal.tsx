@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Loader2 } from "lucide-react"
 import { VideoVitrine } from "@/components/landing/video-vitrine"
 import { LogoMarque, type Marque } from "@/components/landing/marques"
@@ -142,7 +142,12 @@ export function OngletsAgents() {
 
 /* ---------------- « Donne à tes agents un studio vidéo » ---------------- */
 
-export function OngletsConnexion({ url }: { url: string }) {
+const rienAEcouter = () => () => {}
+
+/** L'adresse du serveur MCP, lue dans le navigateur : la page d'accueil reste ainsi 100 % statique. */
+export function OngletsConnexion() {
+  const origine = useSyncExternalStore(rienAEcouter, () => window.location.origin, () => "")
+  const url = `${origine}/api/mcp`
   const contenus: Record<string, string> = {
     Prompt: `Connecte-toi au serveur MCP de Faceless One (${url}), lis mes formats et crée un Short de 60 secondes sur le sujet que je te donne. Raconte chaque étape avec avancer_rendu.`,
     MCP: `{\n  "mcpServers": {\n    "faceless-one": { "url": "${url}" }\n  }\n}`,

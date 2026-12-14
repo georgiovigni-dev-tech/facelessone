@@ -7,8 +7,9 @@ import { useAuth } from "@clerk/nextjs"
 /**
  * Connecté ou non, sans attendre le chargement de Clerk : le cookie « __client_uat », posé par
  * Clerk sur notre domaine, vaut 0 hors connexion et une date sinon. Il se lit dès l'affichage.
- * Une fois Clerk chargé, c'est lui qui tranche. Côté serveur : « inconnu » (rien d'affiché),
- * pour ne jamais montrer les mauvais boutons une fraction de seconde.
+ * Le cookie ne sert qu'à dire « oui » plus tôt : « non » attend toujours la réponse de Clerk,
+ * car le cookie peut être en retard. On ne montre ainsi jamais les boutons de connexion à
+ * quelqu'un qui est connecté. Côté serveur : « inconnu » (place réservée, rien d'affiché).
  */
 const lireCookie = () => {
   const m = document.cookie.match(/(?:^|;\s*)__client_uat(?:_[^=]*)?=(\d+)/)
@@ -20,7 +21,7 @@ export function useConnecte(): "oui" | "non" | "inconnu" {
   const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false })
   const cookie = useSyncExternalStore(rien, lireCookie, () => "inconnu" as const)
   if (isLoaded) return isSignedIn ? "oui" : "non"
-  return cookie
+  return cookie === "oui" ? "oui" : "inconnu"
 }
 
 const NOIR = "flex h-9 items-center rounded-[10px] bg-[#242424] px-3.5 text-[14px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] hover:bg-[#3a3a3a]"

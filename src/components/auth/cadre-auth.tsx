@@ -23,7 +23,7 @@ export const PHOTOS_AUTH = {
 type Photo = (typeof PHOTOS_AUTH)[keyof typeof PHOTOS_AUTH]
 const url = (src: string, l: number) => `${src}&w=${l}&fm=webp&q=80`
 
-const POINTS = ["15 formats prêts à tourner", "Script, voix et montage 3D", "Piloté par vos agents IA : Claude Code, ChatGPT, Kimi…"]
+const POINTS = ["Plus de 100 formats et styles prêts à tourner", "Script, voix et montage 3D", "Piloté par vos agents IA : Claude Code, ChatGPT, Kimi…"]
 
 /** Mise en page des pages d'authentification, façon Razorpay : grande photo à gauche, formulaire à droite. */
 export function CadreAuth({ photo, children }: { photo: Photo; children: React.ReactNode }) {
