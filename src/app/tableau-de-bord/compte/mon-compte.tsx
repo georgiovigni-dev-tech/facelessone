@@ -11,7 +11,7 @@ type Mouvement = { id: string; variation: number; solde: number; motif: string; 
 type Credits = { solde: number; illimite: boolean; depense: number; coutMinute: number; mouvements: Mouvement[] }
 
 const MOTIFS: Record<string, string> = {
-  video: "Vidéo", remboursement: "Remboursement", offert: "Crédits offerts",
+  video: "Vidéo", remboursement: "Remboursement", offert: "Crédits offerts", recharge: "Recharge de la réserve",
   achat: "Recharge", ajustement: "Ajustement",
 }
 

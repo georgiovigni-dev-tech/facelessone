@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { ArrowRight, Plus } from "lucide-react"
 import { Entete, Pied } from "@/components/landing/cadre"
-import { FAQ_TARIFS } from "@/lib/tarifs"
+import { comparatifDe, faqTarifs } from "@/lib/tarifs"
+import { offresPubliques } from "@/lib/offres-cache"
 import { Offres } from "./offres"
 
 export const metadata = {
@@ -9,7 +10,8 @@ export const metadata = {
   description: "Les offres Faceless One : Gratuit, Créateur, Pro et Entreprise. Des vidéos sans visage pilotées par votre agent IA.",
 }
 
-export default function PageTarifs() {
+export default async function PageTarifs() {
+  const offres = await offresPubliques()
   return (
     <div className="flex min-h-svh flex-col overflow-x-clip bg-background">
       <Entete />
@@ -23,13 +25,13 @@ export default function PageTarifs() {
           <p className="mx-auto mt-6 max-w-2xl text-[clamp(1.05rem,1.3vw,1.2rem)] leading-relaxed text-muted-foreground">
             Commencez gratuitement, puis passez à l&apos;offre qui suit votre rythme de publication. Sans engagement, vous changez quand vous voulez.
           </p>
-          <Offres />
+          <Offres offres={offres} comparatif={comparatifDe(offres)} />
         </section>
 
         <section id="faq-tarifs" className="mx-auto mt-32 grid max-w-[1320px] gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_2fr]">
           <h2 className="text-[clamp(2.2rem,4vw,3.4rem)] leading-none font-bold tracking-[-0.055em]">Questions sur les tarifs</h2>
           <div className="grid gap-3">
-            {FAQ_TARIFS.map((f) => (
+            {faqTarifs(offres).map((f) => (
               <details key={f.q} className="group rounded-[22px] bg-muted/70 px-7 py-6 open:bg-muted">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[17px] font-semibold tracking-[-0.02em]">
                   {f.q}<Plus className="size-5 shrink-0 transition-transform group-open:rotate-45" />

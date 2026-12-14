@@ -300,3 +300,33 @@ export async function poserLegalAction(_: EtatCles, form: FormData): Promise<Eta
   revalidatePath("/admin/cles")
   return { message: "Informations légales enregistrées. Elles s'affichent sur les pages légales." }
 }
+
+/**
+ * Prix, crédits et période de recharge des offres (page /admin/offres). Enregistrés en un seul
+ * JSON ; la page /tarifs est rafraîchie aussitôt, et la nouvelle réserve s'applique à chaque
+ * compte au début de sa prochaine période.
+ */
+export async function poserOffresAction(_: EtatCles, form: FormData): Promise<EtatCles> {
+  const admin = await exigerSuperAdmin()
+  const { CLE_OFFRES, OFFRES_REGLABLES } = await import("@/lib/offres")
+  const reglages: Record<string, { mensuel: number; mensuelXof: number | null; credits: number; periode: string }> = {}
+  for (const id of OFFRES_REGLABLES) {
+    const nombre = (cle: string) => Number(String(form.get(`${id}.${cle}`) ?? "").replace(",", ".").replace(/\s/g, ""))
+    const mensuel = id === "gratuit" ? 0 : nombre("mensuel")
+    const xof = id === "gratuit" ? 0 : nombre("xof")
+    const credits = nombre("credits")
+    const periode = String(form.get(`${id}.periode`) ?? "mois")
+    if (!Number.isFinite(mensuel) || mensuel < 0 || mensuel > 100000) return { erreur: `Prix en $ invalide pour l'offre ${id}.` }
+    if (!Number.isFinite(xof) || xof < 0 || xof > 100000000) return { erreur: `Prix en FCFA invalide pour l'offre ${id}.` }
+    if (!Number.isInteger(credits) || credits < 0 || credits > 10000000) return { erreur: `Crédits invalides pour l'offre ${id} (nombre entier).` }
+    if (!["jour", "semaine", "mois"].includes(periode)) return { erreur: "Période inconnue." }
+    if (id !== "gratuit" && mensuel === 0) return { erreur: `L'offre ${id} doit avoir un prix en $.` }
+    reglages[id] = { mensuel: Math.round(mensuel * 100) / 100, mensuelXof: xof ? Math.round(xof) : null, credits, periode }
+  }
+  await poserSecret(CLE_OFFRES, JSON.stringify(reglages), admin.id)
+  const { updateTag } = await import("next/cache")
+  const { ETIQUETTE_OFFRES } = await import("@/lib/offres-cache")
+  updateTag(ETIQUETTE_OFFRES)
+  revalidatePath("/admin/offres")
+  return { message: "Offres enregistrées. La page Tarifs est à jour ; chaque compte reçoit sa nouvelle réserve au début de sa prochaine période." }
+}

@@ -3,8 +3,8 @@ import crypto from "node:crypto"
 import { and, eq, ne } from "drizzle-orm"
 import { db, paiements } from "@/db"
 import { secrets } from "@/lib/secrets"
-import { crediter } from "@/lib/credits"
-import { OFFRES } from "@/lib/tarifs"
+import { activerOffre } from "@/lib/credits"
+import { reglagesOffres } from "@/lib/offres"
 import { noter } from "@/lib/journal"
 
 /**
@@ -22,11 +22,12 @@ const API = "https://api.moneroo.io/v1"
 export const DEVISE = "USD"
 
 /** Prix et crédits d'une offre payante. null = offre non vendable ici (gratuite ou sur devis). */
-export function tarifDe(offre: string, periode: string) {
-  const o = OFFRES.find((x) => x.id === offre)
+export async function tarifDe(offre: string, periode: string) {
+  const o = (await reglagesOffres()).find((x) => x.id === offre)
   if (!o || !o.mensuel || !o.credits) return null
   const annuel = periode === "annuel"
-  return { offre: o.id, nom: o.nom, periode: annuel ? "annuel" : "mensuel", montant: annuel ? o.mensuel * 10 : o.mensuel, credits: annuel ? o.credits * 12 : o.credits }
+  // `credits` = la réserve de l'offre par période ; la recharge suit ensuite le rythme réglé.
+  return { offre: o.id, nom: o.nom, periode: annuel ? "annuel" : "mensuel", montant: annuel ? o.mensuel * 10 : o.mensuel, credits: o.credits }
 }
 
 async function cle() {
@@ -37,7 +38,7 @@ async function cle() {
 
 /** Crée le paiement chez Moneroo et rend l'adresse de la page de paiement. */
 export async function ouvrirPaiement(compte: { id: string; nom: string | null; email: string }, offre: string, periode: string, origine: string) {
-  const t = tarifDe(offre, periode)
+  const t = await tarifDe(offre, periode)
   if (!t) throw new Error("Offre inconnue.")
   const [p] = await db.insert(paiements).values({
     compteId: compte.id, offre: t.offre, periode: t.periode, montant: t.montant, devise: DEVISE, credits: t.credits,
@@ -48,7 +49,7 @@ export async function ouvrirPaiement(compte: { id: string; nom: string | null; e
     headers: { Authorization: `Bearer ${await cle()}`, "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       amount: t.montant, currency: DEVISE,
-      description: `Faceless One — offre ${t.nom} (${t.periode}) : ${t.credits} crédits`,
+      description: `Faceless One — offre ${t.nom} (${t.periode})`,
       return_url: `${origine}/api/paiements/retour?paiement=${p.id}`,
       customer: { email: compte.email, first_name: prenom || "Client", last_name: reste.join(" ") || prenom || "Client" },
       metadata: { paiement: p.id, compte: compte.id },
@@ -95,7 +96,7 @@ export async function confirmerPaiement(par: { id?: string; monerooId?: string }
   const [pris] = await db.update(paiements).set({ statut: "reussi", payeLe: new Date() })
     .where(and(eq(paiements.id, p.id), ne(paiements.statut, "reussi"))).returning({ id: paiements.id })
   if (!pris) return "reussi" as const
-  await crediter(p.compteId, p.credits, { motif: "achat", detail: `Offre ${p.offre} (${p.periode}) · Moneroo ${p.monerooId}` })
+  await activerOffre(p.compteId, p.offre, p.periode)
   await noter(p.compteId, "paiement.reussi", { paiement: p.id, offre: p.offre, periode: p.periode, montant: p.montant, credits: p.credits })
   return "reussi" as const
 }

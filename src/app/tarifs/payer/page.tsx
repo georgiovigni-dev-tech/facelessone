@@ -3,7 +3,8 @@ import Link from "next/link"
 import { connection } from "next/server"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { Entete, Pied } from "@/components/landing/cadre"
-import { OFFRES } from "@/lib/tarifs"
+import { offresPubliques } from "@/lib/offres-cache"
+import { LIBELLE_PERIODE } from "@/lib/tarifs"
 import { agregateursActifs } from "@/lib/paiement"
 import { plateformeGratuite } from "@/lib/credits"
 
@@ -25,7 +26,7 @@ async function Choix({ searchParams }: { searchParams: Promise<{ offre?: string;
       </>
     )
   }
-  const o = OFFRES.find((x) => x.id === offre && x.mensuel && x.credits)
+  const o = (await offresPubliques()).find((x) => x.id === offre && x.mensuel && x.credits)
   if (!o) return <p className="text-muted-foreground">Offre inconnue. <Link href="/tarifs" className="underline">Revenir aux tarifs</Link></p>
   const annuel = periode === "annuel"
   const prix = (id: string) =>
@@ -34,7 +35,7 @@ async function Choix({ searchParams }: { searchParams: Promise<{ offre?: string;
     <>
       <h1 className="cal-titre text-[34px] leading-tight sm:text-[44px]">Comment voulez-vous payer ?</h1>
       <p className="mt-3 text-[17px] text-muted-foreground">
-        Offre {o.nom} · {annuel ? "12 mois (10 payés)" : "1 mois"} · {(annuel ? o.credits! * 12 : o.credits!).toLocaleString("fr-FR")} crédits. Paiement unique, sans abonnement.
+        Offre {o.nom} · {annuel ? "12 mois (10 payés)" : "1 mois"} · {o.credits!.toLocaleString("fr-FR")} crédits {LIBELLE_PERIODE[o.periode ?? "mois"]}. Paiement unique, sans abonnement.
       </p>
       {actifs.length ? (
         <div className="mt-8 grid grid-cols-1 gap-3">

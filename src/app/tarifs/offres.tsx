@@ -4,7 +4,7 @@ import Link from "next/link"
 import { Fragment, useState } from "react"
 import { Check, Minus } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { annuelParMois, COMPARATIF, OFFRES, type Offre } from "@/lib/tarifs"
+import { annuelParMois, CREDITS_PAR_MINUTE_TARIF, LIBELLE_PERIODE, type LigneComparatif, type Offre } from "@/lib/tarifs"
 
 const prix = (m: number) => (Number.isInteger(m) ? `${m}` : m.toFixed(2).replace(".", ","))
 
@@ -40,7 +40,7 @@ function Carte({ o, annuel }: { o: Offre; annuel: boolean }) {
       <p className="mt-2 text-sm font-medium">
         {o.credits === null
           ? "Crédits sans limite"
-          : <>{o.credits.toLocaleString("fr-FR")} crédits par mois <span className="font-normal text-muted-foreground">· {Math.floor(o.credits / 5)} min de vidéo</span></>}
+          : <>{o.credits.toLocaleString("fr-FR")} crédits {LIBELLE_PERIODE[o.periode ?? "mois"]} <span className="font-normal text-muted-foreground">· {Math.floor(o.credits / CREDITS_PAR_MINUTE_TARIF)} min de vidéo</span></>}
       </p>
       <p className="mt-1 min-h-5 text-xs text-muted-foreground">
         {o.mensuel ? (annuel ? `Payé ${o.mensuel * 10} $ pour 12 mois au lieu de ${o.mensuel * 12} $` : "Payé pour un mois, sans abonnement") : o.mensuel === 0 ? "Sans carte bancaire" : ""}
@@ -79,7 +79,10 @@ function Valeur({ v }: { v: string | boolean }) {
   return <span>{v}</span>
 }
 
-export function Offres() {
+type Comparatif = { rubrique: string; lignes: LigneComparatif[] }[]
+
+/** Offres et comparatif viennent du serveur : ils suivent les réglages de /admin/offres. */
+export function Offres({ offres: OFFRES, comparatif: COMPARATIF }: { offres: Offre[]; comparatif: Comparatif }) {
   const [annuel, setAnnuel] = useState(false)
   return (
     <>

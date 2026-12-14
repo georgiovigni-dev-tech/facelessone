@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Activity, ArrowLeft, BrainCircuit, Clapperboard, Home, KeyRound, Search, Users } from "lucide-react"
+import { Activity, ArrowLeft, BrainCircuit, Clapperboard, Home, KeyRound, Search, Tag, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { BarreBas, type Lien } from "@/components/espace/barre-bas"
 
@@ -12,6 +12,7 @@ export const ONGLETS_ADMIN = [
   { href: "/admin/realisations", label: "Réalisations", Icone: Clapperboard },
   { href: "/admin/entrainement", label: "Entraînement", Icone: BrainCircuit },
   { href: "/admin/activite", label: "Activité", Icone: Activity },
+  { href: "/admin/offres", label: "Offres", Icone: Tag },
   { href: "/admin/cles", label: "Clés et modèles", Icone: KeyRound },
 ]
 

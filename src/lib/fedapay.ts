@@ -3,8 +3,8 @@ import crypto from "node:crypto"
 import { and, eq, ne } from "drizzle-orm"
 import { db, paiements } from "@/db"
 import { secrets } from "@/lib/secrets"
-import { crediter } from "@/lib/credits"
-import { OFFRES } from "@/lib/tarifs"
+import { activerOffre } from "@/lib/credits"
+import { reglagesOffres } from "@/lib/offres"
 import { noter } from "@/lib/journal"
 
 /**
@@ -26,18 +26,18 @@ async function acces() {
 }
 
 /** Prix en FCFA d'une offre payante. null = offre non vendable ici. */
-export function tarifFcfa(offre: string, periode: string) {
-  const o = OFFRES.find((x) => x.id === offre)
+export async function tarifFcfa(offre: string, periode: string) {
+  const o = (await reglagesOffres()).find((x) => x.id === offre)
   if (!o || !o.mensuelXof || !o.credits) return null
   const annuel = periode === "annuel"
-  return { offre: o.id, nom: o.nom, periode: annuel ? "annuel" : "mensuel", montant: annuel ? o.mensuelXof * 10 : o.mensuelXof, credits: annuel ? o.credits * 12 : o.credits }
+  return { offre: o.id, nom: o.nom, periode: annuel ? "annuel" : "mensuel", montant: annuel ? o.mensuelXof * 10 : o.mensuelXof, credits: o.credits }
 }
 
 type Transaction = { id?: number | string; status?: string; amount?: number }
 const transactionDe = (j: unknown) => (j as { "v1/transaction"?: Transaction } | null)?.["v1/transaction"]
 
 export async function ouvrirPaiementFedapay(compte: { id: string; nom: string | null; email: string }, offre: string, periode: string, origine: string) {
-  const t = tarifFcfa(offre, periode)
+  const t = await tarifFcfa(offre, periode)
   if (!t) throw new Error("Offre inconnue.")
   const { api, entetes } = await acces()
   const [p] = await db.insert(paiements).values({
@@ -51,7 +51,7 @@ export async function ouvrirPaiementFedapay(compte: { id: string; nom: string | 
   const r = await fetch(`${api}/transactions`, {
     method: "POST", headers: entetes,
     body: JSON.stringify({
-      description: `Faceless One — offre ${t.nom} (${t.periode}) : ${t.credits} crédits`,
+      description: `Faceless One — offre ${t.nom} (${t.periode})`,
       amount: t.montant, currency: { iso: DEVISE_FEDAPAY },
       callback_url: `${origine}/api/paiements/retour?paiement=${p.id}`,
       customer: { firstname: prenom || "Client", lastname: reste.join(" ") || prenom || "Client", email: compte.email },
@@ -94,7 +94,7 @@ export async function confirmerPaiementFedapay(par: { id?: string; fedapayId?: s
   const [pris] = await db.update(paiements).set({ statut: "reussi", payeLe: new Date() })
     .where(and(eq(paiements.id, p.id), ne(paiements.statut, "reussi"))).returning({ id: paiements.id })
   if (!pris) return "reussi" as const
-  await crediter(p.compteId, p.credits, { motif: "achat", detail: `Offre ${p.offre} (${p.periode}) · FedaPay ${p.fedapayId}` })
+  await activerOffre(p.compteId, p.offre, p.periode)
   await noter(p.compteId, "paiement.reussi", { paiement: p.id, offre: p.offre, periode: p.periode, montant: p.montant, credits: p.credits })
   return "reussi" as const
 }

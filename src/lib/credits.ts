@@ -54,7 +54,7 @@ export function dureeEnSecondes(texte: unknown): number | null {
   return nu ? Number(nu[1]) : null
 }
 
-export type Motif = "video" | "remboursement" | "offert" | "achat" | "ajustement"
+export type Motif = "video" | "remboursement" | "offert" | "achat" | "ajustement" | "recharge"
 
 export type Mouvement = {
   id: string
@@ -66,11 +66,72 @@ export type Mouvement = {
   le: string
 }
 
-/** Le solde du compte, et s'il est sans limite. */
+/** Minuit UTC aujourd'hui : avant ce moment, aucune période (jour, semaine, mois) n'a pu changer. */
+const debutDuJour = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())) }
+
+type EtatOffre = { credits: number; offre: string; offreFin: Date | null; rechargeLe: Date | null }
+
+/**
+ * Remet la réserve de crédits à niveau au début de chaque période de l'offre (jour, semaine ou
+ * mois, réglé dans /admin/offres). Règle : le solde remonte JUSQU'À la réserve, sans s'y
+ * ajouter — les crédits non utilisés ne s'additionnent pas, mais des crédits offerts par
+ * l'admin au-delà de la réserve ne sont pas perdus. Une offre payée et échue repasse en Gratuit.
+ * Faite au moment où le solde est lu (pas de tâche planifiée) ; la condition sur recharge_le
+ * empêche deux lectures simultanées de recharger deux fois.
+ */
+async function recharger(compteId: string, c: EtatOffre): Promise<number> {
+  const { reglagesOffres, debutPeriode } = await import("@/lib/offres")
+  const maintenant = new Date()
+  const echue = !!c.offreFin && c.offreFin < maintenant
+  const id = echue ? "gratuit" : c.offre
+  const offres = await reglagesOffres()
+  const o = offres.find((x) => x.id === id) ?? offres[0]
+  const debut = debutPeriode(o.periode ?? "mois", maintenant)
+  const changement = echue ? { offre: "gratuit", offreFin: null } : {}
+
+  if (o.credits === null || (c.rechargeLe && c.rechargeLe >= debut)) {
+    // Rien à recharger dans cette période : on note juste le passage pour ne pas relire demain.
+    await db.update(comptes).set({ rechargeLe: maintenant, ...changement }).where(eq(comptes.id, compteId))
+    return c.credits
+  }
+  const [maj] = await db.update(comptes)
+    .set({ credits: sql`greatest(${comptes.credits}, ${o.credits})`, rechargeLe: maintenant, ...changement })
+    .where(and(eq(comptes.id, compteId), c.rechargeLe ? sql`(${comptes.rechargeLe} is null or ${comptes.rechargeLe} < ${debut})` : sql`${comptes.rechargeLe} is null`))
+    .returning({ credits: comptes.credits })
+  if (!maj) return (await db.select({ credits: comptes.credits }).from(comptes).where(eq(comptes.id, compteId)))[0]?.credits ?? c.credits
+  if (maj.credits > c.credits) {
+    await db.insert(mouvementsCredits).values({
+      compteId, variation: maj.credits - c.credits, solde: maj.credits, motif: "recharge",
+      detail: `Réserve de l'offre ${o.nom} (${o.credits} crédits)`,
+    })
+  }
+  return maj.credits
+}
+
+/** Le solde du compte, et s'il est sans limite. Recharge la réserve si une période a commencé. */
 export async function etatCredits(compteId: string) {
-  const [c] = await db.select({ credits: comptes.credits, illimite: comptes.illimite })
-    .from(comptes).where(eq(comptes.id, compteId))
-  return { solde: c?.credits ?? 0, illimite: c?.illimite ?? false }
+  const [c] = await db.select({
+    credits: comptes.credits, illimite: comptes.illimite,
+    offre: comptes.offre, offreFin: comptes.offreFin, rechargeLe: comptes.rechargeLe,
+  }).from(comptes).where(eq(comptes.id, compteId))
+  if (!c) return { solde: 0, illimite: false }
+  if (!c.illimite && (!c.rechargeLe || c.rechargeLe < debutDuJour() || (c.offreFin && c.offreFin < new Date()))) {
+    return { solde: await recharger(compteId, c), illimite: false }
+  }
+  return { solde: c.credits, illimite: c.illimite }
+}
+
+/**
+ * Après un paiement confirmé : le compte passe à l'offre achetée pour 1 mois (ou 12 en annuel),
+ * prolongés si c'est la même offre encore en cours, et sa réserve est remise à niveau tout de suite.
+ */
+export async function activerOffre(compteId: string, offre: string, periode: string) {
+  const [c] = await db.select({ offre: comptes.offre, offreFin: comptes.offreFin }).from(comptes).where(eq(comptes.id, compteId))
+  const maintenant = new Date()
+  const fin = new Date(c?.offre === offre && c.offreFin && c.offreFin > maintenant ? c.offreFin : maintenant)
+  fin.setUTCMonth(fin.getUTCMonth() + (periode === "annuel" ? 12 : 1))
+  await db.update(comptes).set({ offre, offreFin: fin, rechargeLe: null }).where(eq(comptes.id, compteId))
+  return etatCredits(compteId)
 }
 
 /** Le solde du compte. */
