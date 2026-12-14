@@ -40,7 +40,7 @@ function Carte({ o, annuel }: { o: Offre; annuel: boolean }) {
       <p className="mt-2 text-sm font-medium">
         {o.credits === null
           ? "Crédits sans limite"
-          : <>{o.credits.toLocaleString("fr-FR")} crédits par mois <span className="font-normal text-muted-foreground">· 10 crédits la vidéo</span></>}
+          : <>{o.credits.toLocaleString("fr-FR")} crédits par mois <span className="font-normal text-muted-foreground">· {Math.floor(o.credits / 5)} min de vidéo</span></>}
       </p>
       <p className="mt-1 min-h-5 text-xs text-muted-foreground">
         {o.mensuel ? (annuel ? `Payé ${o.mensuel * 10} $ pour 12 mois au lieu de ${o.mensuel * 12} $` : "Payé pour un mois, sans abonnement") : o.mensuel === 0 ? "Sans carte bancaire" : ""}

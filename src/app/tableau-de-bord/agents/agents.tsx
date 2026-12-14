@@ -87,7 +87,7 @@ const FAMILLES: { titre: string; aide: string; outils: [string, string][] }[] = 
   },
   {
     titre: "Produire la vidéo",
-    aide: "C'est là que vous voyez la carte bouger en direct dans Créer. Chaque vidéo coûte 10 crédits.",
+    aide: "C'est là que vous voyez la carte bouger en direct dans Créer. Chaque minute de vidéo coûte 5 crédits.",
     outils: [
       ["demarrer_rendu", "Annoncer qu'il commence. C'est ce qui fait apparaître la carte"],
       ["avancer_rendu", "Dire où il en est, étape par étape"],

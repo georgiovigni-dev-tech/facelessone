@@ -51,7 +51,7 @@ const SEANCES: { id: string; nom: string; marque?: Marque; terminal?: boolean; l
     { qui: "agent", t: "Je regarde d'abord les formats de votre chaîne." },
     { qui: "outil", t: "lister_formats", r: "short-3d, enigme, documentaire-3d (+5)" },
     { qui: "outil", t: "creer_projet(format: \"short-3d\", cadrage: \"9:16\")", r: "Projet créé dans « Mes créations »" },
-    { qui: "outil", t: "demarrer_rendu", r: "10 crédits réservés · suivi en direct ouvert" },
+    { qui: "outil", t: "demarrer_rendu", r: "5 crédits réservés (1 min prévue) · suivi en direct ouvert" },
     { qui: "agent", t: "Script écrit (128 mots). Voix off calée, 14 plans montés." },
     { qui: "outil", t: "terminer_rendu", r: "ma-video.mp4 · 0:58 · 1080×1920" },
     { qui: "agent", t: "C'est prêt. La vidéo est dans votre bibliothèque, prête à publier." },
@@ -61,7 +61,7 @@ const SEANCES: { id: string; nom: string; marque?: Marque; terminal?: boolean; l
     { qui: "outil", t: "creer_projet ×3", r: "3 projets créés" },
     { qui: "agent", t: "C'est fait. J'ai créé les trois projets dans votre chaîne, chacun avec son format. Vous pouvez suivre leur avancée en direct dans l'onglet Rendus." },
     { qui: "moi", t: "Lance l'énigme en premier." },
-    { qui: "outil", t: "demarrer_rendu", r: "Rendu lancé · 10 crédits" },
+    { qui: "outil", t: "demarrer_rendu", r: "Rendu lancé · 5 crédits réservés" },
     { qui: "agent", t: "L'énigme est en cours de montage. Je vous préviens dès qu'elle est prête." },
   ] },
   { id: "gemini", nom: "Gemini", marque: "googlegemini", lignes: [

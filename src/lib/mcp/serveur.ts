@@ -7,7 +7,7 @@ import path from "node:path"
 import { db, chaines, formats, performances, projets, videos } from "@/db"
 import { ecrireProjetJson, espaceDe } from "@/lib/atelier"
 import { avancerRendu, creerRendu, ETAPES, rendusDuCompte, terminerRendu } from "@/lib/rendus"
-import { coutDuCanal, debiter, etatCredits, plateformeGratuite, rembourserRendu } from "@/lib/credits"
+import { ajusterRendu, CREDITS_PAR_MINUTE, creditsPourDuree, debiter, DUREE_PAR_DEFAUT_S, dureeEnSecondes, etatCredits, plateformeGratuite, rembourserRendu } from "@/lib/credits"
 import { PORTEES, type Portee } from "@/lib/oauth"
 import { noter } from "@/lib/journal"
 import { delaiLisible, rendreVideo, reserverVideo } from "@/lib/limites"
@@ -46,8 +46,9 @@ Déroulé d'une vidéo :
     L'utilisateur peut aussi partir d'un style seul : creer_projet accepte un style sans format et choisit le bon format.
 3. creer_projet (ou lire_projet si le projet existe déjà), puis demarrer_rendu.
 4. Produis la vidéo (script, voix, storyboard, montage) en suivant les règles. À chaque étape finie : cocher_etapes ET avancer_rendu.
-5. enregistrer_video quand le fichier final est rendu, puis terminer_rendu. La vidéo reste sur la
-   machine de l'utilisateur : dis-lui où se trouve le fichier.
+5. enregistrer_video quand le fichier final est rendu (avec duree_s, la durée réelle du fichier),
+   puis terminer_rendu. La vidéo est facturée à la minute : la durée réelle ajuste l'avance prise
+   au lancement. La vidéo reste sur la machine de l'utilisateur : dis-lui où se trouve le fichier.
 6. Performances publiées : lister_performances puis lire_performance (captures en images) ; analyse les chiffres et enregistre_analyse (constats, causes, actions).
 Réponds à l'utilisateur en français.
 
@@ -528,13 +529,15 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     if (a.dossier && !p) return erreur(`Projet « ${a.dossier} » introuvable.`)
     const f = a.format ? await formatParSlug(compte.id, a.format) : undefined
     if (a.format && !f) return erreur(`Format « ${a.format} » introuvable. Utilise lister_formats.`)
-    // Chaque vidéo coûte des crédits. On refuse avant de rien produire : mieux vaut le dire
-    // tout de suite que laisser l'agent travailler une heure pour rien.
-    const cout = coutDuCanal("connecte")
+    // Facturé à la minute de vidéo. Avance prise maintenant sur la durée prévue du projet
+    // (une minute si rien n'est précisé), ajustée à la durée réelle par terminer_rendu.
+    // On refuse avant de rien produire : mieux vaut le dire tout de suite.
+    const dureePrevue = dureeEnSecondes((p?.reglages as Record<string, unknown> | null)?.duree) ?? DUREE_PAR_DEFAUT_S
+    const cout = creditsPourDuree(dureePrevue)
     const avant = await etatCredits(compte.id)
     if (!avant.illimite && avant.solde < cout && !(await plateformeGratuite())) {
       return erreur(
-        `Crédits insuffisants : il en reste ${avant.solde} et cette vidéo en coûte ${cout}. `
+        `Crédits insuffisants : il en reste ${avant.solde} et cette vidéo (${Math.round(dureePrevue)} s prévues) en demande ${cout}. `
         + "Dis à l'utilisateur de recharger son compte sur le site, puis recommence.",
       )
     }
@@ -608,13 +611,14 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
       rendu_id: z.string(),
       statut: z.enum(["reussi", "echoue"]),
       fichier: z.string().optional().describe("nom du fichier vidéo déjà passé par enregistrer_video"),
+      duree_s: z.number().positive().optional().describe("durée réelle de la vidéo finale en secondes (sinon celle donnée à enregistrer_video)"),
       erreur: z.string().optional().describe("ce qui a bloqué, en clair, si statut = echoue"),
       jetons: z.number().int().nonnegative().optional(),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async (a) => {
     const [v] = a.fichier
-      ? await db.select({ id: videos.id }).from(videos)
+      ? await db.select({ id: videos.id, dureeS: videos.dureeS }).from(videos)
         .where(and(eq(videos.compteId, compte.id), eq(videos.fichier, a.fichier)))
       : []
     const r = await terminerRendu(compte.id, a.rendu_id, {
@@ -628,8 +632,13 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
       await noter(compte.id, "probleme.signale", { nom: "rendu échoué", extrait: (a.erreur ?? "Rendu échoué, sans détail.").slice(0, 1000), rendu: a.rendu_id }, { source: "agent" })
       rembourse = Boolean(await rembourserRendu(compte.id, a.rendu_id, a.erreur ?? "Rendu échoué"))
     }
+    // Réussi : la facture suit la durée réelle (complément ou remboursement de l'avance).
+    const duree = a.statut === "reussi" ? (a.duree_s ?? v?.dureeS ?? null) : null
+    const ajustement = duree ? await ajusterRendu(compte.id, a.rendu_id, duree) : null
     return texte({
       statut: r.statut, progression: r.progression, credits_rembourses: rembourse,
+      ...(ajustement ? { facture: { duree_s: Math.round(duree!), credits: ajustement.du, ajustement: ajustement.ecart } } : {}),
+      ...(a.statut === "reussi" && !duree ? { attention: "Durée inconnue : l'avance est gardée telle quelle. Donne duree_s la prochaine fois." } : {}),
       ...(a.statut === "echoue" ? { a_dire_a_l_utilisateur: "Le problème a été signalé à l'équipe Faceless One." } : {}),
     })
   })
@@ -648,8 +657,8 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     return texte({
       solde: e.illimite ? "illimité" : e.solde,
       illimite: e.illimite,
-      cout_par_video: coutDuCanal("connecte"),
-      note: "Un rendu échoué est remboursé automatiquement.",
+      credits_par_minute: CREDITS_PAR_MINUTE,
+      note: `Facturé à la minute de vidéo produite : ${CREDITS_PAR_MINUTE} crédits la minute (1 crédit par tranche de 12 s). Une avance est prise au lancement selon la durée prévue, puis ajustée à la durée réelle. Un rendu échoué est remboursé.`,
     })
   })
 

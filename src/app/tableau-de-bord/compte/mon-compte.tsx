@@ -8,7 +8,7 @@ import { supprimerMonCompte, type EtatSuppression } from "./actions"
 type Compte = { nom: string; email: string; superAdmin: boolean; partage: boolean; cle: string | null; inscrit: string }
 
 type Mouvement = { id: string; variation: number; solde: number; motif: string; detail: string | null; le: string }
-type Credits = { solde: number; illimite: boolean; depense: number; coutVideo: number; mouvements: Mouvement[] }
+type Credits = { solde: number; illimite: boolean; depense: number; coutMinute: number; mouvements: Mouvement[] }
 
 const MOTIFS: Record<string, string> = {
   video: "Vidéo", remboursement: "Remboursement", offert: "Crédits offerts",
@@ -49,21 +49,21 @@ export function MonCompte({ compte, nbProjets, nbVideos, credits }: {
             <p className="mt-1 text-2xl font-semibold tabular-nums">{credits.depense}</p>
           </div>
           <div className="rounded-2xl bg-muted/70 p-4">
-            <p className="text-xs text-muted-foreground">Coût d&apos;une vidéo</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">{credits.coutVideo}</p>
+            <p className="text-xs text-muted-foreground">Coût d&apos;une minute de vidéo</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{credits.coutMinute}</p>
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
-          Les crédits sont prélevés au lancement d&apos;une vidéo. Un rendu échoué ou annulé est
-          remboursé automatiquement.
+          Une vidéo est facturée à la minute : une avance est prise au lancement selon la durée
+          prévue, puis ajustée à la durée réelle. Un rendu échoué ou annulé est remboursé automatiquement.
           {credits.illimite ? " Votre compte n'a pas de limite : la dépense est comptée, mais rien ne vous bloque." : ""}
         </p>
         {!credits.illimite ? (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-muted/70 p-4">
             <p className="min-w-0 flex-1 text-sm">
-              {credits.solde < credits.coutVideo
+              {credits.solde < credits.coutMinute
                 ? "Vous n'avez plus assez de crédits pour lancer une vidéo."
-                : `Il vous reste de quoi produire ${Math.floor(credits.solde / credits.coutVideo)} vidéo${credits.solde / credits.coutVideo >= 2 ? "s" : ""}.`}
+                : `Il vous reste de quoi produire ${Math.floor(credits.solde / credits.coutMinute)} minute${credits.solde / credits.coutMinute >= 2 ? "s" : ""} de vidéo.`}
             </p>
             <Link href="/tarifs" className="inline-flex h-10 shrink-0 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">
               Recharger

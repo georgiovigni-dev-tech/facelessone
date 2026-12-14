@@ -2,9 +2,9 @@
  * Offres de Faceless One (page /tarifs). Prix validés par l'utilisateur le 2026-12-01 : 0 / 29 / 49 $ par mois,
  * annuel = 2 mois offerts (10 mois payés).
  *
- * Depuis le 2026-12-07, l'usage est compté en CRÉDITS (src/lib/credits.ts) : une vidéo coûte
- * 10 crédits sur le canal connecté. Chaque offre donne donc une réserve mensuelle, et le
- * nombre de vidéos annoncé en découle : crédits ÷ 10.
+ * L'usage est compté en CRÉDITS (src/lib/credits.ts). Depuis le 2026-12-14, une vidéo produite
+ * par un agent est facturée à la minute : 5 crédits la minute. Chaque offre donne une réserve
+ * mensuelle, et les minutes annoncées en découlent : crédits ÷ 5.
  *
  * Paiement : Moneroo (src/lib/moneroo.ts), en paiement unique — pas d'abonnement. Un achat
  * mensuel crédite `credits`, un achat annuel `credits × 12` pour 10 mois payés.
@@ -31,17 +31,17 @@ export const OFFRES: Offre[] = [
   {
     id: "gratuit", nom: "Gratuit", mensuel: 0, credits: 30, pour: "Pour essayer", bouton: "Commencer",
     titreListe: "Découvrez le studio",
-    points: ["3 vidéos par mois, avec filigrane", "Vidéos jusqu'à 1 minute", "1 chaîne", "Tout le catalogue de formats", "Mode ChatGPT (prompts prêts à copier)"],
+    points: ["6 minutes de vidéo par mois, avec filigrane", "Vidéos jusqu'à 1 minute", "1 chaîne", "Tout le catalogue de formats", "Mode ChatGPT (prompts prêts à copier)"],
   },
   {
     id: "createur", nom: "Créateur", mensuel: 29, mensuelXof: 17500, credits: 300, pour: "Pour publier chaque semaine", bouton: "Choisir Créateur",
     titreListe: "Pour une chaîne qui tourne", reprend: "Tout Gratuit, plus :",
-    points: ["30 vidéos par mois", "Vidéos jusqu'à 10 minutes", "Sans filigrane, export 1080p", "3 chaînes, plusieurs réseaux par chaîne", "Formats 9:16, 16:9 et 1:1", "Votre propre voix off, calée mot par mot"],
+    points: ["60 minutes de vidéo par mois", "Vidéos jusqu'à 10 minutes", "Sans filigrane, export 1080p", "3 chaînes, plusieurs réseaux par chaîne", "Formats 9:16, 16:9 et 1:1", "Votre propre voix off, calée mot par mot"],
   },
   {
     id: "pro", nom: "Pro", mensuel: 49, mensuelXof: 29500, credits: 1000, pour: "Pour produire en volume", bouton: "Choisir Pro", populaire: true,
     titreListe: "Votre agent IA aux commandes", reprend: "Tout Créateur, plus :",
-    points: ["100 vidéos par mois", "Vidéos jusqu'à 30 minutes", "10 chaînes", "Agent IA branché (Claude Code, ChatGPT, Kimi, Cursor…)", "Analyse de vos performances", "Analyse de références par lot", "Rendu prioritaire"],
+    points: ["200 minutes de vidéo par mois", "Vidéos jusqu'à 30 minutes", "10 chaînes", "Agent IA branché (Claude Code, ChatGPT, Kimi, Cursor…)", "Analyse de vos performances", "Analyse de références par lot", "Rendu prioritaire"],
   },
   {
     id: "entreprise", nom: "Entreprise", mensuel: null, credits: null, pour: "Pour les studios et les agences", bouton: "Demander un devis",
@@ -57,7 +57,7 @@ export const COMPARATIF: { rubrique: string; lignes: LigneComparatif[] }[] = [
     rubrique: "Création vidéo",
     lignes: [
       { nom: "Crédits par mois", valeurs: ["30", "300", "1 000", "Sans limite"] },
-      { nom: "Vidéos par mois (10 crédits la vidéo)", valeurs: ["3", "30", "100", "Sans limite"] },
+      { nom: "Minutes de vidéo par mois (5 crédits la minute)", valeurs: ["6", "60", "200", "Sans limite"] },
       { nom: "Durée maximale par vidéo", valeurs: ["1 min", "10 min", "30 min", "Sur mesure"] },
       { nom: "Filigrane retiré", valeurs: [false, true, true, true] },
       { nom: "Export", valeurs: ["720p", "1080p", "1080p", "1080p"] },
@@ -94,9 +94,9 @@ export const COMPARATIF: { rubrique: string; lignes: LigneComparatif[] }[] = [
 ]
 
 export const FAQ_TARIFS = [
-  { q: "Puis-je essayer Faceless One gratuitement ?", r: "Oui. L'offre Gratuite vous donne 3 vidéos par mois et tout le catalogue de formats, sans carte bancaire." },
-  { q: "Qu'est-ce qui compte comme une vidéo ?", r: "Chaque vidéo rendue jusqu'au bout compte une fois. Les projets commencés mais non rendus ne sont pas décomptés." },
-  { q: "Les vidéos non utilisées sont-elles reportées ?", r: "Non : le compteur repart chaque mois à la date de votre abonnement." },
+  { q: "Puis-je essayer Faceless One gratuitement ?", r: "Oui. L'offre Gratuite vous donne 6 minutes de vidéo par mois et tout le catalogue de formats, sans carte bancaire." },
+  { q: "Comment sont comptés les crédits ?", r: "À la minute de vidéo produite : 5 crédits la minute, comptés par tranches de 12 secondes. Un Short de 60 secondes coûte 5 crédits. Les projets non rendus et les rendus échoués ne coûtent rien." },
+  { q: "Les crédits non utilisés sont-ils reportés ?", r: "Non : la réserve de crédits repart chaque mois." },
   { q: "Quelle différence entre mensuel et annuel ?", r: "Le même contenu. En annuel, vous payez 10 mois au lieu de 12 : deux mois sont offerts." },
   { q: "Puis-je changer d'offre ou arrêter quand je veux ?", r: "Oui. Le passage à une offre supérieure est immédiat ; un changement vers une offre inférieure ou un arrêt prend effet à la fin de la période en cours." },
   { q: "Que deviennent mes vidéos si j'arrête ?", r: "Elles restent dans votre bibliothèque et téléchargeables. Vous repassez simplement aux limites de l'offre Gratuite." },

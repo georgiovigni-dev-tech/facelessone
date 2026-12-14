@@ -5,7 +5,7 @@ import { connection } from "next/server"
 import { ArrowRight } from "lucide-react"
 import { Entete, Pied } from "@/components/landing/cadre"
 import { PORTEES_LIBELLES } from "@/lib/oauth"
-import { COUTS } from "@/lib/credits"
+import { COUTS, CREDITS_PAR_MINUTE } from "@/lib/credits"
 import { ETAPES } from "@/lib/rendus"
 import { SommaireLateral, SommaireMobile } from "./sommaire"
 
@@ -210,7 +210,7 @@ async function Corps() {
       </Section>
 
       <Section id="credits" titre="Crédits et limites">
-        <p>Chaque vidéo produite par votre agent coûte <strong>{COUTS.connecte} crédits</strong>, prélevés par <code className="font-mono text-foreground">demarrer_rendu</code>. Une vidéo montée par nos serveurs depuis le studio coûte {COUTS.worker} crédits. Un rendu échoué est remboursé.</p>
+        <p>Une vidéo produite par votre agent est facturée <strong>{CREDITS_PAR_MINUTE} crédits par minute</strong> de vidéo (1 crédit par tranche de 12 secondes). <code className="font-mono text-foreground">demarrer_rendu</code> prend une avance selon la durée prévue, puis <code className="font-mono text-foreground">terminer_rendu</code> l&apos;ajuste à la durée réelle. Une vidéo montée par nos serveurs depuis le studio coûte {COUTS.worker} crédits. Un rendu échoué est remboursé.</p>
         <p className="mt-3">Les outils de lecture sont gratuits. Les crédits se rechargent depuis les <Link href="/tarifs" className="text-brand underline-offset-4 hover:underline">tarifs</Link>.</p>
       </Section>
 

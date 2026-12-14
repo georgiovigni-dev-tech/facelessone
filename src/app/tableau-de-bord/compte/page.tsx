@@ -4,7 +4,7 @@ import { connection } from "next/server"
 import { count, eq } from "drizzle-orm"
 import { db, comptes, projets, videos } from "@/db"
 import { compteConnecte } from "@/lib/session"
-import { COUTS, depenseDe, mouvementsDuCompte, plateformeGratuite } from "@/lib/credits"
+import { depenseDe, mouvementsDuCompte, plateformeGratuite, CREDITS_PAR_MINUTE } from "@/lib/credits"
 import { MonCompte } from "./mon-compte"
 
 export const metadata = { title: "Mon compte · Faceless One" }
@@ -36,7 +36,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ paiement?: st
     <MonCompte
       compte={{ nom: moi.nom, email: moi.email, superAdmin: moi.role === "admin", partage: moi.partageApprentissage, cle: moi.cleApiDebut, inscrit: c.creeLe.toISOString() }}
       nbProjets={p.n} nbVideos={v.n}
-      credits={!gratuite || moi.role === "admin" ? { solde: moi.credits, illimite: moi.illimite, depense, coutVideo: COUTS.connecte, mouvements } : null}
+      credits={!gratuite || moi.role === "admin" ? { solde: moi.credits, illimite: moi.illimite, depense, coutMinute: CREDITS_PAR_MINUTE, mouvements } : null}
     />
     </>
   )

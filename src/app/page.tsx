@@ -509,7 +509,7 @@ const FAQ = [
   { q: "Faut-il montrer son visage ou sa voix ?", r: "Non. Faceless One est fait pour les créateurs sans visage. La voix off est générée et calée sur les images, ou vous laissez le format sans voix." },
   { q: "Quels agents IA peut-on brancher ?", r: "Claude Code, ChatGPT, Claude, Kimi, Cursor, Gemini ou tout agent compatible MCP. Il s'autorise lui-même, sans clé à copier." },
   { q: "Faut-il savoir monter des vidéos ?", r: "Non. Chaque format contient ses règles : structure du script, style, voix, durée. Vous donnez un titre, le reste suit." },
-  { q: "Combien coûte une vidéo ?", r: "Chaque vidéo consomme des crédits : 10 crédits quand votre agent la produit, 40 quand nos serveurs la montent. Un rendu échoué est remboursé." },
+  { q: "Combien coûte une vidéo ?", r: "Une vidéo produite par votre agent est facturée à la minute : 5 crédits la minute de vidéo, ajustés à la durée réelle. Un rendu échoué est remboursé." },
   { q: "Puis-je publier sur plusieurs réseaux ?", r: "Oui. Vous choisissez le format d'image (9:16, 16:9 ou 1:1) et vous cochez YouTube, TikTok, Instagram ou Facebook." },
 ]
 

@@ -5,7 +5,7 @@
  * worker, qui est un process Node ordinaire. Aucun composant client ne doit l'importer —
  * ils passent par /api/credits.
  */
-import { and, desc, eq, gte, sql } from "drizzle-orm"
+import { and, desc, eq, gte, sql, inArray } from "drizzle-orm"
 import { db, comptes, mouvementsCredits, CREDITS_OFFERTS } from "@/db"
 
 export { CREDITS_OFFERTS }
@@ -30,6 +30,29 @@ export async function plateformeGratuite() {
 export const COUTS: Record<string, number> = { connecte: 10, worker: 40 }
 
 export const coutDuCanal = (canal: string) => COUTS[canal] ?? COUTS.worker
+
+/**
+ * Vidéo produite par un agent (canal connecté) : facturée à la minute de vidéo, validé par
+ * l'utilisateur le 2026-12-14. 5 crédits la minute, soit 1 crédit par tranche de 12 secondes
+ * (les crédits sont des entiers) : 60 s = 5, 8 min = 40. Une avance est prise au lancement
+ * selon la durée prévue, puis ajustée à la durée réelle (ajusterRendu).
+ */
+export const CREDITS_PAR_MINUTE = 5
+export const DUREE_PAR_DEFAUT_S = 60
+export const creditsPourDuree = (secondes: number) =>
+  Math.max(1, Math.ceil((Math.max(0, secondes) / 60) * CREDITS_PAR_MINUTE))
+
+/** « 60 s », « 8 min », « 1 min 30 », « 90 », « 2m30s » → secondes. null si illisible. */
+export function dureeEnSecondes(texte: unknown): number | null {
+  if (typeof texte === "number") return texte > 0 ? texte : null
+  if (typeof texte !== "string") return null
+  const t = texte.toLowerCase().replace(",", ".")
+  const min = t.match(/(\d+(?:\.\d+)?)\s*(?:min|mn|m(?=\d|\b))/)
+  const sec = t.match(/(\d+)\s*(?:s\b|sec)/) ?? (min ? t.match(/min\D*(\d+)\s*$/) : null)
+  if (min || sec) return Math.round((min ? Number(min[1]) * 60 : 0) + (sec ? Number(sec[1]) : 0)) || null
+  const nu = t.match(/^\s*(\d+)\s*$/)
+  return nu ? Number(nu[1]) : null
+}
 
 export type Motif = "video" | "remboursement" | "offert" | "achat" | "ajustement"
 
@@ -87,7 +110,7 @@ export async function debiter(
   }
 
   // Gratuit : une vidéo passe toujours, la dépense est comptée quand même.
-  const libre = info.motif === "video" && await plateformeGratuite()
+  const libre = (info.motif === "video" || info.motif === "ajustement") && await plateformeGratuite()
   const [maj] = await db.update(comptes)
     .set({ credits: sql`${comptes.credits} - ${montant}` })
     .where(libre ? eq(comptes.id, compteId) : and(eq(comptes.id, compteId), gte(comptes.credits, montant)))
@@ -148,6 +171,29 @@ export async function rembourserRendu(compteId: string, renduId: string, raison:
   if (!pris) return null
 
   return crediter(compteId, -pris.variation, { motif: "remboursement", detail: raison, renduId })
+}
+
+/**
+ * Ajuste un rendu réussi à la durée réelle de la vidéo : complète si elle est plus longue que
+ * prévu, rend la différence si elle est plus courte. Recalculé à partir de l'historique, donc
+ * sans effet si on l'appelle deux fois.
+ */
+export async function ajusterRendu(compteId: string, renduId: string, dureeS: number) {
+  const lignes = await db.select({ variation: mouvementsCredits.variation }).from(mouvementsCredits)
+    .where(and(eq(mouvementsCredits.renduId, renduId), inArray(mouvementsCredits.motif, ["video", "ajustement"])))
+  const deja = -lignes.reduce((t, l) => t + l.variation, 0)
+  const du = creditsPourDuree(dureeS)
+  const ecart = du - deja
+  const detail = `durée réelle ${Math.round(dureeS)} s`
+  if (ecart > 0) {
+    const r = await debiter(compteId, ecart, { motif: "ajustement", detail, renduId })
+    return { du, ecart: r.ok ? ecart : 0, solde: r.solde, manque: r.ok ? 0 : ecart }
+  }
+  if (ecart < 0) {
+    const r = await crediter(compteId, -ecart, { motif: "ajustement", detail, renduId })
+    return { du, ecart, solde: r.solde, manque: 0 }
+  }
+  return { du, ecart: 0, solde: null, manque: 0 }
 }
 
 /** L'historique du compte, du plus récent au plus ancien. */
