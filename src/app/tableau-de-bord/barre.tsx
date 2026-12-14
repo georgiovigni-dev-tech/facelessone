@@ -33,7 +33,7 @@ type Chaine = { slug: string; nom: string; lettre: string | null; couleurs: stri
 type Credits = { solde: number; illimite: boolean; depense: number }
 
 export function Barre({ chaines, active, enCours, credits, compte }: {
-  chaines: Chaine[]; active: Chaine | undefined; enCours: number; credits: Credits
+  chaines: Chaine[]; active: Chaine | undefined; enCours: number; credits: Credits | null
   compte: { nom: string; email: string; partage: boolean; superAdmin: boolean }
 }) {
   const chemin = usePathname()
@@ -64,6 +64,7 @@ export function Barre({ chaines, active, enCours, credits, compte }: {
           <span className={cn("grid min-w-6 shrink-0 place-items-center rounded-md px-1.5 text-xs font-semibold tabular-nums", enCours ? "bg-brand text-white" : "bg-muted text-muted-foreground")}>{enCours}</span>
         </Link>
 
+        {credits ? (<>
         {/* Les crédits. Sur un compte sans limite, on montre la dépense au lieu d'un solde. */}
         <Link href="/tableau-de-bord/compte"
           title={credits.illimite ? `Compte sans limite · ${credits.depense} crédits dépensés` : `${credits.solde} crédits restants · ${credits.depense} dépensés`}
@@ -74,6 +75,7 @@ export function Barre({ chaines, active, enCours, credits, compte }: {
             : <><Coins className={cn("size-4 shrink-0", credits.solde > 0 ? "text-brand" : "text-destructive")} /> Crédits
                 <span className={cn("grid min-w-6 shrink-0 place-items-center rounded-md px-1.5 text-xs font-semibold tabular-nums", credits.solde > 0 ? "bg-muted text-muted-foreground" : "bg-destructive text-white")}>{credits.solde}</span></>}
         </Link>
+        </>) : null}
 
         {/* Large : tous les onglets. Étroit : le même menu, replié — jamais de barre de défilement. */}
         <nav className="ml-1 hidden shrink-0 items-center gap-0.5 xl:flex">

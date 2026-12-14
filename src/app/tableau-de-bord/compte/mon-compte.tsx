@@ -16,7 +16,7 @@ const MOTIFS: Record<string, string> = {
 }
 
 export function MonCompte({ compte, nbProjets, nbVideos, credits }: {
-  compte: Compte; nbProjets: number; nbVideos: number; credits: Credits
+  compte: Compte; nbProjets: number; nbVideos: number; credits: Credits | null
 }) {
   const [ouvert, setOuvert] = useState(false)
   const [confirmation, setConfirmation] = useState("")
@@ -34,6 +34,7 @@ export function MonCompte({ compte, nbProjets, nbVideos, credits }: {
         </dl>
       </section>
 
+      {credits ? (
       <section className="grid grid-cols-1 gap-4 rounded-3xl border bg-background p-6 sm:p-8">
         <h2 className="flex items-center gap-2 text-xl font-semibold tracking-[-0.03em]">
           {credits.illimite ? <Illimite className="size-5 text-brand" /> : <Coins className="size-5 text-brand" />} Crédits
@@ -102,6 +103,7 @@ export function MonCompte({ compte, nbProjets, nbVideos, credits }: {
           <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">Aucune dépense pour l&apos;instant.</p>
         )}
       </section>
+      ) : null}
 
       <section className="grid grid-cols-1 gap-4 rounded-3xl border bg-background p-6 sm:p-8">
         <h2 className="text-xl font-semibold tracking-[-0.03em]">Réglages</h2>

@@ -16,6 +16,17 @@ export { CREDITS_OFFERTS }
  *   recettes et la mémoire, donc c'est bon marché.
  * - « worker » : nos serveurs montent la vidéo. On paie le calcul et le modèle.
  */
+/**
+ * Plateforme gratuite (réglage de /admin/cles, allumé par défaut) : les vidéos ne sont jamais
+ * bloquées faute de crédits, mais chaque dépense est inscrite et le solde descend (même sous
+ * zéro). Les utilisateurs ne voient pas leurs crédits ; le super administrateur, si.
+ */
+export async function plateformeGratuite() {
+  const { secret } = await import("@/lib/secrets")
+  const { CLE_GRATUITE } = await import("@/lib/ia/fournisseurs")
+  return (await secret(CLE_GRATUITE)) !== "non"
+}
+
 export const COUTS: Record<string, number> = { connecte: 10, worker: 40 }
 
 export const coutDuCanal = (canal: string) => COUTS[canal] ?? COUTS.worker
@@ -75,9 +86,11 @@ export async function debiter(
     return { ok: true as const, solde, illimite: true as const }
   }
 
+  // Gratuit : une vidéo passe toujours, la dépense est comptée quand même.
+  const libre = info.motif === "video" && await plateformeGratuite()
   const [maj] = await db.update(comptes)
     .set({ credits: sql`${comptes.credits} - ${montant}` })
-    .where(and(eq(comptes.id, compteId), gte(comptes.credits, montant)))
+    .where(libre ? eq(comptes.id, compteId) : and(eq(comptes.id, compteId), gte(comptes.credits, montant)))
     .returning({ solde: comptes.credits })
 
   if (!maj) return { ok: false as const, solde, manque: montant }

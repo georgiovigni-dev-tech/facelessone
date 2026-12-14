@@ -238,3 +238,13 @@ export async function choisirPaiementsAction(_: EtatCles, form: FormData): Promi
   revalidatePath("/admin/cles")
   return { message: choisis.length ? `Paiement ouvert avec : ${choisis.join(", ")}.` : "Tous les paiements sont fermés." }
 }
+
+/** Plateforme gratuite ou payante : un seul interrupteur, allumé par défaut. */
+export async function basculerGratuiteAction(_: EtatCles, form: FormData): Promise<EtatCles> {
+  const admin = await exigerSuperAdmin()
+  const { CLE_GRATUITE } = await import("@/lib/ia/fournisseurs")
+  const gratuite = form.get("gratuite") === "oui"
+  await poserSecret(CLE_GRATUITE, gratuite ? "oui" : "non", admin.id)
+  revalidatePath("/admin/cles")
+  return { message: gratuite ? "La plateforme est gratuite : rien ne bloque, les crédits restent comptés." : "La plateforme est payante : les crédits limitent à nouveau les vidéos." }
+}

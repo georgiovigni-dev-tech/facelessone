@@ -1,21 +1,40 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import Link from "next/link"
 import { useAuth } from "@clerk/nextjs"
 
 /**
- * Les boutons de droite de l'en-tête public. Connecté : un seul bouton « Tableau de bord ».
- * Lu côté navigateur (Clerk) : la page reste statique et rapide pour tout le monde.
+ * Connecté ou non, sans attendre le chargement de Clerk : le cookie « __client_uat », posé par
+ * Clerk sur notre domaine, vaut 0 hors connexion et une date sinon. Il se lit dès l'affichage.
+ * Une fois Clerk chargé, c'est lui qui tranche. Côté serveur : « inconnu » (rien d'affiché),
+ * pour ne jamais montrer les mauvais boutons une fraction de seconde.
  */
+const lireCookie = () => {
+  const m = document.cookie.match(/(?:^|;\s*)__client_uat(?:_[^=]*)?=(\d+)/)
+  return m ? (Number(m[1]) > 0 ? "oui" : "non") : "non"
+}
+const rien = () => () => {}
+
+export function useConnecte(): "oui" | "non" | "inconnu" {
+  const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false })
+  const cookie = useSyncExternalStore(rien, lireCookie, () => "inconnu" as const)
+  if (isLoaded) return isSignedIn ? "oui" : "non"
+  return cookie
+}
+
+const NOIR = "flex h-9 items-center rounded-[10px] bg-[#242424] px-3.5 text-[14px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] hover:bg-[#3a3a3a]"
+
+/** Les boutons de droite de l'en-tête public. Connecté : un seul bouton « Tableau de bord ». */
 export function BoutonsCompte() {
-  const { isSignedIn } = useAuth({ treatPendingAsSignedOut: false })
-  if (isSignedIn) {
-    return <Link href="/tableau-de-bord" className="flex h-9 items-center rounded-[10px] bg-[#242424] px-3.5 text-[14px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] hover:bg-[#3a3a3a]">Tableau de bord</Link>
-  }
+  const etat = useConnecte()
+  // Place réservée, invisible, le temps de savoir : la barre ne saute pas.
+  if (etat === "inconnu") return <span aria-hidden className="h-9 w-[132px]" />
+  if (etat === "oui") return <Link href="/tableau-de-bord" className={NOIR}>Tableau de bord</Link>
   return (
     <>
       <Link href="/connexion" className="hidden h-9 items-center rounded-[10px] px-3 text-[14px] font-medium text-[#242424] hover:bg-white sm:flex">Se connecter</Link>
-      <Link href="/inscription" className="flex h-9 items-center rounded-[10px] bg-[#242424] px-3.5 text-[14px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] hover:bg-[#3a3a3a]">Commencer</Link>
+      <Link href="/inscription" className={NOIR}>Commencer</Link>
     </>
   )
 }

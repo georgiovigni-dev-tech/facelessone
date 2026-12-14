@@ -67,3 +67,4 @@ espaces/*/.empreintes.json
 *.webp
 *.gif
 *.hdr
+!.env.example

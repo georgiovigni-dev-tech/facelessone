@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import { connection } from "next/server"
 import { compteConnecte } from "@/lib/session"
 import { chainesDuCompte, compterEnCours } from "@/lib/studio"
-import { depenseDe } from "@/lib/credits"
+import { depenseDe, plateformeGratuite } from "@/lib/credits"
 import { Barre } from "./barre"
 
 export const metadata = { title: "Studio · Faceless One" }
@@ -15,16 +15,19 @@ async function BarreStudio() {
   const { chaines, active } = await chainesDuCompte(compte)
   // Les deux dernières lectures sont indépendantes : elles partent ensemble, pas l'une
   // après l'autre. À 250 ms l'aller-retour, la différence se voit à l'œil nu.
-  const [enCours, depense] = await Promise.all([
+  const [enCours, depense, gratuite] = await Promise.all([
     active ? compterEnCours(compte, active.id) : Promise.resolve(0),
     depenseDe(compte.id),
+    plateformeGratuite(),
   ])
+  // Gratuit : seuls les super administrateurs voient les crédits.
+  const voitCredits = !gratuite || compte.role === "admin"
   return (
     <Barre
       chaines={chaines.map((c) => ({ slug: c.slug, nom: c.nom, lettre: c.lettre, couleurs: c.couleurs, type: c.type }))}
       active={active ? { slug: active.slug, nom: active.nom, lettre: active.lettre, couleurs: active.couleurs, type: active.type } : undefined}
       enCours={enCours}
-      credits={{ solde: compte.credits, illimite: compte.illimite, depense }}
+      credits={voitCredits ? { solde: compte.credits, illimite: compte.illimite, depense } : null}
       compte={{ nom: compte.nom, email: compte.email, partage: compte.partageApprentissage, superAdmin: compte.role === "admin" }}
     />
   )

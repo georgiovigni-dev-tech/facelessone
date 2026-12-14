@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useClerk, useSignIn, useSignUp } from "@clerk/nextjs"
+import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -22,6 +23,7 @@ function texte(e: Erreur) {
 }
 
 /** Ouvre la session puis file vers la destination. */
+const entrer = (suite: string) => `/entrer?suite=${encodeURIComponent(suite)}`
 const naviguer = (dest: string) => ({ decorateUrl }: { decorateUrl: (u: string) => string }) => { window.location.assign(decorateUrl(dest)) }
 
 function LogoGoogle() {
@@ -45,14 +47,18 @@ function LogoFacebook() {
 
 /** Les deux boutons Google / Facebook, puis le séparateur « ou ». */
 function Reseaux({ lancer, occupe }: { lancer: (s: "oauth_google" | "oauth_facebook") => void; occupe: boolean }) {
+  // Retour visible dès le clic : le passage par Clerk puis Google prend quelques secondes.
+  const [clique, setClique] = useState<"oauth_google" | "oauth_facebook" | null>(null)
+  const partir = (s: "oauth_google" | "oauth_facebook") => { setClique(s); lancer(s) }
+  const enCours = (s: "oauth_google" | "oauth_facebook") => occupe && clique === s
   return (
     <>
       <div className="grid gap-3">
-        <Button type="button" variant="outline" disabled={occupe} onClick={() => lancer("oauth_google")} className="h-11 gap-2.5 rounded-xl text-[15px] font-medium">
-          <LogoGoogle /> Continuer avec Google
+        <Button type="button" variant="outline" disabled={occupe} onClick={() => partir("oauth_google")} className="h-11 gap-2.5 rounded-xl text-[15px] font-medium">
+          {enCours("oauth_google") ? <><Loader2 className="size-[18px] animate-spin" /> Ouverture de Google…</> : <><LogoGoogle /> Continuer avec Google</>}
         </Button>
-        <Button type="button" variant="outline" disabled={occupe} onClick={() => lancer("oauth_facebook")} className="h-11 gap-2.5 rounded-xl text-[15px] font-medium">
-          <LogoFacebook /> Continuer avec Facebook
+        <Button type="button" variant="outline" disabled={occupe} onClick={() => partir("oauth_facebook")} className="h-11 gap-2.5 rounded-xl text-[15px] font-medium">
+          {enCours("oauth_facebook") ? <><Loader2 className="size-[18px] animate-spin" /> Ouverture de Facebook…</> : <><LogoFacebook /> Continuer avec Facebook</>}
         </Button>
       </div>
       <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
@@ -92,7 +98,7 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
   const [occupe, setOccupe] = useState(false)
 
   async function finir() {
-    const { error } = await signIn.finalize({ navigate: naviguer(suite) })
+    const { error } = await signIn.finalize({ navigate: naviguer(entrer(suite)) })
     if (error) setErreur(texte(error))
   }
 
@@ -101,7 +107,7 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
     // Méthode classique de Clerk : elle repart d'une connexion neuve, même si une tentative
     // précédente est restée inachevée dans le navigateur (la nouvelle API restait alors bloquée).
     try {
-      await redirigerSocial(clerk, "signIn", strategie, suite)
+      await redirigerSocial(clerk, "signIn", strategie, entrer(suite))
     } catch (e) { setErreur(texte(e as Erreur)); setOccupe(false) }
   }
 
@@ -170,14 +176,14 @@ export function FormulaireInscription() {
 
   // Après l'inscription, la page de connexion affiche « en attente d'approbation ».
   async function finir() {
-    const { error } = await signUp.finalize({ navigate: naviguer("/connexion") })
+    const { error } = await signUp.finalize({ navigate: naviguer(entrer("/tableau-de-bord")) })
     if (error) setErreur(texte(error))
   }
 
   async function reseau(strategie: "oauth_google" | "oauth_facebook") {
     setOccupe(true); setErreur("")
     try {
-      await redirigerSocial(clerk, "signUp", strategie, "/connexion")
+      await redirigerSocial(clerk, "signUp", strategie, entrer("/tableau-de-bord"))
     } catch (e) { setErreur(texte(e as Erreur)); setOccupe(false) }
   }
 

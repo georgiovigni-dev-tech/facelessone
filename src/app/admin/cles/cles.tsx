@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react"
 import { AlertTriangle, Check, Cpu, ExternalLink, Gift, HardDrive, Key, Loader2, RefreshCw, Save, Trash2, Zap } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { choisirCerveauAction, choisirPaiementsAction, listerModelesAction, poserCleAction, retirerCleAction, testerCleAction, type EtatCles } from "../actions"
+import { choisirCerveauAction, choisirPaiementsAction, basculerGratuiteAction, listerModelesAction, poserCleAction, retirerCleAction, testerCleAction, type EtatCles } from "../actions"
 import type { ModeleDispo } from "@/lib/ia/catalogue"
 import {
   Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator,
@@ -271,7 +271,7 @@ function ChoixModele({ fournisseur, defaut, valeur, onChange, cleePosee }: {
   )
 }
 
-export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, r2Manque, choix, paiements }: {
+export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, r2Manque, choix, paiements, gratuite }: {
   fournisseurs: Fournisseur[]
   clesR2: string[]
   etats: Record<string, EtatSecret>
@@ -280,6 +280,7 @@ export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, 
   r2Manque: string[]
   choix: { fournisseur: string; modele: string }
   paiements: { id: string; nom: string; detail: string; cle: string; allume: boolean }[]
+  gratuite: boolean
 }) {
   const [enChoisissant, choisir, choixEnCours] = useActionState<EtatCles, FormData>(choisirCerveauAction, {})
   const [prefere, setPrefere] = useState(choix.fournisseur)
@@ -414,6 +415,7 @@ export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, 
       </section>
 
       {/* -------- Agrégateurs de paiement -------- */}
+      <ChoixGratuite gratuite={gratuite} />
       <ChoixPaiements paiements={paiements} etats={etats} />
 
       {/* -------- Moneroo -------- */}
@@ -455,6 +457,30 @@ const LIBELLES_R2: Record<string, string> = {
 
 const AIDES_R2: Record<string, string> = {
   R2_PUBLIC_URL: "Sans barre oblique à la fin. Ex. : https://pub-xxxxx.r2.dev",
+}
+
+/** Plateforme gratuite : allumé, personne n'est bloqué ni ne voit ses crédits ; la dépense reste comptée. */
+function ChoixGratuite({ gratuite }: { gratuite: boolean }) {
+  const [etat, action, enCours] = useActionState<EtatCles, FormData>(basculerGratuiteAction, {})
+  return (
+    <section className="rounded-2xl border bg-card p-4">
+      <form action={action} className="flex min-w-0 flex-wrap items-center gap-3">
+        <input type="hidden" name="gratuite" value={gratuite ? "non" : "oui"} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold">Plateforme gratuite</span>
+          <span className="block text-sm text-muted-foreground">
+            Allumé : tout le monde crée sans payer et ne voit pas ses crédits. La dépense de chaque compte reste comptée dans /admin/utilisateurs.
+          </span>
+        </span>
+        <button type="submit" role="switch" aria-checked={gratuite} disabled={enCours} aria-label="Plateforme gratuite"
+          className={cn("relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-60", gratuite ? "bg-emerald-600" : "bg-muted-foreground/30")}>
+          <span className={cn("absolute top-1 size-5 rounded-full bg-white shadow transition-all", gratuite ? "left-6" : "left-1")} />
+        </button>
+        {etat.message ? <span className="w-full text-sm text-emerald-700">{etat.message}</span> : null}
+        {etat.erreur ? <span className="w-full text-sm text-destructive">{etat.erreur}</span> : null}
+      </form>
+    </section>
+  )
 }
 
 /** Interrupteurs des agrégateurs : le client ne voit que ceux allumés ET qui ont une clé. */

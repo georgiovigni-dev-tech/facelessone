@@ -124,8 +124,10 @@ export const CLES_FEDAPAY = ["FEDAPAY_SECRET_KEY", "FEDAPAY_WEBHOOK_SECRET"]
 
 /** Agrégateurs de paiement allumés, séparés par des virgules (ex. « moneroo,fedapay »). Vide = tous. */
 export const CLE_PAIEMENTS_ACTIFS = "PAIEMENTS_ACTIFS"
+/** « non » = plateforme payante. Absent ou autre valeur = gratuite (réglage par défaut). */
+export const CLE_GRATUITE = "PLATEFORME_GRATUITE"
 
 /** Voix off du worker (worker/voix.ts). */
 export const CLES_VOIX = ["ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID"]
 
-export const CLES_PLATEFORME = [...CLES_IA, ...CLES_R2, ...CLES_MONEROO, ...CLES_FEDAPAY, ...CLES_VOIX, CLE_PAIEMENTS_ACTIFS, CLE_FOURNISSEUR_DEFAUT, CLE_MODELE_DEFAUT]
+export const CLES_PLATEFORME = [...CLES_IA, ...CLES_R2, ...CLES_MONEROO, ...CLES_FEDAPAY, ...CLES_VOIX, CLE_PAIEMENTS_ACTIFS, CLE_GRATUITE, CLE_FOURNISSEUR_DEFAUT, CLE_MODELE_DEFAUT]

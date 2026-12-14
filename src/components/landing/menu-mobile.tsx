@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useAuth } from "@clerk/nextjs"
+import { useConnecte } from "@/components/landing/boutons-compte"
 import { ArrowRight, ChevronRight, Menu, X } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -20,7 +20,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
  */
 export function MenuMobile({ liens }: { liens: string[][] }) {
   const [ouvert, setOuvert] = useState(false)
-  const { isSignedIn } = useAuth({ treatPendingAsSignedOut: false })
+  const isSignedIn = useConnecte() === "oui"
 
   return (
     <Sheet open={ouvert} onOpenChange={setOuvert}>

@@ -2,7 +2,7 @@ import { compteConnecte, peutRendreSurServeur } from "@/lib/session"
 import { and, eq } from "drizzle-orm"
 import { db, formats, projets } from "@/db"
 import { creerRendu, rendusDuCompte, terminerRendu } from "@/lib/rendus"
-import { coutDuCanal, debiter, etatCredits } from "@/lib/credits"
+import { coutDuCanal, debiter, etatCredits, plateformeGratuite } from "@/lib/credits"
 import { noter } from "@/lib/journal"
 
 /**
@@ -54,7 +54,7 @@ export async function POST(requete: Request) {
 
   const cout = coutDuCanal("worker")
   const avant = await etatCredits(compte.id)
-  if (!avant.illimite && avant.solde < cout) {
+  if (!avant.illimite && avant.solde < cout && !(await plateformeGratuite())) {
     return Response.json({
       erreur: `Crédits insuffisants : il en reste ${avant.solde} et cette vidéo en coûte ${cout}.`,
       solde: avant.solde, cout,

@@ -1,14 +1,19 @@
 # Graph Report - FacelessOne  (2026-12-14)
 
 ## Corpus Check
-- 541 files · ~583,008 words
+- 498 files · ~556,125 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 42 file(s) not represented in the graph (top: (none) 8, .woff2 7, .cuts 7)
+- Unclassified: 24 file(s) not represented in the graph (top: .woff2 7, .glb 5, (none) 3)
 
 ## Summary
 - 3920 nodes · 6743 edges · 314 communities (276 shown, 38 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 69 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `b894211c`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - empreintes.ts
@@ -1462,7 +1467,7 @@ Nodes (25): nextConfig, next, GET(), POST(), POST(), POST(), acces(), confirmerP
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `Composants UI avatar` to `offres.tsx`, `creer/page.tsx`, `realisations.tsx`, `Barre et navigation`, `chaines/actions.ts`, `Design Systems from DESIGN.md`, `studio.tsx`, `formulaires.tsx`, `color-pair.tsx`, `cles.tsx`, `sheet.tsx`, `connexion/page.tsx`, `sections-client.tsx`, `Critical Rules`, `accueil.tsx`, `agents.tsx`, `styles-lemo.ts`, `Styling & Customization`, `references.tsx`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `cn()` (e.g. with `Type scale` and `Use cn() for conditional classes`) actually correct?**
   _`cn()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-7591`, `RFC-9728`, `RFC-7591` to the rest of the system?**
@@ -1470,7 +1475,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `empreintes.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.08418367346938775 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `formulaires.tsx` to `app/page.tsx`, `offres.tsx`, `creer/page.tsx`, `Composants UI avatar`, `utilisateurs/page.tsx`, `realisations.tsx`, `Barre et navigation`, `chaines/actions.ts`, `authorize/page.tsx`, `dependencies`, `studio.tsx`, `Page clés IA`, `session.ts`, `color-pair.tsx`, `cles.tsx`, `offres.tsx`, `sheet.tsx`, `connexion/page.tsx`, `sections-client.tsx`, `mcp/page.tsx`, `accueil.tsx`, `compteConnecte`, `agents.tsx`, `credits.ts`, `styles-lemo.ts`, `cles.tsx`, `rendus-direct.tsx`, `admin/page.tsx`, `package.json`, `references.tsx`, `accueil-cal.tsx`, `admin/actions.ts`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `compteConnecte()` (e.g. with `Inscriptions fermées par défaut` and `Ce qui a été corrigé`) actually correct?**
   _`compteConnecte()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `serveur.ts` be split into smaller, more focused modules?**

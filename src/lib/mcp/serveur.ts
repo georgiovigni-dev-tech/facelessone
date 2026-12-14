@@ -7,7 +7,7 @@ import path from "node:path"
 import { db, chaines, formats, performances, projets, videos } from "@/db"
 import { ecrireProjetJson, espaceDe } from "@/lib/atelier"
 import { avancerRendu, creerRendu, ETAPES, rendusDuCompte, terminerRendu } from "@/lib/rendus"
-import { coutDuCanal, debiter, etatCredits, rembourserRendu } from "@/lib/credits"
+import { coutDuCanal, debiter, etatCredits, plateformeGratuite, rembourserRendu } from "@/lib/credits"
 import { PORTEES, type Portee } from "@/lib/oauth"
 import { noter } from "@/lib/journal"
 import { STYLES_LEMO } from "@/lib/styles-lemo"
@@ -472,7 +472,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     // tout de suite que laisser l'agent travailler une heure pour rien.
     const cout = coutDuCanal("connecte")
     const avant = await etatCredits(compte.id)
-    if (!avant.illimite && avant.solde < cout) {
+    if (!avant.illimite && avant.solde < cout && !(await plateformeGratuite())) {
       return erreur(
         `Crédits insuffisants : il en reste ${avant.solde} et cette vidéo en coûte ${cout}. `
         + "Dis à l'utilisateur de recharger son compte sur le site, puis recommence.",
@@ -568,6 +568,9 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     annotations: lecture,
   }, async () => {
     const e = await etatCredits(compte.id)
+    if (compte.role !== "admin" && await plateformeGratuite()) {
+      return texte({ gratuit: true, note: "Faceless One est gratuit pour le moment : aucune vidéo n'est bloquée." })
+    }
     return texte({
       solde: e.illimite ? "illimité" : e.solde,
       illimite: e.illimite,

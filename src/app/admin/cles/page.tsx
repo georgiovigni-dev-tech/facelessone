@@ -8,6 +8,7 @@ import {
 } from "@/lib/ia/fournisseurs"
 import { reglagesR2 } from "@/lib/r2"
 import { AGREGATEURS, agregateursAllumes } from "@/lib/paiement"
+import { plateformeGratuite } from "@/lib/credits"
 import { ClesPlateforme } from "./cles"
 
 export const metadata = { title: "Clés et modèles · Console" }
@@ -17,11 +18,12 @@ async function Contenu() {
   await exigerSuperAdmin()
 
   // Trois lectures, en parallèle : la base est à ~195 ms, on ne les met pas en file.
-  const [etats, cerveaux, r2, allumes] = await Promise.all([
+  const [etats, cerveaux, r2, allumes, gratuite] = await Promise.all([
     etatDesSecrets(CLES_PLATEFORME),
     etatDesCerveaux(),
     reglagesR2(),
     agregateursAllumes(),
+    plateformeGratuite(),
   ])
 
   return (
@@ -35,6 +37,7 @@ async function Contenu() {
       cerveaux={cerveaux}
       r2Pret={r2.ok}
       r2Manque={r2.ok ? [] : r2.manque}
+      gratuite={gratuite}
       paiements={AGREGATEURS.map((a) => ({ id: a.id, nom: a.nom, detail: a.detail, cle: a.cle, allume: allumes.includes(a.id) }))}
       choix={{
         fournisseur: etats[CLE_FOURNISSEUR_DEFAUT]?.pose ? cerveaux.premier?.id ?? "" : "",

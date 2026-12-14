@@ -6,7 +6,7 @@ import { assemblerCreations, chainesDuCompte, formatsDe, projetsDeChaine } from 
 import { lirePrompts } from "@/lib/atelier"
 import { FAMILLES_LEMO, STYLES_LEMO } from "@/lib/styles-lemo"
 import { modeleDe, versStudio } from "@/lib/modeles"
-import { COUTS } from "@/lib/credits"
+import { COUTS, plateformeGratuite } from "@/lib/credits"
 import { Studio } from "./studio"
 import { formatPourStyle } from "./style-seul"
 
@@ -40,7 +40,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ format?: stri
       formatInitial={format}
       styleInitial={styleSeul && format && formatPourStyle(formats, styleSeul.slug, format) ? styleSeul.slug : undefined}
       modele={modele}
-      coutAuto={COUTS.worker}
+      coutAuto={compte.role !== "admin" && await plateformeGratuite() ? 0 : COUTS.worker}
       rendusServeur={peutRendreSurServeur(compte)}
       stylesLemo={STYLES_LEMO}
       famillesLemo={FAMILLES_LEMO}

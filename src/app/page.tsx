@@ -119,9 +119,9 @@ function Heros() {
 /* ---------------- 2. Une semaine → une phrase ---------------- */
 
 const PHRASE = [
-  { t: "Arrêtez de monter vos vidéos à la main", d: "Script, voix, images, sous-titres, montage : chaque format contient ses règles. Vous n'ouvrez plus aucun logiciel de montage." },
-  { t: "Écrivez une phrase, choisissez un format", d: "Un titre ou une idée suffit. Le format décide de la structure, du style et de la durée." },
-  { t: "La vidéo arrive dans votre bibliothèque", d: "Vous suivez chaque étape en direct, puis vous téléchargez la vidéo prête à publier." },
+  { t: "Toute la production, automatisée", d: "Script, voix off, visuels, sous-titres et montage sont produits selon les codes du format choisi. Aucun logiciel, aucune compétence technique." },
+  { t: "Une idée, un format : c'est lancé", d: "Un titre ou une idée suffit. Le format fixe la structure, le rythme et la durée qui retiennent l'attention." },
+  { t: "Prête à publier, au bon format", d: "Suivez la production étape par étape, puis récupérez une vidéo finalisée, calibrée pour chaque réseau." },
 ]
 
 const RENDUS = [
@@ -135,9 +135,9 @@ function UnePhrase() {
   return (
     <section className={`${LARGEUR} grid gap-10 py-[72px] sm:py-28 lg:grid-cols-2 lg:items-center`}>
       <div>
-        <h2 className="cal-titre max-w-[14ch] text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">Montez vos vidéos en une phrase.</h2>
+        <h2 className="cal-titre max-w-[14ch] text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">D&apos;une phrase à la vidéo publiée.</h2>
         <AccordeonPhrase items={PHRASE} />
-        <p className="mt-6 max-w-md text-[14px] text-[#374151]"><span className="font-semibold">Faceless One</span> garde les règles de chaque format : vous gardez la main sur le sujet et le titre, le reste est automatique.</p>
+        <p className="mt-6 max-w-md text-[14px] text-[#374151]"><span className="font-semibold">Faceless One</span> applique les codes des formats qui performent. Vous choisissez le sujet et l&apos;angle ; script, voix, images et montage sont produits pour vous.</p>
       </div>
       <div className="relative overflow-hidden rounded-[18px] bg-[#f3f4f6]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -168,8 +168,8 @@ function UnePhrase() {
 function OuQueTuTravailles() {
   return (
     <section className={`${LARGEUR} py-[72px] sm:py-28`}>
-      <TeteSection etiquette="Agents IA" titre="Votre agent IA, où que vous travailliez."
-        texte="Demandez une vidéo à Claude Code, ChatGPT, Claude ou Gemini. Votre agent lit vos formats, écrit, monte et dépose la vidéo dans votre bibliothèque."
+      <TeteSection etiquette="Agents IA" titre="Pilotez votre production depuis votre agent IA."
+        texte="Claude, Claude Code, ChatGPT ou Gemini : votre agent lit vos formats, écrit le script, lance le rendu et dépose la vidéo dans votre bibliothèque."
         boutons={<><BoutonNoir href="/tableau-de-bord/agents">Brancher mon agent <ArrowRight className="size-3.5" /></BoutonNoir><BoutonBlanc href="/docs/api/mcp">Lire la doc MCP <ArrowRight className="size-3.5" /></BoutonBlanc></>} />
       <OngletsAgents />
     </section>
@@ -229,9 +229,9 @@ const Fenetre = ({ className = "", children }: { className?: string; children: R
 function Studio() {
   return (
     <section id="studio" className={`${LARGEUR} scroll-mt-24 py-[72px] sm:py-28`}>
-      <TeteSection titre="Un studio pour toutes vos vidéos." />
+      <TeteSection titre="Un studio complet, du script à la publication." />
       <div className="mt-12 grid gap-3 lg:grid-cols-3">
-        <Carte large titre="Formats prêts à l'emploi" texte="Énigmes, Shorts 3D, documentaires, histoires : chaque format garde ses règles.">
+        <Carte large titre="Des formats éprouvés" texte="Énigmes, Shorts 3D, documentaires, histoires : chaque format applique les codes qui retiennent l'attention.">
           <div className="group/defile relative h-full w-full overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
             <div className="flex h-full w-max animate-defile items-center gap-3 px-1.5 group-hover/defile:[animation-play-state:paused] motion-reduce:animate-none">
               {[...BANDE, ...BANDE].map((t, i) => (
@@ -252,7 +252,7 @@ function Studio() {
             </div>
           </div>
         </Carte>
-        <Carte titre="Voix off et sous-titres" texte="La voix est calée mot par mot, les sous-titres suivent.">
+        <Carte titre="Voix off synchronisée" texte="Une voix calée mot par mot, des sous-titres parfaitement synchronisés.">
           <Fenetre className="w-[92%] p-5">
             <div className="flex h-24 items-end justify-between gap-[3px]">
               {[30, 60, 45, 80, 55, 90, 40, 70, 50, 85, 35, 65, 45, 75, 30, 55, 70, 40, 60, 35, 80, 50, 65, 45, 75, 40].map((h, i) => <span key={i} className="w-[6px] rounded-full bg-[#242424]" style={{ height: `${h}%`, opacity: i < 13 ? 1 : 0.25 }} />)}
@@ -260,12 +260,12 @@ function Studio() {
             <p className="mt-5 text-center text-[17px] font-semibold text-[#242424]">Votre voix, calée sur <span className="rounded-[4px] bg-[#242424] px-1 text-white">chaque</span> mot</p>
           </Fenetre>
         </Carte>
-        <Carte titre="Suivi en direct" texte="Chaque étape se coche sous vos yeux, jusqu'à la livraison.">
+        <Carte titre="Production suivie en direct" texte="Chaque étape est visible en temps réel, jusqu'à la livraison.">
           <Fenetre className="w-[92%] px-5 py-4">
             <SuiviAnime etapes={["Script", "Voix", "Storyboard", "Montage", "Rendu"]} />
           </Fenetre>
         </Carte>
-        <Carte large titre="Vertical, horizontal ou carré" texte="Un clic pour sortir la vidéo au bon cadrage pour chaque réseau.">
+        <Carte large titre="Tous les cadrages" texte="Vertical, horizontal ou carré : le bon format pour chaque réseau, en un clic.">
           <div className="flex items-end gap-3 sm:gap-4">
             {[["9:16", "w-[64px] sm:w-[130px] aspect-[9/16]", "Shorts, TikTok, Reels", "short"], ["16:9", "w-[136px] sm:w-[340px] aspect-video", "YouTube", "coree-large"], ["1:1", "w-[80px] sm:w-[190px] aspect-square", "Fil Instagram", "coupe"]].map(([r, c, l, v]) => (
               <div key={r} className="text-center">
@@ -278,7 +278,7 @@ function Studio() {
             ))}
           </div>
         </Carte>
-        <Carte large titre="Agents IA et serveur MCP" texte="Branchez votre agent en une ligne : il travaille directement dans votre studio.">
+        <Carte large titre="Pilotable par vos agents IA" texte="Un serveur MCP standard : votre agent travaille directement dans votre studio.">
           <Fenetre className="w-[94%] overflow-hidden">
             <p className="border-b bg-[#f9fafb] px-4 py-2 font-mono text-[11.5px] text-[#6a6e78]">terminal</p>
             <pre className="p-4 font-mono text-[11.5px] leading-6 sm:p-5 sm:text-[13.5px] sm:leading-7 break-all whitespace-pre-wrap text-[#242424]">{`$ claude mcp add --transport http \\
@@ -286,7 +286,7 @@ function Studio() {
 ✓ faceless-one connecté · 20 outils`}</pre>
           </Fenetre>
         </Carte>
-        <Carte titre="Analyse des performances" texte="Envoyez vos statistiques : votre agent vous dit quoi changer.">
+        <Carte titre="Analyse des performances" texte="Vos statistiques analysées, avec des recommandations concrètes pour la prochaine vidéo.">
           <Fenetre className="w-[92%] p-5">
             <p className="text-[12px] text-[#6a6e78]">Rétention par vidéo</p>
             <div className="mt-3 flex h-44 items-end gap-2">
@@ -349,8 +349,8 @@ function Pastille({ m, style }: { m: Marque; style: React.CSSProperties }) {
 function Integrations() {
   return (
     <section className={`${LARGEUR} py-[72px] sm:py-28`}>
-      <TeteSection etiquette="Intégrations" titre="Tous vos outils, branchés à votre studio."
-        texte="Vos réseaux d'un côté, vos agents IA de l'autre. Les vidéos sortent là où votre public regarde déjà."
+      <TeteSection etiquette="Intégrations" titre="Connecté à vos réseaux et à vos agents IA."
+        texte="Publiez là où votre audience regarde déjà, et pilotez la production depuis l'agent IA de votre choix."
         boutons={<><BoutonNoir href="/inscription">Commencer <ArrowRight className="size-3.5" /></BoutonNoir><BoutonBlanc href="/docs/api/mcp">Voir la doc <ArrowRight className="size-3.5" /></BoutonBlanc></>} />
       <div className="mt-12 rounded-[28px] bg-[#0f234b]/[0.045] p-4 sm:p-10">
         <div className="hidden md:block"><Schema /></div>
@@ -383,7 +383,7 @@ function PourTesAgents() {
     <section id="agents" className={`${LARGEUR} grid scroll-mt-24 gap-10 py-[72px] sm:py-28 lg:grid-cols-2 lg:items-center`}>
       <div>
         <h2 className="cal-titre max-w-[13ch] text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">Donnez à vos agents un studio vidéo.</h2>
-        <p className="mt-5 max-w-xl text-[17px] sm:text-[clamp(1.1rem,1.7vw,1.5rem)] leading-snug text-[#858993]">Claude Code, ChatGPT, Cursor, Kimi ou votre propre agent : connectez-les au serveur MCP et ils créent, montent et livrent vos vidéos.</p>
+        <p className="mt-5 max-w-xl text-[17px] sm:text-[clamp(1.1rem,1.7vw,1.5rem)] leading-snug text-[#858993]">Claude, Claude Code, ChatGPT, Gemini ou votre propre agent : connectez-le au serveur MCP et il produit vos vidéos de bout en bout.</p>
         <Suspense fallback={<div className="mt-8 h-[230px] rounded-[18px] border border-[#dee1e6]" />}><UrlMcp /></Suspense>
         <div className="mt-6 flex flex-wrap gap-2">
           <BoutonNoir href="/docs/api/mcp">Lire la doc MCP <ArrowRight className="size-3.5" /></BoutonNoir>
@@ -434,8 +434,8 @@ const CREATIONS: CreationCal[] = [
 function Creations() {
   return (
     <section className={`${LARGEUR} py-[72px] sm:py-28`}>
-      <TeteSection titre="Ce qui sort du studio."
-        texte="De vraies vidéos montées avec Faceless One : documentaires, énigmes, vues en coupe, histoires."
+      <TeteSection titre="Produit avec Faceless One."
+        texte="Documentaires, énigmes, vues en coupe, récits : des vidéos réelles, produites de bout en bout par le studio."
         boutons={<BoutonBlanc href="/tableau-de-bord/modeles">Voir les modèles <ArrowRight className="size-3.5" /></BoutonBlanc>} />
       <AccordeonCreations items={CREATIONS} />
     </section>
@@ -453,8 +453,8 @@ const DEMANDES = [
 function UnePhraseSuffit() {
   return (
     <section className={`${LARGEUR} py-[72px] sm:py-28`}>
-      <TeteSection etiquette="Studio" titre="Une idée de vidéo ? Écrivez-la en une phrase."
-        texte="Décrivez la vidéo comme vous la raconteriez. Le format, le script, la voix et le montage suivent."
+      <TeteSection etiquette="Studio" titre="Décrivez votre vidéo. Nous la produisons."
+        texte="Formulez votre idée comme vous la présenteriez à un monteur. Structure, script, voix et montage s'enchaînent automatiquement."
         boutons={<BoutonNoir href="/inscription">Créer ma première vidéo <ArrowRight className="size-3.5" /></BoutonNoir>} />
       <div className="mt-12 grid gap-2 rounded-[28px] bg-white p-2 shadow-[0_0_0_1px_rgba(15,35,75,0.07)] lg:grid-cols-2">
         <div className="p-6 sm:p-10">
@@ -482,8 +482,8 @@ const MODELES_VITRINE = [
 function Modeles() {
   return (
     <section className={`${LARGEUR} py-[72px] sm:py-28`}>
-      <TeteSection etiquette="Modèles" titre="Pas d'idée ? La galerie de modèles en propose."
-        texte="Plus de vingt modèles prêts : faux SMS, quiz, classements, histoires, documentaires. Un clic, et le studio est rempli."
+      <TeteSection etiquette="Modèles" titre="Plus de vingt modèles pour démarrer."
+        texte="Faux SMS, quiz, classements, histoires, documentaires : des formats éprouvés, prêts à personnaliser en un clic."
         boutons={<><BoutonNoir href="/tableau-de-bord/modeles">Voir les modèles <ArrowRight className="size-3.5" /></BoutonNoir><BoutonBlanc href="/inscription">Commencer <ArrowRight className="size-3.5" /></BoutonBlanc></>} />
       <div className="mt-12 rounded-[28px] bg-[#f3f4f6] p-3 sm:p-8">
         <div className="mx-auto max-w-[1040px] rounded-[28px] bg-white p-5 sm:p-8">
@@ -553,8 +553,8 @@ function Faq() {
 function Final() {
   return (
     <section className={`${LARGEUR} py-[72px] sm:py-28 text-center`}>
-      <h2 className="cal-titre mx-auto max-w-[12ch] text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.95] tracking-[-0.01em] text-[#242424]">Des vidéos pour absolument tous.</h2>
-      <p className="mx-auto mt-6 max-w-xl text-[18px] text-[#676b75]">Choisissez un format, écrivez une phrase, et regardez votre première vidéo se monter. Sans carte bancaire.</p>
+      <h2 className="cal-titre mx-auto max-w-[12ch] text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.95] tracking-[-0.01em] text-[#242424]">Votre chaîne, sans jamais apparaître.</h2>
+      <p className="mx-auto mt-6 max-w-xl text-[18px] text-[#676b75]">Choisissez un format, décrivez votre idée et recevez une vidéo prête à publier. Sans carte bancaire.</p>
       <Link href="/inscription" className="mt-8 inline-flex h-[72px] items-center rounded-[20px] bg-[#242424] px-10 text-[clamp(1.3rem,2.2vw,2rem)] font-bold text-white transition hover:bg-[#3a3a3a]">Commencer gratuitement</Link>
       <p className="mt-4"><Link href="/connexion" className="text-[15px] font-medium text-[#242424] underline-offset-4 hover:underline">ou se connecter</Link></p>
       <div className="mt-10 flex flex-wrap justify-center gap-6 text-[14px] text-[#6a6e78]">

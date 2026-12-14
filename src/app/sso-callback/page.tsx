@@ -11,7 +11,7 @@ export default function PageRetour() {
   return (
     <main className="grid min-h-svh place-items-center text-sm text-muted-foreground">
       <p>Connexion en cours…</p>
-      <AuthenticateWithRedirectCallback signInFallbackRedirectUrl="/connexion" signUpFallbackRedirectUrl="/connexion" continueSignUpUrl="/inscription" />
+      <AuthenticateWithRedirectCallback signInFallbackRedirectUrl="/entrer" signUpFallbackRedirectUrl="/entrer" continueSignUpUrl="/inscription" />
     </main>
   )
 }

@@ -733,7 +733,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
               {enCours ? <><Loader2 className="size-5 animate-spin" /> Création…</>
                 : onglet === "chatgpt" ? <>Créer le projet et préparer la demande <Sparkles className="size-5" /></>
                 : !rendusServeur ? <>Préparer la demande pour mon agent IA <Sparkles className="size-5" /></>
-                : <>Créer la vidéo <Sparkles className="size-5" /> <span className="font-mono text-[15px] opacity-90">{duree} · {coutAuto} crédits</span></>}
+                : <>Créer la vidéo <Sparkles className="size-5" /> <span className="font-mono text-[15px] opacity-90">{duree}{coutAuto ? ` · ${coutAuto} crédits` : ""}</span></>}
             </button>
             {onglet === "creer" && rendusServeur ? (
               <button type="submit" name="canal" value="connecte" disabled={enCours || !pret}

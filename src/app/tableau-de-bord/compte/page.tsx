@@ -4,7 +4,7 @@ import { connection } from "next/server"
 import { count, eq } from "drizzle-orm"
 import { db, comptes, projets, videos } from "@/db"
 import { compteConnecte } from "@/lib/session"
-import { COUTS, depenseDe, mouvementsDuCompte } from "@/lib/credits"
+import { COUTS, depenseDe, mouvementsDuCompte, plateformeGratuite } from "@/lib/credits"
 import { MonCompte } from "./mon-compte"
 
 export const metadata = { title: "Mon compte · Faceless One" }
@@ -20,13 +20,14 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ paiement?: st
   await connection()
   const moi = await compteConnecte()
   if (!moi) redirect("/connexion")
-  const [[c], [p], [v], depense, mouvements, { paiement }] = await Promise.all([
+  const [[c], [p], [v], depense, mouvements, { paiement }, gratuite] = await Promise.all([
     db.select({ creeLe: comptes.creeLe }).from(comptes).where(eq(comptes.id, moi.id)),
     db.select({ n: count() }).from(projets).where(eq(projets.compteId, moi.id)),
     db.select({ n: count() }).from(videos).where(eq(videos.compteId, moi.id)),
     depenseDe(moi.id),
     mouvementsDuCompte(moi.id, 30),
     searchParams,
+    plateformeGratuite(),
   ])
   const msg = paiement ? MESSAGES[paiement] : undefined
   return (
@@ -35,7 +36,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ paiement?: st
     <MonCompte
       compte={{ nom: moi.nom, email: moi.email, superAdmin: moi.role === "admin", partage: moi.partageApprentissage, cle: moi.cleApiDebut, inscrit: c.creeLe.toISOString() }}
       nbProjets={p.n} nbVideos={v.n}
-      credits={{ solde: moi.credits, illimite: moi.illimite, depense, coutVideo: COUTS.connecte, mouvements }}
+      credits={!gratuite || moi.role === "admin" ? { solde: moi.credits, illimite: moi.illimite, depense, coutVideo: COUTS.connecte, mouvements } : null}
     />
     </>
   )

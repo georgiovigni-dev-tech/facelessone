@@ -40,6 +40,12 @@ function Copier({ texte }: { texte: string }) {
 type Ligne = { qui: "moi"; t: string } | { qui: "agent"; t: string } | { qui: "outil"; t: string; r: string }
 
 const SEANCES: { id: string; nom: string; marque?: Marque; terminal?: boolean; lignes: Ligne[] }[] = [
+  { id: "claude", nom: "Claude", marque: "claude", lignes: [
+    { qui: "moi", t: "Analyse les statistiques de ma dernière vidéo." },
+    { qui: "outil", t: "lire_performance", r: "Rétention, vues et abonnés lus" },
+    { qui: "agent", t: "La rétention chute à 0:12 : l'accroche arrive trop tard. Pour la prochaine, posez la question dès la première phrase. Le reste tient bien : 71 % des spectateurs vont jusqu'au bout." },
+    { qui: "outil", t: "enregistrer_analyse", r: "Analyse enregistrée" },
+  ] },
   { id: "claude-code", nom: "Claude Code", marque: "claude", terminal: true, lignes: [
     { qui: "moi", t: "Crée un Short de 60 secondes sur mon sujet, en vertical." },
     { qui: "agent", t: "Je regarde d'abord les formats de votre chaîne." },
@@ -57,12 +63,6 @@ const SEANCES: { id: string; nom: string; marque?: Marque; terminal?: boolean; l
     { qui: "moi", t: "Lance l'énigme en premier." },
     { qui: "outil", t: "demarrer_rendu", r: "Rendu lancé · 10 crédits" },
     { qui: "agent", t: "L'énigme est en cours de montage. Je vous préviens dès qu'elle est prête." },
-  ] },
-  { id: "claude", nom: "Claude", marque: "claude", lignes: [
-    { qui: "moi", t: "Analyse les statistiques de ma dernière vidéo." },
-    { qui: "outil", t: "lire_performance", r: "Rétention, vues et abonnés lus" },
-    { qui: "agent", t: "La rétention chute à 0:12 : l'accroche arrive trop tard. Pour la prochaine, posez la question dès la première phrase. Le reste tient bien : 71 % des spectateurs vont jusqu'au bout." },
-    { qui: "outil", t: "enregistrer_analyse", r: "Analyse enregistrée" },
   ] },
   { id: "gemini", nom: "Gemini", marque: "googlegemini", lignes: [
     { qui: "moi", t: "Il me reste combien de crédits ?" },
