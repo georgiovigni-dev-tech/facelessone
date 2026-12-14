@@ -41,7 +41,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<Record<string, 
         <div className="flex items-center gap-4">
           <span aria-hidden className="grid size-20 place-items-center rounded-full bg-[#242424]">
             <span className="grid size-8 grid-cols-2 gap-[4px]">
-              <span className="rounded-full bg-white" /><span className="rounded-full bg-white" /><span className="rounded-[4px] bg-white" /><span className="rounded-full bg-white/45" />
+              <span className="rounded-full bg-white" /><span className="rounded-full bg-white" /><span className="rounded-[4px] bg-white" /><span className="rounded-full bg-[#f0522a]" />
             </span>
           </span>
           <span aria-hidden className="grid size-6 place-items-center rounded-full bg-[#4b4b4b] text-white">

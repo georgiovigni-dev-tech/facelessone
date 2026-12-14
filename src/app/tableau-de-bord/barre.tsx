@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { LogoIcone } from "@/components/logo"
 import { usePathname } from "next/navigation"
 import { useTransition } from "react"
 import { BookOpen, Bot, Check, ChevronDown, Clapperboard, Coins, Home, Infinity as Illimite, LayoutTemplate, LineChart, LogOut, Palette, Plus, ShieldCheck, Sparkles, Tv, UserRound, Wand2, Images } from "lucide-react"
@@ -51,11 +52,8 @@ export function Barre({ chaines, active, enCours, credits, compte }: {
       tous={[...ONGLETS, { href: "/tableau-de-bord/compte", label: "Mon compte", Icone: UserRound }]} />
     <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-background/85 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-3 overflow-hidden px-4 sm:px-6">
-        <Link href="/tableau-de-bord" aria-label="Faceless One · Accueil du studio" className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary">
-          <span aria-hidden className="grid size-5 grid-cols-2 gap-[3px]">
-            <span className="rounded-full bg-white" /><span className="rounded-full bg-white" />
-            <span className="rounded-[3px] bg-white" /><span className="rounded-full bg-brand" />
-          </span>
+        <Link href="/tableau-de-bord" aria-label="Faceless One · Accueil du studio" className="grid size-10 shrink-0 place-items-center">
+          <LogoIcone className="size-10" />
         </Link>
 
         <Link href="/tableau-de-bord/creations"

@@ -178,7 +178,15 @@ const PORTEE_DES_OUTILS: Record<string, Portee> = {
 }
 
 export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]) {
-  const s = new McpServer({ name: "faceless-one", version: "0.1.0" }, { instructions: INSTRUCTIONS })
+  // Nom, site et logo : ce que l'agent affiche dans sa liste de connecteurs.
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://facelessone.vercel.app").replace(/\/+$/, "")
+  const s = new McpServer({
+    name: "faceless-one", title: "Faceless One", version: "0.1.0", websiteUrl: site,
+    icons: [
+      { src: `${site}/icon.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
+      { src: `${site}/apple-icon`, mimeType: "image/png", sizes: ["180x180"] },
+    ],
+  }, { instructions: INSTRUCTIONS })
   const lecture = { readOnlyHint: true, openWorldHint: false }
 
   // On remplace registerTool par une version qui saute les outils non autorisés.

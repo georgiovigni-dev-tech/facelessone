@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import Link from "next/link"
+import { LogoIcone } from "@/components/logo"
 import { connection } from "next/server"
 import { Clapperboard, ShieldCheck } from "lucide-react"
 import { exigerSuperAdmin } from "@/lib/admin"
@@ -29,10 +30,7 @@ export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
     <div className="grid min-h-svh grid-cols-1 overflow-x-clip bg-[#f4f4f2] lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-svh flex-col gap-6 p-5 lg:flex">
         <Link href="/admin" className="flex items-center gap-2 px-1 text-[22px] font-semibold tracking-[-0.04em]">
-          <span aria-hidden className="grid size-6 grid-cols-2 gap-[3px]">
-            <span className="rounded-full bg-foreground" /><span className="rounded-full bg-foreground" />
-            <span className="rounded-[3px] bg-foreground" /><span className="rounded-full bg-brand" />
-          </span>
+          <LogoIcone className="size-7" />
           Faceless One
           <span className="rounded-full border px-2 py-0.5 text-[11px] font-medium tracking-normal text-muted-foreground">Admin</span>
         </Link>

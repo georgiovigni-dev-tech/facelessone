@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "src/app/connexion/page.tsx": {
-    "mtime": 1797277934.3253267,
-    "seen": 1797283677.072874,
-    "ast_hash": "2daa3d1613fafa334b0914fc9de3e0fa",
+    "mtime": 1797283838.7800248,
+    "seen": 1797283883.290327,
+    "ast_hash": "c8d97f64c96f6fc3a170f8d1830e46d9",
     "semantic_hash": ""
   },
   "src/app/docs/api/mcp/page.tsx": {
@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   "src/app/inscription/page.tsx": {
-    "mtime": 1797277934.362384,
-    "seen": 1797283677.074374,
-    "ast_hash": "9731e80e1002de0a6baff84a2c226917",
+    "mtime": 1797283838.7820373,
+    "seen": 1797283883.2918282,
+    "ast_hash": "ef70ba39ef53e889b0179cface7b492a",
     "semantic_hash": ""
   },
   "src/app/layout.tsx": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "src/app/oauth/authorize/ecran.tsx": {
-    "mtime": 1797244450.8216395,
-    "seen": 1797244727.7761497,
-    "ast_hash": "4d5af4409f61f20b4ab71aa4239c11f9",
+    "mtime": 1797288566.719871,
+    "seen": 1797288621.7290092,
+    "ast_hash": "f33e4a1af63d53be87044b6a6f09ccd9",
     "semantic_hash": ""
   },
   "src/app/oauth/authorize/page.tsx": {
@@ -2904,9 +2904,9 @@
     "semantic_hash": ""
   },
   "src/components/auth/formulaires.tsx": {
-    "mtime": 1797277934.3253267,
-    "seen": 1797283677.090438,
-    "ast_hash": "1ad0790156af9c2f9ed5c07e03f1c076",
+    "mtime": 1797283838.7800248,
+    "seen": 1797283883.3077946,
+    "ast_hash": "ed1cf057e33b578e3cfc376d7092d4eb",
     "semantic_hash": ""
   },
   "drizzle/meta/0017_snapshot.json": {

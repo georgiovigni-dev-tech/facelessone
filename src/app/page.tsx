@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { LogoIcone } from "@/components/logo"
 import { ArrowRight, AudioLines, BarChart3, Check, ChevronDown, Clapperboard, Code2, LayoutGrid, MonitorSmartphone, Radio } from "lucide-react"
 import { Pied } from "@/components/landing/cadre"
 import { EnteteCal } from "@/components/landing/entete-cal"
@@ -328,7 +329,7 @@ function Schema() {
       {yd.map((y, i) => <Pastille key={DROITE[i]} m={DROITE[i]} style={{ right: "3%", top: y - 36 }} />)}
       <div className="absolute top-1/2 left-1/2 grid size-[144px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[28px] bg-[#242424] shadow-[0_0_0_1px_rgba(0,0,0,0.1)]">
         <span aria-label="Faceless One" className="grid size-14 grid-cols-2 gap-[6px]">
-          <span className="rounded-full bg-white" /><span className="rounded-full bg-white" /><span className="rounded-[6px] bg-white" /><span className="rounded-full bg-white/50" />
+          <span className="rounded-full bg-white" /><span className="rounded-full bg-white" /><span className="rounded-[6px] bg-white" /><span className="rounded-full bg-[#f0522a]" />
         </span>
       </div>
     </div>
@@ -449,7 +450,7 @@ function UnePhraseSuffit() {
         boutons={<BoutonNoir href="/inscription">Créer ma première vidéo <ArrowRight className="size-3.5" /></BoutonNoir>} />
       <div className="mt-12 grid grid-cols-1 gap-2 rounded-[28px] border border-[#d1d5db] bg-white p-2 shadow-[0_8px_24px_-12px_rgba(15,35,75,0.18)] lg:grid-cols-2">
         <div className="p-6 sm:p-8">
-          <p className="flex items-center gap-2 text-[14px] font-semibold text-[#242424]"><span className="grid size-5 grid-cols-2 gap-[2px]"><span className="rounded-full bg-[#242424]" /><span className="rounded-full bg-[#242424]" /><span className="rounded-[2px] bg-[#242424]" /><span className="rounded-full bg-[#242424]/40" /></span>Faceless One <span className="rounded-[6px] bg-[#f3f4f6] px-1.5 text-[11px] text-[#6a6e78]">Studio</span></p>
+          <p className="flex items-center gap-2 text-[14px] font-semibold text-[#242424]"><LogoIcone className="size-6" />Faceless One <span className="rounded-[6px] bg-[#f3f4f6] px-1.5 text-[11px] text-[#6a6e78]">Studio</span></p>
           <div className="mt-8"><DemandeQuiSEcrit phrases={DEMANDES} /></div>
         </div>
         <div className="flex items-center justify-center rounded-[18px] bg-[#f3f4f6] p-6">
