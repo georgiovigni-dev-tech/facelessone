@@ -1,8 +1,8 @@
 "use client"
 
 import { useActionState } from "react"
-import { Check, Coins, Infinity as Illimite, Loader2, Server, X } from "lucide-react"
-import { ajusterCredits, basculerIllimite, basculerRendusServeur, deciderInscription, type EtatEntrainement } from "../actions"
+import { Ban, Check, Coins, Infinity as Illimite, Loader2, RotateCcw, Server, X } from "lucide-react"
+import { ajusterCredits, basculerIllimite, basculerRendusServeur, basculerSuspension, deciderInscription, type EtatEntrainement } from "../actions"
 
 /** Ouvrir ou fermer le rendu automatique (nos serveurs) pour ce compte. */
 export function RenduServeur({ id, ouvert }: { id: string; ouvert: boolean }) {
@@ -14,6 +14,22 @@ export function RenduServeur({ id, ouvert }: { id: string; ouvert: boolean }) {
         className={`inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium disabled:opacity-60 ${ouvert ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground hover:bg-muted/70"}`}>
         {enCours ? <Loader2 className="size-3 animate-spin" /> : <Server className="size-3" />} {ouvert ? "Rendu auto" : "Rendu auto fermé"}
       </button>
+    </form>
+  )
+}
+
+/** Suspendre un compte actif, ou le réactiver. */
+export function Suspendre({ id, suspendu }: { id: string; suspendu: boolean }) {
+  const [etat, action, enCours] = useActionState<EtatEntrainement, FormData>(basculerSuspension, {})
+  return (
+    <form action={action} className="inline-flex flex-col items-end gap-1">
+      <input type="hidden" name="id" value={id} />
+      <button type="submit" disabled={enCours}
+        className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 ${suspendu ? "hover:bg-muted" : "border-red-200 text-red-700 hover:bg-red-50"}`}>
+        {enCours ? <Loader2 className="size-3.5 animate-spin" /> : suspendu ? <RotateCcw className="size-3.5" /> : <Ban className="size-3.5" />}
+        {suspendu ? "Réactiver" : "Suspendre"}
+      </button>
+      {etat.erreur ? <p role="alert" className="text-xs text-destructive">{etat.erreur}</p> : null}
     </form>
   )
 }

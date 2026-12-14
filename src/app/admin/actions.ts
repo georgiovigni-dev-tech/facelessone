@@ -104,6 +104,24 @@ export async function deciderInscription(_: EtatEntrainement, form: FormData): P
   return { message: decision === "actif" ? `${c.email} peut maintenant se connecter.` : `${c.email} reste sans accès.` }
 }
 
+/**
+ * Suspendre un compte actif, ou réactiver un compte suspendu. Effet immédiat partout :
+ * studio, URL MCP, agents autorisés et clés API exigent tous le statut « actif ».
+ * Le super admin ne peut pas être suspendu.
+ */
+export async function basculerSuspension(_: EtatEntrainement, form: FormData): Promise<EtatEntrainement> {
+  await exigerSuperAdmin()
+  const id = String(form.get("id") ?? "")
+  const [c] = await db.select({ email: comptes.email, statut: comptes.statut, role: comptes.role }).from(comptes).where(eq(comptes.id, id))
+  if (!c) return { erreur: "Compte introuvable." }
+  if (c.role === "admin") return { erreur: "Le super admin ne peut pas être suspendu." }
+  if (c.statut !== "actif" && c.statut !== "suspendu") return { erreur: "Seul un compte actif peut être suspendu." }
+  const suivant = c.statut === "actif" ? "suspendu" : "actif"
+  await db.update(comptes).set({ statut: suivant }).where(eq(comptes.id, id))
+  revalidatePath("/admin/utilisateurs")
+  return { message: suivant === "suspendu" ? `${c.email} est suspendu.` : `${c.email} a de nouveau accès.` }
+}
+
 /** Ajoute (ou retire, avec un nombre négatif) des crédits à un compte. */
 export async function ajusterCredits(_: EtatEntrainement, form: FormData): Promise<EtatEntrainement> {
   await exigerSuperAdmin()

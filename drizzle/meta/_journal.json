@@ -134,6 +134,13 @@
       "when": 1797256125906,
       "tag": "0018_fixed_nextwave",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797272810827,
+      "tag": "0019_cold_hitman",
+      "breakpoints": true
     }
   ]
 }

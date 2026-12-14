@@ -30,7 +30,7 @@ export const comptes = pgTable("comptes", {
    * Un compte ne sert à rien tant qu'un administrateur ne l'a pas approuvé.
    * Toute inscription arrive en « en-attente » : ni session, ni accès au studio, ni MCP.
    */
-  statut: text("statut").notNull().default("en-attente"), // en-attente | actif | refuse
+  statut: text("statut").notNull().default("en-attente"), // en-attente | actif | refuse | suspendu
   approuveLe: timestamp("approuve_le", { withTimezone: true }),
   /** Solde de crédits. Chaque vidéo en consomme ; le détail est dans mouvementsCredits. */
   credits: integer("credits").notNull().default(CREDITS_OFFERTS),
@@ -39,6 +39,14 @@ export const comptes = pgTable("comptes", {
    * mais ne bloquent jamais et le solde ne baisse pas.
    */
   illimite: boolean("illimite").notNull().default(false),
+  /**
+   * Offre du compte (src/lib/offres.ts) : sa réserve de crédits repart à chaque période
+   * (jour, semaine ou mois, réglé dans /admin/offres). Une offre payante expire à `offreFin`,
+   * le compte repasse alors en « gratuit ». `rechargeLe` = début de la période déjà servie.
+   */
+  offre: text("offre").notNull().default("gratuit"),
+  offreFin: timestamp("offre_fin", { withTimezone: true }),
+  rechargeLe: timestamp("recharge_le", { withTimezone: true }),
   /**
    * Rendu automatique par nos serveurs (le worker). Coûteux en IA : réservé au super
    * administrateur, qui l'ouvre compte par compte dans /admin/utilisateurs. Sans lui,

@@ -3,7 +3,7 @@ import { connection } from "next/server"
 import { comptesEnAttente, utilisateurs } from "@/lib/admin"
 import { ilYa } from "@/lib/donnees"
 import { SupprimerCompte } from "./supprimer"
-import { Credits, Decider, RenduServeur } from "./decisions"
+import { Credits, Decider, RenduServeur, Suspendre } from "./decisions"
 
 export const metadata = { title: "Utilisateurs · Console super admin" }
 
@@ -11,6 +11,7 @@ const TONS = {
   ok: "border-emerald-200 bg-emerald-50 text-emerald-700",
   attente: "border-amber-200 bg-amber-50 text-amber-700",
   mort: "border-border bg-muted text-muted-foreground",
+  alerte: "border-red-200 bg-red-50 text-red-700",
 } as const
 
 /** Petite étiquette d'état : remplace une colonne entière du tableau. */
@@ -98,9 +99,11 @@ async function Contenu() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
-                      <Pastille ton={u.statut === "actif" ? "ok" : u.statut === "en-attente" ? "attente" : "mort"}>
-                        {u.statut === "actif" ? "Actif" : u.statut === "en-attente" ? "En attente" : "Refusé"}
+                      <Pastille ton={u.statut === "actif" ? "ok" : u.statut === "en-attente" ? "attente" : u.statut === "suspendu" ? "alerte" : "mort"}>
+                        {u.statut === "actif" ? "Actif" : u.statut === "en-attente" ? "En attente" : u.statut === "suspendu" ? "Suspendu" : "Refusé"}
                       </Pastille>
+                      {u.refus > 0 ? <Pastille ton="alerte" titre="Demandes de contenu interdit refusées (voir Activité)">{u.refus} demande{u.refus > 1 ? "s" : ""} interdite{u.refus > 1 ? "s" : ""}</Pastille> : null}
+                      {u.depassements > 0 ? <Pastille ton="attente" titre="Dépassements de limite (voir Activité)">{u.depassements} dépassement{u.depassements > 1 ? "s" : ""}</Pastille> : null}
                       <Pastille ton={u.branche ? "ok" : "mort"} titre={!u.branche && u.cle ? `Ancienne clé : ${u.cle}` : undefined}>
                         {u.branche ? "URL MCP" : "Agent non branché"}
                       </Pastille>
@@ -115,7 +118,12 @@ async function Contenu() {
                   <td className="px-4 py-3 text-right"><Credits id={u.id} solde={u.credits} illimite={u.illimite} /></td>
                   <td className="hidden px-4 py-3 whitespace-nowrap text-muted-foreground lg:table-cell">{u.derniere ? ilYa(new Date(u.derniere)) : "—"}</td>
                   <td className="px-4 py-3 text-right">
-                    {u.role === "admin" ? <span className="text-xs text-muted-foreground">Protégé</span> : <SupprimerCompte id={u.id} nom={u.nom} email={u.email} projets={u.projets} videos={u.videos} />}
+                    {u.role === "admin" ? <span className="text-xs text-muted-foreground">Protégé</span> : (
+                      <div className="flex flex-wrap items-start justify-end gap-2">
+                        {u.statut === "actif" || u.statut === "suspendu" ? <Suspendre id={u.id} suspendu={u.statut === "suspendu"} /> : null}
+                        <SupprimerCompte id={u.id} nom={u.nom} email={u.email} projets={u.projets} videos={u.videos} />
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -61,6 +61,9 @@ export async function utilisateurs() {
     projets: sql<number>`(select count(*)::int from projets p where p.compte_id = comptes.id)`,
     videos: sql<number>`(select count(*)::int from videos v where v.compte_id = comptes.id)`,
     derniere: sql<Date | null>`(select max(j.cree_le) from journal j where j.compte_id = comptes.id)`,
+    // Avertissements : demandes interdites et dépassements de limite, toutes périodes confondues.
+    refus: sql<number>`(select count(*)::int from journal j where j.compte_id = comptes.id and j.type = 'contenu.refuse')`,
+    depassements: sql<number>`(select count(*)::int from journal j where j.compte_id = comptes.id and j.type = 'limite.depassee')`,
   }).from(comptes).orderBy(desc(comptes.creeLe))
   return lignes
 }
