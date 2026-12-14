@@ -14,6 +14,8 @@ export async function GET(req: Request) {
   const url = new URL(req.url)
   const aller = (chemin: string) => NextResponse.redirect(new URL(chemin, url.origin), 303)
   const compte = await compteClerk()
+  // Nouveau compte : le questionnaire d'accueil passe avant tout (5 étapes facultatives).
+  if (compte && !compte.bienvenueLe) return aller("/bienvenue")
   if (compte?.statut === "actif") return aller(destination(url.searchParams.get("suite")))
   if (compte) return aller("/compte-en-attente")
   // Session ouverte sans compte rattaché, ou pas de session : la page de connexion explique.

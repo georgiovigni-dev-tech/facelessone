@@ -108,6 +108,6 @@ export async function historiqueEntrainements() {
 /** Les inscriptions qui attendent une décision. */
 export async function comptesEnAttente() {
   return db.select({
-    id: comptes.id, nom: comptes.nom, email: comptes.email, creeLe: comptes.creeLe, statut: comptes.statut,
+    id: comptes.id, nom: comptes.nom, email: comptes.email, creeLe: comptes.creeLe, statut: comptes.statut, profil: comptes.profil,
   }).from(comptes).where(eq(comptes.statut, "en-attente")).orderBy(desc(comptes.creeLe))
 }

@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "drizzle/meta/_journal.json": {
-    "mtime": 1797272810.8219795,
-    "seen": 1797273102.5844672,
-    "ast_hash": "e80fb46be682adc3b9f49b325b6f5543",
+    "mtime": 1797273612.2346144,
+    "seen": 1797273884.893651,
+    "ast_hash": "21cf17f4b6e2dd0d271acf4a7cab0cb2",
     "semantic_hash": ""
   },
   "eslint.config.mjs": {
@@ -702,9 +702,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/utilisateurs/page.tsx": {
-    "mtime": 1797272976.2152166,
-    "seen": 1797273102.6073015,
-    "ast_hash": "bb5512f2c487fb26f24c81a5ec896c83",
+    "mtime": 1797273679.4348037,
+    "seen": 1797273884.9135795,
+    "ast_hash": "3a551b867d8368efa031fe4c84e9c77e",
     "semantic_hash": ""
   },
   "src/app/admin/utilisateurs/supprimer.tsx": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "src/app/connexion/page.tsx": {
-    "mtime": 1797257696.95223,
-    "seen": 1797257792.318591,
-    "ast_hash": "66820e603d0b0e55e67fae368cee657e",
+    "mtime": 1797273662.5174222,
+    "seen": 1797273884.9188998,
+    "ast_hash": "4915809ef30dbf6380f0a823d860ec51",
     "semantic_hash": ""
   },
   "src/app/docs/api/mcp/page.tsx": {
@@ -1266,9 +1266,9 @@
     "semantic_hash": ""
   },
   "src/db/schema.ts": {
-    "mtime": 1797272976.2081633,
-    "seen": 1797273102.6561432,
-    "ast_hash": "268f855e52d18615c653958dc0d45d72",
+    "mtime": 1797273604.8290794,
+    "seen": 1797273884.951727,
+    "ast_hash": "cce01666af6cefe747f738c933cec480",
     "semantic_hash": ""
   },
   "src/lib/acces-mcp.ts": {
@@ -1278,9 +1278,9 @@
     "semantic_hash": ""
   },
   "src/lib/admin.ts": {
-    "mtime": 1797272976.2116117,
-    "seen": 1797273102.6564095,
-    "ast_hash": "f075e1efe6eb088f86e68c868d4be6ee",
+    "mtime": 1797273679.4348037,
+    "seen": 1797273884.9521663,
+    "ast_hash": "b7a491a35d76bf12436f628b6ec53858",
     "semantic_hash": ""
   },
   "src/lib/atelier.ts": {
@@ -1434,9 +1434,9 @@
     "semantic_hash": ""
   },
   "src/lib/session.ts": {
-    "mtime": 1797257229.3824372,
-    "seen": 1797257535.5978158,
-    "ast_hash": "a1d627c5126bb9abd66582e81e7dd4b8",
+    "mtime": 1797273604.8290794,
+    "seen": 1797273884.9641817,
+    "ast_hash": "2186f7f7490a603d35fcaeb1a42c28d1",
     "semantic_hash": ""
   },
   "src/lib/studio.ts": {
@@ -2988,9 +2988,9 @@
     "semantic_hash": ""
   },
   "src/app/compte-en-attente/page.tsx": {
-    "mtime": 1797272976.21623,
-    "seen": 1797273102.6166143,
-    "ast_hash": "e86a8ccd04cfd5a197c54a0f561755b4",
+    "mtime": 1797273662.5153098,
+    "seen": 1797273884.9178684,
+    "ast_hash": "c85a49b9249ba47fb14de221df590211",
     "semantic_hash": ""
   },
   "src/components/landing/boutons-compte.tsx": {
@@ -3006,9 +3006,9 @@
     "semantic_hash": ""
   },
   "src/app/entrer/route.ts": {
-    "mtime": 1797262872.43845,
-    "seen": 1797263266.69331,
-    "ast_hash": "8c76662f486e0776d39db7e616ff124b",
+    "mtime": 1797273662.513296,
+    "seen": 1797273884.9204464,
+    "ast_hash": "14361e7c6fa1a6cfb524d0e617bfb1e2",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3135,6 +3135,36 @@
     "mtime": 1797273353.237107,
     "seen": 1797273560.3213613,
     "ast_hash": "a09f6adb237a4279cace49cc63d64ace",
+    "semantic_hash": ""
+  },
+  "drizzle/meta/0020_snapshot.json": {
+    "mtime": 1797273612.232582,
+    "seen": 1797273884.8936424,
+    "ast_hash": "ff8974971bcb3a9559d4a7eff09f0d9b",
+    "semantic_hash": ""
+  },
+  "src/app/bienvenue/actions.ts": {
+    "mtime": 1797273662.2056715,
+    "seen": 1797273884.9178534,
+    "ast_hash": "5952e60f7c9ee826aae09a12f187662a",
+    "semantic_hash": ""
+  },
+  "src/app/bienvenue/page.tsx": {
+    "mtime": 1797273662.2731824,
+    "seen": 1797273884.9178588,
+    "ast_hash": "a99b9cdb8a9ac01725cd968ee56174c7",
+    "semantic_hash": ""
+  },
+  "src/app/bienvenue/questionnaire.tsx": {
+    "mtime": 1797273736.5145042,
+    "seen": 1797273884.917863,
+    "ast_hash": "18ca1b54fa4ff199b6756a86dfcf4e14",
+    "semantic_hash": ""
+  },
+  "src/lib/bienvenue.ts": {
+    "mtime": 1797273662.1390247,
+    "seen": 1797273884.9525323,
+    "ast_hash": "997c562f602b99138bb8cc5b8346498e",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

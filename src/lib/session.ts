@@ -12,7 +12,7 @@ const CHAMPS = {
   id: comptes.id, email: comptes.email, nom: comptes.nom, role: comptes.role,
   cleApiDebut: comptes.cleApiDebut, partageApprentissage: comptes.partageApprentissage,
   statut: comptes.statut, credits: comptes.credits, illimite: comptes.illimite,
-  rendusServeur: comptes.rendusServeur,
+  rendusServeur: comptes.rendusServeur, bienvenueLe: comptes.bienvenueLe,
 }
 
 /** Le rendu par nos serveurs : toujours pour un administrateur, sinon sur autorisation. */

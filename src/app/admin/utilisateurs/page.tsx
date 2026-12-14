@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import { connection } from "next/server"
 import { comptesEnAttente, utilisateurs } from "@/lib/admin"
 import { ilYa } from "@/lib/donnees"
+import { ETAPES } from "@/lib/bienvenue"
 import { SupprimerCompte } from "./supprimer"
 import { Credits, Decider, RenduServeur, Suspendre } from "./decisions"
 
@@ -53,6 +54,17 @@ async function Contenu() {
                     <td className="px-4 py-3">
                       <p className="font-medium">{u.nom}</p>
                       <p className="text-xs text-muted-foreground">{u.email}</p>
+                      {/* Réponses du questionnaire d'accueil, pour aider à décider. */}
+                      {u.profil && Object.keys(u.profil).length ? (
+                        <dl className="mt-2 grid gap-0.5 text-xs">
+                          {ETAPES.filter((e) => u.profil?.[e.id]).map((e) => (
+                            <div key={e.id} className="flex flex-wrap gap-x-1">
+                              <dt className="text-muted-foreground">{e.question}</dt>
+                              <dd>{([] as string[]).concat(u.profil![e.id]).join(", ")}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : <p className="mt-1 text-xs text-muted-foreground">Questionnaire passé sans réponse.</p>}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">{ilYa(u.creeLe)}</td>
                     <td className="px-4 py-3"><Decider id={u.id} /></td>

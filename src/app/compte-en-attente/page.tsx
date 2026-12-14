@@ -14,6 +14,7 @@ export const metadata = { title: "Compte en attente · Faceless One" }
 async function Contenu() {
   const compte = await compteClerk()
   if (!compte) redirect("/connexion")
+  if (!compte.bienvenueLe) redirect("/bienvenue")
   if (compte.statut === "actif") redirect("/tableau-de-bord")
   const attente = compte.statut === "en-attente"
   const suspendu = compte.statut === "suspendu"

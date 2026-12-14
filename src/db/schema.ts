@@ -48,6 +48,12 @@ export const comptes = pgTable("comptes", {
   offreFin: timestamp("offre_fin", { withTimezone: true }),
   rechargeLe: timestamp("recharge_le", { withTimezone: true }),
   /**
+   * Questionnaire d'accueil (5 étapes facultatives, juste après l'inscription) : réponses en JSON,
+   * et date de passage. `bienvenueLe` null = pas encore passé, on le montre avant tout le reste.
+   */
+  profil: jsonb("profil").$type<Record<string, string | string[]>>(),
+  bienvenueLe: timestamp("bienvenue_le", { withTimezone: true }),
+  /**
    * Rendu automatique par nos serveurs (le worker). Coûteux en IA : réservé au super
    * administrateur, qui l'ouvre compte par compte dans /admin/utilisateurs. Sans lui,
    * le compte produit ses vidéos avec son propre agent IA branché au MCP.

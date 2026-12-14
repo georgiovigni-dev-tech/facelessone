@@ -141,6 +141,13 @@
       "when": 1797272810827,
       "tag": "0019_cold_hitman",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797273612223,
+      "tag": "0020_certain_husk",
+      "breakpoints": true
     }
   ]
 }

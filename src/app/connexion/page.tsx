@@ -17,6 +17,7 @@ function destination(suite?: string) {
 async function Contenu({ searchParams }: { searchParams: Promise<{ suite?: string }> }) {
   const suite = destination((await searchParams).suite)
   const compte = await compteClerk()
+  if (compte && !compte.bienvenueLe) redirect("/bienvenue")
 
   // Connecté et approuvé : on file directement là où il allait.
   if (compte?.statut === "actif") redirect(suite)
