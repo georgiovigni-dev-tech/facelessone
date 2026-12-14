@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { CadreAuth, PHOTOS_AUTH } from "@/components/auth/cadre-auth"
-import { FormulaireConnexion } from "@/components/auth/formulaires"
+import { FormulaireConnexion, SilhouetteFormulaire } from "@/components/auth/formulaires"
 import { auth } from "@clerk/nextjs/server"
 import { compteClerk } from "@/lib/session"
 import { ScriptCloudflare, verificationActive } from "@/lib/humain"
@@ -47,7 +47,7 @@ export default function PageConnexion({ searchParams }: PageProps<"/connexion">)
     <CadreAuth photo={PHOTOS_AUTH.connexion}>
       <p className="text-sm text-muted-foreground">Bienvenue sur <span className="font-medium text-foreground">Faceless One</span></p>
       <h1 className="mt-2 mb-8 text-[2rem] leading-[1.12] font-semibold tracking-[-0.04em]">Connectez-vous à votre atelier</h1>
-      <Suspense fallback={<div className="h-72" />}>
+      <Suspense fallback={<SilhouetteFormulaire champs={2} />}>
         <Contenu searchParams={searchParams as Promise<{ suite?: string }>} />
       </Suspense>
       <p className="mt-6 text-center text-sm text-muted-foreground">

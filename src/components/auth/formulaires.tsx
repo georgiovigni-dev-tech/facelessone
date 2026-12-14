@@ -290,3 +290,23 @@ export function FormulaireInscription({ verification = false }: { verification?:
     </div>
   )
 }
+
+/**
+ * Silhouette du formulaire, affichée le temps que le serveur décide (compte connecté ou non) :
+ * la zone n'est jamais blanche, même quand la page met du temps à arriver.
+ */
+export function SilhouetteFormulaire({ champs = 2 }: { champs?: number }) {
+  const bloc = "rounded-xl bg-[#f3f4f6]"
+  return (
+    <div aria-hidden className="animate-pulse">
+      <div className="grid grid-cols-2 gap-3"><div className={`h-11 ${bloc}`} /><div className={`h-11 ${bloc}`} /></div>
+      <div className="my-6 h-px bg-border" />
+      <div className="grid gap-4">
+        {Array.from({ length: champs }, (_, i) => (
+          <div key={i} className="grid gap-2"><div className="h-4 w-24 rounded bg-[#f3f4f6]" /><div className={`h-11 ${bloc}`} /></div>
+        ))}
+        <div className={`h-11 ${bloc}`} />
+      </div>
+    </div>
+  )
+}
