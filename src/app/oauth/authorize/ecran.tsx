@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useFormStatus } from "react-dom"
 import { Check, Loader2, ShieldCheck, X } from "lucide-react"
 import { deciderAutorisation } from "./actions"
 
@@ -65,16 +66,7 @@ export function Ecran({ client, portees, params, compte }: {
         ) : null}
       </fieldset>
 
-      <div className="grid gap-2 sm:grid-cols-2">
-        <button type="submit" name="decision" value="accepter" disabled={envoi !== ""} onClick={() => setEnvoi("accepter")}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand px-5 font-semibold text-white shadow-[0_3px_0_0_oklch(0.5_0.2_33)] active:translate-y-0.5 disabled:opacity-60">
-          {envoi === "accepter" ? <Loader2 className="size-5 animate-spin" /> : <Check className="size-5" />} Autoriser
-        </button>
-        <button type="submit" name="decision" value="refuser" disabled={envoi !== ""} onClick={() => setEnvoi("refuser")}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border px-5 font-semibold hover:bg-muted disabled:opacity-60">
-          {envoi === "refuser" ? <Loader2 className="size-5 animate-spin" /> : <X className="size-5" />} Refuser
-        </button>
-      </div>
+      <Boutons envoi={envoi} choisir={setEnvoi} />
 
       <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" />
@@ -82,5 +74,26 @@ export function Ecran({ client, portees, params, compte }: {
         Cet agent n&apos;aura jamais votre mot de passe.
       </p>
     </form>
+  )
+}
+
+/**
+ * Les deux boutons. Ils ne se désactivent qu'une fois l'envoi parti (useFormStatus) :
+ * un bouton désactivé dans son propre clic annule l'envoi du formulaire, et la page
+ * restait bloquée sur la roue qui tourne.
+ */
+function Boutons({ envoi, choisir }: { envoi: "" | "accepter" | "refuser"; choisir: (v: "accepter" | "refuser") => void }) {
+  const { pending } = useFormStatus()
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <button type="submit" name="decision" value="accepter" disabled={pending} onClick={() => choisir("accepter")}
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand px-5 font-semibold text-white shadow-[0_3px_0_0_oklch(0.5_0.2_33)] active:translate-y-0.5 disabled:opacity-60">
+        {pending && envoi === "accepter" ? <Loader2 className="size-5 animate-spin" /> : <Check className="size-5" />} Autoriser
+      </button>
+      <button type="submit" name="decision" value="refuser" disabled={pending} onClick={() => choisir("refuser")}
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border px-5 font-semibold hover:bg-muted disabled:opacity-60">
+        {pending && envoi === "refuser" ? <Loader2 className="size-5 animate-spin" /> : <X className="size-5" />} Refuser
+      </button>
+    </div>
   )
 }
