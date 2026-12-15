@@ -148,6 +148,20 @@
       "when": 1797273612223,
       "tag": "0020_certain_husk",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797319720467,
+      "tag": "0021_chunky_rocket_raccoon",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797322241241,
+      "tag": "0022_soft_nebula",
+      "breakpoints": true
     }
   ]
 }

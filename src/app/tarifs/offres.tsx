@@ -21,6 +21,9 @@ function Bascule({ annuel, setAnnuel }: { annuel: boolean; setAnnuel: (v: boolea
   )
 }
 
+/** Créateur, Pro et Entreprise passent par /api/paiements ; Gratuit va à l'inscription. */
+const passeParPaiement = (o: Offre) => Boolean(o.mensuel && o.credits) || o.id === "entreprise"
+
 function Carte({ o, annuel }: { o: Offre; annuel: boolean }) {
   const lien = `/inscription?offre=${o.id}${annuel && o.mensuel ? "&periode=annuel" : ""}`
   return (
@@ -46,8 +49,8 @@ function Carte({ o, annuel }: { o: Offre; annuel: boolean }) {
         {o.mensuel ? (annuel ? `Payé ${o.mensuel * 10} $ pour 12 mois au lieu de ${o.mensuel * 12} $` : "Payé pour un mois, sans abonnement") : o.mensuel === 0 ? "Sans carte bancaire" : ""}
       </p>
       <p className="mt-3 text-[15px] text-foreground/75">{o.pour}</p>
-      {o.mensuel && o.credits ? (
-        // Offre payante : paiement Moneroo (Mobile Money ou carte), crédits ajoutés dès le paiement.
+      {passeParPaiement(o) ? (
+        // Offre payante ou Entreprise : /api/paiements décide (gratuit pour le moment → /tarifs/payer).
         <form method="post" action="/api/paiements" className="mt-6">
           <input type="hidden" name="offre" value={o.id} />
           <input type="hidden" name="periode" value={annuel ? "annuel" : "mensuel"} />
@@ -132,10 +135,20 @@ export function Offres({ offres: OFFRES, comparatif: COMPARATIF }: { offres: Off
                 <td />
                 {OFFRES.map((o) => (
                   <td key={o.id} className={cn("px-3 pt-6 pb-5 text-center", o.populaire && "rounded-b-[20px] border-x-2 border-b-2 border-brand")}>
-                    <Link href={`/inscription?offre=${o.id}`}
-                      className={cn("inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold", o.populaire ? "bg-brand text-white" : "bg-muted hover:bg-muted/70")}>
-                      {o.bouton}
-                    </Link>
+                    {passeParPaiement(o) ? (
+                      <form method="post" action="/api/paiements">
+                        <input type="hidden" name="offre" value={o.id} />
+                        <input type="hidden" name="periode" value={annuel ? "annuel" : "mensuel"} />
+                        <button type="submit" className={cn("inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold", o.populaire ? "bg-brand text-white" : "bg-muted hover:bg-muted/70")}>
+                          {o.bouton}
+                        </button>
+                      </form>
+                    ) : (
+                      <Link href={`/inscription?offre=${o.id}`}
+                        className={cn("inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold", o.populaire ? "bg-brand text-white" : "bg-muted hover:bg-muted/70")}>
+                        {o.bouton}
+                      </Link>
+                    )}
                   </td>
                 ))}
               </tr>

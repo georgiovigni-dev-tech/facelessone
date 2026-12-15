@@ -4,7 +4,7 @@
 - Rendu des vidéos (scènes `scene.html`, Whisper, Playwright, FFmpeg, Three.js, chaînes Docs Et Faits et F360, commandes `make_video.py`) : lire `docs/rendu-video.md` **uniquement** quand on travaille sur une vidéo.
 - Rendu des vidéos côté serveur (worker, file d'attente Neon, Claude Agent SDK) : `docs/architecture-rendu.md`. C'est le canal principal depuis le 2026-12-07.
 - Accès au SaaS : inscriptions **fermées** (statut `en-attente`, approbation dans `/admin/utilisateurs`), connexion des agents par **URL MCP personnelle** (`/api/mcp/<jeton>`, pas d'en-tête), usage compté en **crédits**. Détail : `docs/architecture-rendu.md` §12.
-- Skills vidéo externes : `formats/lemo-studio.md` (99 styles Lemo-Opuscar — ⚠ aucun `.md` de cette bibliothèque dans le dépôt, la base ou l'API : les noms de styles se citent, les descriptions non. Pas de licence à demander : usage personnel) et `formats/openmotion-copie.md` (méthode de mesure d'une référence + comparateur `measure_frame.mjs`, sans dépendance). Règle d'intégration d'un skill externe : `docs/poste-de-travail.md`.
+Règle d'intégration d'un skill externe : `docs/poste-de-travail.md`.
 - Chaque `projets/<dossier>/projet.json` a un champ `chaine` : ne jamais mélanger les règles de deux chaînes ni de deux formats.
 - Mise en ligne (hébergement à Francfort, variables, migrations, ce qui manque encore) : `docs/mise-en-ligne.md`.
 - Lenteur / optimisation : `docs/performance.md`. Base à ~195 ms (Neon eu-central-1, Francfort depuis le 2026-12-07) → jamais deux requêtes en série sans raison, et toute écriture sur chaînes/formats passe par `src/lib/cache.ts`. Mesurer avec `npx tsx scripts/mesurer-lenteur.ts`.

@@ -16,6 +16,8 @@ export async function POST(req: Request) {
   const demande = String(form.get("fournisseur") ?? "")
   // Plateforme gratuite : aucun achat possible, on renvoie vers la page qui l'explique.
   if (await plateformeGratuite()) return NextResponse.redirect(`${origine}/tarifs/payer?offre=${encodeURIComponent(offre)}`, 303)
+  // Entreprise (sur devis) ne se paie pas en ligne : même chemin qu'avant, la demande d'inscription.
+  if (offre === "entreprise") return NextResponse.redirect(`${origine}/inscription?offre=entreprise`, 303)
   const compte = await compteConnecte()
   if (!compte) return NextResponse.redirect(`${origine}/connexion?suite=${encodeURIComponent("/tarifs")}`, 303)
   const actifs = await agregateursActifs()

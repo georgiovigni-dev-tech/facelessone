@@ -115,6 +115,14 @@ export const projets = pgTable("projets", {
   notes: text("notes"),
   reglages: jsonb("reglages").$type<Record<string, string>>().notNull().default({}),
   etapes: jsonb("etapes").$type<Record<string, boolean>>().notNull().default({}),
+  /** La voix off importée, rangée sur R2 (le disque du serveur est en lecture seule en ligne). */
+  voix: jsonb("voix").$type<{
+    url: string; nom: string; duree: number | null; recu: string
+    /** Transcription faite à l'import : l'agent découpe le montage sur ce qui est dit. */
+    texte?: string | null
+    phrases?: { d: number; f: number; t: string }[]
+    mots?: [string, number, number][]
+  } | null>(),
   statut: text("statut").notNull().default("en-cours"), // en-cours | monte | publie
   creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
   majLe: timestamp("maj_le", { withTimezone: true }).notNull().defaultNow(),
@@ -132,7 +140,7 @@ export const videos = pgTable("videos", {
   hauteur: integer("hauteur"),
   taille: bigint("taille", { mode: "number" }),
   url: text("url"), // URL R2 une fois envoyée
-  statut: text("statut").notNull().default("montee"), // montee | publiee
+  statut: text("statut").notNull().default("montee"), // montee | publiee | livree (remise à l'agent, fichier non gardé)
   creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex("videos_compte_fichier").on(t.compteId, t.fichier)])
 
@@ -247,6 +255,23 @@ export const rendus = pgTable("rendus", {
   jetons: integer("jetons"),
   coutEstime: real("cout_estime"),
   erreur: text("erreur"),
+  /**
+   * La scène écrite par l'agent de l'utilisateur et envoyée par MCP (envoyer_scene) :
+   * notre serveur la photographie et l'assemble. Voir docs/architecture-rendu.md §13.
+   */
+  scene: jsonb("scene").$type<{
+    page: string; dossier: string; duree: number; fps: number; largeur: number; hauteur: number
+    voix: string | null; titre: string; fichier: string
+    /**
+     * La vidéo finie, remise à l'agent : elle n'est PAS gardée. Lien valable 24 h, effacée de R2
+     * dès que l'agent dit l'avoir reçue (video_recue), sinon au plus tard par la règle R2 « rendus/ ».
+     */
+    livraison?: { cle: string; url: string; expire: string; credits: number | null; effacee?: boolean }
+  } | null>(),
+  /** Qui fabrique : « morceaux » (fonctions Vercel en parallèle) puis « sandbox » en secours. */
+  methode: text("methode"),
+  /** Morceaux déjà rendus (indices), pour le rendu par morceaux. */
+  morceaux: jsonb("morceaux").$type<number[]>().notNull().default([]),
   tentatives: integer("tentatives").notNull().default(0),
   prisPar: text("pris_par"), // identifiant du worker, pour libérer un travail abandonné
   prisLe: timestamp("pris_le", { withTimezone: true }),
@@ -259,6 +284,17 @@ export const rendus = pgTable("rendus", {
   // L'index de la file d'attente : le worker ne lit que les travaux à prendre.
   index("rendus_file").on(t.statut, t.creeLe),
 ])
+
+/**
+ * Les fiches complètes des 99 styles de la bibliothèque Lemo-Opuscar (STYLE.md), servies à
+ * l'agent par lire_style : il n'installe rien. Licence réglée par l'utilisateur le 2026-12-15.
+ * Remplies par `npx tsx scripts/sync-fiches-styles.ts`.
+ */
+export const fichesStyles = pgTable("fiches_styles", {
+  slug: text("slug").primaryKey(),
+  contenu: text("contenu").notNull(),
+  majLe: timestamp("maj_le", { withTimezone: true }).notNull().defaultNow(),
+})
 
 /**
  * L'historique du compteur de crédits : une ligne par mouvement, jamais modifiée.

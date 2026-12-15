@@ -6,7 +6,21 @@ const nextConfig: NextConfig = {
   // Fichiers lus sur le disque par les routes : à embarquer dans le déploiement.
   outputFileTracingIncludes: {
     "/**": ["./formats/**/*"],
+    // Rendu des vidéos sur le serveur (docs/architecture-rendu.md §13) : Chromium et ffmpeg
+    // sont des binaires, invisibles pour le traçage automatique. Chemins pnpm compris.
+    "/api/rendu-serveur/**": [
+      "./node_modules/@sparticuz/chromium/bin/**",
+      "./node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**",
+      "./node_modules/ffmpeg-static/ffmpeg",
+      "./node_modules/.pnpm/ffmpeg-static@*/node_modules/ffmpeg-static/ffmpeg",
+    ],
+    "/api/projets/**": [
+      "./node_modules/ffmpeg-static/ffmpeg",
+      "./node_modules/.pnpm/ffmpeg-static@*/node_modules/ffmpeg-static/ffmpeg",
+    ],
   },
+  // Paquets qui lisent leurs propres fichiers sur le disque : à laisser hors du bundle.
+  serverExternalPackages: ["@sparticuz/chromium", "playwright-core", "playwright", "ffmpeg-static"],
   partialPrefetching: true,
   // Les services qui cherchent l'icône d'un site (dont l'écran des connecteurs de Claude)
   // demandent /favicon.ico : on leur sert le logo en PNG.

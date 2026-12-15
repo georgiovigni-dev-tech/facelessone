@@ -139,6 +139,34 @@ export async function effacerSurR2(r2: ReglagesR2, cle: string): Promise<boolean
   throw new Error(`R2 a refusé l'effacement (HTTP ${reponse.status}) : ${details.slice(0, 300)}`)
 }
 
+/**
+ * Adresse de dépôt signée (PUT), valable `secondes`. Sert à la Sandbox de rendu : elle envoie
+ * la vidéo finale elle-même, sans jamais recevoir nos clés R2.
+ */
+export function urlDepotSignee(r2: ReglagesR2, cle: string, secondes = 3600): string {
+  const hote = `${r2.compte}.r2.cloudflarestorage.com`
+  const chemin = `/${r2.seau}/${cle.split("/").map(encodeURIComponent).join("/")}`
+  const maintenant = new Date().toISOString().replace(/[-:]|\.\d{3}/g, "")
+  const jour = maintenant.slice(0, 8)
+  const portee = `${jour}/${REGION}/${SERVICE}/aws4_request`
+  const params: Record<string, string> = {
+    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+    "X-Amz-Credential": `${r2.cleId}/${portee}`,
+    "X-Amz-Date": maintenant,
+    "X-Amz-Expires": String(secondes),
+    "X-Amz-SignedHeaders": "host",
+  }
+  const enc = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
+  const requete = Object.keys(params).sort().map((k) => `${enc(k)}=${enc(params[k])}`).join("&")
+  const canonique = ["PUT", chemin, requete, `host:${hote}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n")
+  const aSigner = ["AWS4-HMAC-SHA256", maintenant, portee, sha256(canonique)].join("\n")
+  const signature = createHmac(
+    "sha256",
+    hmac(hmac(hmac(hmac(`AWS4${r2.cleSecrete}`, jour), REGION), SERVICE), "aws4_request"),
+  ).update(aSigner).digest("hex")
+  return `https://${hote}${chemin}?${requete}&X-Amz-Signature=${signature}`
+}
+
 /** La clé d'un fichier dans le seau, à partir de son URL publique. Null si l'URL est ailleurs. */
 export function cleDepuisUrl(r2: ReglagesR2, url: string): string | null {
   if (!url.startsWith(`${r2.urlPublique}/`)) return null

@@ -3,7 +3,7 @@ import { cookies } from "next/headers"
 import { cacheLife, cacheTag } from "next/cache"
 import { etiquetteChaines, etiquetteFormats } from "@/lib/cache"
 import { and, desc, eq, getTableColumns, sql } from "drizzle-orm"
-import { db, chaines, formats, projets, videos } from "@/db"
+import { db, chaines, formats, projets, rendus, videos } from "@/db"
 import { espaceDe, etatLocal, imageFormat } from "@/lib/atelier"
 import { provisionnerCompte } from "@/lib/provision"
 
@@ -132,7 +132,7 @@ export function assemblerCreations(compte: CompteStudio, ps: ProjetBrut[], lesFo
     const f = p.formatId ? parId.get(p.formatId) : undefined
     const local = etatLocal(p.dossier, base)
     const fait = (e: { id: string; auto?: string }) =>
-      !!p.etapes[e.id] || (e.auto === "audio" && local.audio) || (e.auto === "sortie" && (local.sortie || !!p.videoUrl))
+      !!p.etapes[e.id] || (e.auto === "audio" && (!!p.voix || local.audio)) || (e.auto === "sortie" && (local.sortie || !!p.videoUrl))
     const etapes = (f?.etapes ?? []).map((e) => ({ ...e, fait: fait(e) }))
     const suivante = etapes.find((e) => !e.fait) ?? null
     return {
@@ -141,7 +141,9 @@ export function assemblerCreations(compte: CompteStudio, ps: ProjetBrut[], lesFo
       etapes, faites: etapes.filter((e) => e.fait).length, suivante: suivante?.nom ?? null,
       video: p.videoUrl ?? (local.sortie ? `/api/medias/videos/${p.dossier}.mp4` : null),
       vertical: /9:16/.test(f?.technique ?? '') || /vertical/i.test(p.reglages.type ?? ''),
-      voix: local.voix ? { ...local.voix, url: `/api/medias/audio/${local.voix.fichier}` } : null,
+      // La voix rangée sur R2 (site en ligne) passe avant l'ancien fichier sur le disque.
+      voix: p.voix ? { fichier: p.voix.nom, duree: p.voix.duree, nom: p.voix.nom, url: p.voix.url }
+        : local.voix ? { ...local.voix, url: `/api/medias/audio/${local.voix.fichier}` } : null,
       rendu: local.rendu,
     }
   })
@@ -150,16 +152,24 @@ export function assemblerCreations(compte: CompteStudio, ps: ProjetBrut[], lesFo
 /** Vidéos finales du compte pour une chaîne (liées à ses projets) + vidéos d'exemple de ses formats. */
 export async function videosDe(compte: CompteStudio, chaineId: string, lesFormats: FormatStudio[]) {
   const compteId = compte.id
-  const lignes = await db.select({ v: videos, chaineId: projets.chaineId, formatId: projets.formatId }).from(videos)
-    .leftJoin(projets, eq(videos.projetId, projets.id)).where(eq(videos.compteId, compteId)).orderBy(desc(videos.creeLe))
+  // Même requête qu'avant : la jointure sur rendus ne sert qu'aux vidéos livrées à l'agent (crédits payés).
+  const lignes = await db.select({
+    v: videos, chaineId: projets.chaineId, formatId: projets.formatId,
+    credits: sql<number | null>`(${rendus.scene} -> 'livraison' ->> 'credits')::int`,
+  }).from(videos)
+    .leftJoin(projets, eq(videos.projetId, projets.id))
+    .leftJoin(rendus, eq(rendus.videoId, videos.id))
+    .where(eq(videos.compteId, compteId)).orderBy(desc(videos.creeLe))
   const exemples = new Map(lesFormats.filter((f) => f.exemple).map((f) => [f.exemple!, f]))
   const parId = new Map(lesFormats.map((f) => [f.id, f]))
   return lignes
     .filter((l) => l.chaineId === chaineId || exemples.has(l.v.fichier))
-    .map(({ v, formatId }) => {
+    .map(({ v, formatId, credits }) => {
       const f = (formatId && parId.get(formatId)) || exemples.get(v.fichier)
       return {
-        id: v.id, titre: v.titre, fichier: v.fichier, url: v.url ?? `/api/medias/videos/${v.fichier}`, dureeS: v.dureeS,
+        // Vidéo livrée à l'agent : Faceless One ne la garde pas, il n'y a rien à lire ici.
+        id: v.id, titre: v.titre, fichier: v.fichier, url: v.statut === "livree" ? null : (v.url ?? `/api/medias/videos/${v.fichier}`), dureeS: v.dureeS,
+        credits: v.statut === "livree" ? credits : null,
         vertical: (v.hauteur ?? 0) > (v.largeur ?? 0), statut: v.statut, exemple: !formatId && exemples.has(v.fichier),
         format: f ? { nom: f.nom, couleur: f.couleur } : null, creeLe: v.creeLe.toISOString(),
       }

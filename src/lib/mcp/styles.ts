@@ -6,7 +6,7 @@ import { STYLES_LEMO, type StyleLemo } from "@/lib/styles-lemo"
  *  - la bibliothèque (99 styles Lemo-Opuscar), ouverte par un format qui le permet ;
  *  - les styles propres d'un format (ses options « styles », décrits dans ses règles).
  * ⚠ Licence : on cite les noms et nos propres résumés (bon / à éviter), jamais la fiche
- * STYLE.md. L'agent la lit dans le plugin lemo-opuscar installé sur SA machine.
+ * STYLE.md. Le serveur la lui donne avec lire_style (table fiches_styles) : rien à installer.
  */
 
 type LigneFormat = { slug: string; nom: string; options: unknown }
@@ -64,11 +64,19 @@ export const PRIORITE_STYLE =
   + "Si les règles du format imposent une couleur ou un trait, le style l'emporte. "
   + "Le format garde le reste : le propos, le découpage en scènes, la durée, le rythme, la voix."
 
-export const FICHE_LEMO = (slug: string) => ({
-  ou: `Plugin lemo-opuscar installé sur ta machine : styles/${slug}/STYLE.md (voir preparer_poste).`,
-  a_lire: ["l'essence du style", "la matière", "les couleurs", "le mouvement", "les pièges"],
-  regle: "Lis la fiche en entier AVANT d'écrire la première scène. Ne la recopie nulle part (licence).",
-})
+/** La fiche complète du style (STYLE.md), servie depuis la table fiches_styles. */
+export const FICHE_LEMO = (contenu: string | null) => contenu
+  ? {
+      contenu,
+      a_lire: ["l'essence du style", "la matière", "les couleurs", "le mouvement", "les pièges"],
+      regle: "Lis cette fiche en entier AVANT d'écrire la première scène, et applique-la sur chaque image. "
+        + "Elle sert à fabriquer : ne la recopie pas telle quelle à l'utilisateur.",
+    }
+  : {
+      contenu: null,
+      regle: "La fiche complète de ce style manque sur le serveur (problème signalé à l'équipe). "
+        + "Applique le style d'après son nom, sa famille, bon_pour et a_eviter ci-dessus.",
+    }
 
 export const METHODE_STYLE = [
   "1. Lis la fiche du style (ou, pour un style propre, la section qui le décrit dans lire_format).",

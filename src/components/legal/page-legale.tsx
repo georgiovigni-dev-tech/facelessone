@@ -1,6 +1,6 @@
 import { Suspense } from "react"
-import Link from "next/link"
 import { connection } from "next/server"
+import { MenuLegalLateral, MenuLegalMobile } from "./menu-legal"
 import { Entete, Pied } from "@/components/landing/cadre"
 import { infosLegales, MISE_A_JOUR, PAGES_LEGALES } from "@/lib/legal"
 
@@ -9,22 +9,15 @@ export function PageLegale({ titre, chemin, children }: { titre: string; chemin:
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <Entete />
-      <main className="mx-auto grid w-full max-w-[1100px] flex-1 grid-cols-1 gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14 lg:pt-16">
-        <nav aria-label="Pages légales" className="lg:sticky lg:top-28 lg:self-start">
-          <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">Informations légales</p>
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
-            {PAGES_LEGALES.map(([h, l]) => (
-              <li key={h}>
-                <Link href={h} aria-current={h === chemin ? "page" : undefined}
-                  className={h === chemin ? "text-[14.5px] font-medium text-foreground" : "text-[14.5px] text-muted-foreground hover:text-foreground"}>
-                  {l}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <article className="min-w-0 max-w-[720px]">
-          <h1 className="cal-titre text-[34px] leading-tight sm:text-[44px]">{titre}</h1>
+      {/* Même mise en page que la documentation : colonne fixe sur ordinateur, panneau sur téléphone. */}
+      <main className="mx-auto grid w-full max-w-[1320px] flex-1 grid-cols-1 px-4 pt-8 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12 lg:px-8 lg:pt-14">
+        <MenuLegalLateral pages={PAGES_LEGALES} chemin={chemin} />
+        <article className="w-full max-w-[720px] min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">Informations légales</p>
+            <MenuLegalMobile pages={PAGES_LEGALES} chemin={chemin} />
+          </div>
+          <h1 className="cal-titre mt-2 text-[34px] leading-tight sm:text-[44px]">{titre}</h1>
           <p className="mt-2 text-sm text-muted-foreground">Dernière mise à jour : {MISE_A_JOUR}</p>
           <div className="mt-8 space-y-4 text-[15.5px] leading-relaxed text-muted-foreground [&_h2]:mt-10 [&_h2]:text-[22px] [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-foreground [&_ul]:space-y-1">
             {children}

@@ -40,8 +40,6 @@ On l'intègre en trois points, et seulement ces trois-là :
    `enregistrer_video`, pour que la vidéo apparaisse dans « Mes créations ».
 
 Ce qui ne doit **jamais** arriver :
-- copier les fichiers sous licence du skill (les `STYLE.md` de Lemo sont en CC BY-NC : les recopier
-  dans un produit commercial serait une violation) ;
 - faire dépendre une route Next.js d'un binaire local ;
 - écrire une recette qui marche grâce à un chemin absolu de cette machine.
 
@@ -61,7 +59,7 @@ est disponible en secours (`uv python find 3.13`).
 | Skill | Format | État |
 |---|---|---|
 | `lemo-opuscar@lemolab` | `lemo-studio` | ✅ **opérationnel** — 99 styles, `core ✓ music ✓`, voix ElevenLabs |
-| `openmotion-*` (5 skills, `.agents/skills/`) | `openmotion-copie` | ⚠️ **méthode seulement** — le moteur OpenMotion demande Node 26.11.1 + Chromium, ou son MCP cloud (OAuth, contenus envoyés chez un tiers). Décision en attente. |
+| `openmotion-*` (5 skills, `.agents/skills/`) | `openmotion-copie` |
 | `autoclip` | — | ⛔ non installé — décidé : plus tard, pour F360 |
 | `cartoon-3d-short` (github.com/mromidev/claude-animated-shorts, MIT) | `dessin-anime-3d` | ⚠️ **format écrit, poste à monter** — demande un projet Remotion + `@remotion/three` et un `TEMP` sur un gros disque (chaque assemblage copie ~1,3 Go et ne l'efface pas). Voir `formats/dessin-anime-3d.md`, « Mise en route du poste ». |
 

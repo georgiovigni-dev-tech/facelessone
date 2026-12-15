@@ -1,7 +1,8 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { Check, Copy, Mic, Play } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { Check, Copy, Loader2, Mic, Play } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Creation } from "@/lib/studio"
 import type { VideoLecture } from "./lecteur-video"
@@ -89,9 +90,7 @@ export function CarteCreation({ c, chaine, grande = false, compacte = false, onL
           <span className="text-xs text-muted-foreground tabular-nums">{c.faites}/{c.etapes.length}</span>
         </div>
         <div className="mt-3 flex items-center justify-between gap-2 border-t pt-3">
-          <span className={cn("inline-flex items-center gap-1.5 text-xs", c.voix ? "text-foreground" : "text-muted-foreground")}>
-            <Mic className="size-3.5" /> {c.voix ? `Voix reçue${c.voix.duree ? ` · ${Math.round(c.voix.duree)} s` : ""}` : "Pas encore de voix"}
-          </span>
+          <ImporterVoix c={c} />
           <button
             type="button"
             onClick={() => { navigator.clipboard.writeText(demandeAgent(c, chaine)); setCopie(true); setTimeout(() => setCopie(false), 1600) }}
@@ -112,4 +111,44 @@ export function versLecture(c: Creation): VideoLecture {
     infos: [c.reglages.style, c.reglages.voix && `Voix ${c.reglages.voix.toLowerCase()}`, c.reglages.texte && `Texte : ${c.reglages.texte.toLowerCase()}`].filter(Boolean) as string[],
     etapes: c.etapes.map((e) => ({ nom: e.nom, fait: e.fait })),
   }
+}
+
+/**
+ * Import de la voix off d'un projet, y compris d'un projet créé par l'agent. Faceless One ne
+ * fabrique pas de voix : l'utilisateur la génère où il veut (l'agent lui donne le prompt), puis
+ * l'importe ici. Un clic sur « Voix reçue » la remplace.
+ */
+function ImporterVoix({ c }: { c: Pick<Creation, "dossier" | "voix"> }) {
+  const router = useRouter()
+  const [etat, setEtat] = useState<"repos" | "envoi" | "erreur">("repos")
+  const [erreur, setErreur] = useState("")
+  const [alerte, setAlerte] = useState<string | null>(null)
+  async function envoyer(fichier: File | undefined) {
+    if (!fichier) return
+    setEtat("envoi"); setAlerte(null)
+    const r = await fetch(`/api/projets/${c.dossier}/voix?nom=${encodeURIComponent(fichier.name)}`, { method: "POST", body: fichier }).catch(() => null)
+    const j = await r?.json().catch(() => null) as { erreur?: string; alerte?: string | null } | null
+    if (r?.ok) { setEtat("repos"); setAlerte(j?.alerte ?? null); router.refresh(); return }
+    setErreur(j?.erreur ?? "Envoi impossible, réessayez.")
+    setEtat("erreur")
+  }
+  return (
+    <div className="grid min-w-0 gap-1.5">
+    <label title={etat === "erreur" ? erreur : c.voix ? "Remplacer la voix off" : "Importer la voix off (MP3)"}
+      className={cn("inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs hover:bg-muted",
+        etat === "erreur" ? "text-destructive" : c.voix ? "text-foreground" : "font-medium text-foreground")}>
+      {etat === "envoi" ? <Loader2 className="size-3.5 animate-spin" /> : <Mic className="size-3.5" />}
+      <span className="truncate">
+        {etat === "envoi" ? "Envoi de la voix…" : etat === "erreur" ? erreur
+          : c.voix ? `Voix reçue${c.voix.duree ? ` · ${Math.round(c.voix.duree)} s` : ""}` : "Importer la voix"}
+      </span>
+      <input type="file" accept="audio/*" hidden disabled={etat === "envoi"} onChange={(e) => { envoyer(e.target.files?.[0]); e.target.value = "" }} />
+    </label>
+    {alerte ? (
+      <p role="alert" className="px-2 text-xs text-destructive">
+        {alerte} <a href="/tarifs" className="font-medium underline underline-offset-4">Recharger</a>
+      </p>
+    ) : null}
+    </div>
+  )
 }

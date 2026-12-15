@@ -8,9 +8,9 @@ import catalogue from "../../formats/lemo-styles.json"
  * que la mention d'attribution — affichée en bas de la page (voir
  * `formats/lemo-styles.NOTICE.md`).
  *
- * ⛔ Les **descriptions** des styles (les `STYLE.md`) sont sous CC BY-NC 4.0 : elles ne
- * doivent jamais entrer dans ce dépôt, dans la base, ni dans une réponse de l'API. Elles
- * restent dans la bibliothèque, sur la machine qui monte la vidéo. Ne rien ajouter ici.
+ * Les **descriptions** des styles (les `STYLE.md`) ne sont PAS dans ce dépôt : elles sont
+ * rangées dans la table `fiches_styles` (droits réglés par le propriétaire le 2026-12-15),
+ * remplie par `scripts/sync-fiches-styles.ts`, et servies à l'agent par `lire_style`.
  */
 export type StyleLemo = {
   slug: string

@@ -19,7 +19,9 @@ const run = promisify(execFile)
  */
 export function espaceDe(compte: { id: string; role: string }) {
   const base = compte.role === "admin" ? RACINE : path.join(RACINE, "espaces", compte.id)
-  fs.mkdirSync(base, { recursive: true })
+  // En ligne, le disque est en lecture seule : on n'y crée rien, et l'absence de dossier
+  // veut simplement dire « aucun fichier local ». Les fichiers vivent alors sur R2.
+  try { fs.mkdirSync(base, { recursive: true }) } catch {}
   return base
 }
 

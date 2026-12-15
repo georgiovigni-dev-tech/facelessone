@@ -107,10 +107,17 @@ async function redirigerSocial(
   for (let i = 0; i < 40 && !clerk.client; i++) await new Promise((r) => setTimeout(r, 150))
   const client = clerk.client
   if (!client) throw { errors: [{ longMessage: "Le service de connexion ne répond pas. Rechargez la page." }] }
-  await client[cote].authenticateWithRedirect({ strategy: strategie, redirectUrl: "/sso-callback", redirectUrlComplete: fin })
-  // La page part vers Google : si rien ne se passe en 10 s, on rend la main.
-  await new Promise((r) => setTimeout(r, 10000))
-  throw { errors: [{ longMessage: "La redirection n'a pas abouti. Réessayez." }] }
+  // Clerk peut ne jamais répondre (vérification anti-robots bloquée, réseau mobile lent) : chaque
+  // essai a une limite, sinon le bouton tournait sans fin. Si l'inscription ne part pas, on passe
+  // par la connexion : Clerk crée le compte au retour de Google quand il n'existe pas encore.
+  const essai = (c: "signIn" | "signUp") => Promise.race([
+    client[c].authenticateWithRedirect({ strategy: strategie, redirectUrl: "/sso-callback", redirectUrlComplete: fin })
+      .then(() => new Promise((r) => setTimeout(r, 10000))), // la page part vers Google : on attend qu'elle parte
+    new Promise((r) => setTimeout(r, 15000)),
+  ])
+  try { await essai(cote) } catch (e) { if (cote === "signIn") throw e; console.error("[inscription Google/Facebook]", e) }
+  if (cote === "signUp") await essai("signIn")
+  throw { errors: [{ longMessage: "La redirection vers Google ou Facebook n'a pas abouti. Réessayez, ou créez votre compte avec votre e-mail." }] }
 }
 
 export function FormulaireConnexion({ suite, verification = false }: { suite: string; verification?: boolean }) {

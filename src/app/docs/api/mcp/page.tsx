@@ -32,7 +32,6 @@ type Outil = { nom: string; role: string; params?: [string, string][] ; portee: 
 
 const GROUPES: { titre: string; outils: Outil[] }[] = [
   { titre: "Démarrage", outils: [
-    { nom: "preparer_poste", portee: "lecture", role: "Dit ce qu'il faut installer sur la machine de l'agent pour monter les vidéos. Une fois par machine, avant la première production." },
     { nom: "signaler_probleme", portee: "lecture", role: "Signale un problème à l'équipe Faceless One. L'agent l'appelle dès qu'une erreur bloque la production.", params: [["probleme", "ce qui ne marche pas"], ["details", "message d'erreur exact (facultatif)"]] },
     { nom: "solde_credits", portee: "lecture", role: "Crédits restants sur le compte et coût d'une vidéo." },
   ] },
@@ -43,17 +42,21 @@ const GROUPES: { titre: string; outils: Outil[] }[] = [
   ] },
   { titre: "Styles d'images", outils: [
     { nom: "lister_styles", portee: "lecture", role: "Les styles utilisables : ceux propres à un format et ceux de la bibliothèque, avec les formats qui les acceptent.", params: [["format", "slug du format (facultatif)"], ["famille", "famille de styles (facultatif)"], ["recherche", "mot à chercher (facultatif)"]] },
-    { nom: "lire_style", portee: "lecture", role: "Comment appliquer un style : usage, pièges, où lire sa fiche, formats compatibles et méthode de vérification.", params: [["style", "slug, nom ou « Nom (slug) »"], ["format", "format prévu (facultatif)"]] },
+    { nom: "lire_style", portee: "lecture", role: "Comment appliquer un style : usage, pièges, fiche complète du style, formats compatibles et méthode de vérification.", params: [["style", "slug, nom ou « Nom (slug) »"], ["format", "format prévu (facultatif)"]] },
   ] },
   { titre: "Projets", outils: [
     { nom: "lister_projets", portee: "lecture", role: "Les projets avec leur statut et leurs étapes faites.", params: [["chaine", "facultatif"], ["statut", "en-cours, monte ou publie (facultatif)"]] },
-    { nom: "lire_projet", portee: "lecture", role: "Un projet complet : réglages, notes, étapes, format.", params: [["dossier", "identifiant du projet"]] },
+    { nom: "lire_projet", portee: "lecture", role: "Un projet complet : réglages, notes, étapes, format, voix reçue ou non.", params: [["dossier", "identifiant du projet"]] },
+    { nom: "lire_voix", portee: "lecture", role: "Ce que dit la voix off, et quand (phrases et mots avec leurs temps). L'agent découpe le montage dessus.", params: [["dossier", "identifiant du projet"], ["mots", "true pour chaque mot (facultatif)"]] },
     { nom: "creer_projet", portee: "ecriture", role: "Crée un projet dans une chaîne et un format. Avec un style seul, le bon format est choisi.", params: [["chaine", "slug de la chaîne"], ["format", "slug du format (facultatif avec un style)"], ["style", "style des images (facultatif)"], ["titre", "titre de la vidéo"], ["dossier", "identifiant court (facultatif)"], ["notes", "facultatif"], ["reglages", "durée, style, voix, texte à l'écran… (facultatif)"]] },
     { nom: "cocher_etapes", portee: "ecriture", role: "Marque des étapes d'un projet comme faites ou non.", params: [["dossier", "identifiant du projet"], ["etapes", "{ id_etape: true | false }"]] },
   ] },
   { titre: "Production en direct", outils: [
     { nom: "demarrer_rendu", portee: "rendu", role: "À appeler avant de produire. Crée la carte que l'utilisateur suit en direct et prélève les crédits.", params: [["demande", "la demande en une phrase"], ["dossier", "projet lié (facultatif)"], ["format", "slug du format (facultatif)"]] },
     { nom: "avancer_rendu", portee: "rendu", role: "Raconte chaque étape finie. L'utilisateur ne voit que ce que l'agent écrit ici.", params: [["rendu_id", "renvoyé par demarrer_rendu"], ["etape", ETAPES.join(", ")], ["journal", "phrases en français (facultatif)"], ["apercus", "adresses d'images (facultatif)"]] },
+    { nom: "envoyer_scene", portee: "rendu", role: "Envoie la page de la vidéo écrite par l'agent : nos serveurs la rendent en MP4, avec la voix du projet.", params: [["rendu_id", "renvoyé par demarrer_rendu"], ["html", "la page qui expose window.rendre(t)"], ["duree_s", "durée en secondes (3 min au plus)"], ["largeur / hauteur", "en pixels (1080x1920 par défaut)"], ["fichiers", "images jointes (facultatif)"], ["voix_url", "MP3 public, sinon la voix du projet (facultatif)"]] },
+    { nom: "etat_rendu", portee: "lecture", role: "Où en est la fabrication sur nos serveurs, et le lien du MP4 quand il est prêt (valable 24 h).", params: [["rendu_id", "identifiant du rendu"]] },
+    { nom: "video_recue", portee: "rendu", role: "L'agent confirme que la vidéo est enregistrée sur votre ordinateur : Faceless One l'efface aussitôt.", params: [["rendu_id", "identifiant du rendu"]] },
     { nom: "terminer_rendu", portee: "rendu", role: "Clôt le rendu, réussi ou échoué. Un échec est remboursé.", params: [["rendu_id", "identifiant du rendu"], ["statut", "reussi ou echoue"], ["fichier", "vidéo livrée (facultatif)"], ["erreur", "ce qui a bloqué (si échec)"]] },
     { nom: "lister_rendus", portee: "lecture", role: "Les rendus récents, pour reprendre un travail interrompu." },
   ] },
@@ -74,7 +77,7 @@ const json = (url: string) => JSON.stringify({ mcpServers: { "faceless-one": { u
 
 const CLIENTS = (url: string): { nom: string; etapes: string; code: string }[] => [
   { nom: "Claude Code", etapes: "Collez cette commande dans votre terminal, puis lancez Claude Code : il ouvre la page d'autorisation.", code: `claude mcp add --transport http faceless-one ${url}` },
-  { nom: "Claude (claude.ai et Claude Desktop)", etapes: "Paramètres → Connecteurs → Ajouter un connecteur personnalisé, puis colle l'adresse. Aucune clé à remplir.", code: `Nom : Faceless One\nURL : ${url}` },
+  { nom: "Claude (claude.ai et Claude Desktop)", etapes: "Paramètres → Connecteurs → Ajouter un connecteur personnalisé, puis collez l'adresse. Aucune clé à remplir.", code: `Nom : Faceless One\nURL : ${url}` },
   { nom: "ChatGPT", etapes: "Paramètres → Applis et connecteurs → Mode développeur → Créer. ChatGPT exige une adresse publique en https.", code: `Nom : Faceless One\nURL : ${url}` },
   { nom: "Cursor", etapes: "Ajoutez ce bloc dans ~/.cursor/mcp.json, puis activez « faceless-one » dans les réglages MCP.", code: json(url) },
   { nom: "Kimi", etapes: "Ajoutez ce bloc dans ~/.kimi/mcp.json, puis relancez Kimi.", code: json(url) },
@@ -117,7 +120,7 @@ async function Corps() {
   return (
     <>
       <Section id="introduction" titre="Introduction">
-        <p>Le serveur MCP de Faceless One branche votre agent IA directement sur votre studio. Votre agent lit vos chaînes et vos formats, crée les projets, raconte la production en direct et dépose les vidéos finies dans votre bibliothèque.</p>
+        <p>Le serveur MCP de Faceless One branche votre agent IA directement sur votre studio. Votre agent lit vos chaînes et vos formats, crée les projets, raconte la production en direct et vous remet les vidéos finies. Faceless One ne garde pas vos vidéos.</p>
         <p className="mt-3">Il suit le standard <strong>Model Context Protocol</strong> (transport Streamable HTTP). Il marche avec Claude, Claude Code, ChatGPT, Cursor, Kimi et tout client compatible. Il propose <strong>{NB_OUTILS} outils</strong>.</p>
       </Section>
 
@@ -128,7 +131,7 @@ async function Corps() {
 
       <Section id="authentification" titre="Authentification">
         <p><strong>OAuth 2.1, automatique.</strong> Au premier appel, le serveur répond 401 et indique où s&apos;autoriser. Votre agent ouvre la page d&apos;autorisation dans le navigateur. Vous vous connectez, vous choisissez ce que vous lui laissez faire, et il revient avec un jeton qui lui est propre. Aucune clé à copier.</p>
-        <p className="mt-3"><strong>URL personnelle, en secours.</strong> Pour les outils qui ne savent pas s&apos;authentifier (curl, scripts), utilisez votre URL personnelle <code className="font-mono text-foreground">/api/mcp/&lt;votre-jeton&gt;</code>. Vous la trouvez dans <Link href="/tableau-de-bord/agents" className="text-brand underline-offset-4 hover:underline">Agents IA</Link>, où tu peux aussi la renouveler. Garde-la secrète : elle donne accès à ton compte.</p>
+        <p className="mt-3"><strong>URL personnelle, en secours.</strong> Pour les outils qui ne savent pas s&apos;authentifier (curl, scripts), utilisez votre URL personnelle <code className="font-mono text-foreground">/api/mcp/&lt;votre-jeton&gt;</code>. Vous la trouvez dans <Link href="/tableau-de-bord/agents" className="text-brand underline-offset-4 hover:underline">Agents IA</Link>, où vous pouvez aussi la renouveler. Gardez-la secrète : elle donne accès à votre compte.</p>
         <p className="mt-3">Les inscriptions sont sur invitation : il faut un compte approuvé pour autoriser un agent.</p>
       </Section>
 
@@ -192,25 +195,27 @@ async function Corps() {
       <Section id="deroule" titre="Déroulé d'une vidéo">
         <ol className="mt-2 border-t">
           {[
-            "preparer_poste, une seule fois par machine.",
             "lister_chaines puis lister_formats pour choisir la chaîne et le format.",
             "lire_format : l'agent applique uniquement les règles de ce format.",
             "lister_styles puis lire_style : le style décide de l'allure des images, le format du reste.",
             "creer_projet, puis demarrer_rendu (les crédits sont prélevés ici).",
             "À chaque étape finie : cocher_etapes et avancer_rendu. Vous suivez tout en direct dans le studio.",
-            "enregistrer_video quand le fichier est rendu, puis terminer_rendu. La vidéo reste sur votre ordinateur.",
+            "La voix off : l'agent vous donne le prompt pour votre générateur de voix, vous importez le MP3 dans le projet.",
+            "lire_voix : l'agent lit ce qui est dit et quand, puis découpe le montage dessus.",
+            "envoyer_scene : l'agent envoie la page de la vidéo, nos serveurs la rendent en MP4 avec votre voix.",
+            "etat_rendu jusqu'à la fin, puis l'agent vous remet la vidéo : dans le dossier ouvert sur votre ordinateur (il vous demande lequel s'il le faut), ou par un lien valable 24 h. Faceless One ne la garde pas : Mes créations n'en garde que la fiche.",
           ].map((t, i) => (
             <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-3 border-b py-3">
               <span className="font-mono text-sm text-brand">0{i + 1}</span><span>{t}</span>
             </li>
           ))}
         </ol>
-        <p className="mt-5"><strong>Qui peut aller jusqu&apos;à la vidéo finale ?</strong> Le montage se fait sur la machine de l&apos;agent : il faut un agent qui exécute du code (Claude Code, Codex, Cursor, Gemini CLI…). Un agent de discussion (claude.ai, ChatGPT) prépare le projet, le script et les réglages, mais ne peut pas produire le fichier MP4.</p>
+        <p className="mt-5"><strong>Qui peut aller jusqu&apos;à la vidéo finale ?</strong> Tous les agents, même un agent de discussion (claude.ai, ChatGPT) : l&apos;agent écrit la vidéo, nos serveurs la fabriquent. Rien à installer sur votre ordinateur. Vous importez seulement la voix off dans votre projet.</p>
         <p className="mt-3">Il suffit d&apos;écrire à votre agent une phrase comme : <strong>« Fais un Short sur pourquoi l&apos;Islande n&apos;a presque aucun moustique »</strong>.</p>
       </Section>
 
       <Section id="credits" titre="Crédits et limites">
-        <p>Une vidéo produite par votre agent est facturée <strong>{CREDITS_PAR_MINUTE} crédits par minute</strong> de vidéo (1 crédit par tranche de 12 secondes). <code className="font-mono text-foreground">demarrer_rendu</code> prend une avance selon la durée prévue, puis <code className="font-mono text-foreground">terminer_rendu</code> l&apos;ajuste à la durée réelle. Une vidéo montée par nos serveurs depuis le studio coûte {COUTS.worker} crédits. Un rendu échoué est remboursé.</p>
+        <p>Une vidéo produite par votre agent est facturée <strong>{CREDITS_PAR_MINUTE} crédits par minute</strong> de vidéo (1 crédit par tranche de 12 secondes). <code className="font-mono text-foreground">demarrer_rendu</code> prend une avance selon la durée prévue, puis l&apos;avance est ajustée à la durée réelle de la vidéo livrée. Une vidéo montée par nos serveurs depuis le studio coûte {COUTS.worker} crédits. Un rendu échoué est remboursé.</p>
         <p className="mt-3">Les outils de lecture sont gratuits. Les crédits se rechargent depuis les <Link href="/tarifs" className="text-brand underline-offset-4 hover:underline">tarifs</Link>.</p>
       </Section>
 
@@ -218,7 +223,7 @@ async function Corps() {
         <div className="mt-2 border-t">
           {[
             ["401", "Pas encore autorisé : l'agent doit ouvrir la page d'autorisation."],
-            ["Outil absent", "La permission n'a pas été accordée : l'outil n'apparaît pas pour cet agent. Autorise-le de nouveau en cochant la bonne permission."],
+            ["Outil absent", "La permission n'a pas été accordée : l'outil n'apparaît pas pour cet agent. Autorisez-le de nouveau en cochant la bonne permission."],
             ["Crédits insuffisants", "demarrer_rendu refuse : rechargez votre compte avant de relancer."],
             ["Rendu annulé", "avancer_rendu le signale : l'agent doit s'arrêter tout de suite."],
           ].map(([c, d]) => (

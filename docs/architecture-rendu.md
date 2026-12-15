@@ -174,6 +174,11 @@ il copie une référence mesurée image par image, rien ne doit s'intercaler.
 Après toute modification de ces listes : `npx tsx scripts/sync-format.ts <slug>`.
 
 ## 7. Publier sans attendre la licence : deux canaux
+> **Mise à jour 2026-12-15 :** le propriétaire a réglé les droits avec LemoLab. Les 99 fiches
+> `STYLE.md` sont maintenant rangées dans la table `fiches_styles` (remplie par
+> `npx tsx scripts/sync-fiches-styles.ts`) et `lire_style` les donne en entier à
+> l'agent. Plus rien à installer. Toujours **hors du dépôt git**. Ce qui suit est l'historique.
+
 Le point juridique vérifié dans `LICENSE` et `REUSE.toml` de Lemo-Opuscar (voir aussi
 `formats/lemo-styles.NOTICE.md`) :
 
@@ -355,3 +360,98 @@ https://mon-site.com/api/mcp/m_<jeton>
 - Compte `illimite` (le super administrateur) : la dépense est **inscrite et affichée**,
   le solde ne baisse pas et rien ne bloque jamais.
 - Visible dans la barre du haut, et en détail dans « Mon compte ».
+
+## 13. Rendu serveur des vidéos écrites par l'agent (depuis le 2026-12-15)
+
+**Le principe, décidé par l'utilisateur :** l'agent de l'utilisateur (Claude, ChatGPT, Cursor…)
+fait tout le travail intelligent : format, script, découpage, et le **code** de la vidéo (une
+page HTML). Notre serveur fait le travail mécanique : photographier la page, poser la voix,
+livrer le MP4. **L'utilisateur n'installe rien** ; il importe seulement sa voix off. Le worker
+n'appelle aucune IA dans ce chemin. `preparer_poste` est supprimé.
+
+```
+agent ── demarrer_rendu (crédits) ── envoyer_scene(html, durée, dimensions)
+                                          │ page + fichiers → R2 rendus/<compte>/<rendu>/
+                                          ▼
+                         /api/rendu-serveur/lancer   (répond 202, travaille dans after())
+                                          │
+            ┌─────── Méthode 2 d'abord : MORCEAUX ───────┐
+            │ N fonctions /api/rendu-serveur/morceau en   │
+            │ parallèle, 3 s de film chacune → mp4 sur R2 │
+            │ un essai de plus pour chaque morceau raté   │
+            │ puis assemblage (concat + voix) → R2        │
+            └───────────────┬────────────────────────────┘
+                            │ au moindre échec
+            ┌───────────────▼────── Méthode 1 : SANDBOX ──┐
+            │ Vercel Sandbox (4 vCPU, 40 min max) : installe│
+            │ Chromium + ffmpeg, rend tout, dépose par URL  │
+            │ signée, appelle /api/rendu-serveur/fini       │
+            └───────────────┬───────────────────────────────┘
+                            ▼
+            finaliser() : videos, projet « monté », rendu « reussi », facture à la durée réelle
+            echouer()   : rendu « echoue », crédits rendus
+```
+
+- **Contrat de la page** : `window.rendre(t)` synchrone, `window.pret` (promesse) si elle charge
+  des fichiers, 3 min au plus. Donné à l'agent dans la réponse de `demarrer_rendu`
+  (`page_a_ecrire`), pas dans les instructions de connexion (coût en jetons).
+- **Chaque problème est signalé** (`probleme.signale`, visible dans `/admin/activite`) **et**
+  écrit dans le journal du rendu : morceau raté, bascule sur la Sandbox, échec final, import de
+  voix raté. Même quand le secours réussit derrière.
+- **Surveillant** : `etat_rendu` relance la Sandbox si les morceaux sont muets depuis 7 min
+  (fonction coupée par Vercel), et clôt en échec une Sandbox muette depuis 45 min.
+- **Jetons internes** : HMAC de l'identifiant du rendu avec `AUTH_SECRET`. Les routes
+  `/api/rendu-serveur/*` sont hors Clerk (`src/proxy.ts`).
+- **Binaires** : en ligne, `@sparticuz/chromium` + `ffmpeg-static` (inclus par
+  `outputFileTracingIncludes`, `pnpm-workspace.yaml` autorise le script de `ffmpeg-static`) ;
+  en local, le Chromium de Playwright et le ffmpeg de la machine.
+- **Voix** : `/api/projets/<dossier>/voix` la convertit en MP3 et la range sur R2
+  (`projets.voix`). Plus rien n'est écrit sur le disque du serveur, qui est en lecture seule en
+  ligne (c'était la cause de l'erreur `ENOENT mkdir /var/task/projets/...` de `creer_projet`).
+- **Sandbox et authentification** : en ligne, jeton OIDC de Vercel automatique. En local,
+  `vercel env pull` (jeton valable 12 h).
+- Fichiers : `src/lib/rendu-serveur/` (`outils`, `morceaux`, `sandbox`, `finir`, `surveiller`),
+  `src/app/api/rendu-serveur/` (`lancer`, `morceau`, `fini`), `src/lib/voix.ts`.
+
+### 13 quater. Faceless One ne garde pas les vidéos (décision du 2026-12-15)
+
+- La vidéo finie va dans `rendus/<compte>/<rendu>/<fichier>.mp4`, comme la page et les morceaux.
+  `finaliser` crée une **fiche** dans `videos` (`statut = "livree"`, `url = null`) et note dans
+  `rendus.scene.livraison` le lien, l'heure d'expiration (24 h) et les crédits payés.
+- `etat_rendu` donne le lien à l'agent avec la consigne : un agent qui écrit sur l'ordinateur
+  (Claude Code, Cursor…) l'enregistre dans le dossier ouvert (il demande lequel s'il le faut),
+  puis appelle **`video_recue`**, qui efface aussitôt la vidéo. Un agent de discussion (Claude en
+  ligne, ChatGPT) donne le lien à l'utilisateur, à télécharger dans les 24 h.
+- Effacement : `video_recue`, sinon `nettoyerLivraisons` (appelé au passage par `etat_rendu`),
+  et en dernier filet la règle R2 `faceless-rendus-24h` (tout `rendus/` effacé au bout d'un jour,
+  posée par `scripts/r2-regle-rendus.ts --poser`). Ne rien ranger d'autre sous `rendus/`.
+- Mes créations affiche la fiche (titre, durée, crédits, date, « Livrée à votre agent »), sans lecteur.
+
+### 13 bis. La voix d'abord (décision du 2026-12-15)
+
+- Faceless One **ne fabrique pas de voix**. Quand elle manque, l'agent donne à l'utilisateur un
+  prompt prêt à coller dans le générateur de son choix (texte exact + direction de voix), puis
+  l'utilisateur importe le MP3 : carte du projet dans Mes créations, « Importer la voix ».
+- À l'import, le serveur **transcrit** la voix (Whisper : Groq, puis OpenAI en secours ; clés de
+  /admin/cles) et range texte, phrases et mots avec leurs temps dans `projets.voix`.
+- L'agent lit `lire_voix` et **découpe le montage sur ce qui est dit** avant d'écrire la page.
+  Jamais de montage dans le vide.
+- `envoyer_scene` refuse sans voix, sauf formats sans voix (`FORMATS_SANS_VOIX` dans
+  `src/lib/mcp/serveur.ts` : motivation, pub-produit-3d). La durée suit celle de la voix.
+- Durée maximale d'un rendu : 15 min. Les morceaux grandissent avec la durée (≈ 60 au plus).
+
+### 13 ter. Durée choisie = durée exacte (décision du 2026-12-15)
+
+- Dans le studio, la durée se choisit parmi celles du format, en durée libre (« Autre », 15 min
+  au plus) ou « Selon la voix » (aucune durée : la vidéo dure comme la voix off).
+- Une durée choisie **fait loi, sans tolérance** : 2 min = 120 s. Le script est calibré à
+  150 mots par minute. Une voix plus longue (elle serait coupée) ou plus courte de plus d'une
+  seconde (fin muette) est refusée par `envoyer_scene`, sauf si l'utilisateur accepte l'écart
+  (`accepter_ecart_duree`) : la vidéo suit alors la voix.
+- Dans tous les cas, la facture suit la durée réelle de la vidéo livrée ; le journal du rendu
+  affiche « Vidéo prête : 2 min · 10 crédits ».
+- **Crédits vérifiés avant de produire** (`creditsPourVideo`, `src/lib/credits.ts`) : dès l'import
+  de la voix (carte du projet et panneau Créer), dans `lire_voix`, puis dans `envoyer_scene`.
+  Message : « Cette vidéo va durer 2 min 30 s, soit 13 crédits. Il vous en reste 8 : crédits
+  insuffisants, vous ne pouvez pas la générer. » Durée prise en compte : la durée choisie, sinon
+  celle de la voix.

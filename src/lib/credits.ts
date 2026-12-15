@@ -257,6 +257,37 @@ export async function ajusterRendu(compteId: string, renduId: string, dureeS: nu
   return { du, ecart: 0, solde: null, manque: 0 }
 }
 
+/** « 2 min 05 s », « 45 s ». */
+export function dureeLisible(secondes: number) {
+  const m = Math.floor(secondes / 60), s = Math.round(secondes % 60)
+  return m ? `${m} min${s ? ` ${String(s).padStart(2, "0")} s` : ""}` : `${s} s`
+}
+
+/**
+ * Le compte peut-il payer une vidéo de cette durée ? Même règle que demarrer_rendu : comptes
+ * illimités et plateforme gratuite passent toujours. `renduId` : l'avance déjà prise pour ce
+ * rendu est déduite de ce qu'il reste à payer.
+ */
+export async function creditsPourVideo(compteId: string, dureeS: number, renduId?: string) {
+  const necessaires = creditsPourDuree(dureeS)
+  const [etat, gratuit, deja] = await Promise.all([
+    etatCredits(compteId),
+    plateformeGratuite(),
+    renduId
+      ? db.select({ variation: mouvementsCredits.variation }).from(mouvementsCredits)
+        .where(and(eq(mouvementsCredits.renduId, renduId), inArray(mouvementsCredits.motif, ["video", "ajustement"])))
+        .then((l) => -l.reduce((t, x) => t + x.variation, 0))
+      : Promise.resolve(0),
+  ])
+  const manque = Math.max(0, necessaires - deja - etat.solde)
+  const suffisant = etat.illimite || gratuit || manque === 0
+  return {
+    duree_s: Math.round(dureeS), necessaires, solde: etat.solde, suffisant,
+    message: suffisant ? null
+      : `Cette vidéo va durer ${dureeLisible(dureeS)}, soit ${necessaires} crédits. Il vous en reste ${etat.solde} : crédits insuffisants, vous ne pouvez pas la générer. Rechargez votre compte pour continuer.`,
+  }
+}
+
 /** L'historique du compte, du plus récent au plus ancien. */
 export async function mouvementsDuCompte(compteId: string, limite = 50): Promise<Mouvement[]> {
   const lignes = await db.select({

@@ -10,11 +10,11 @@ import { CarteCreation, versLecture } from "../carte-creation"
 import { LecteurVideo, type VideoLecture } from "../lecteur-video"
 import { supprimerVideo } from "./actions"
 
-type Video = { id: string; titre: string; fichier: string; url: string; dureeS: number | null; vertical: boolean; statut: string; exemple: boolean; format: { nom: string; couleur: string | null } | null }
+type Video = { id: string; titre: string; fichier: string; url: string | null; credits: number | null; dureeS: number | null; vertical: boolean; statut: string; exemple: boolean; creeLe: string; format: { nom: string; couleur: string | null } | null }
 
 const duree = (s: number | null) => (s == null ? "" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`)
 
-const versLectureVideo = (v: Video): VideoLecture => ({ url: v.url, titre: v.titre, fichier: v.fichier, format: v.format?.nom, couleur: v.format?.couleur, duree: v.dureeS, vertical: v.vertical, infos: v.exemple ? ["Vidéo d’exemple du format"] : [] })
+const versLectureVideo = (v: Video & { url: string }): VideoLecture => ({ url: v.url, titre: v.titre, fichier: v.fichier, format: v.format?.nom, couleur: v.format?.couleur, duree: v.dureeS, vertical: v.vertical, infos: v.exemple ? ["Vidéo d’exemple du format"] : [] })
 
 export function Creations({ chaine, creations, videos }: { chaine: string; creations: Creation[]; videos: Video[] }) {
   const [vue, setVue] = useState<"projets" | "videos">("projets")
@@ -48,6 +48,8 @@ La vidéo sera retirée de Mes créations ET effacée de Cloudflare. C'est sans 
 
   const liste = creations.filter((c) => memeCategorie(c.format?.nom) && (filtre === "tout" || (filtre === "cours" ? !c.video : !!c.video)))
   const lesVideos = videos.filter((v) => memeCategorie(v.format?.nom) && !effacees.includes(v.id))
+  // Seules les vidéos gardées se lisent ; celles livrées à l'agent n'ont plus que leur fiche.
+  const lisibles = lesVideos.filter((v): v is Video & { url: string } => !!v.url)
 
   return (
     <div className="mx-auto max-w-[1680px] p-4">
@@ -102,9 +104,15 @@ La vidéo sera retirée de Mes créations ET effacée de Cloudflare. C'est sans 
           ) : <p className="mt-10 rounded-2xl border border-dashed p-10 text-center text-muted-foreground">Rien ici pour l&apos;instant. <Link href="/tableau-de-bord/creer" className="font-medium text-foreground underline underline-offset-4">Crée ta première vidéo</Link>.</p>
         ) : (
           <div className="mt-6 columns-1 gap-4 sm:columns-2 xl:columns-3 2xl:columns-4">
-            {lesVideos.map((v, i) => (
+            {lesVideos.map((v) => !v.url ? (
+              <div key={v.id} className="mb-4 w-full break-inside-avoid rounded-2xl border bg-card p-5 text-left">
+                <p className="line-clamp-2 text-sm font-semibold">{v.titre}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{[v.format?.nom, duree(v.dureeS), v.credits != null && `${v.credits} crédits`, new Date(v.creeLe).toLocaleDateString("fr-FR")].filter(Boolean).join(" · ")}</p>
+                <p className="mt-3 text-xs text-muted-foreground">Livrée à votre agent. Faceless One ne garde pas cette vidéo.</p>
+              </div>
+            ) : (
               <div key={v.id} className="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-[#111] text-left">
-                <button type="button" onClick={() => setLecture({ liste: lesVideos.map(versLectureVideo), index: i })} className="block w-full text-left" aria-label={`Lire ${v.titre}`}>
+                <button type="button" onClick={() => setLecture({ liste: lisibles.map(versLectureVideo), index: lisibles.findIndex((x) => x.id === v.id) })} className="block w-full text-left" aria-label={`Lire ${v.titre}`}>
                   <video src={`${v.url}#t=3`} muted playsInline preload="metadata" className={cn("w-full object-cover", v.vertical ? "aspect-[9/16]" : "aspect-video")}
                     onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 3 }} aria-hidden="true" />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-4 pt-12 text-white">

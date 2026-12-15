@@ -61,7 +61,7 @@ const AGENTS: Agent[] = [
 ]
 
 /**
- * Les 18 outils, rangés comme on s'en sert et non par ordre alphabétique. Le libellé dit ce
+ * Les outils, rangés comme on s'en sert et non par ordre alphabétique. Le libellé dit ce
  * que ça fait pour l'utilisateur ; le nom technique reste visible pour qui lit les journaux.
  */
 const FAMILLES: { titre: string; aide: string; outils: [string, string][] }[] = [
@@ -72,7 +72,6 @@ const FAMILLES: { titre: string; aide: string; outils: [string, string][] }[] = 
       ["lister_chaines", "Vos chaînes YouTube et les formats de chacune"],
       ["lister_formats", "Les formats de vidéo disponibles"],
       ["lire_format", "Les règles complètes d'un format : durée, voix, montage, étapes"],
-      ["preparer_poste", "La liste de ce qu'il doit installer sur sa machine, une fois"],
     ],
   },
   {
@@ -82,6 +81,7 @@ const FAMILLES: { titre: string; aide: string; outils: [string, string][] }[] = 
       ["creer_projet", "Ouvrir un nouveau projet dans une chaîne et un format"],
       ["lister_projets", "Retrouver les projets en cours, montés ou publiés"],
       ["lire_projet", "Rouvrir un projet : ses réglages, ses notes, où il en est"],
+      ["lire_voix", "Lire ce que dit votre voix off, et quand, pour caler le montage"],
       ["cocher_etapes", "Marquer une étape comme faite"],
     ],
   },
@@ -91,7 +91,9 @@ const FAMILLES: { titre: string; aide: string; outils: [string, string][] }[] = 
     outils: [
       ["demarrer_rendu", "Annoncer qu'il commence. C'est ce qui fait apparaître la carte"],
       ["avancer_rendu", "Dire où il en est, étape par étape"],
-      ["terminer_rendu", "Clore : réussi, ou échoué avec la raison"],
+      ["envoyer_scene", "Envoyer la vidéo qu'il a écrite : nos serveurs fabriquent le mp4"],
+      ["etat_rendu", "Suivre la fabrication jusqu'au mp4 prêt"],
+    ["video_recue", "Dire que la vidéo est enregistrée chez vous, pour qu'elle soit effacée chez nous"],
       ["lister_rendus", "Reprendre un travail interrompu"],
       ["solde_credits", "Combien de crédits il vous reste"],
     ],
@@ -100,7 +102,6 @@ const FAMILLES: { titre: string; aide: string; outils: [string, string][] }[] = 
     titre: "Ranger et analyser",
     aide: "Après coup : la vidéo finie, puis ce qu'elle a donné une fois publiée.",
     outils: [
-      ["enregistrer_video", "Déposer le mp4 fini dans Mes créations"],
       ["lister_videos", "Retrouver les vidéos déjà rendues"],
       ["lister_performances", "Les captures de statistiques que vous avez envoyées"],
       ["lire_performance", "Regarder ces captures et vos questions"],
@@ -128,8 +129,8 @@ const SEANCE: { toi: string; agent: string; outils: string[] }[] = [
   },
   {
     toi: "(la vidéo est prête)",
-    agent: "Il clôt le rendu et dépose le mp4. Il apparaît dans Mes créations.",
-    outils: ["terminer_rendu", "enregistrer_video"],
+    agent: "Il envoie la vidéo qu'il a écrite. Nos serveurs fabriquent le mp4 et le lui remettent : il l'enregistre dans votre dossier ou vous donne un lien valable 24 h. Faceless One ne garde pas la vidéo.",
+    outils: ["envoyer_scene", "etat_rendu", "video_recue"],
   },
 ]
 
@@ -356,22 +357,23 @@ export function Agents({ urlPublique, urlMcp, autorises = [] }: {
             <div className="rounded-2xl border p-5">
               <p className="flex items-center gap-2 text-sm font-semibold"><Server className="size-4 text-brand" /> Ce que Faceless One fait</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Il garde vos chaînes, vos formats et leurs règles, vos projets, vos vidéos et vos
-                statistiques. Il montre l&apos;avancement en direct et compte les crédits.
+                Il garde vos chaînes, vos formats et leurs règles, vos projets et vos
+                statistiques. Il fabrique le mp4 à partir de ce que l&apos;agent a écrit, le remet à
+                l&apos;agent sans le garder, montre l&apos;avancement en direct et compte les crédits.
               </p>
             </div>
             <div className="rounded-2xl border p-5">
-              <p className="flex items-center gap-2 text-sm font-semibold"><Laptop className="size-4 text-brand" /> Ce que votre machine fait</p>
+              <p className="flex items-center gap-2 text-sm font-semibold"><Laptop className="size-4 text-brand" /> Ce que votre agent fait</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Le montage lui-même. C&apos;est votre agent, sur votre ordinateur, qui écrit le script,
-                fabrique les images et assemble le mp4. Le serveur ne monte aucune vidéo.
+                Le travail de création : il écrit le script, découpe, met en scène et écrit le code de
+                la vidéo. Rien à installer sur votre ordinateur, vous importez seulement la voix.
               </p>
             </div>
           </div>
         </section>
 
         <section className="border-t px-6 py-12 sm:px-12">
-          <h2 className="text-3xl font-semibold tracking-[-0.045em]">Les 18 outils</h2>
+          <h2 className="text-3xl font-semibold tracking-[-0.045em]">Les {FAMILLES.reduce((n, g) => n + g.outils.length, 0)} outils</h2>
           <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
             Vous n&apos;avez jamais à les appeler vous-même. Ils sont là pour que vous sachiez ce que votre
             agent peut toucher — et ce qu&apos;il ne peut pas.

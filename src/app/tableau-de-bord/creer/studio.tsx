@@ -210,13 +210,57 @@ function SelecteurStyle({ styles, familles, actuel, onChoisir, onRetirer, onReto
 
 function Segments({ options, valeur, onChange, nom }: { options: string[]; valeur: string; onChange: (v: string) => void; nom: string }) {
   return (
-    <div role="radiogroup" aria-label={nom} className="flex gap-1 rounded-xl bg-muted p-1">
+    <div role="radiogroup" aria-label={nom} className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-1 rounded-xl bg-muted p-1">
       {options.map((o) => (
         <button key={o} type="button" role="radio" aria-checked={o === valeur} onClick={() => onChange(o)}
-          className={cn("flex-1 rounded-lg px-2 py-2 text-sm font-medium whitespace-nowrap transition", o === valeur ? "bg-card text-foreground shadow-sm" : "text-foreground/55 hover:text-foreground")}>
+          className={cn("min-w-0 truncate rounded-lg px-2 py-2 text-sm font-medium whitespace-nowrap transition", o === valeur ? "bg-card text-foreground shadow-sm" : "text-foreground/55 hover:text-foreground")}>
           {o}
         </button>
       ))}
+    </div>
+  )
+}
+
+/**
+ * La durée de la vidéo : une de celles du format, une durée libre (« Autre »), ou aucune
+ * (« Selon la voix ») : la vidéo dure alors comme la voix off. La durée choisie fait loi au rendu ;
+ * dans tous les cas, la facture suit la durée réelle de la vidéo livrée.
+ */
+function ChoixDuree({ options, valeur, onChange }: { options: string[]; valeur: string; onChange: (v: string) => void }) {
+  const libre = valeur !== "" && !options.includes(valeur)
+  const [mode, setMode] = useState<"format" | "libre" | "voix">(valeur === "" ? "voix" : libre ? "libre" : "format")
+  const lu = /(\d+)\s*min(?:\s*(\d+)\s*s)?/.exec(valeur)
+  const [min, setMin] = useState(lu?.[1] ?? "1")
+  const [sec, setSec] = useState(lu?.[2] ?? "0")
+  const valeurLibre = (m: string, s: string) => {
+    const mm = Math.max(0, Math.min(15, parseInt(m) || 0)), ss = Math.max(0, Math.min(59, parseInt(s) || 0))
+    return mm || ss ? `${mm} min${ss ? ` ${ss} s` : ""}` : ""
+  }
+  const segments = [...options, "Autre", "Selon la voix"]
+  const actif = mode === "voix" ? "Selon la voix" : mode === "libre" ? "Autre" : valeur
+  return (
+    <div className="grid gap-2">
+      <Segments nom="Durée" options={segments} valeur={actif} onChange={(o) => {
+        if (o === "Selon la voix") { setMode("voix"); onChange("") }
+        else if (o === "Autre") { setMode("libre"); onChange(valeurLibre(min, sec)) }
+        else { setMode("format"); onChange(o) }
+      }} />
+      {mode === "libre" ? (
+        <div className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-1.5">
+            <input type="number" inputMode="numeric" min={0} max={15} value={min} aria-label="Minutes"
+              onChange={(e) => { setMin(e.target.value); onChange(valeurLibre(e.target.value, sec)) }}
+              className="h-10 w-16 rounded-xl border bg-card px-3 tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/40" /> min
+          </label>
+          <label className="flex items-center gap-1.5">
+            <input type="number" inputMode="numeric" min={0} max={59} value={sec} aria-label="Secondes"
+              onChange={(e) => { setSec(e.target.value); onChange(valeurLibre(min, e.target.value)) }}
+              className="h-10 w-16 rounded-xl border bg-card px-3 tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/40" /> s
+          </label>
+        </div>
+      ) : null}
+      {mode === "voix" ? <p className="text-xs text-muted-foreground">La vidéo durera exactement comme votre voix off. Vous payez la durée réelle, en crédits, à la fin.</p> : null}
+      {mode === "libre" ? <p className="text-xs text-muted-foreground">La vidéo fera exactement cette durée (15 min au plus). Vous payez la durée réelle, en crédits, à la fin.</p> : null}
     </div>
   )
 }
@@ -447,8 +491,8 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
       const j = await fetch(`/api/projets/${r.dossier}/voix?nom=${encodeURIComponent(fichierVoix.name)}`, { method: "POST", body: fichierVoix })
         .then((x) => x.json()).catch(() => ({ erreur: "Envoi de la voix impossible." }))
       if (!j.erreur && j.fichier) texte += ` ; voix : ${j.fichier}${j.duree ? ` (${Math.floor(j.duree / 60)} min ${String(Math.round(j.duree % 60)).padStart(2, "0")} s)` : ""}`
-      setEnvoi(j.erreur ?? "Voix off reçue ✔"); setFichierVoix(null)
-      setTimeout(() => setEnvoi(null), 4000)
+      setEnvoi(j.erreur ?? j.alerte ?? "Voix off reçue ✔"); setFichierVoix(null)
+      if (!j.alerte) setTimeout(() => setEnvoi(null), 4000)
     }
     if (auto) {
       const j = await fetch("/api/rendus", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projet: r.dossier }) })
@@ -603,7 +647,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
               </>
             ) : (
               <>
-                {f.durees.length ? <Segments nom="Durée" options={f.durees} valeur={duree} onChange={setDuree} /> : null}
+                <ChoixDuree key={f.slug} options={f.durees} valeur={duree} onChange={setDuree} />
 
                 {modele ? (
                   <div className="rounded-2xl border bg-card px-4 py-3">
@@ -733,7 +777,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
               {enCours ? <><Loader2 className="size-5 animate-spin" /> Création…</>
                 : onglet === "chatgpt" ? <>Créer le projet et préparer la demande <Sparkles className="size-5" /></>
                 : !rendusServeur ? <>Préparer la demande pour mon agent IA <Sparkles className="size-5" /></>
-                : <>Créer la vidéo <Sparkles className="size-5" /> <span className="font-mono text-[15px] opacity-90">{duree}{coutAuto ? ` · ${coutAuto} crédits` : ""}</span></>}
+                : <>Créer la vidéo <Sparkles className="size-5" /> <span className="font-mono text-[15px] opacity-90">{duree || "selon la voix"}{coutAuto ? ` · ${coutAuto} crédits` : ""}</span></>}
             </button>
             {onglet === "creer" && rendusServeur ? (
               <button type="submit" name="canal" value="connecte" disabled={enCours || !pret}
