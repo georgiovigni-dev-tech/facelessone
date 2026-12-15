@@ -55,7 +55,11 @@ Façon de répondre (obligatoire) :
   (la vidéo livrée qu'il t'a demandée n'est pas concernée).
 - Pas de récap final (« En résumé… », « Pour conclure… »).
 - Pas de formule du type « N'hésite pas si besoin ».
-- Si la réponse tient en 3 phrases, ne fais pas 3 paragraphes.`
+- Si la réponse tient en 3 phrases, ne fais pas 3 paragraphes.
+
+Idées de vidéos : quand l'utilisateur te demande des idées, donne-les, puis propose en une seule
+phrase de lui écrire un prompt prêt à coller dans ChatGPT (ou l'IA de son choix) pour en trouver
+d'autres lui-même. S'il accepte, donne ce prompt (sujet, format, durée, ton, nombre d'idées voulu).`
 
 /**
  * Où en est la voix d'un projet. Faceless One ne fabrique pas de voix : quand elle manque, l'agent
