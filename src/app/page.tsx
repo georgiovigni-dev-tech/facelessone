@@ -265,7 +265,7 @@ function Studio() {
         </Carte>
         <Carte large titre="Tous les cadrages" texte="Vertical, horizontal ou carré : le bon format pour chaque réseau, en un clic.">
           <div className="flex w-full items-end justify-center gap-2 px-2 sm:w-auto sm:gap-4 sm:px-0">
-            {[["9:16", "w-[22%] sm:w-[130px]", "Shorts, TikTok, Reels", "short", "aspect-[9/16]"], ["16:9", "w-[46%] sm:w-[340px]", "YouTube", "coree-large", "aspect-video"], ["1:1", "w-[26%] sm:w-[190px]", "Fil Instagram", "coupe", "aspect-square"]].map(([r, c, l, v, a]) => (
+            {[["9:16", "w-[22%] sm:w-[130px]", "Shorts, TikTok, Reels", "gavi", "aspect-[9/16]"], ["16:9", "w-[46%] sm:w-[340px]", "YouTube", "coree-large", "aspect-video"], ["1:1", "w-[26%] sm:w-[190px]", "Fil Instagram", "coupe", "aspect-square"]].map(([r, c, l, v, a]) => (
               <div key={r} className={`${c} shrink-0 text-center`}>
                 <Fenetre className={`${a} relative w-full overflow-hidden p-1`}>
                   <div className="relative size-full overflow-hidden rounded-[8px] bg-black"><VideoVitrine nom={v} alt={`Vidéo au format ${r}`} /></div>
