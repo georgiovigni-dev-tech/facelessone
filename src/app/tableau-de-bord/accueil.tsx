@@ -28,9 +28,9 @@ export function Accueil({ prenom, chaine, mesChaines, formats, aReprendre, enCou
   const total = formats.reduce((s, f) => s + f.nbVideos, 0)
 
   return (
-    <div className="mx-auto grid max-w-[1680px] gap-4 p-4">
+    <div className="mx-auto grid max-w-[1680px] grid-cols-1 gap-4 p-3 sm:p-4">
       {/* Bienvenue */}
-      <section className="grid gap-8 rounded-3xl border bg-background p-6 sm:p-10 lg:grid-cols-[1fr_360px] lg:items-end">
+      <section className="grid min-w-0 grid-cols-1 gap-8 rounded-3xl border bg-background p-5 sm:p-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
         <div>
           <p className="text-sm text-muted-foreground">Bonjour {prenom},</p>
           <h1 className="mt-2 max-w-[18ch] text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[0.98] font-semibold tracking-[-0.06em]">
@@ -55,7 +55,7 @@ export function Accueil({ prenom, chaine, mesChaines, formats, aReprendre, enCou
               <p className="font-semibold">Mes chaînes</p>
               <Link href="/tableau-de-bord/chaines" className="text-sm font-medium underline-offset-4 hover:underline">Gérer</Link>
             </div>
-            <ul className="mt-3 grid gap-2">
+            <ul className="mt-3 grid grid-cols-1 gap-2">
               {mesChaines.slice(0, 4).map((c) => (
                 <li key={c.slug}>
                   <button onClick={() => demarrer(() => choisirChaine(c.slug))} disabled={attente}
@@ -98,7 +98,7 @@ export function Accueil({ prenom, chaine, mesChaines, formats, aReprendre, enCou
       </section>
 
       {/* Parcours */}
-      <section aria-label="Comment ça marche" className="grid gap-4 rounded-3xl border bg-background p-6 sm:grid-cols-2 sm:p-8 xl:grid-cols-4">
+      <section aria-label="Comment ça marche" className="grid min-w-0 grid-cols-1 gap-4 rounded-3xl border bg-background p-5 sm:grid-cols-2 sm:p-8 xl:grid-cols-4">
         {ETAPES.map(({ Icone, titre, texte }, i) => (
           <div key={titre} className="flex gap-4">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Icone className="size-5" /></span>
@@ -117,7 +117,7 @@ export function Accueil({ prenom, chaine, mesChaines, formats, aReprendre, enCou
             <h2 className="text-2xl font-semibold tracking-[-0.04em]">À reprendre</h2>
             <Link href="/tableau-de-bord/creations" className="text-sm font-medium underline-offset-4 hover:underline">Toutes mes créations</Link>
           </div>
-          <div className="mt-5 grid gap-3 lg:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-2">
             {aReprendre.map((c) => {
               const pct = c.etapes.length ? Math.round((100 * c.faites) / c.etapes.length) : 0
               return (
@@ -146,7 +146,7 @@ export function Accueil({ prenom, chaine, mesChaines, formats, aReprendre, enCou
           </div>
         </div>
 
-        <div className="mt-8 grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
           {formats.map((f, i) => {
             const o = orientation(f)
             return (

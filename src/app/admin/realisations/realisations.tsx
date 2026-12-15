@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { Play, Search } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { LecteurVideo, type VideoLecture } from "@/app/tableau-de-bord/lecteur-video"
 
 type Ligne = {
@@ -12,14 +12,20 @@ type Ligne = {
 
 const STATUTS: Record<string, string> = { "en-cours": "En cours", monte: "Montée", publie: "Publiée" }
 
+/** Un filtre en liste déroulante (shadcn) : une seule ligne, quel que soit le nombre de choix. */
 function Filtre({ valeurs, actif, choisir, tout }: { valeurs: string[]; actif: string | null; choisir: (v: string | null) => void; tout: string }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {[null, ...valeurs].map((v) => (
-        <button key={v ?? tout} onClick={() => choisir(v)} aria-pressed={actif === v}
-          className={cn("rounded-xl px-3 py-1.5 text-sm font-medium", actif === v ? "bg-primary text-primary-foreground" : "bg-muted text-foreground/70 hover:text-foreground")}>{v ?? tout}</button>
-      ))}
-    </div>
+    <Select value={actif ?? ""} onValueChange={(v) => choisir(v ? String(v) : null)}>
+      <SelectTrigger aria-label={tout} className="h-10 w-full sm:w-64">
+        <SelectValue>{actif ?? tout}</SelectValue>
+      </SelectTrigger>
+      <SelectContent className="max-h-80">
+        <SelectGroup>
+          <SelectItem value="">{tout}</SelectItem>
+          {valeurs.map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   )
 }
 
@@ -48,7 +54,7 @@ export function Realisations({ lignes, recherche }: { lignes: Ligne[]; recherche
               className="h-11 w-full rounded-xl border bg-card pr-3 pl-9 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
           </label>
         </div>
-        <div className="mt-5 grid gap-3">
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           {comptes.length > 1 ? <Filtre valeurs={comptes} actif={compte} choisir={setCompte} tout="Tous les comptes" /> : null}
           <Filtre valeurs={formats} actif={format} choisir={setFormat} tout="Toutes les catégories" />
         </div>

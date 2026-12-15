@@ -73,6 +73,12 @@
   body { @apply bg-background text-foreground; }
   /* Titres en Cal Sans (une seule graisse : pas de gras simulé). */
   h1, h2, h3 { font-family: var(--font-cal), var(--font-inter), system-ui, sans-serif; font-weight: 400; font-synthesis: none; }
+  /* Filet anti-débordement : une grille sans colonnes précisées prend UNE colonne qui ne dépasse
+     jamais son parent (minmax(0,1fr)), au lieu de s'élargir au contenu le plus large (texte non coupé,
+     ligne qui défile…). Les classes grid-cols-* (couche utilities) passent toujours devant. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  /* …et ses cases peuvent rétrécir : sans ça, une case garde la largeur de son texte le plus long. */
+  .grid > * { min-width: 0; }
 }
 
 /* Page d'accueil (inspiration icoben.es) : angles droits, filets fins, aucune ombre. */
