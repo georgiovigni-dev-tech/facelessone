@@ -145,7 +145,7 @@ const etatVoix = (p?: ProjetVoix | null) => {
       + "cet outil (langue, ton, rythme, pauses, type de voix" + (cible ? `, durée visée ${Math.round(cible)} s` : "") + " ; pour ElevenLabs : voix suggérée, modèle, "
       + "réglages de stabilité et de style). Le texte à lire tient en UN SEUL paragraphe, sans aucun retour à la ligne "
       + "(sinon ElevenLabs ne lit que la première ligne). Pour ElevenLabs, dis-lui de le coller dans la zone "
-      + "« Text to Speech » ; s'il utilise le mode Studio, de cliquer sur « Generate all ». Quand il t'envoie le MP3, mets-le toi-même dans le projet avec deposer_voix. Sinon, il l'importe dans le projet « "
+      + "« Text to Speech » ; s'il utilise le mode Studio, de cliquer sur « Generate all ». Pour recevoir le MP3, appelle deposer_voix : il te donne une page d'envoi en un bouton pour l'utilisateur. Il peut aussi l'importer dans le projet « "
       + (p?.titre ?? "de la vidéo") + " » sur Faceless One : Mes créations, carte du projet, « Importer la voix ». "
       + "Attends la voix : rien de plus que le script avant qu'elle soit là (lire_projet → voix). "
       + "S'il a déjà un MP3 public : voix_url à envoyer_scene (pas de transcription dans ce cas). "
@@ -486,9 +486,9 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
   s.registerTool("deposer_voix", {
     title: "Déposer la voix off",
     description:
-      "Met dans le projet le MP3 de la voix que l'utilisateur t'a donné, sans qu'il passe par le site. "
-      + "Avec `url` (lien public vers le MP3) : le serveur le récupère tout de suite. "
-      + "Sans `url` : renvoie un lien de dépôt (1 h) où envoyer le fichier brut, si tu peux lancer une commande (terminal, code).",
+      "Met la voix off (MP3) dans le projet, sans que l'utilisateur cherche le projet sur le site. "
+      + "Sans `url` : une page d'envoi en un bouton à donner à l'utilisateur (ou un lien où tu envoies le fichier toi-même si tu peux lancer une commande). "
+      + "Avec `url` (lien public direct vers le MP3) : le serveur le récupère tout de suite.",
     inputSchema: {
       dossier: z.string(),
       url: z.string().url().startsWith("https://").optional().describe("adresse publique https du MP3 (Google Drive en lien direct, Dropbox, etc.)"),
@@ -498,13 +498,15 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const p = await projetParDossier(compte.id, dossier)
     if (!p) return erreur(`Projet « ${dossier} » introuvable.`)
     if (!url) {
-      const lien = `${adresseSite()}${cheminDepotVoix(p.id)}&nom=voix.mp3`
+      const chemin = cheminDepotVoix(p.id)
+      const lien = `${adresseSite()}${chemin}&nom=voix.mp3`
       return texte({
-        lien_de_depot: lien, valable_minutes: DEPOT_VOIX_MINUTES,
-        commande: `curl -sS -X POST --data-binary @<chemin du mp3> "${lien}"`,
-        consigne: "Envoie le fichier brut du MP3 à ce lien (POST, corps = le fichier), puis appelle lire_voix. "
-          + "Lien personnel : ne le montre pas à l'utilisateur. Si tu ne peux ni lancer de commande ni lire le fichier, "
-          + "demande-lui un lien public vers le MP3 (url), ou, en dernier recours, de l'importer sur le site : Mes créations, carte du projet, « Importer la voix ».",
+        page_d_envoi: `${adresseSite()}${chemin.replace("/api/voix-agent/", "/envoyer-voix/")}`,
+        valable_minutes: DEPOT_VOIX_MINUTES,
+        si_tu_as_le_fichier: { commande: `curl -sS -X POST --data-binary @<chemin du mp3> "${lien}"` },
+        consigne: "Si tu peux lire le fichier MP3 et lancer une commande, envoie-le toi-même avec la commande, sans rien demander. "
+          + "Sinon, donne page_d_envoi à l'utilisateur en une phrase : il appuie sur le lien, choisit son MP3, puis revient te dire que c'est envoyé. "
+          + "Ensuite appelle lire_voix. Lien valable une heure : s'il a expiré, rappelle deposer_voix.",
       })
     }
     try {
