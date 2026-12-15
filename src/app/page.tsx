@@ -69,16 +69,7 @@ function Heros() {
         <span className="min-w-0 truncate">Serveur MCP pour vos agents IA</span> <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
       </Link>
       <h1 className="cal-titre mx-auto mt-8 max-w-[15ch] text-[clamp(2.6rem,6.2vw,5rem)] leading-[1.08] tracking-[-0.01em] text-[#242424]">
-        Des vidéos{" "}
-        <span className="relative mx-1 inline-block h-[0.78em] w-[1.39em] translate-y-[0.08em] overflow-hidden rounded-[14px] bg-black align-baseline">
-          <VideoVitrine nom="coupe" alt="" />
-        </span>{" "}
-        sans visage,{" "}
-        <span style={{ fontFamily: "var(--font-inter)" }} className={`mx-1 inline-flex h-[0.78em] translate-y-[0.04em] items-center gap-[0.5em] rounded-[14px] bg-white px-[0.5em] align-baseline text-[0.2em] leading-tight font-medium tracking-normal shadow-[0_0_0_1px_rgba(15,35,75,0.1),0_2px_6px_-2px_rgba(15,35,75,0.15)]`}>
-          <span className="grid size-[1.6em] place-items-center rounded-full bg-[#242424] text-white"><Check className="size-[0.9em]" /></span>
-          <span className="text-left"><span className="block text-[#6a6e78]">Rendu</span><span className="block">9:16 · 58 s</span></span>
-        </span>{" "}
-        prêtes en quelques minutes
+        Des vidéos sans visage, prêtes en quelques minutes
       </h1>
       <p className="mx-auto mt-6 max-w-xl text-[17px] text-[#6a6e78] sm:text-[20px]">Votre agent IA écrit, votre voix raconte, Faceless One monte.</p>
       <div className="mx-auto mt-8 grid max-w-[346px] gap-3 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center">
