@@ -39,9 +39,15 @@ async function ouvrirPage(navigateur: Awaited<ReturnType<typeof lancerChromium>>
   await p.goto(s.page, { waitUntil: "load", timeout: 45_000 })
   await p.evaluate(async () => {
     await document.fonts?.ready
-    const g = globalThis as unknown as { pret?: unknown }
+    const g = globalThis as unknown as { pret?: unknown; rendre?: unknown; render?: unknown; READY?: boolean }
     const pret = typeof g.pret === "function" ? (g.pret as () => unknown)() : g.pret
     if (pret && typeof (pret as Promise<unknown>).then === "function") await pret
+    // Ancien contrat de nos pages modèles (window.render + window.READY) : accepté tel quel.
+    // Un module avec « await » au premier niveau finit après « load » : on attend qu'il ait fini (60 s au plus).
+    for (let i = 0; i < 600 && (g.READY === false || (typeof g.rendre !== "function" && typeof g.render !== "function")); i++) {
+      await new Promise((r) => setTimeout(r, 100))
+    }
+    if (typeof g.rendre !== "function" && typeof g.render === "function") g.rendre = g.render
   })
   if (!(await p.evaluate(() => typeof (globalThis as unknown as { rendre?: unknown }).rendre === "function"))) {
     throw new Error("La page n'expose pas « window.rendre(t) » : toutes les images seraient identiques.")

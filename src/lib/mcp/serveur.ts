@@ -8,6 +8,7 @@ import { db, chaines, fichesStyles, formats, performances, projets, rendus, vide
 import { deposerSurR2, reglagesR2 } from "@/lib/r2"
 import { adresseSite, jetonRendu, typeMime } from "@/lib/rendu-serveur/outils"
 import { after } from "next/server"
+import { aideRendu, sansInstallation } from "@/lib/kit"
 import { echouer as echouerRenduServeur, effacerLivraison, LIVRAISON_HEURES, nettoyerLivraisons } from "@/lib/rendu-serveur/finir"
 import { surveillerRendu } from "@/lib/rendu-serveur/surveiller"
 import { espaceDe } from "@/lib/atelier"
@@ -273,9 +274,13 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     if (!f) return erreur(`Format « ${format} » introuvable. Utilise lister_formats.`)
     const st = stylesDuFormat(f)
     const compatibles = st.bibliotheque ? STYLES_LEMO.filter((x) => accepteLemo(f, x.slug)).length : 0
+    const r2 = await reglagesR2()
     return texte({
       confidentiel: CONFIDENTIEL,
-      slug: f.slug, nom: f.nom, technique: f.technique, etapes: f.etapes, options: f.options, regles: f.regles,
+      // Tout se rend sur nos serveurs : les consignes d'installation des règles sont retirées,
+      // et rendu_faceless_one dit où trouver en ligne ce que les règles placent sur une machine.
+      rendu_faceless_one: aideRendu(f.slug, r2.ok ? r2.r2.urlPublique : null),
+      slug: f.slug, nom: f.nom, technique: f.technique, etapes: f.etapes, options: f.options, regles: sansInstallation(f.regles),
       styles: {
         propres: st.propres,
         bibliotheque: compatibles ? `${compatibles} styles de la bibliothèque acceptés : lister_styles({ format: "${f.slug}" })` : "aucun",
@@ -729,7 +734,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     if (!r) return erreur(`Rendu « ${a.rendu_id} » introuvable. Appelle d'abord demarrer_rendu.`)
     if (r.statut !== "en-cours" && r.statut !== "en-attente") return erreur(`Ce rendu est ${r.statut}. Lance-en un nouveau avec demarrer_rendu.`)
     if (r.methode) return erreur("Une scène a déjà été envoyée pour ce rendu : suis-le avec etat_rendu.")
-    if (!/\brendre\b/.test(a.html)) return erreur("La page n'expose pas window.rendre(t) : sans elle, toutes les images seraient identiques. Ajoute window.rendre = (t) => { /* scène à l'instant t */ }.")
+    if (!/\b(rendre|render)\b/.test(a.html)) return erreur("La page n'expose pas window.rendre(t) : sans elle, toutes les images seraient identiques. Ajoute window.rendre = (t) => { /* scène à l'instant t */ }.")
     const contenu = verifierContenu(a.titre, a.html.slice(0, 20000))
     if (!contenu.ok) {
       await signalerContenu(compte.id, contenu, "agent", a.titre ?? "scène envoyée")

@@ -68,6 +68,10 @@ try {
       await (document.fonts && document.fonts.ready)
       const pr = typeof window.pret === "function" ? window.pret() : window.pret
       if (pr && typeof pr.then === "function") await pr
+      for (let i = 0; i < 600 && (window.READY === false || (typeof window.rendre !== "function" && typeof window.render !== "function")); i++) {
+        await new Promise((r) => setTimeout(r, 100))
+      }
+      if (typeof window.rendre !== "function" && typeof window.render === "function") window.rendre = window.render
     })
     if (!(await p.evaluate(() => typeof window.rendre === "function"))) throw new Error("La page n'expose pas window.rendre(t).")
     for (let i = depart; i < N; i += P) {

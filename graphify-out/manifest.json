@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "src/lib/mcp/serveur.ts": {
-    "mtime": 1797322978.0588713,
-    "seen": 1797323328.8047774,
-    "ast_hash": "c68971e1d278e4bd2a870a3951e5e407",
+    "mtime": 1797325449.6287186,
+    "seen": 1797325498.8314302,
+    "ast_hash": "ae7bb22a4997dc0c8dd247c169874077",
     "semantic_hash": ""
   },
   "src/lib/modeles.ts": {
@@ -2898,15 +2898,15 @@
     "semantic_hash": ""
   },
   "src/app/sso-callback/page.tsx": {
-    "mtime": 1797262872.4404657,
-    "seen": 1797263266.6976206,
-    "ast_hash": "0b8972fc7ba2c609573ce32a795f4b49",
+    "mtime": 1797324427.630426,
+    "seen": 1797325498.7993355,
+    "ast_hash": "40b0909812e8bdeacc6077dff388f645",
     "semantic_hash": ""
   },
   "src/components/auth/formulaires.tsx": {
-    "mtime": 1797323150.1607423,
-    "seen": 1797323328.7884817,
-    "ast_hash": "4d6aa583257890fd172f00394cb5f59e",
+    "mtime": 1797324492.628726,
+    "seen": 1797325498.8110092,
+    "ast_hash": "1f0fd19141e4d5bbef8fca2a3c2309fc",
     "semantic_hash": ""
   },
   "drizzle/meta/0017_snapshot.json": {
@@ -3228,9 +3228,9 @@
     "semantic_hash": ""
   },
   "src/lib/rendu-serveur/morceaux.ts": {
-    "mtime": 1797322875.3778281,
-    "seen": 1797323328.8076184,
-    "ast_hash": "6a8ca4c6c4e92d7e2489130498b68fab",
+    "mtime": 1797324870.1052454,
+    "seen": 1797325498.8361928,
+    "ast_hash": "16ac1fbf9eb0c1aff498ce85e379b952",
     "semantic_hash": ""
   },
   "src/lib/rendu-serveur/outils.ts": {
@@ -3240,9 +3240,9 @@
     "semantic_hash": ""
   },
   "src/lib/rendu-serveur/sandbox.ts": {
-    "mtime": 1797322853.7326999,
-    "seen": 1797323328.807882,
-    "ast_hash": "08a0c3081b391353759eca7efdbaf8be",
+    "mtime": 1797324871.2367904,
+    "seen": 1797325498.8366818,
+    "ast_hash": "c56549ede98be0ef961ba9a7201c864e",
     "semantic_hash": ""
   },
   "src/lib/rendu-serveur/surveiller.ts": {
@@ -3279,6 +3279,24 @@
     "mtime": 1797322932.8020704,
     "seen": 1797323328.7933686,
     "ast_hash": "66b69824065285d156838cbd6d012b74",
+    "semantic_hash": ""
+  },
+  "scripts/sync-kit.ts": {
+    "mtime": 1797325449.6303775,
+    "seen": 1797325498.7799604,
+    "ast_hash": "6fb06ea487b5152ae43934c821bc02a7",
+    "semantic_hash": ""
+  },
+  "src/app/sso-callback/retour.tsx": {
+    "mtime": 1797324426.3933735,
+    "seen": 1797325498.799341,
+    "ast_hash": "be9707cded5fa744002af49006707adf",
+    "semantic_hash": ""
+  },
+  "src/lib/kit.ts": {
+    "mtime": 1797325357.362018,
+    "seen": 1797325498.830395,
+    "ast_hash": "ff71d5124115816ac1a269a38a10784c",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
