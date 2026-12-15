@@ -16,7 +16,7 @@
 // (panoramique relevé) le fait glisser, puis une fenêtre verticale de 880 px de large est agrandie en 1080x1920.
 const R = window.RELEVE, S = 1080 / 270, NS = 'http://www.w3.org/2000/svg';
 window.SIZE = [1080, 1920]; window.DUR = 3.2; window.READY = false;
-window.TEST_TIMES = [0.1, 0.9, 1.6, 1.7, 2.1, 2.4, 2.7, 3.15];
+window.TEST_TIMES = [0.9, 1.7, 2.05, 2.2, 2.3, 2.45, 2.7, 3.15];
 const FIN = R.t0 + (R.cam.length - 1) * R.pas;                 // 52.7 s dans la source
 const lerp = (a, b, f) => a + (b - a) * f, cl = (x, a, b) => Math.min(b, Math.max(a, x));
 function serie(s, ts) {                                         // position d'une série à 10 i/s, à l'instant source ts
@@ -112,10 +112,51 @@ function dessiner(j, P, h) {
   o.push(`<path d="M${tG[0]} ${tG[1]} L${tD[0]} ${tD[1]} L${hD[0]} ${hD[1]} L${hG[0]} ${hG[1]} Z" fill="${c[0]}" stroke="${NOIR}" stroke-width="${BORD}" stroke-linejoin="round"/>`);
   if (!gFond) { jambe(hG, gG, cG); bras(eG, coG, pG); } else { jambe(hD, gD, cD); bras(eD, coD, pD); }
   // tête : au-dessus du milieu des épaules, tournée vers le nez
-  const cou = mil(eG, eD), r = .085 * h;
-  const tx = cou[0] + cl(nez[0] - cou[0], -r * .8, r * .8) * .5, ty = cou[1] - r * 1.25;
+  const cou = mil(eG, eD), r = .085 * h, axe = norm([cou[0] - (hG[0] + hD[0]) / 2, cou[1] - (hG[1] + hD[1]) / 2]);
+  const tx = cou[0] + axe[0] * r * 1.25 + cl(nez[0] - cou[0] - axe[0] * r * 1.25, -r * .5, r * .5) * .5, ty = cou[1] + axe[1] * r * 1.25;
   o.push(`<circle cx="${tx}" cy="${ty}" r="${r}" fill="${PEAU}" stroke="${NOIR}" stroke-width="${BORD}"/>`);
   j.g.innerHTML = o.join('');
+}
+// ---- proportions fixes : la lecture de posture garde les DIRECTIONS des membres, jamais leurs longueurs ----
+// (un joueur de 40 px de haut est mal lu ; sans ça, un buste pouvait disparaître ou un bras s'allonger)
+const norm = (v) => { const l = Math.hypot(v[0], v[1]); return l ? [v[0] / l, v[1] / l] : [0, 0]; };
+const add = (a, v, k) => [a[0] + v[0] * k, a[1] + v[1] * k];
+function dirSure(a, b, attendu, secours) { const v = [b[0] - a[0], b[1] - a[1]]; return Math.hypot(v[0], v[1]) > attendu * .3 ? norm(v) : secours; }
+function corriger(P, h) {
+  const L = { tibia: .24 * h, cuisse: .23 * h, buste: .30 * h, bras: .15 * h, avant: .14 * h, epaule: .11 * h };
+  const HAUT = [0, -1], BAS = [0, 1], Q = P.map(p => [...p]);
+  const jambe = (c, g, hn) => { Q[g] = add(P[c], dirSure(P[c], P[g], L.tibia, HAUT), L.tibia); Q[hn] = add(Q[g], dirSure(P[g], P[hn], L.cuisse, HAUT), L.cuisse); };
+  jambe(15, 13, 11); jambe(16, 14, 12);
+  let hc = mil(Q[11], Q[12]);
+  if (Math.hypot(Q[11][0] - Q[12][0], Q[11][1] - Q[12][1]) > .22 * h) { Q[11] = [hc[0] - .06 * h, hc[1]]; Q[12] = [hc[0] + .06 * h, hc[1]]; }
+  const dT = dirSure(mil(P[11], P[12]), mil(P[5], P[6]), L.buste, HAUT), sc = add(hc, dT, L.buste), perp = [-dT[1], dT[0]];
+  const sgn = (P[6][0] - P[5][0]) * perp[0] + (P[6][1] - P[5][1]) * perp[1] >= 0 ? 1 : -1;
+  Q[5] = add(sc, perp, -sgn * L.epaule); Q[6] = add(sc, perp, sgn * L.epaule);
+  const bras = (e, c, p) => { Q[c] = add(Q[e], dirSure(P[e], P[c], L.bras, BAS), L.bras); Q[p] = add(Q[c], dirSure(P[c], P[p], L.avant, BAS), L.avant); };
+  bras(5, 7, 9); bras(6, 8, 10);
+  const nez = add(sc, dT, .13 * h); nez[0] += cl(P[0][0] - sc[0], -.04 * h, .04 * h);
+  Q[0] = nez; for (const k of [1, 2, 3, 4]) Q[k] = nez;
+  return Q;
+}
+// ---- plongeon du gardien, relevé à la main sur le match en taille réelle (une image sur trois, 51,5 → 52,7 s) ----
+// accroupi jusqu'à 51,6 ; pousse vers le poteau, bras tendus au-dessus de la tête (51,7-51,9) ;
+// allongé au sol, tête vers le poteau, de 52,0 à la fin. Points en hauteurs de joueur, autour des hanches.
+const ACCROUPI = { 5: [-.12, -.28], 6: [.12, -.28], 7: [-.21, -.15], 8: [.21, -.15], 9: [-.19, -.03], 10: [.19, -.03], 11: [-.07, 0], 12: [.07, 0], 13: [-.14, .2], 14: [.14, .2], 15: [-.12, .4], 16: [.12, .4] };
+const PLONGE = { 5: [-.1, -.3], 6: [.1, -.3], 7: [-.12, -.45], 8: [.06, -.46], 9: [-.12, -.6], 10: [.02, -.61], 11: [-.07, 0], 12: [.07, 0], 13: [-.05, .23], 14: [.1, .22], 15: [-.04, .45], 16: [.14, .43] };
+const GARDIEN_DEBUT = 51.5;
+const lisse = (a, b, t) => { const f = cl((t - a) / (b - a), 0, 1); return f * f * (3 - 2 * f); };
+function gardienMain(ts, pied, h) {
+  const f = lisse(51.62, 51.8, ts), ang = -84 * lisse(51.72, 52.05, ts) * Math.PI / 180;
+  const pts = {};
+  for (const k in ACCROUPI) pts[k] = [lerp(ACCROUPI[k][0], PLONGE[k][0], f) * h, lerp(ACCROUPI[k][1], PLONGE[k][1], f) * h];
+  const c = Math.cos(ang), s = Math.sin(ang), rot = (p) => [p[0] * c - p[1] * s, p[0] * s + p[1] * c];
+  for (const k in pts) pts[k] = rot(pts[k]);
+  const bas = Math.max(...Object.values(pts).map(p => p[1]));      // le point le plus bas touche le sol
+  const P = [];
+  for (let k = 0; k < 17; k++) { const q = pts[k] ?? [0, 0]; P[k] = [pied[0] + q[0], pied[1] - bas + q[1]]; }
+  const sc = mil(P[5], P[6]), hc = mil(P[11], P[12]), dT = norm([sc[0] - hc[0], sc[1] - hc[1]]), nez = add(sc, dT, .13 * h);
+  for (const k of [0, 1, 2, 3, 4]) P[k] = nez;
+  return P;
 }
 const GENS = PO.joueurs.map(j => ({ ...j, ombre: el('ellipse', { fill: '#000', 'fill-opacity': .22 }, calque), g: el('g', {}, calque) }));
 const balle = { ombre: el('ellipse', { fill: '#000', 'fill-opacity': .25 }, calque), b: el('circle', { fill: '#fff', stroke: NOIR }, calque) };
@@ -125,9 +166,12 @@ function render(t) {
   const ts = Math.min(R.t0 + t, FIN);
   const cam = serie(R.cam, ts), centre = suivi(ts);
   monde.setAttribute('transform', `translate(${540 - (centre[0] - cam[0]) * S} ${960 - (centre[1] - cam[1]) * S}) scale(${S})`);
-  const vus = GENS.map(j => { const P = posture(j, ts), pied = mil(P[15], P[16]); return { j, P, pied }; }).sort((a, b) => a.pied[1] - b.pied[1]);
-  for (const { j, P, pied } of vus) {
-    const h = hauteur(pied[1]);
+  const vus = GENS.map(j => {
+    const brut = posture(j, ts), pied = mil(brut[15], brut[16]), h = hauteur(pied[1]);
+    const P = j.e === 'G' && ts >= GARDIEN_DEBUT ? gardienMain(ts, serie(R.joueurs[j.id].pos, ts), h) : corriger(brut, h);
+    return { j, P, pied: j.e === 'G' && ts >= GARDIEN_DEBUT ? serie(R.joueurs[j.id].pos, ts) : pied, h };
+  }).sort((a, b) => a.pied[1] - b.pied[1]);
+  for (const { j, P, pied, h } of vus) {
     dessiner(j, P, h);
     const xs = P.map(p => p[0]), large = Math.max(...xs) - Math.min(...xs);
     j.ombre.setAttribute('cx', pied[0]); j.ombre.setAttribute('cy', pied[1] + .5);
