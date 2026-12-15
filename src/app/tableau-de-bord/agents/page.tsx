@@ -27,12 +27,28 @@ async function Contenu() {
     <Agents
       urlPublique={`${base}/api/mcp`}
       urlMcp={`${base}/api/mcp/${jeton}`}
-      autorises={accords.map((a) => ({
-        id: a.clientOauthId, nom: a.nom, siteUri: a.siteUri,
-        portees: a.portees as string[], le: a.accordeLe.toISOString(),
-      }))}
+      autorises={regrouper(accords)}
     />
   )
+}
+
+/**
+ * Un même agent (Claude, par exemple) s'enregistre à nouveau à chaque connexion : autant de
+ * clients OAuth que de connexions. On l'affiche une seule fois, par nom, avec tous ses accès réunis ;
+ * « Retirer l'accès » les retire tous d'un coup.
+ */
+function regrouper(accords: Awaited<ReturnType<typeof accordsDuCompte>>) {
+  const parNom = new Map<string, { ids: string[]; nom: string; siteUri: string | null; portees: Set<string>; le: Date }>()
+  for (const a of accords) {
+    const cle = a.nom.trim().toLowerCase()
+    const g = parNom.get(cle)
+    if (!g) { parNom.set(cle, { ids: [a.clientOauthId], nom: a.nom.trim(), siteUri: a.siteUri, portees: new Set(a.portees as string[]), le: a.accordeLe }); continue }
+    g.ids.push(a.clientOauthId)
+    for (const x of a.portees as string[]) g.portees.add(x)
+    g.siteUri ??= a.siteUri
+    if (a.accordeLe < g.le) g.le = a.accordeLe          // date de la toute première autorisation
+  }
+  return [...parNom.values()].map((g) => ({ ids: g.ids, nom: g.nom, siteUri: g.siteUri, portees: [...g.portees], le: g.le.toISOString() }))
 }
 
 export default function PageAgents() {

@@ -135,7 +135,7 @@ const SEANCE: { toi: string; agent: string; outils: string[] }[] = [
   },
 ]
 
-type Autorise = { id: string; nom: string; siteUri: string | null; portees: string[]; le: string }
+type Autorise = { ids: string[]; nom: string; siteUri: string | null; portees: string[]; le: string }
 
 const NOM_PORTEE: Record<string, string> = {
   lecture: "Voir votre atelier",
@@ -162,7 +162,7 @@ function Agent({ a }: { a: Autorise }) {
         {etat.erreur ? <p role="alert" className="mt-2 text-sm text-destructive">{etat.erreur}</p> : null}
       </div>
       <form action={retirer}>
-        <input type="hidden" name="client_oauth_id" value={a.id} />
+        {a.ids.map((id) => <input key={id} type="hidden" name="client_oauth_id" value={id} />)}
         <button type="submit" disabled={enCours}
           className="inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-sm font-medium hover:bg-muted disabled:opacity-60">
           {enCours ? <Loader2 className="size-4 animate-spin" /> : <Unplug className="size-4" />} Retirer l&apos;accès
@@ -278,7 +278,7 @@ export function Agents({ urlPublique, urlMcp, autorises = [] }: {
               </p>
               {autorises.length ? (
                 <ul className="mt-4 grid gap-3">
-                  {autorises.map((a) => <Agent key={a.id} a={a} />)}
+                  {autorises.map((a) => <Agent key={a.ids[0]} a={a} />)}
                 </ul>
               ) : (
                 <p className="mt-2 text-sm text-muted-foreground">

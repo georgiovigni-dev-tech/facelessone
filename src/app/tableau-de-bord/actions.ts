@@ -126,11 +126,12 @@ export type EtatAgent = { message?: string; erreur?: string }
 export async function retirerAgent(_: EtatAgent, form: FormData): Promise<EtatAgent> {
   const compte = await compteConnecte()
   if (!compte) return { erreur: "Session expirée, reconnectez-vous." }
-  const id = String(form.get("client_oauth_id") ?? "")
-  if (!id) return { erreur: "Agent introuvable." }
+  // Un agent affiché une fois peut porter plusieurs connexions : on les retire toutes.
+  const ids = form.getAll("client_oauth_id").map(String).filter(Boolean)
+  if (!ids.length) return { erreur: "Agent introuvable." }
 
-  await retirerAccord(compte.id, id)
-  await noter(compte.id, "agent.retire", { client: id }, { source: "studio" })
+  await Promise.all(ids.map((id) => retirerAccord(compte.id, id)))
+  await noter(compte.id, "agent.retire", { clients: ids }, { source: "studio" })
   revalidatePath("/tableau-de-bord/agents")
   return { message: "Accès retiré. Cet agent devra redemander votre autorisation." }
 }
