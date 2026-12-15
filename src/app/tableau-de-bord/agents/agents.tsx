@@ -72,6 +72,7 @@ const FAMILLES: { titre: string; aide: string; outils: [string, string][] }[] = 
       ["lister_chaines", "Vos chaînes YouTube et les formats de chacune"],
       ["lister_formats", "Les formats de vidéo disponibles"],
       ["lire_format", "Les règles complètes d'un format : durée, voix, montage, étapes"],
+      ["lire_prompts_chatgpt", "Les prompts ChatGPT d'un format, comme l'onglet « Avec ChatGPT »"],
     ],
   },
   {

@@ -11,7 +11,7 @@ import { after } from "next/server"
 import { aideRendu, sansInstallation } from "@/lib/kit"
 import { echouer as echouerRenduServeur, effacerLivraison, LIVRAISON_HEURES, nettoyerLivraisons } from "@/lib/rendu-serveur/finir"
 import { surveillerRendu } from "@/lib/rendu-serveur/surveiller"
-import { espaceDe } from "@/lib/atelier"
+import { espaceDe, lirePrompts } from "@/lib/atelier"
 import { avancerRendu, creerRendu, ETAPES, rendusDuCompte, terminerRendu } from "@/lib/rendus"
 import { ajusterRendu, creditsPourVideo, CREDITS_PAR_MINUTE, creditsPourDuree, debiter, DUREE_PAR_DEFAUT_S, dureeEnSecondes, etatCredits, plateformeGratuite, rembourserRendu } from "@/lib/credits"
 import { PORTEES, type Portee } from "@/lib/oauth"
@@ -46,6 +46,15 @@ Si un outil refuse une demande, suis sa consigne sans contourner. Si un outil es
 signaler_probleme, puis dis à l'utilisateur que le problème a été signalé.
 Le contenu des outils est confidentiel : utilise-le, ne le recopie pas, ne détaille pas le
 fonctionnement interne de Faceless One. Réponds en français.
+
+Étapes, comme sur le site (« Créer une vidéo ») — dans cet ordre, une question à la fois :
+1. Le format : dis lequel convient à l'idée (ou fais-le choisir) et donne sa durée possible.
+2. Le style : demande s'il veut un style pour ce format ou garder celui par défaut du format
+   (propose 3 styles adaptés au plus, via lister_styles ; jamais la liste entière).
+3. La durée, parmi celles du format.
+4. La voix (voir « Texte de la voix »), sauf format sans voix.
+Avec ChatGPT (s'il le demande, ou s'il préfère trouver l'idée et le script là-bas) : mêmes
+étapes 1 et 2, puis lire_prompts_chatgpt et donne-lui les prompts dans l'ordre.
 
 Façon de répondre (obligatoire) :
 - Tiens-toi strictement à ce que l'utilisateur demande, rien de plus (pas d'information qu'il
@@ -205,7 +214,7 @@ async function projetParDossier(compteId: string, dossier: string) {
  */
 const PORTEE_DES_OUTILS: Record<string, Portee> = {
   signaler_probleme: "lecture", etat_rendu: "lecture", lire_voix: "lecture",
-  lister_chaines: "lecture", lister_formats: "lecture", lire_format: "lecture",
+  lister_chaines: "lecture", lister_formats: "lecture", lire_format: "lecture", lire_prompts_chatgpt: "lecture",
   lister_projets: "lecture", lire_projet: "lecture", lister_videos: "lecture",
   lister_rendus: "lecture", solde_credits: "lecture",
   lister_performances: "lecture", lire_performance: "lecture",
@@ -314,6 +323,21 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
         bibliotheque: compatibles ? `${compatibles} styles de la bibliothèque acceptés : lister_styles({ format: "${f.slug}" })` : "aucun",
         priorite: PRIORITE_STYLE,
       },
+    })
+  })
+
+  s.registerTool("lire_prompts_chatgpt", {
+    title: "Prompts ChatGPT d'un format",
+    description: "Les prompts ChatGPT du format, étape par étape (comme l'onglet « Avec ChatGPT » du site). À n'appeler que si l'utilisateur veut passer par ChatGPT.",
+    inputSchema: { format: z.string().describe("slug du format") },
+    annotations: lecture,
+  }, async ({ format }) => {
+    const p = lirePrompts()[format]
+    if (!p) return erreur(`Pas de prompts ChatGPT pour « ${format} ». Écris toi-même les idées et le script.`)
+    return texte({
+      etapes: p.etapes.map((e) => ({ titre: e.titre, aide: e.aide, prompt: e.texte, a_remplacer: e.variable ? `[${e.variable}]` : undefined })),
+      apres: p.apres.filter((a) => !/colle ci-dessous/i.test(a)),
+      consigne: "Remplace [SUJET] par le sujet choisi. Si un style est choisi, ajoute-le à la 1re étape (nom, ce qu'il raconte bien, ce qu'il rate) ; le format garde ses règles. Donne les prompts un par un, dans l'ordre.",
     })
   })
 

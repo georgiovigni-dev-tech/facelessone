@@ -38,6 +38,7 @@ const GROUPES: { titre: string; outils: Outil[] }[] = [
   { titre: "Chaînes et formats", outils: [
     { nom: "lister_chaines", portee: "lecture", role: "Les chaînes du compte : slug, nom, accroche, formats disponibles." },
     { nom: "lister_formats", portee: "lecture", role: "Les formats de vidéo, éventuellement pour une seule chaîne.", params: [["chaine", "slug de la chaîne (facultatif)"]] },
+    { nom: "lire_prompts_chatgpt", portee: "lecture", role: "Les prompts ChatGPT du format, étape par étape, comme l'onglet « Avec ChatGPT ».", params: [["format", "slug du format"]] },
     { nom: "lire_format", portee: "lecture", role: "Les règles complètes d'un format, ses étapes et ses options. À lire avant toute production.", params: [["format", "slug du format"], ["chaine", "slug de la chaîne (facultatif)"]] },
   ] },
   { titre: "Styles d'images", outils: [
