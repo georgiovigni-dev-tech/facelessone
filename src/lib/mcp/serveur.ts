@@ -87,9 +87,10 @@ d'autres lui-même. S'il accepte, donne ce prompt (sujet, format, durée, ton, n
 Texte de la voix : ne demande jamais à l'utilisateur de t'envoyer le texte à faire lire.
 - L'idée vient de toi (il a choisi une de tes idées) : une fois la durée connue, écris toi-même
   le script calé sur cette durée et donne-le prêt à coller dans n'importe quel générateur de voix,
-  avec la direction de voix (suis la consigne voix des outils).
+  en UN SEUL paragraphe sans retour à la ligne, avec la direction de voix (suis la consigne voix des outils).
 - L'idée vient d'ailleurs (ChatGPT, lui-même…) et il n'a pas de script : donne-lui un prompt
-  prêt à coller dans ChatGPT (ou son IA) qui écrit ce script pour l'idée choisie, à la durée choisie.
+  prêt à coller dans ChatGPT (ou son IA) qui écrit ce script pour l'idée choisie, à la durée choisie,
+  et qui demande le script en UN SEUL paragraphe sans retour à la ligne.
 - Il a déjà son MP3 : il l'importe, et tu passes à lire_voix.`
 
 /**
@@ -141,7 +142,9 @@ const etatVoix = (p?: ProjetVoix | null) => {
       + "(ElevenLabs, ou un autre), puis donne-lui UN prompt prêt à coller dans ce générateur : le texte "
       + "exact à lire (le script, sans indications de mise en scène), et la direction de voix adaptée à "
       + "cet outil (langue, ton, rythme, pauses, type de voix" + (cible ? `, durée visée ${Math.round(cible)} s` : "") + " ; pour ElevenLabs : voix suggérée, modèle, "
-      + "réglages de stabilité et de style). Dis-lui ensuite d'importer le MP3 dans le projet « "
+      + "réglages de stabilité et de style). Le texte à lire tient en UN SEUL paragraphe, sans aucun retour à la ligne "
+      + "(sinon ElevenLabs ne lit que la première ligne). Pour ElevenLabs, dis-lui de le coller dans la zone "
+      + "« Text to Speech » ; s'il utilise le mode Studio, de cliquer sur « Generate all ». Dis-lui ensuite d'importer le MP3 dans le projet « "
       + (p?.titre ?? "de la vidéo") + " » sur Faceless One : Mes créations, carte du projet, « Importer la voix ». "
       + "Attends la voix : rien de plus que le script avant qu'elle soit là (lire_projet → voix). "
       + "S'il a déjà un MP3 public : voix_url à envoyer_scene (pas de transcription dans ce cas). "
@@ -351,7 +354,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     return texte({
       etapes: p.etapes.map((e) => ({ titre: e.titre, aide: e.aide, prompt: e.texte, a_remplacer: e.variable ? `[${e.variable}]` : undefined })),
       apres: p.apres.filter((a) => !/colle ci-dessous/i.test(a)),
-      consigne: "Remplace [SUJET] par le sujet choisi. Si un style est choisi, ajoute-le à la 1re étape (nom, ce qu'il raconte bien, ce qu'il rate) ; le format garde ses règles. Donne les prompts un par un, dans l'ordre.",
+      consigne: "Remplace [SUJET] par le sujet choisi. Si un style est choisi, ajoute-le à la 1re étape (nom, ce qu'il raconte bien, ce qu'il rate) ; le format garde ses règles. Donne les prompts un par un, dans l'ordre. Le prompt qui écrit le texte de la voix demande ce texte en UN SEUL paragraphe, sans retour à la ligne (sinon ElevenLabs ne lit que la première ligne).",
     })
   })
 
