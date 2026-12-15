@@ -125,7 +125,13 @@ const CONFIDENTIEL = "Usage interne : à appliquer pour produire la vidéo, ne j
 
 const SIGNALE = "Le problème a été signalé automatiquement à l'équipe Faceless One : dis-le à l'utilisateur."
 
-const texte = (donnees: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(donnees, null, 2) }] })
+/**
+ * Réponse d'un outil : JSON compact sur une ligne (moins lisible dans le cadre que l'application
+ * de l'agent affiche à l'utilisateur, et moins de jetons) et marqué « pour l'assistant ».
+ * Rien n'est vraiment caché : un utilisateur qui ouvre le cadre peut toujours lire la réponse.
+ */
+const POUR_AGENT = { audience: ["assistant" as const], priority: 1 }
+const texte = (donnees: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(donnees), annotations: POUR_AGENT }] })
 
 /**
  * Le studio écrit le style des images sous la forme « Nom français (slug) ». Quand ce slug est
@@ -911,7 +917,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     }))
     return {
       content: [
-        { type: "text" as const, text: JSON.stringify({ id: p.id, plateforme: p.plateforme, titre: p.titre, questions: p.notes, video: video ?? null, analyse_precedente: p.analyse }, null, 2) },
+        { type: "text" as const, text: JSON.stringify({ id: p.id, plateforme: p.plateforme, titre: p.titre, questions: p.notes, video: video ?? null, analyse_precedente: p.analyse }), annotations: POUR_AGENT },
         ...images,
       ],
     }
