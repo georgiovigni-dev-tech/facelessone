@@ -6,6 +6,7 @@ import { db, projets, rendus, videos } from "@/db"
 import { noter } from "@/lib/journal"
 import { cleDepuisUrl, effacerSurR2, reglagesR2 } from "@/lib/r2"
 import { compteConnecte } from "@/lib/session"
+import { annulerRendu, EN_VIE } from "@/lib/rendus"
 
 export type EtatSuppression = { erreur?: string; efface?: string }
 
@@ -62,7 +63,8 @@ async function effacerFichiersVideo(url: string | null): Promise<string | null> 
 /**
  * Efface un projet (une carte de l'onglet Projets) : sa voix et ses vidéos finales sur Cloudflare,
  * les lignes de ses vidéos, puis le projet. Même ordre que pour une vidéo : Cloudflare d'abord.
- * Refusé pendant un rendu : le serveur travaille encore dessus et paierait pour rien.
+ * Un rendu encore en cours est d'abord annulé (comme le bouton « Annuler » du studio) :
+ * l'agent voit l'annulation et s'arrête, rien ne reste en route vers un projet effacé.
  */
 export async function supprimerProjet(id: string): Promise<EtatSuppression> {
   const compte = await compteConnecte()
@@ -71,10 +73,10 @@ export async function supprimerProjet(id: string): Promise<EtatSuppression> {
   const [[p], lesVideos, actifs] = await Promise.all([
     db.select().from(projets).where(and(eq(projets.id, id), eq(projets.compteId, compte.id))),
     db.select({ id: videos.id, url: videos.url }).from(videos).where(and(eq(videos.projetId, id), eq(videos.compteId, compte.id))),
-    db.select({ id: rendus.id }).from(rendus).where(and(eq(rendus.projetId, id), eq(rendus.compteId, compte.id), inArray(rendus.statut, ["en-attente", "en-cours"]))),
+    db.select({ id: rendus.id }).from(rendus).where(and(eq(rendus.projetId, id), eq(rendus.compteId, compte.id), inArray(rendus.statut, [...EN_VIE]))),
   ])
   if (!p) return { erreur: "Projet introuvable." }
-  if (actifs.length) return { erreur: "Un rendu de ce projet est en cours. Attendez qu'il finisse avant de le supprimer." }
+  for (const r of actifs) await annulerRendu(compte.id, r.id)
 
   for (const v of lesVideos) {
     const echec = await effacerFichiersVideo(v.url)

@@ -47,7 +47,7 @@ export function Creations({ chaine, creations, videos }: { chaine: string; creat
   // Même chose pour les projets : la carte part tout de suite, avec sa voix et ses vidéos finales.
   const [projetsEfface, setProjetsEfface] = useState<string[]>([])
   function effacerProjet(c: Creation) {
-    setAConfirmer({ titre: `Supprimer le projet « ${c.titre} » ?`, texte: "Sa voix et ses vidéos finales seront aussi effacées de Mes créations et de Cloudflare. C'est sans retour.", faire: () => effacerProjetConfirme(c) })
+    setAConfirmer({ titre: `Supprimer le projet « ${c.titre} » ?`, texte: `${c.rendu ? "Son rendu en cours sera arrêté. " : ""}Sa voix et ses vidéos finales seront aussi effacées de Mes créations et de Cloudflare. C'est sans retour.`, faire: () => effacerProjetConfirme(c) })
   }
   function effacerProjetConfirme(c: Creation) {
     setEfface(c.id)
