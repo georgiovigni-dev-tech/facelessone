@@ -122,6 +122,8 @@ export const projets = pgTable("projets", {
     texte?: string | null
     phrases?: { d: number; f: number; t: string }[]
     mots?: [string, number, number][]
+    /** Sans transcription : moments où la voix parle, entre deux pauses (ffmpeg, sans clé). */
+    blocs?: { d: number; f: number }[]
   } | null>(),
   statut: text("statut").notNull().default("en-cours"), // en-cours | monte | publie
   creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),

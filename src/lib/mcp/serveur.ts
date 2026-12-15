@@ -16,6 +16,7 @@ import { avancerRendu, creerRendu, ETAPES, rendusDuCompte, terminerRendu } from 
 import { ajusterRendu, creditsPourVideo, CREDITS_PAR_MINUTE, creditsPourDuree, debiter, DUREE_PAR_DEFAUT_S, dureeEnSecondes, etatCredits, plateformeGratuite, rembourserRendu } from "@/lib/credits"
 import { PORTEES, type Portee } from "@/lib/oauth"
 import { noter } from "@/lib/journal"
+import { blocsDeParoleDepuisUrl, cheminDepotVoix, DEPOT_VOIX_MINUTES, recevoirVoix } from "@/lib/voix"
 import { delaiLisible, rendreVideo, reserverVideo } from "@/lib/limites"
 import { refusAgent, signalerContenu, verifierContenu } from "@/lib/moderation"
 import { STYLES_LEMO } from "@/lib/styles-lemo"
@@ -91,7 +92,7 @@ Texte de la voix : ne demande jamais à l'utilisateur de t'envoyer le texte à f
 - L'idée vient d'ailleurs (ChatGPT, lui-même…) et il n'a pas de script : donne-lui un prompt
   prêt à coller dans ChatGPT (ou son IA) qui écrit ce script pour l'idée choisie, à la durée choisie,
   et qui demande le script en UN SEUL paragraphe sans retour à la ligne.
-- Il a déjà son MP3 : il l'importe, et tu passes à lire_voix.`
+- Il a déjà son MP3 : déposé avec deposer_voix (ou importé sur le site), puis lire_voix.`
 
 /**
  * Où en est la voix d'un projet. Faceless One ne fabrique pas de voix : quand elle manque, l'agent
@@ -144,7 +145,7 @@ const etatVoix = (p?: ProjetVoix | null) => {
       + "cet outil (langue, ton, rythme, pauses, type de voix" + (cible ? `, durée visée ${Math.round(cible)} s` : "") + " ; pour ElevenLabs : voix suggérée, modèle, "
       + "réglages de stabilité et de style). Le texte à lire tient en UN SEUL paragraphe, sans aucun retour à la ligne "
       + "(sinon ElevenLabs ne lit que la première ligne). Pour ElevenLabs, dis-lui de le coller dans la zone "
-      + "« Text to Speech » ; s'il utilise le mode Studio, de cliquer sur « Generate all ». Dis-lui ensuite d'importer le MP3 dans le projet « "
+      + "« Text to Speech » ; s'il utilise le mode Studio, de cliquer sur « Generate all ». Quand il t'envoie le MP3, mets-le toi-même dans le projet avec deposer_voix. Sinon, il l'importe dans le projet « "
       + (p?.titre ?? "de la vidéo") + " » sur Faceless One : Mes créations, carte du projet, « Importer la voix ». "
       + "Attends la voix : rien de plus que le script avant qu'elle soit là (lire_projet → voix). "
       + "S'il a déjà un MP3 public : voix_url à envoyer_scene (pas de transcription dans ce cas). "
@@ -235,6 +236,7 @@ const PORTEE_DES_OUTILS: Record<string, Portee> = {
   lister_projets: "lecture", lire_projet: "lecture", lister_videos: "lecture",
   lister_rendus: "lecture", solde_credits: "lecture",
   lister_performances: "lecture", lire_performance: "lecture",
+  deposer_voix: "ecriture",
   creer_projet: "ecriture", cocher_etapes: "ecriture", enregistrer_video: "ecriture",
   enregistrer_analyse: "ecriture",
   demarrer_rendu: "rendu", avancer_rendu: "rendu", terminer_rendu: "rendu", envoyer_scene: "rendu", video_recue: "rendu",
@@ -481,6 +483,44 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     return texte({ ...p, voix: { ...resumeVoix(p.voix), ...etatVoix(p) }, format: f ? { slug: f.slug, nom: f.nom, etapes: f.etapes } : null, styleLemo: styleLemoDe(p.reglages) })
   })
 
+  s.registerTool("deposer_voix", {
+    title: "Déposer la voix off",
+    description:
+      "Met dans le projet le MP3 de la voix que l'utilisateur t'a donné, sans qu'il passe par le site. "
+      + "Avec `url` (lien public vers le MP3) : le serveur le récupère tout de suite. "
+      + "Sans `url` : renvoie un lien de dépôt (1 h) où envoyer le fichier brut, si tu peux lancer une commande (terminal, code).",
+    inputSchema: {
+      dossier: z.string(),
+      url: z.string().url().startsWith("https://").optional().describe("adresse publique https du MP3 (Google Drive en lien direct, Dropbox, etc.)"),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  }, async ({ dossier, url }) => {
+    const p = await projetParDossier(compte.id, dossier)
+    if (!p) return erreur(`Projet « ${dossier} » introuvable.`)
+    if (!url) {
+      const lien = `${adresseSite()}${cheminDepotVoix(p.id)}&nom=voix.mp3`
+      return texte({
+        lien_de_depot: lien, valable_minutes: DEPOT_VOIX_MINUTES,
+        commande: `curl -sS -X POST --data-binary @<chemin du mp3> "${lien}"`,
+        consigne: "Envoie le fichier brut du MP3 à ce lien (POST, corps = le fichier), puis appelle lire_voix. "
+          + "Lien personnel : ne le montre pas à l'utilisateur. Si tu ne peux ni lancer de commande ni lire le fichier, "
+          + "demande-lui un lien public vers le MP3 (url), ou, en dernier recours, de l'importer sur le site : Mes créations, carte du projet, « Importer la voix ».",
+      })
+    }
+    try {
+      const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(60_000) })
+      if (!r.ok) throw new Error(`lien illisible (HTTP ${r.status})`)
+      const donnees = Buffer.from(await r.arrayBuffer())
+      if (donnees.length > 50 * 1024 * 1024) throw new Error("fichier trop lourd (50 Mo au plus)")
+      if (/^\s*</.test(donnees.subarray(0, 64).toString("utf8"))) throw new Error("ce lien mène à une page web, pas au fichier : il faut un lien de téléchargement direct")
+      const info = await recevoirVoix(compte.id, p, path.basename(new URL(url).pathname) || "voix.mp3", donnees)
+      await noter(compte.id, "voix.recue", { dossier, nom: info.nom, duree: info.duree }, { projetId: p.id, source: "agent" })
+      return texte({ recue: true, duree_s: info.duree, suite: "Appelle lire_voix." })
+    } catch (e) {
+      return erreur(`Voix non récupérée : ${String((e as Error)?.message ?? e).split("\n")[0]}. Demande à l'utilisateur un lien de téléchargement direct.`)
+    }
+  })
+
   s.registerTool("lire_voix", {
     title: "Lire la voix off",
     description:
@@ -495,14 +535,26 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const p = await projetParDossier(compte.id, dossier)
     if (!p) return erreur(`Projet « ${dossier} » introuvable.`)
     if (!p.voix) return texte({ voix: etatVoix(p) })
-    if (!p.voix.texte) {
-      await noter(compte.id, "probleme.signale", { nom: "voix sans transcription (lire_voix)", extrait: dossier }, { projetId: p.id, source: "agent" })
-      return erreur(`La voix de ce projet n'a pas pu être transcrite. ${SIGNALE} Demande à l'utilisateur de la réimporter.`)
-    }
     // La vidéo est-elle payable ? Mieux vaut le dire avant de découper que sur la vidéo finie.
     const dureeVideo = dureeChoisie(p) ?? p.voix.duree
     const credits = dureeVideo ? await creditsPourVideo(compte.id, dureeVideo) : null
     if (credits && !credits.suffisant) return erreur(`${credits.message} Dis-le tel quel à l'utilisateur et ne produis rien de plus avant qu'il ait rechargé.`)
+    if (!p.voix.texte) {
+      // Pas de transcription : les blocs de parole (pauses repérées par ffmpeg) suffisent, l'agent a le script.
+      const blocs = p.voix.blocs ?? await blocsDeParoleDepuisUrl(p.voix.url, p.voix.duree ?? null).catch(() => null)
+      if (!blocs?.length) {
+        await noter(compte.id, "probleme.signale", { nom: "voix illisible (lire_voix)", extrait: dossier }, { projetId: p.id, source: "agent" })
+        return erreur(`La voix de ce projet est illisible. ${SIGNALE} Demande à l'utilisateur de la réimporter.`)
+      }
+      return texte({
+        duree_s: p.voix.duree, blocs_de_parole: blocs,
+        consigne: "Ces blocs sont les moments où la voix parle, entre deux pauses, dans l'ordre (secondes). "
+          + "Prends le script lu par la voix (celui que tu as écrit ou donné ; sinon demande-le à l'utilisateur, en un seul message) "
+          + "et répartis ses phrases sur ces blocs, dans l'ordre : une phrase finit sur une pause ; si une phrase couvre plusieurs blocs, "
+          + "ou un bloc plusieurs phrases, partage au prorata du nombre de mots. Les sous-titres mot à mot suivent ce même prorata. "
+          + "Puis découpe le montage sur ces phrases ; la vidéo dure exactement duree_s. Ne parle pas de transcription à l'utilisateur : continue.",
+      })
+    }
     return texte({
       duree_s: p.voix.duree, texte: p.voix.texte, phrases: p.voix.phrases ?? [],
       ...(mots ? { mots: p.voix.mots ?? [] } : {}),

@@ -1,4 +1,5 @@
 import "server-only"
+import { createHmac, timingSafeEqual } from "node:crypto"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
@@ -57,6 +58,39 @@ export async function transcrire(mp3: Buffer): Promise<Transcription> {
   throw new Error(erreurs.join(" ; "))
 }
 
+export type BlocDeParole = { d: number; f: number }
+
+/**
+ * Sans transcription, les moments où la voix parle, entre deux pauses : ffmpeg seul, gratuit,
+ * aucune clé. L'agent connaît le script (il l'a écrit) : il répartit ses phrases sur ces blocs.
+ */
+export async function blocsDeParole(chemin: string, duree: number | null): Promise<BlocDeParole[]> {
+  const journal = await ffmpeg(["-i", chemin, "-af", "silencedetect=noise=-35dB:d=0.25", "-f", "null", "-"])
+  const fin = duree ?? dureeDepuisFfmpeg(journal) ?? 0
+  const blocs: BlocDeParole[] = []
+  let debut = 0
+  for (const m of journal.matchAll(/silence_(start|end):\s*([\d.]+)/g)) {
+    const t = r1(+m[2])
+    if (m[1] === "start") { if (t - debut > 0.15) blocs.push({ d: debut, f: t }) } else debut = t
+  }
+  if (fin - debut > 0.15) blocs.push({ d: debut, f: r1(fin) })
+  return blocs
+}
+
+/** Même chose pour une voix déjà rangée sur R2 (voix importées avant ce calcul). */
+export async function blocsDeParoleDepuisUrl(url: string, duree: number | null) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(60_000) })
+  if (!r.ok) throw new Error(`voix illisible (HTTP ${r.status})`)
+  const dossier = await mkdtemp(path.join(tmpdir(), "blocs-"))
+  try {
+    const f = path.join(dossier, "voix.mp3")
+    await writeFile(f, Buffer.from(await r.arrayBuffer()))
+    return await blocsDeParole(f, duree)
+  } finally {
+    await rm(dossier, { recursive: true, force: true }).catch(() => {})
+  }
+}
+
 export async function recevoirVoix(compteId: string, projet: { id: string; dossier: string; voix: { url: string } | null }, nom: string, donnees: Buffer) {
   const r2 = await reglagesR2()
   if (!r2.ok) throw new Error(`stockage non configuré (${r2.manque.join(", ")})`)
@@ -70,15 +104,18 @@ export async function recevoirVoix(compteId: string, projet: { id: string; dossi
     const mp3 = await readFile(sortie)
     const st = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)
     // Dépôt et transcription en même temps : la base est loin, la transcription aussi.
-    const [url, transcription] = await Promise.all([
+    const [url, transcription, blocs] = await Promise.all([
       deposerSurR2(r2.r2, `voix/${compteId}/${projet.dossier}-${st}.mp3`, mp3, "audio/mpeg"),
       transcrire(mp3).catch(async (e) => {
-        // La voix reste utilisable ; l'absence de transcription est signalée et l'agent le saura.
-        await noter(compteId, "probleme.signale", { nom: "transcription de la voix échouée", extrait: `${projet.dossier} : ${String((e as Error)?.message ?? e)}`.slice(0, 1000) })
+        // La voix reste utilisable : l'agent cale son script sur les blocs de parole.
+        // Pas de clé posée = choix de la plateforme, pas une panne : rien à signaler.
+        const msg = String((e as Error)?.message ?? e)
+        if (!msg.startsWith("aucune clé")) await noter(compteId, "probleme.signale", { nom: "transcription de la voix échouée", extrait: `${projet.dossier} : ${msg}`.slice(0, 1000) })
         return null
       }),
+      blocsDeParole(sortie, duree).catch(() => null),
     ])
-    const info = { url, nom, duree, recu: new Date().toISOString(), ...(transcription ?? { texte: null }) }
+    const info = { url, nom, duree, recu: new Date().toISOString(), ...(transcription ?? { texte: null }), ...(blocs ? { blocs } : {}) }
     await db.update(projets).set({ voix: info, majLe: new Date() }).where(eq(projets.id, projet.id))
     const ancienne = projet.voix?.url ? cleDepuisUrl(r2.r2, projet.voix.url) : null
     if (ancienne) await effacerSurR2(r2.r2, ancienne).catch(() => {})
@@ -86,4 +123,28 @@ export async function recevoirVoix(compteId: string, projet: { id: string; dossi
   } finally {
     await rm(dossier, { recursive: true, force: true }).catch(() => {})
   }
+}
+
+/* ---------- Dépôt de la voix par l'agent (sans passer par le site) ---------- */
+
+/** Validité d'un lien de dépôt : le temps que l'utilisateur ait son MP3. */
+export const DEPOT_VOIX_MINUTES = 60
+
+function signatureDepot(projetId: string, expire: number) {
+  const s = process.env.AUTH_SECRET
+  if (!s) throw new Error("AUTH_SECRET manquant.")
+  return createHmac("sha256", s).update(`depot-voix:${projetId}:${expire}`).digest("hex")
+}
+
+/** Chemin signé, propre à un projet, valable une heure : l'agent y envoie le fichier brut. */
+export function cheminDepotVoix(projetId: string) {
+  const expire = Math.floor(Date.now() / 1000) + DEPOT_VOIX_MINUTES * 60
+  return `/api/voix-agent/${projetId}?exp=${expire}&sig=${signatureDepot(projetId, expire)}`
+}
+
+export function depotVoixValide(projetId: string, exp: string | null, sig: string | null) {
+  const expire = Number(exp)
+  if (!sig || !Number.isFinite(expire) || expire < Date.now() / 1000) return false
+  const a = Buffer.from(signatureDepot(projetId, expire)), b = Buffer.from(sig)
+  return a.length === b.length && timingSafeEqual(a, b)
 }
