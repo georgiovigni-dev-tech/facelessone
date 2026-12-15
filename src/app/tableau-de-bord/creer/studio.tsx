@@ -15,6 +15,8 @@ import { creerVideo, type EtatCreation } from "../actions"
 import { CarteCreation, versLecture } from "../carte-creation"
 import { LecteurVideo } from "../lecteur-video"
 import { useDirect } from "@/lib/use-direct"
+import { VideoVitrine } from "@/components/landing/video-vitrine"
+import { APERCUS_FORMATS } from "@/lib/apercus-formats"
 
 type Chaine = { slug: string; nom: string; exemple: string | null; couleurs: string[]; reseaux: Reseau[] }
 
@@ -70,6 +72,8 @@ function SelecteurFormat({ formats, actuel, onChoisir, onStyles, onFermer, nombr
               <div className="relative aspect-video overflow-hidden bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {f.image ? <img src={f.image} alt={`Exemple du format ${f.nom}`} width={480} height={270} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /> : null}
+                {/* Aperçu vidéo par-dessus l'image : tant qu'il n'est pas chargé (ou s'il manque), l'image reste visible. */}
+                {APERCUS_FORMATS.has(f.slug) ? <div className="absolute inset-0"><VideoVitrine nom={`formats/${f.slug}`} alt={`Aperçu du format ${f.nom}`} /></div> : null}
                 <span className="absolute bottom-3 left-3 rounded-md bg-black/60 px-2 py-1 font-mono text-[10.5px] tracking-widest text-white uppercase backdrop-blur">{f.etiquette ?? f.type}</span>
                 {f.slug === actuel ? <span className="absolute top-3 right-3 grid size-7 place-items-center rounded-full bg-brand text-white"><Check className="size-4" /></span> : null}
               </div>

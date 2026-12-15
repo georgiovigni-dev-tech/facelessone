@@ -1,6 +1,6 @@
 import { compteConnecte } from "@/lib/session"
 import { chainesDuCompte } from "@/lib/studio"
-import { ajouterAuLot, creerLot, espaceDe, supprimerLotSiVide } from "@/lib/atelier"
+import { ajouterAuLot, creerLot, espaceDe, supprimerLotSiVide, typeDe } from "@/lib/atelier"
 import { dossiersSurveilles, supprimerDoublons } from "@/lib/empreintes"
 import { noter } from "@/lib/journal"
 
@@ -53,12 +53,17 @@ export async function POST(req: Request) {
 
 /** PUT ?lot=<id>&nom=<fichier>[&remplacer=1] (corps = fichier brut) → ajoute le fichier au lot.
  *  Un contenu déjà présent dans le projet n'est pas écrit : la réponse dit { doublon: true, deja }.
+ *  Refusé (415) : tout ce qui n'est ni photo ni vidéo, sauf l'audio envoyé avec audio=1 (voix d'un lot).
  *  remplacer=1 : les audios déjà présents sont SUPPRIMÉS du disque (confirmé par l'utilisateur côté interface). */
 export async function PUT(req: Request) {
   const c = await contexte()
   if (!c) return Response.json({ erreur: "Connexion requise" }, { status: 401 })
   const u = new URL(req.url), lot = u.searchParams.get("lot"), nom = u.searchParams.get("nom")
   if (!lot || !nom) return Response.json({ erreur: "lot et nom requis" }, { status: 400 })
+  // Références : photos et vidéos seulement. Le son n'entre que par « Importer audio » d'un lot (audio=1).
+  const type = typeDe(nom)
+  if (!(type === "image" || type === "video" || (type === "audio" && u.searchParams.get("audio") === "1")))
+    return Response.json({ erreur: "Seules les photos et les vidéos sont acceptées." }, { status: 415 })
   try {
     const donnees = Buffer.from(await req.arrayBuffer())
     return Response.json(await ajouterAuLot(c.base, c.refs, lot, nom, donnees, u.searchParams.get("remplacer") === "1", c.surveilles))

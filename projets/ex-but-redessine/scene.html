@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Exemple But redessiné</title>
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #cfd2d4; }
+  svg { position: absolute; inset: 0; }
+</style></head>
+<body>
+<svg id="s" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <rect width="1080" height="1920" fill="#cfd2d4"/>
+  <g id="monde"></g>
+</svg>
+<script src="releve.js"></script>
+<script src="postures.js"></script>
+<script>
+// Tout le terrain est écrit dans le repère de la 1re image source (1280x720) ; la caméra d'origine
+// (panoramique relevé) le fait glisser, puis une fenêtre verticale de 880 px de large est agrandie en 1080x1920.
+const R = window.RELEVE, S = 1080 / 270, NS = 'http://www.w3.org/2000/svg';
+window.SIZE = [1080, 1920]; window.DUR = 3.2; window.READY = false;
+window.TEST_TIMES = [0.1, 0.9, 1.6, 1.7, 2.1, 2.4, 2.7, 3.15];
+const FIN = R.t0 + (R.cam.length - 1) * R.pas;                 // 52.7 s dans la source
+const lerp = (a, b, f) => a + (b - a) * f, cl = (x, a, b) => Math.min(b, Math.max(a, x));
+function serie(s, ts) {                                         // position d'une série à 10 i/s, à l'instant source ts
+  const f = cl((ts - R.t0) / R.pas, 0, s.length - 1), i = Math.min(s.length - 2, Math.floor(f)), a = f - i;
+  return [lerp(s[i][0], s[i + 1][0], a), lerp(s[i][1], s[i + 1][1], a)];
+}
+// cadrage : comme la référence, la fenêtre suit le ballon (centre en coordonnées écran source, lissé)
+const CADRE = [[49.5, 840, 360], [50.5, 905, 375], [51.1, 905, 385], [51.45, 720, 370], [51.85, 430, 360], [52.25, 360, 355], [52.7, 380, 360]];
+function suivi(ts) {
+  for (let i = 0; i < CADRE.length - 1; i++) if (ts <= CADRE[i + 1][0]) {
+    let a = cl((ts - CADRE[i][0]) / (CADRE[i + 1][0] - CADRE[i][0]), 0, 1); a = a * a * (3 - 2 * a);
+    return [lerp(CADRE[i][1], CADRE[i + 1][1], a), lerp(CADRE[i][2], CADRE[i + 1][2], a)];
+  }
+  const z = CADRE[CADRE.length - 1]; return [z[1], z[2]];
+}
+function ballon(ts) {
+  const b = R.ballon; if (ts <= b[0][0]) return [b[0][1], b[0][2]];
+  for (let i = 0; i < b.length - 1; i++) if (ts <= b[i + 1][0]) { const a = (ts - b[i][0]) / (b[i + 1][0] - b[i][0]); return [lerp(b[i][1], b[i + 1][1], a), lerp(b[i][2], b[i + 1][2], a)]; }
+  const z = b[b.length - 1]; return [z[1], z[2]];
+}
+const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); (parent || monde).appendChild(e); return e; };
+const monde = document.getElementById('monde');
+
+// ---- décor fixe (repère terrain) ----
+const goal = x => 410 - 0.382 * (x - 62);                       // ligne de but
+const panneau = x => x < 0 ? 300 + (x / -400) * 110 : x < 720 ? 300 - (x / 720) * 155 : 145 + ((x - 720) / 680) * 30;
+const TR = 8 / S;                                             // épaisseur des lignes (≈ 3,2 px à l'écran)
+el('rect', { x: -900, y: -600, width: 3200, height: 3000, fill: '#5b8f3a' });
+// tribune : bande sombre au-dessus du bord des panneaux
+{ const xs = [-900, -400, 0, 720, 1400, 2300]; const haut = xs.map(x => `${x},${panneau(x) - 55}`).join(' '), bas = xs.slice().reverse().map(x => `${x},${panneau(x) + 2}`).join(' ');
+  el('polygon', { points: haut + ' ' + bas, fill: '#0f1d2b' }); el('polygon', { points: `-900,-600 2300,-600 ` + xs.slice().reverse().map(x => `${x},${panneau(x) - 54}`).join(' '), fill: '#cfd2d4' }); }
+const ligne = d => el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': TR, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+ligne(`M-400 ${goal(-400)} L715 160.5 L1500 214`);                            // ligne de but + ligne de touche du fond
+ligne('M530 231 L1035 285 L-100 902');                                        // surface : côté du fond + devant
+ligne('M290 690 L-480 584');                                                  // surface : côté proche
+ligne('M340 304 L510 325 L130 485 L-40 449');                                 // petite surface
+ligne('M868 376 C925 410 920 465 840 490 S680 522 605 521');                  // arc de cercle
+el('ellipse', { cx: 544, cy: 419, rx: 4, ry: 2.5, fill: '#fff' });            // point de penalty
+// la cage : filet gris puis montants blancs
+const D = [-58, -8];   // vers le fond du terrain (sens des lignes de côté de la surface)                                                         // profondeur du filet (vers le fond)
+const P1 = [62, 410], P2 = [232, 345], H = 104;
+const pt = (P, dx, dy) => `${P[0] + dx},${P[1] + dy}`;
+el('polygon', { points: [pt(P1, D[0], D[1]), pt(P2, D[0], D[1]), pt(P2, D[0], D[1] - H + 6), pt(P1, D[0], D[1] - H + 6)].join(' '), fill: '#596470', stroke: '#e9ecef', 'stroke-width': TR * .5 });  // fond du filet
+el('polygon', { points: [pt(P1, 0, -H), pt(P2, 0, -H), pt(P2, D[0], D[1] - H + 6), pt(P1, D[0], D[1] - H + 6)].join(' '), fill: '#7a8591', stroke: '#e9ecef', 'stroke-width': TR * .5 });   // toit
+el('polygon', { points: [pt(P2, 0, 0), pt(P2, D[0], D[1]), pt(P2, D[0], D[1] - H + 6), pt(P2, 0, -H)].join(' '), fill: '#6b7682', 'fill-opacity': .85, stroke: '#e9ecef', 'stroke-width': TR * .5 });  // côté visible
+el('polygon', { points: [pt(P1, 0, 0), pt(P2, 0, 0), pt(P2, D[0], D[1]), pt(P1, D[0], D[1])].join(' '), fill: '#4f7e33' });  // sol de la cage
+const cage = el('g', {});
+el('path', { d: `M${P1[0]} ${P1[1]} L${P1[0]} ${P1[1] - H} L${P2[0]} ${P2[1] - H} L${P2[0]} ${P2[1]}`, fill: 'none', stroke: '#fff', 'stroke-width': 11 / S, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, cage);
+
+// ---- personnages : postures réelles (17 points relevés image par image) ----
+const PO = window.POSTURES;
+const COUL = { B: ['#a3123a', '#1c2a66', '#1c2a66'], C: ['#9fd3f2', '#ffffff', '#9fd3f2'], G: ['#f07f1d', '#f07f1d', '#f07f1d'] };
+const PEAU = '#e2a27e', NOIR = '#111', BORD = 3.4 / S;
+const calque = el('g', {});
+function posture(j, ts) {                                      // 17 points à l'instant source ts
+  const f = cl((ts - PO.t0) * PO.fps, 0, PO.n - 1), i = Math.min(PO.n - 2, Math.floor(f)), a = f - i, A = j.k[i], B = j.k[i + 1];
+  return A.map((p, k) => [lerp(p[0], B[k][0], a), lerp(p[1], B[k][1], a)]);
+}
+const mil = (p, q, f = .5) => [lerp(p[0], q[0], f), lerp(p[1], q[1], f)];
+function trait(o, pts, larg, coul) {                            // membre : contour noir puis couleur
+  const d = 'M' + pts.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(' L');
+  o.push(`<path d="${d}" fill="none" stroke="${NOIR}" stroke-width="${(larg + 2 * BORD).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`,
+         `<path d="${d}" fill="none" stroke="${coul}" stroke-width="${larg.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+}
+function couleurMembre(o, a, b, larg, c1, c2, part) {            // segment en deux couleurs (manche / short puis peau)
+  const m = mil(a, b, part);
+  o.push(`<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]}" fill="none" stroke="${NOIR}" stroke-width="${larg + 2 * BORD}" stroke-linecap="round"/>`);
+  o.push(`<path d="M${m[0]} ${m[1]} L${b[0]} ${b[1]}" fill="none" stroke="${c2}" stroke-width="${larg}" stroke-linecap="round"/>`);
+  o.push(`<path d="M${a[0]} ${a[1]} L${m[0]} ${m[1]}" fill="none" stroke="${c1}" stroke-width="${larg}" stroke-linecap="round"/>`);
+}
+function dessiner(j, P, h) {
+  const c = COUL[j.e], gard = j.e === 'G', o = [];
+  const [nez, oG, oD, reG, reD, eG, eD, coG, coD, pG, pD, hG, hD, gG, gD, cG, cD] = P;
+  const sensPied = (cD[0] + cG[0]) / 2 > (hG[0] + hD[0]) / 2 ? 1 : (nez[0] > (eG[0] + eD[0]) / 2 ? 1 : -1);
+  const jambe = (hanche, genou, cheville) => {
+    couleurMembre(o, hanche, genou, .15 * h, c[1], gard ? c[1] : PEAU, gard ? 1 : .6);
+    trait(o, [genou, cheville], .12 * h, gard ? c[1] : c[2]);
+    trait(o, [cheville, [cheville[0] + sensPied * .09 * h, cheville[1] + .01 * h]], .075 * h, NOIR);   // chaussure
+  };
+  const bras = (epaule, coude, poignet) => {
+    couleurMembre(o, epaule, coude, .09 * h, c[0], gard ? c[0] : PEAU, gard ? 1 : .45);
+    trait(o, [coude, poignet], .08 * h, gard ? c[0] : PEAU);
+    o.push(`<circle cx="${poignet[0]}" cy="${poignet[1]}" r="${.05 * h}" fill="${gard ? '#fff' : PEAU}" stroke="${NOIR}" stroke-width="${BORD}"/>`);
+  };
+  // jambe et bras du fond d'abord (le côté le plus haut à l'écran = le plus loin, à peu près)
+  const gFond = hG[1] < hD[1];
+  if (gFond) { jambe(hG, gG, cG); bras(eG, coG, pG); } else { jambe(hD, gD, cD); bras(eD, coD, pD); }
+  // short puis maillot
+  const bas = (p, q) => [p[0] + (q[0] - p[0]) * .3, p[1] + (q[1] - p[1]) * .3];
+  o.push(`<path d="M${hG[0]} ${hG[1] - .03 * h} L${hD[0]} ${hD[1] - .03 * h} L${bas(hD, gD)[0]} ${bas(hD, gD)[1]} L${bas(hG, gG)[0]} ${bas(hG, gG)[1]} Z" fill="${c[1]}" stroke="${NOIR}" stroke-width="${BORD}" stroke-linejoin="round"/>`);
+  const ep = (p, q) => [p[0] + (p[0] - q[0]) * .08, p[1]];
+  const tG = ep(eG, eD), tD = ep(eD, eG);
+  o.push(`<path d="M${tG[0]} ${tG[1]} L${tD[0]} ${tD[1]} L${hD[0]} ${hD[1]} L${hG[0]} ${hG[1]} Z" fill="${c[0]}" stroke="${NOIR}" stroke-width="${BORD}" stroke-linejoin="round"/>`);
+  if (!gFond) { jambe(hG, gG, cG); bras(eG, coG, pG); } else { jambe(hD, gD, cD); bras(eD, coD, pD); }
+  // tête : au-dessus du milieu des épaules, tournée vers le nez
+  const cou = mil(eG, eD), r = .085 * h;
+  const tx = cou[0] + cl(nez[0] - cou[0], -r * .8, r * .8) * .5, ty = cou[1] - r * 1.25;
+  o.push(`<circle cx="${tx}" cy="${ty}" r="${r}" fill="${PEAU}" stroke="${NOIR}" stroke-width="${BORD}"/>`);
+  j.g.innerHTML = o.join('');
+}
+const GENS = PO.joueurs.map(j => ({ ...j, ombre: el('ellipse', { fill: '#000', 'fill-opacity': .22 }, calque), g: el('g', {}, calque) }));
+const balle = { ombre: el('ellipse', { fill: '#000', 'fill-opacity': .25 }, calque), b: el('circle', { fill: '#fff', stroke: NOIR }, calque) };
+const hauteur = y => 45 + (y - 330) * 0.11;                     // taille apparente selon la profondeur (relevée)
+
+function render(t) {
+  const ts = Math.min(R.t0 + t, FIN);
+  const cam = serie(R.cam, ts), centre = suivi(ts);
+  monde.setAttribute('transform', `translate(${540 - (centre[0] - cam[0]) * S} ${960 - (centre[1] - cam[1]) * S}) scale(${S})`);
+  const vus = GENS.map(j => { const P = posture(j, ts), pied = mil(P[15], P[16]); return { j, P, pied }; }).sort((a, b) => a.pied[1] - b.pied[1]);
+  for (const { j, P, pied } of vus) {
+    const h = hauteur(pied[1]);
+    dessiner(j, P, h);
+    const xs = P.map(p => p[0]), large = Math.max(...xs) - Math.min(...xs);
+    j.ombre.setAttribute('cx', pied[0]); j.ombre.setAttribute('cy', pied[1] + .5);
+    j.ombre.setAttribute('rx', Math.max(h * .2, large * .55)); j.ombre.setAttribute('ry', h * .05);
+    calque.appendChild(j.ombre); calque.appendChild(j.g);
+  }
+  const [bx, by] = ballon(ts), rb = .085 * hauteur(by);
+  balle.b.setAttribute('cx', bx); balle.b.setAttribute('cy', by - rb); balle.b.setAttribute('r', rb); balle.b.setAttribute('stroke-width', BORD);
+  balle.ombre.setAttribute('cx', bx + rb * .3); balle.ombre.setAttribute('cy', by + .3); balle.ombre.setAttribute('rx', rb); balle.ombre.setAttribute('ry', rb * .35);
+  const devant = vus.filter(q => q.pied[1] > by);
+  if (devant.length) calque.insertBefore(balle.ombre, devant[0].j.ombre); else calque.appendChild(balle.ombre);
+  calque.insertBefore(balle.b, balle.ombre.nextSibling);
+}
+window.render = render;
+render(0); window.READY = true;
+</script>
+</body></html>

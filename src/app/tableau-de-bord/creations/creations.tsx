@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils"
 import type { Creation } from "@/lib/studio"
 import { CarteCreation, versLecture } from "../carte-creation"
 import { LecteurVideo, type VideoLecture } from "../lecteur-video"
-import { supprimerVideo } from "./actions"
+import { supprimerProjet, supprimerVideo } from "./actions"
+import { ConfirmerSuppression } from "@/components/confirmer-suppression"
 
 type Video = { id: string; titre: string; fichier: string; url: string | null; credits: number | null; dureeS: number | null; vertical: boolean; statut: string; exemple: boolean; creeLe: string; format: { nom: string; couleur: string | null } | null }
 
@@ -28,10 +29,12 @@ export function Creations({ chaine, creations, videos }: { chaine: string; creat
   const [erreur, setErreur] = useState<string | null>(null)
   const [enCours, demarrer] = useTransition()
 
+  // Ce qu'on s'apprête à effacer : la fenêtre de confirmation s'ouvre tant que c'est rempli.
+  const [aConfirmer, setAConfirmer] = useState<{ titre: string; texte: string; faire: () => void } | null>(null)
   function effacer(v: Video) {
-    if (!confirm(`Supprimer définitivement « ${v.titre} » ?
-
-La vidéo sera retirée de Mes créations ET effacée de Cloudflare. C'est sans retour.`)) return
+    setAConfirmer({ titre: `Supprimer « ${v.titre} » ?`, texte: "La vidéo sera retirée de Mes créations et effacée de Cloudflare. C'est sans retour.", faire: () => effacerVideo(v) })
+  }
+  function effacerVideo(v: Video) {
     setEfface(v.id)
     setErreur(null)
     demarrer(async () => {
@@ -41,12 +44,27 @@ La vidéo sera retirée de Mes créations ET effacée de Cloudflare. C'est sans 
       else setEffacees((x) => [...x, v.id])
     })
   }
+  // Même chose pour les projets : la carte part tout de suite, avec sa voix et ses vidéos finales.
+  const [projetsEfface, setProjetsEfface] = useState<string[]>([])
+  function effacerProjet(c: Creation) {
+    setAConfirmer({ titre: `Supprimer le projet « ${c.titre} » ?`, texte: "Sa voix et ses vidéos finales seront aussi effacées de Mes créations et de Cloudflare. C'est sans retour.", faire: () => effacerProjetConfirme(c) })
+  }
+  function effacerProjetConfirme(c: Creation) {
+    setEfface(c.id)
+    setErreur(null)
+    demarrer(async () => {
+      const r = await supprimerProjet(c.id)
+      setEfface(null)
+      if (r.erreur) setErreur(r.erreur)
+      else setProjetsEfface((x) => [...x, c.id])
+    })
+  }
   const categories = [...new Set([...creations.map((c) => c.format?.nom), ...videos.map((v) => v.format?.nom)].filter(Boolean) as string[])]
   const memeCategorie = (nom?: string | null) => !categorie || nom === categorie
 
   useDirect(4000, !!lecture)
 
-  const liste = creations.filter((c) => memeCategorie(c.format?.nom) && (filtre === "tout" || (filtre === "cours" ? !c.video : !!c.video)))
+  const liste = creations.filter((c) => !projetsEfface.includes(c.id) && memeCategorie(c.format?.nom) && (filtre === "tout" || (filtre === "cours" ? !c.video : !!c.video)))
   const lesVideos = videos.filter((v) => memeCategorie(v.format?.nom) && !effacees.includes(v.id))
   // Seules les vidéos gardées se lisent ; celles livrées à l'agent n'ont plus que leur fiche.
   const lisibles = lesVideos.filter((v): v is Video & { url: string } => !!v.url)
@@ -64,7 +82,7 @@ La vidéo sera retirée de Mes créations ET effacée de Cloudflare. C'est sans 
 
         <div className="mt-8 flex flex-wrap items-center gap-2">
           <div className="flex gap-1 rounded-xl bg-muted p-1">
-            {([["projets", `Projets · ${creations.length}`], ["videos", `Vidéos · ${videos.length - effacees.length}`]] as const).map(([k, l]) => (
+            {([["projets", `Projets · ${creations.filter((c) => !projetsEfface.includes(c.id)).length}`], ["videos", `Vidéos · ${videos.filter((v) => !effacees.includes(v.id)).length}`]] as const).map(([k, l]) => (
               <button key={k} onClick={() => setVue(k)} className={cn("rounded-lg px-4 py-2 text-sm font-medium transition", vue === k ? "bg-card shadow-sm" : "text-foreground/55 hover:text-foreground")}>{l}</button>
             ))}
           </div>
@@ -98,33 +116,33 @@ La vidéo sera retirée de Mes créations ET effacée de Cloudflare. C'est sans 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {liste.map((c) => {
                 const finies = liste.filter((x) => x.video)
-                return <CarteCreation key={c.id} c={c} chaine={chaine} onLire={() => setLecture({ liste: finies.map(versLecture), index: finies.indexOf(c) })} />
+                return <CarteCreation key={c.id} c={c} chaine={chaine} onSupprimer={() => effacerProjet(c)} suppression={enCours && efface === c.id} onLire={() => setLecture({ liste: finies.map(versLecture), index: finies.indexOf(c) })} />
               })}
             </div>
           ) : <p className="mt-10 rounded-2xl border border-dashed p-10 text-center text-muted-foreground">Rien ici pour l&apos;instant. <Link href="/tableau-de-bord/creer" className="font-medium text-foreground underline underline-offset-4">Crée ta première vidéo</Link>.</p>
         ) : (
-          <div className="mt-6 columns-1 gap-4 sm:columns-2 xl:columns-3 2xl:columns-4">
+          <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
             {lesVideos.map((v) => !v.url ? (
-              <div key={v.id} className="mb-4 w-full break-inside-avoid rounded-2xl border bg-card p-5 text-left">
+              <div key={v.id} className="w-full rounded-2xl border bg-card p-4 text-left">
                 <p className="line-clamp-2 text-sm font-semibold">{v.titre}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{[v.format?.nom, duree(v.dureeS), v.credits != null && `${v.credits} crédits`, new Date(v.creeLe).toLocaleDateString("fr-FR")].filter(Boolean).join(" · ")}</p>
                 <p className="mt-3 text-xs text-muted-foreground">Livrée à votre agent. Faceless One ne garde pas cette vidéo.</p>
               </div>
             ) : (
-              <div key={v.id} className="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-[#111] text-left">
+              <div key={v.id} className="group relative block w-full overflow-hidden rounded-2xl bg-[#111] text-left">
                 <button type="button" onClick={() => setLecture({ liste: lisibles.map(versLectureVideo), index: lisibles.findIndex((x) => x.id === v.id) })} className="block w-full text-left" aria-label={`Lire ${v.titre}`}>
-                  <video src={`${v.url}#t=3`} muted playsInline preload="metadata" className={cn("w-full object-cover", v.vertical ? "aspect-[9/16]" : "aspect-video")}
+                  <video src={`${v.url}#t=3`} muted playsInline preload="metadata" className={cn("aspect-[9/16] w-full", v.vertical ? "object-cover" : "object-contain")}
                     onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 3 }} aria-hidden="true" />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-4 pt-12 text-white">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-3 pt-10 text-white">
                     <p className="line-clamp-2 text-sm font-semibold">{v.titre}</p>
                     <p className="mt-1 text-xs text-white/70">{[v.format?.nom, duree(v.dureeS), v.exemple && "exemple"].filter(Boolean).join(" · ")}</p>
                   </div>
-                  <span className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-white/90 text-foreground shadow transition-opacity group-hover:opacity-0"><Play className="size-4 fill-current" /></span>
+                  <span className="absolute top-2 right-2 grid size-8 place-items-center rounded-full bg-white/90 text-foreground shadow transition-opacity group-hover:opacity-0"><Play className="size-3.5 fill-current" /></span>
                 </button>
-                {/* Discret tant qu'on ne survole pas : effacer n'est pas l'action principale. */}
+                {/* Toujours visible (aussi au doigt, sans survol), mais petit : effacer n'est pas l'action principale. */}
                 <button type="button" onClick={() => effacer(v)} disabled={enCours && efface === v.id}
                   aria-label={`Supprimer ${v.titre}`} title="Supprimer définitivement"
-                  className="absolute top-3 left-3 grid size-9 place-items-center rounded-full bg-black/60 text-white opacity-0 transition hover:bg-destructive focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-60">
+                  className="absolute top-2 left-2 grid size-8 place-items-center rounded-full bg-black/60 text-white transition hover:bg-destructive disabled:opacity-60">
                   {enCours && efface === v.id ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
                 </button>
               </div>
@@ -133,6 +151,7 @@ La vidéo sera retirée de Mes créations ET effacée de Cloudflare. C'est sans 
         )}
       </div>
 
+      <ConfirmerSuppression titre={aConfirmer?.titre ?? null} texte={aConfirmer?.texte ?? ""} onConfirmer={() => aConfirmer?.faire()} onFermer={() => setAConfirmer(null)} />
       {lecture ? <LecteurVideo liste={lecture.liste} index={lecture.index} onChange={(i) => setLecture({ ...lecture, index: i })} onFermer={() => setLecture(null)} /> : null}
     </div>
   )

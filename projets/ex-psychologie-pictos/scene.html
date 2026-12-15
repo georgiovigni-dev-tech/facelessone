@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Exemple Psychologie en pictogrammes</title>
+<style>
+  @font-face { font-family: Anton; src: url(/assets/fonts/anton-400.woff2); }
+  @font-face { font-family: SpaceMono; font-weight: 700; src: url(/assets/fonts/space-mono-700.woff2); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #1c1c1e; }
+  #fond { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 42% at 50% 44%, #34343a 0%, #232326 55%, #1c1c1e 100%); }
+  #sol { position: absolute; left: 0; right: 0; top: 1420px; bottom: 0; background: #18181a; border-top: 2px solid #3a3a3e; }
+  .petit { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font: 700 38px SpaceMono, monospace; letter-spacing: 9px; color: #a9a9ae; }
+  .grand { position: absolute; left: 60px; right: 60px; top: 370px; text-align: center; font: 132px/1.05 Anton, sans-serif; color: #ecebe6; text-transform: uppercase; }
+  .grand span { color: #5d5d62; } .grand span.on { color: #ecebe6; }
+  svg { position: absolute; inset: 0; }
+  .trait { fill: none; stroke: #f2f2f0; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+  .corps { fill: #2e2e33; stroke: #f2f2f0; stroke-width: 4; stroke-linejoin: round; }
+  .rouge { fill: none; stroke: #e5484d; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  .mono { font: 700 34px SpaceMono, monospace; fill: #d9d9dc; letter-spacing: 4px; }
+  .pastille { font: 70px Anton, sans-serif; fill: #ecebe6; letter-spacing: 2px; }
+</style></head>
+<body>
+<div id="fond"></div><div id="sol"></div>
+<div class="petit" id="petit"></div><div class="grand" id="grand"></div>
+<svg viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <radialGradient id="halo"><stop offset="0" stop-color="#e5484d" stop-opacity=".55"/><stop offset="1" stop-color="#e5484d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- ombre au sol -->
+  <ellipse id="ombre" cx="400" cy="1422" rx="120" ry="14" fill="#000" opacity=".45"/>
+  <!-- le bonhomme (dessiné autour de ses pieds, x=400 y=1420) -->
+  <g id="perso">
+    <rect class="corps" x="-34" y="-330" width="28" height="330"/>
+    <rect class="corps" x="6" y="-330" width="28" height="330"/>
+    <path class="corps" d="M-62 -620 L62 -620 L70 -310 L-70 -310 Z"/>
+    <path class="corps" d="M-62 -612 L-86 -600 L-90 -390 L-70 -390"/>
+    <path class="corps" d="M62 -612 L86 -600 L90 -390 L70 -390"/>
+    <path class="trait" d="M-16 -620 L-16 -605 L16 -605 L16 -620"/>
+    <circle class="corps" cx="0" cy="-680" r="52"/>
+  </g>
+  <!-- la porte, à droite -->
+  <g id="porte">
+    <rect class="trait" id="cadre" x="700" y="1020" width="230" height="400"/>
+    <rect id="battant" x="704" y="1024" width="222" height="396" fill="#3b3b40"/>
+    <circle cx="900" cy="1230" r="7" fill="#f2f2f0" id="poignee"/>
+  </g>
+  <!-- calendrier de la semaine -->
+  <g id="cal" transform="translate(600 880)"></g>
+  <text class="mono" id="compteur" x="600" y="850"></text>
+  <!-- pastille « PARESSE » barrée -->
+  <g id="paresse" transform="translate(780 820)">
+    <rect x="-190" y="-62" width="380" height="124" rx="62" fill="#2e2e33" stroke="#f2f2f0" stroke-width="4"/>
+    <text class="pastille" text-anchor="middle" y="28">PARESSE</text>
+    <line class="rouge" id="barre" x1="-170" y1="40" x2="170" y2="-40"/>
+  </g>
+  <!-- cercle qui se referme : flèche rouge autour du bonhomme -->
+  <circle id="haloRouge" cx="400" cy="1060" r="90" fill="url(#halo)"/>
+  <path class="rouge" id="boucle" d="M400 650 A 330 330 0 1 1 399 650"/>
+</svg>
+<script>
+window.SIZE = [1080, 1920]; window.DUR = 10; window.READY = false;
+window.TEST_TIMES = [1.2, 2.8, 4.6, 6.2, 8.2, 9.6];
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, a, d) => cl((t - a) / d);                     // progression 0→1
+const sortie = x => 1 - Math.pow(1 - x, 3);                  // entrée nette, fin douce
+
+// Les trois idées, chacune avec sa petite ligne et son mot fort (écrit mot à mot)
+const IDEES = [
+  { de: 0.0, a: 3.6, petit: 'MOINS TU AS ENVIE DE SORTIR,', grand: 'moins tu sors.' },
+  { de: 3.6, a: 6.8, petit: 'CE N\'EST PAS', grand: 'de la paresse.' },
+  { de: 6.8, a: 10.1, petit: 'C\'EST UN CERCLE', grand: 'qui se referme.' },
+];
+window.CUTS = IDEES.slice(1).map(i => i.de);
+
+// calendrier L M M J V S D, cases qui se barrent une à une
+const JOURS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+$('cal').innerHTML = JOURS.map((j, i) => `<g transform="translate(${i * 62} 0)">
+  <rect x="0" y="0" width="52" height="64" rx="6" fill="#2e2e33" stroke="#f2f2f0" stroke-width="3"/>
+  <text class="mono" x="26" y="44" text-anchor="middle" style="font-size:28px">${j}</text>
+  <line id="x${i}" class="rouge" style="stroke-width:6" x1="8" y1="56" x2="44" y2="8"/></g>`).join('');
+
+function longueur(el) { return el.getTotalLength ? el.getTotalLength() : 0; }
+function dessine(el, p) { const L = longueur(el); el.style.strokeDasharray = L; el.style.strokeDashoffset = L * (1 - p); }
+
+function render(t) {
+  const n = IDEES.findIndex(i => t >= i.de && t < i.a), idee = IDEES[Math.max(0, n)], tl = t - idee.de;
+  // texte : petite ligne puis mots forts, gris → blanc
+  $('petit').textContent = idee.petit.slice(0, Math.round(idee.petit.length * pr(tl, 0, .7)));
+  const mots = idee.grand.split(' ');
+  $('grand').innerHTML = mots.map((m, i) => {
+    const d = .7 + i * .32; if (tl < d) return '';
+    return `<span class="${tl > d + .18 ? 'on' : ''}">${m}</span>`;
+  }).join(' ');
+
+  // le bonhomme : léger souffle ; dans l'idée 3 il rétrécit un peu
+  const echelle = 1 - .14 * sortie(pr(t, 7.4, 2));
+  const respire = 1 + .006 * Math.sin(t * 2.4);
+  $('perso').setAttribute('transform', `translate(400 1420) scale(${echelle} ${echelle * respire})`);
+  $('ombre').setAttribute('rx', 120 * echelle);
+
+  // idée 1 : la porte se ferme, les jours se barrent, compteur
+  const fermeture = sortie(pr(t, .4, 1.4));
+  $('battant').setAttribute('width', 222 * (.25 + .75 * fermeture));
+  $('poignee').setAttribute('opacity', fermeture > .9 ? 1 : 0);
+  const visCal = t < 3.6 ? sortie(pr(t, .2, .4)) : 0;
+  $('cal').setAttribute('opacity', visCal); $('compteur').setAttribute('opacity', visCal);
+  for (let i = 0; i < 7; i++) dessine($('x' + i), pr(t, .9 + i * .33, .2));
+  $('compteur').textContent = 'JOUR ' + Math.max(1, Math.min(7, 1 + Math.floor(pr(t, .9, 2.31) * 7)));
+
+  // idée 2 : pastille PARESSE, puis barrée en rouge
+  const visP = t >= 3.6 && t < 6.8 ? sortie(pr(t, 3.9, .35)) : 0;
+  $('paresse').setAttribute('opacity', visP);
+  $('paresse').setAttribute('transform', `translate(780 ${820 + 30 * (1 - visP)})`);
+  dessine($('barre'), pr(t, 5.0, .3));
+
+  // idée 3 : la boucle rouge se dessine autour de lui, halo au cœur
+  const visB = t >= 6.8 ? 1 : 0;
+  $('boucle').setAttribute('opacity', visB);
+  dessine($('boucle'), sortie(pr(t, 7.4, 1.8)));
+  $('haloRouge').setAttribute('opacity', t >= 6.8 ? (.6 + .4 * Math.sin(t * 5)) * pr(t, 8.6, .4) : 0);
+  $('haloRouge').setAttribute('cy', 1420 - 470 * echelle);
+}
+window.render = render;
+Promise.all([document.fonts.load('132px Anton'), document.fonts.load('700 38px SpaceMono')]).then(() => { render(0); window.READY = true; });
+</script>
+</body></html>

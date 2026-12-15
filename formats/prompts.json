@@ -418,5 +418,41 @@
    "Colle le script (A) dans ElevenLabs : voix posée, vitesse 1,0, stabilité 60 %, similarité 75 %, et télécharge le fichier audio.",
    "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
   ]
+ },
+ "psychologie-pictos": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Trouver des sujets",
+    "aide": "Colle ce prompt dans ChatGPT : il te propose 15 sujets. Choisis-en un.",
+    "texte": "Tu es auteur de vidéos courtes de psychologie du quotidien, au ton calme et clair.\n\nPropose-moi quinze sujets de vidéos de quarante secondes à une minute.\n\nRègles :\n- Chaque sujet part d'un comportement que tout le monde reconnaît : couple, amitié, habitudes, sommeil, téléphone, solitude, motivation.\n- Il explique UNE seule idée : pourquoi on fait ça, et ce qui se passe vraiment.\n- Pas de diagnostic médical, pas de conseil de santé, pas de promesse.\n- Aucune étude inventée : si une recherche existe vraiment, donne sa source.\n\nPour chaque sujet, donne : la première phrase de la vidéo, l'idée expliquée en une phrase, et la phrase de fin."
+   },
+   {
+    "id": "script",
+    "titre": "2. Écrire le script",
+    "aide": "Écris ton sujet dans la case, copie, colle dans ChatGPT : tu obtiens A, B et C.",
+    "variable": "SUJET",
+    "exemple": "pourquoi moins on sort, moins on a envie de sortir",
+    "texte": "Tu es auteur de vidéos courtes de psychologie du quotidien. Écris la vidéo sur ce sujet : [SUJET]\n\nDonne exactement trois parties.\n\nA. LE SCRIPT\nLe texte exact de la voix off, en un seul paragraphe. Entre cent et cent soixante mots, pour quarante secondes à une minute.\nStructure : un comportement que tout le monde reconnaît, puis ce que la personne croit, puis ce qui se passe vraiment, puis une phrase de fin qui fait réfléchir.\n\nB. LES IMAGES\nPour chaque phrase : le mot fort affiché en très gros, et ce qu'on voit. Uniquement des bonshommes au trait blanc sans visage sur fond sombre, et un objet-symbole simple au trait blanc (horloge, téléphone, cerveau, porte, escalier, calendrier). Une seule couleur en plus : le rouge, pour ce qui compte.\n\nC. LA VÉRIFICATION\nLes faits ou études cités, avec leur source réelle, ou la mention « aucun chiffre cité ».\n\nRègles d'écriture :\n- Tutoiement, français simple, phrases courtes.\n- Nombres écrits en lettres.\n- Pas de parenthèses, pas d'abréviations, pas d'émojis : le texte sera lu par une voix de synthèse.\n- Ton calme. Pas d'abonne-toi."
+   }
+  ],
+  "apres": [
+   "Colle le script (A) dans ElevenLabs : voix calme et posée, vitesse 0,95, stabilité 60 %, similarité 75 %, et télécharge le fichier audio.",
+   "Colle ci-dessous toute la réponse de ChatGPT, dépose la voix, puis clique sur « Créer le projet et préparer la demande »."
+  ]
+ },
+ "but-redessine": {
+  "etapes": [
+   {
+    "id": "sujets",
+    "titre": "1. Choisir le but",
+    "aide": "Ce format part d'une vraie vidéo de but. ChatGPT t'aide seulement à choisir lequel.",
+    "texte": "Tu es spécialiste du football. Propose-moi quinze buts célèbres et très visuels, faciles à reconnaître en cinq à dix secondes : frappe lointaine, ciseau, coup franc, action collective, but en solo.\n\nPour chaque but, donne : le joueur, le match, l'année, et en une phrase ce qui le rend reconnaissable à l'image."
+   }
+  ],
+  "apres": [
+   "Récupère la vidéo du but (seulement l'action, sans replay ni célébration).",
+   "Donne-la à ton agent avec la demande : « Redessine ce but en dessin animé, format But redessiné ». Pas de voix à préparer."
+  ]
  }
 }

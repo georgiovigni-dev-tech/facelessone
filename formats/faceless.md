@@ -45,6 +45,8 @@ Exigence de l'utilisateur : niveau PRO comme les références ; étudier les ré
 | 10 | Science du corps en 3D | Mannequins 3D sans visage dans un décor ; données de sport ; vue rayons X ; étude citée ; « team A ou team B » | Corps à l'effort |
 | 11 | Publicité produit 3D | **Paysage**, 13 à 31 s ; un seul objet, aucun personnage, aucune voix ; fond noir lumière rasante OU fond clair objets qui flottent ; 2 à 4 mots en capitales ; fin sur le logo seul | lot 20261208-0848-etude (7 vidéos) |
 | 12 | Publicité de marque et tutoriel | **Paysage**, 45 s à 1 min 30 ; ton calme ; une coupe toutes les 5 à 25 s ; liste d'étapes qui se coche, téléphone tenu par une main dessinée, ou typographie sur vidéo réelle ; une seule couleur de marque | lot 20261208-0848-etude (4 vidéos) |
+| 13 | Psychologie en pictogrammes | Fond gris-noir ; bonshommes au trait blanc sans visage ; une seule couleur d'accent, le rouge ; petite ligne à chasse fixe + mot fort en grosses capitales condensées, mot à mot ; voix calme qui explique une idée | lot 20261215-1605 (3) + lot 20261208-0848 (2) |
+| 14 | But redessiné | Part d'une vraie vidéo de but fournie ; reproduite à l'identique en dessin animé (couleurs pleines ou trait noir) ; 5 à 10 s ; sans voix ni texte | lot 20261215-1605 (4 vidéos) |
 
 **Interdit de mélanger** : une catégorie n'emprunte jamais les personnages, le décor ou la voix d'une autre.
 

@@ -22,6 +22,14 @@ Mesures :
 - Le dessin se construit petit à petit ; quand l'écran est plein, la main l'efface ou on passe à une page blanche.
 - Fin : couverture du livre numérique + avatar dessiné + « Abonne-toi ».
 
+### Style « Papier kraft + bonshommes » (ajouté le 2026-12-15, lot 20261215-1605 : `1733277c`, `fa499f87`)
+Quand l'utilisateur choisit ce style, il remplace le fond blanc et la palette ci-dessus :
+- **Fond papier kraft beige** légèrement taché, une main claire tenant un feutre noir dessine en direct.
+- **Deux bonshommes-bâtons** reconnaissables à leur foulard (rouge pour l'un, bleu pour l'autre), visages simples qui changent d'humeur.
+- Petits dessins en couleur posés au-dessus d'eux (sablier, voiture, sapin, gâteau, cœur, nuage d'orage, calcul « 10×30 = 300 »).
+- Sous-titre : **un seul mot clé**, gros, jaune bordé de noir, au milieu de l'écran.
+- Sujets : relations, couple, famille (« Personne ne t'a jamais dit ça sur tes parents »), toujours avec un calcul ou un symbole simple qui rend l'idée concrète.
+
 ## Son (mesuré)
 - **Voix d'homme grave (≈ 127-133 Hz)**, posée, proche (-11 LUFS) ; bruit léger de feutre sur papier en continu ; musique presque absente.
 

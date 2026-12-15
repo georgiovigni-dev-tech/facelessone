@@ -18,6 +18,14 @@ Mesures : débit **2,5 mots/s** (posé, on lit les chiffres), phrases de 10 mots
 - **Source écrite sous chaque carte** (« Sources : ITIE, APS, Le Soleil… ») : c'est ce qui donne confiance.
 - Logo discret en haut à gauche avec le drapeau du pays.
 
+### Style « Ville en dessin plat + bandeau » (ajouté le 2026-12-15, lot 20261215-1605 : `472c520a`)
+Même logique (une donnée = un écran, source vérifiée), autre décor :
+- Fond : **rue ou lieu dessiné en aplats** (façades, cuisine, stade), personnages en silhouettes noires sans visage.
+- En haut, **un bandeau sombre** : un mot fort en couleur (rouge, jaune ou vert) + une petite ligne blanche.
+- Les chiffres se montrent avec des objets : pyramide des âges, grille de petits personnages colorés, « 1 SUR 2 », « 3 700 000 » dans une carte blanche.
+- Cadre fin et coins de viseur autour de l'image, titre de la série en bas à gauche.
+Exemple d'explication technique dans ce style : `5de297b5` (immeuble, « le vrai défi »).
+
 ## Son (mesuré)
 - Voix d'homme (≈ 165 Hz), posée et journalistique ; musique documentaire discrète ; un « whoosh » ou « pop » par carte (≈ 77 par minute) ; -15 LUFS (nous visons -14).
 

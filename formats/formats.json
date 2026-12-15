@@ -437,7 +437,8 @@
   ],
   "styles": [
    "Jouet en blocs, ville colorée de jour",
-   "Jouet en blocs, nuit / neige (drame)"
+   "Jouet en blocs, nuit / neige (drame)",
+   "Série participative (même décor, pseudos d’abonnés)"
   ],
   "voix": [
    "Narrateur enfant / ado (1re personne)",
@@ -723,7 +724,8 @@
    "75 s"
   ],
   "styles": [
-   "Fond blanc, feutre bleu / vert / orange / rouge"
+   "Fond blanc, feutre bleu / vert / orange / rouge",
+   "Papier kraft + bonshommes (relations, famille)"
   ],
   "voix": [
    "Homme, grave et posé"
@@ -924,7 +926,8 @@
    "2 min 30"
   ],
   "styles": [
-   "Carte satellite sombre + jaune"
+   "Carte satellite sombre + jaune",
+   "Ville en dessin plat + bandeau"
   ],
   "voix": [
    "Posée et journalistique"
@@ -1255,13 +1258,14 @@
   "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/format-marque-tuto.webp",
   "nom": "Publicité de marque et tutoriel",
   "accroche": "Une marque explique un service ou montre comment utiliser son application. Ton calme, 45 s à 1 min 30, une coupe toutes les 5 à 25 secondes. Liste qui se coche, téléphone tenu en main, logo à la fin.",
-  "format": "16:9 · 1920x1080 · 45 s à 1 min 30 · voix calme ou musique seule",
+  "format": "16:9 · 1920x1080 ou 9:16 · 1080x1920 · 45 s à 1 min 30 · voix calme ou musique seule",
   "regles": "formats/marque-tuto.md",
   "exemples": [
    "MédecinDirect fait peau neuve",
    "BIIC Mobile : effectuer un virement",
    "Bank of Africa : achats en ligne sécurisés",
-   "BIIC : Excellent mois de septembre"
+   "BIIC : Excellent mois de septembre",
+   "Switchn : le nouveau design de l’application (vertical)"
   ],
   "couleur": "#0f766e",
   "etapes": [
@@ -1704,5 +1708,115 @@
   ],
   "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-histoire-reddit.webp",
   "etiquette": "RÉCIT"
+ },
+ "psychologie-pictos": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "Psychologie en pictogrammes",
+  "court": "Une idée de psychologie du quotidien expliquée en pictogrammes",
+  "accroche": "« Moins tu as envie de sortir, moins tu sors » : bonshommes au trait blanc sur fond sombre, une touche de rouge, le mot fort qui s’écrit en très gros, une voix calme qui explique.",
+  "reperes": [
+   "Bonshommes au trait blanc",
+   "Fond sombre + rouge",
+   "40 s à 1 min"
+  ],
+  "format": "9:16 · 1080x1920 · 40 s à 1 min",
+  "regles": "formats/psychologie-pictos.md",
+  "exemples": [
+   "Pourquoi tu n’as plus envie de sortir",
+   "Ceux qui dorment peu ne sont pas plus forts"
+  ],
+  "couleur": "#e5484d",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Sujet choisi"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix ElevenLabs",
+    "auto": "audio"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ],
+  "durees": [
+   "40 s",
+   "1 min"
+  ],
+  "styles": [
+   "Fond gris-noir, trait blanc, accent rouge"
+  ],
+  "voix": [
+   "Calme et posée"
+  ],
+  "textes": [
+   "Petite ligne + mot fort en grosses capitales, mot à mot"
+  ],
+  "etiquette": "PSYCHO",
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-psychologie-pictos.webp"
+ },
+ "but-redessine": {
+  "chaine": "faceless-ia",
+  "type": "Vertical (9:16)",
+  "nom": "But redessiné",
+  "court": "Un vrai but reproduit à l’identique en dessin animé",
+  "accroche": "Tu donnes la vidéo d’un but : il est reproduit exactement en dessin animé, mêmes joueurs, mêmes passes, même angle, 5 à 10 s, sans voix ni texte.",
+  "reperes": [
+   "Vidéo du but fournie",
+   "Dessin à l’identique",
+   "5 à 10 s"
+  ],
+  "format": "9:16 · 1080x1920 · 5 à 10 s · sans voix",
+  "regles": "formats/but-redessine.md",
+  "exemples": [
+   "Une frappe enroulée en lucarne, redessinée en couleurs pleines"
+  ],
+  "couleur": "#5b8f3a",
+  "etapes": [
+   {
+    "id": "source",
+    "nom": "Vidéo du but fournie"
+   },
+   {
+    "id": "calque",
+    "nom": "Action relevée image par image"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ],
+  "durees": [
+   "Durée de l’action (5 à 10 s)"
+  ],
+  "styles": [
+   "Couleurs pleines, gazon vert",
+   "Trait noir sur blanc (croquis)"
+  ],
+  "voix": [
+   "Aucune voix (musique ou silence)"
+  ],
+  "textes": [
+   "Aucun texte"
+  ],
+  "etiquette": "BUT",
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-but-redessine.webp"
  }
 }

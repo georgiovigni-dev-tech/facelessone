@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Check, Copy, Loader2, Mic, Play } from "lucide-react"
+import { Check, Copy, Loader2, Mic, Play, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Creation } from "@/lib/studio"
 import type { VideoLecture } from "./lecteur-video"
@@ -12,7 +12,7 @@ export function demandeAgent(c: Pick<Creation, "dossier" | "format">, chaine: st
 }
 
 /** Une création en cours ou terminée, telle qu'on la voit grandir dans le studio. */
-export function CarteCreation({ c, chaine, grande = false, compacte = false, onLire }: { c: Creation; chaine: string; grande?: boolean; compacte?: boolean; onLire?: () => void }) {
+export function CarteCreation({ c, chaine, grande = false, compacte = false, onLire, onSupprimer, suppression = false }: { c: Creation; chaine: string; grande?: boolean; compacte?: boolean; onLire?: () => void; onSupprimer?: () => void; suppression?: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
   const [copie, setCopie] = useState(false)
   const pct = c.etapes.length ? Math.round((100 * c.faites) / c.etapes.length) : 0
@@ -98,6 +98,13 @@ export function CarteCreation({ c, chaine, grande = false, compacte = false, onL
           >
             {copie ? <><Check className="size-3.5" /> Copiée</> : <><Copy className="size-3.5" /> Demande pour l&apos;agent</>}
           </button>
+          {onSupprimer ? (
+            <button type="button" onClick={onSupprimer} disabled={suppression}
+              aria-label={`Supprimer ${c.titre}`} title="Supprimer définitivement"
+              className="grid size-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive disabled:opacity-60">
+              {suppression ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
+            </button>
+          ) : null}
         </div>
       </div>
     </article>

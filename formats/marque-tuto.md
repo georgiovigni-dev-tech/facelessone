@@ -11,6 +11,9 @@ C'est la catégorie à utiliser quand l'utilisateur dit « une vidéo comme Méd
 
 ## Format (mesuré sur les 4 références)
 - **16:9**. Les références vont de 626×360 à 1280×720 : on produit en 1920×1080.
+- **Ou 9:16** (ajouté le 2026-12-15, lot 20261215-1605 : `88102617` Switchn, `a90d6efe` Mémo Clair) : 1080×1920,
+  pour TikTok et les Shorts. Le téléphone ou les fiches occupent tout l'écran, un curseur ou un doigt clique,
+  sous-titre court en bas, pseudo de la marque en bas au centre. Mêmes règles de ton et de rythme.
 - **45 s à 1 min 30.** Jamais moins de 40 s : le ton calme a besoin de temps.
 - 30 images/s.
 

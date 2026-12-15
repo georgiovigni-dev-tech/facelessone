@@ -101,7 +101,7 @@ export async function recevoirVoix(base: string, dossier: string, nom: string, d
 /* ---------------- Références (lots à analyser) ---------------- */
 
 export type Lot = { id: string; nom: string; demande: string; cree: string; dossier: string; fichiers: { nom: string; taille: number; type: "image" | "video" | "audio" | "autre" }[] }
-const typeDe = (n: string) => /\.(png|jpe?g|webp|gif|avif)$/i.test(n) ? "image" : /\.(mp4|mov|webm|mkv|m4v)$/i.test(n) ? "video" : /\.(mp3|wav|m4a|ogg|aac)$/i.test(n) ? "audio" : "autre"
+export const typeDe = (n: string): Lot["fichiers"][number]["type"] => /\.(png|jpe?g|webp|gif|avif)$/i.test(n) ? "image" : /\.(mp4|mov|webm|mkv|m4v)$/i.test(n) ? "video" : /\.(mp3|wav|m4a|ogg|aac)$/i.test(n) ? "audio" : "autre"
 const IGNORES = new Set(["lot.json", "DEMANDE.md"])
 
 export function listerLots(base: string, dossierRefs: string): Lot[] {

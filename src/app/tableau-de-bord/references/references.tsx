@@ -82,6 +82,10 @@ function CarteLot({ lot: l, copie, audioEnvoi, audioFait, onCopier, onImporterAu
   )
 }
 
+// Photos et vidéos seulement (type MIME, ou extension si le navigateur n'en donne pas).
+const estPhotoOuVideo = (f: File) =>
+  f.type ? /^(image|video)\//.test(f.type) : /\.(png|jpe?g|webp|gif|avif|mp4|mov|webm|mkv|m4v)$/i.test(f.name)
+
 export function References({ chaine, lots }: { chaine: string; lots: Lot[] }) {
   const router = useRouter()
   const entree = useRef<HTMLInputElement>(null)
@@ -94,10 +98,14 @@ export function References({ chaine, lots }: { chaine: string; lots: Lot[] }) {
   const [fini, setFini] = useState<{ phrase: string | null; ajoutes: number; doublons: number; nettoyes: number; reportes: number } | null>(null)
   const [copie, setCopie] = useState<string | null>(null)
 
+  const [refuses, setRefuses] = useState<string[]>([])
   const ajouter = (liste: FileList | null) => {
     if (!liste) return
     setFini(null)
-    setFichiers((av) => [...av, ...Array.from(liste).filter((n) => !av.some((a) => a.name === n.name && a.size === n.size))])
+    const tous = Array.from(liste)
+    const ok = tous.filter(estPhotoOuVideo)
+    setRefuses(tous.filter((f) => !estPhotoOuVideo(f)).map((f) => f.name))
+    setFichiers((av) => [...av, ...ok.filter((n) => !av.some((a) => a.name === n.name && a.size === n.size))])
   }
 
   async function envoyer() {
@@ -128,7 +136,7 @@ export function References({ chaine, lots }: { chaine: string; lots: Lot[] }) {
   async function importerAudio(lotId: string, fichier: File, remplacer: boolean) {
     setAudioEnvoi(lotId)
     setAudioFait(null)
-    const r = await fetch(`/api/references?lot=${encodeURIComponent(lotId)}&nom=${encodeURIComponent(fichier.name)}${remplacer ? "&remplacer=1" : ""}`, { method: "PUT", body: fichier })
+    const r = await fetch(`/api/references?lot=${encodeURIComponent(lotId)}&nom=${encodeURIComponent(fichier.name)}&audio=1${remplacer ? "&remplacer=1" : ""}`, { method: "PUT", body: fichier })
     const res = await r.json().catch(() => ({}))
     setAudioEnvoi(null)
     const lot = lots.find((x) => x.id === lotId)
@@ -146,7 +154,7 @@ export function References({ chaine, lots }: { chaine: string; lots: Lot[] }) {
       <div className="rounded-3xl border bg-background p-6 sm:p-10">
         <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{chaine}</p>
         <h1 className="mt-2 text-[clamp(2.2rem,4vw,3.6rem)] leading-[1] font-semibold tracking-[-0.055em]">Envoyez des <span className="text-brand">références</span></h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">Captures, vidéos d&apos;autres chaînes, sons : déposez-les d&apos;un coup, dites à votre agent quoi en tirer. Un fichier déjà envoyé n&apos;est jamais gardé deux fois.</p>
+        <p className="mt-3 max-w-2xl text-muted-foreground">Captures, vidéos d&apos;autres chaînes : déposez-les d&apos;un coup, dites à votre agent quoi en tirer. Un fichier déjà envoyé n&apos;est jamais gardé deux fois.</p>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <div
@@ -176,12 +184,17 @@ export function References({ chaine, lots }: { chaine: string; lots: Lot[] }) {
                 <div>
                   <ImagePlus className="mx-auto size-8" />
                   <p className="mt-3 text-sm font-semibold tracking-wide uppercase">Déposez vos fichiers</p>
-                  <p className="text-sm text-muted-foreground">Images, vidéos ou sons · plusieurs à la fois</p>
+                  <p className="text-sm text-muted-foreground">Photos ou vidéos · plusieurs à la fois</p>
                 </div>
               </div>
             )}
-            <input ref={entree} type="file" multiple hidden accept="image/*,video/*,audio/*" onChange={(e) => ajouter(e.target.files)} />
+            <input ref={entree} type="file" multiple hidden accept="image/*,video/*" onChange={(e) => { ajouter(e.target.files); e.target.value = "" }} />
           </div>
+          {refuses.length ? (
+            <p role="alert" className="text-sm text-destructive lg:col-span-2">
+              Refusé : {refuses.join(", ")}. Seules les photos et les vidéos sont acceptées.
+            </p>
+          ) : null}
 
           <div className="flex flex-col gap-4">
             <label className="grid gap-1.5">

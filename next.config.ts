@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
   // Paquets qui lisent leurs propres fichiers sur le disque : à laisser hors du bundle.
   serverExternalPackages: ["@sparticuz/chromium", "playwright-core", "playwright", "ffmpeg-static"],
   partialPrefetching: true,
+  experimental: {
+    // Le proxy (Clerk) garde en mémoire le corps des requêtes, 10 Mo par défaut : au-delà, le
+    // fichier arrivait coupé (vidéos de Références tronquées à 10 Mo). 500 Mo couvre les vidéos.
+    proxyClientMaxBodySize: "500mb",
+  },
   // Les services qui cherchent l'icône d'un site (dont l'écran des connecteurs de Claude)
   // demandent /favicon.ico : on leur sert le logo en PNG.
   async rewrites() {

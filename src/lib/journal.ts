@@ -1,7 +1,7 @@
 import "server-only"
 import { db, journal } from "@/db"
 
-export type TypeEvenement = "projet.cree" | "voix.recue" | "etapes.cochees" | "video.rendue" | "video.supprimee" | "references.envoyees" | "performances.envoyees" | "performances.analysees"
+export type TypeEvenement = "projet.cree" | "voix.recue" | "etapes.cochees" | "video.rendue" | "video.supprimee" | "projet.supprime" | "references.envoyees" | "performances.envoyees" | "performances.analysees"
   // Rendus : un travail de production, du lancement à la livraison (docs/architecture-rendu.md)
   | "rendu.lance" | "rendu.annule" | "rendu.echoue"
   // Bibliothèque partagée : une pièce écrite par un agent, rangée pour les vidéos suivantes
