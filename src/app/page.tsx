@@ -85,7 +85,7 @@ function Heros() {
         <BoutonNoir href="/inscription" grand>Commencer gratuitement</BoutonNoir>
         <BoutonBlanc href="#studio" grand>Voir le studio</BoutonBlanc>
       </div>
-      <p className="mt-5 text-[14px] text-[#676b75]">Inscription sur invitation. Aucune carte bancaire requise. Pour les agents : lisez <Link href="/docs/api/mcp" className="underline underline-offset-2">la doc MCP</Link>.</p>
+      <p className="mt-5 text-[14px] text-[#676b75]">Aucune carte bancaire requise. Pour les agents : lisez <Link href="/docs/api/mcp" className="underline underline-offset-2">la doc MCP</Link>.</p>
       <div className="mt-5 flex justify-center gap-4" aria-label="Agents compatibles">
         {(["claude", "openai", "googlegemini", "n8n"] as Marque[]).map((m) => <LogoMarque key={m} m={m} couleur="#9ca3af" className="size-4" />)}
       </div>

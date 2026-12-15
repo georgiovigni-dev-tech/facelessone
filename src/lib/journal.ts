@@ -4,6 +4,8 @@ import { db, journal } from "@/db"
 export type TypeEvenement = "projet.cree" | "voix.recue" | "etapes.cochees" | "video.rendue" | "video.supprimee" | "references.envoyees" | "performances.envoyees" | "performances.analysees"
   // Rendus : un travail de production, du lancement à la livraison (docs/architecture-rendu.md)
   | "rendu.lance" | "rendu.annule" | "rendu.echoue"
+  // Bibliothèque partagée : une pièce écrite par un agent, rangée pour les vidéos suivantes
+  | "piece.ajoutee"
   | "agent.autorise" | "agent.retire"
   // Anti-abus : un compte a atteint une limite (appels MCP par minute ou vidéos par jour)
   | "limite.depassee"

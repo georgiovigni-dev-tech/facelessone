@@ -133,7 +133,6 @@ async function Corps() {
       <Section id="authentification" titre="Authentification">
         <p><strong>OAuth 2.1, automatique.</strong> Au premier appel, le serveur répond 401 et indique où s&apos;autoriser. Votre agent ouvre la page d&apos;autorisation dans le navigateur. Vous vous connectez, vous choisissez ce que vous lui laissez faire, et il revient avec un jeton qui lui est propre. Aucune clé à copier.</p>
         <p className="mt-3"><strong>URL personnelle, en secours.</strong> Pour les outils qui ne savent pas s&apos;authentifier (curl, scripts), utilisez votre URL personnelle <code className="font-mono text-foreground">/api/mcp/&lt;votre-jeton&gt;</code>. Vous la trouvez dans <Link href="/tableau-de-bord/agents" className="text-brand underline-offset-4 hover:underline">Agents IA</Link>, où vous pouvez aussi la renouveler. Gardez-la secrète : elle donne accès à votre compte.</p>
-        <p className="mt-3">Les inscriptions sont sur invitation : il faut un compte approuvé pour autoriser un agent.</p>
       </Section>
 
       <Section id="clients" titre="Brancher votre agent">

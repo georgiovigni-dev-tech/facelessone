@@ -7,7 +7,8 @@ import { noter } from "@/lib/journal"
 /** Chaîne active du compte connecté + son espace de fichiers (jamais celui d'un autre compte). */
 async function contexte() {
   const compte = await compteConnecte()
-  if (!compte) return null
+  // Seul le super admin entraîne le modèle.
+  if (!compte || compte.role !== "admin") return null
   const { active, chaines } = await chainesDuCompte(compte)
   if (!active?.dossierReferences) return null
   return {

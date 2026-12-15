@@ -1,5 +1,5 @@
 import "server-only"
-import { eq, sql } from "drizzle-orm"
+import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm"
 import { db, projets, rendus, videos } from "@/db"
 import { avancerRendu, terminerRendu } from "@/lib/rendus"
 import { ajusterRendu, rembourserRendu } from "@/lib/credits"
@@ -99,4 +99,24 @@ export async function echouer(renduId: string, message: string) {
   await noter(r.compteId, "rendu.echoue", { rendu: renduId, erreur: message.slice(0, 1000) }, { projetId: r.projetId, source: "agent" })
   const fin = await terminerRendu(r.compteId, renduId, { statut: "echoue", erreur: message.slice(0, 1000) })
   if (fin) await rembourserRendu(r.compteId, renduId, message.slice(0, 200)).catch(() => {})
+}
+
+/** Un rendu d'agent sans nouvelle depuis ce délai (et sans scène envoyée) est fermé et remboursé. */
+export const ABANDON_AGENT_HEURES = 3
+
+/**
+ * Ferme les rendus lancés par un agent puis laissés en plan (limite de l'agent atteinte, connexion
+ * perdue…) : statut « echoue », crédits rendus. Le plan de montage déjà écrit reste rangé avec le
+ * projet : la reprise (demarrer_rendu) le retrouve. Appelé au passage par les outils MCP.
+ */
+export async function fermerRendusAbandonnes() {
+  const vieux = await db.select({ id: rendus.id, compteId: rendus.compteId }).from(rendus).where(and(
+    eq(rendus.canal, "connecte"), inArray(rendus.statut, ["en-attente", "en-cours"]), isNull(rendus.scene),
+    lt(rendus.majLe, new Date(Date.now() - ABANDON_AGENT_HEURES * 3600_000)),
+  )).limit(20)
+  for (const v of vieux) {
+    const raison = `Abandonné : aucune nouvelle de l'agent depuis ${ABANDON_AGENT_HEURES} h. Crédits rendus ; le travail déjà fait est gardé pour la reprise.`
+    const fin = await terminerRendu(v.compteId, v.id, { statut: "echoue", erreur: raison }).catch(() => null)
+    if (fin) await rembourserRendu(v.compteId, v.id, raison.slice(0, 200)).catch(() => {})
+  }
 }

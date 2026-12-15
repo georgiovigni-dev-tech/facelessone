@@ -1,0 +1,205 @@
+import "server-only"
+import { z } from "zod"
+import { deposerSurR2, reglagesR2 } from "@/lib/r2"
+
+/**
+ * Le PLAN DE MONTAGE : l'agent décrit la vidéo en données (personnages, puis une ligne par plan),
+ * le serveur fabrique la page à partir de nos kits. L'agent n'écrit plus de code : une vidéo d'une
+ * minute tient en 40 à 60 lignes, assez pour un compte Claude gratuit.
+ *
+ * Le plan se range au fur et à mesure (brouillon sur R2, lié au projet) : une conversation coupée
+ * (limite atteinte, connexion perdue) reprend là où elle s'est arrêtée, même avec un autre agent.
+ */
+
+/** Formats qui se montent par plan de montage, et le moteur qui les monte (sur R2 sous kit/). */
+export const MOTEURS: Record<string, string> = {
+  "histoire-blocs": "faceless/kit/moteur-blocs.js",
+}
+
+/** Miroir de CATALOGUE dans faceless/kit/moteur-blocs.js : à garder identique. */
+export const CATALOGUE_BLOCS = {
+  decors: ["rue", "place", "mairie", "boutique", "parc", "maison", "estrade", "interieur"],
+  objets: ["panneau", "trophee", "pieces", "lingots", "lettre", "sacoche", "pupitre", "horloge", "cadeau", "gateau", "baguette"],
+  cadres: ["large", "decor", "moyen", "gros", "visage", "plongee", "contre_plongee", "travelling", "zoom", "objet", "groupe"],
+  actions: ["repos", "marche", "court", "danse", "bras_leves", "rire", "porte", "montre", "salut", "assis", "a_genoux", "saute", "tremble"],
+  expressions: ["neutre", "sourire", "joie", "rire", "triste", "pleure", "peur", "surprise", "colere", "retient", "dort", "serieux", "fier"],
+  foules: ["calme", "serieuse", "rit", "choquee", "peur", "applaudit", "triste", "colere", "passants"],
+  ambiances: ["jour", "soir", "nuit"],
+  incrustations: ["nom", "tampon", "onomat", "chrono", "bulle", "gros"],
+} as const
+const C = CATALOGUE_BLOCS
+
+const couleur = z.string().regex(/^#[0-9a-fA-F]{6}$/)
+export const personnageSchema = z.object({
+  nom: z.string().max(40),
+  peau: couleur.optional(), cheveux: couleur.optional(),
+  coiffure: z.enum(["court", "boucles", "chignon", "chauve"]).optional(),
+  haut: couleur.optional(), bas: couleur.optional(), manches: couleur.optional(),
+  chapeau: z.enum(["casquette", "haut-de-forme", "bonnet"]).optional(), chapeauCouleur: couleur.optional(),
+  cravate: couleur.optional(), motif: couleur.optional(), lunettes: z.boolean().optional(),
+  taille: z.number().min(.5).max(1.6).optional(),
+})
+
+export const planSchema = z.object({
+  t: z.number().min(0).describe("début du plan, en secondes, calé sur la voix"),
+  decor: z.string().describe(`${C.decors.join(" | ")}, ou le slug d'une pièce « decor » de la bibliothèque`),
+  cadre: z.enum(C.cadres),
+  sujet: z.string().optional().describe("id du personnage au centre"),
+  action: z.enum(C.actions).optional(),
+  expression: z.enum(C.expressions).optional(),
+  parle: z.boolean().optional().describe("true : la bouche du sujet suit la voix (narrateur à la 1re personne)"),
+  autres: z.array(z.object({ qui: z.string(), action: z.enum(C.actions).optional(), expression: z.enum(C.expressions).optional() })).max(4).optional(),
+  foule: z.enum(C.foules).optional(),
+  objet: z.object({
+    type: z.string().describe(`${C.objets.join(" | ")}, ou le slug d'une pièce « objet »`),
+    texte: z.string().max(60).optional(), couleur: couleur.optional(),
+  }).optional(),
+  enseigne: z.string().max(24).optional().describe("texte de l'enseigne (boutique, mairie, estrade, maison)"),
+  rideau: z.boolean().optional().describe("boutique : rideau métallique baissé"),
+  couleur: couleur.optional().describe("couleur principale du décor"),
+  texte_horloge: z.string().max(8).optional(),
+  ambiance: z.enum(C.ambiances).optional(),
+  titre: z.string().max(24).optional().describe("étiquette de chapitre en haut à gauche"),
+  incrust: z.array(z.object({
+    style: z.enum(C.incrustations), t: z.string().max(40).optional(), sous: z.string().max(40).optional(),
+    a: z.number().min(0).optional().describe("secondes après le début du plan"),
+    jusqua: z.number().min(0).optional(), de: z.number().optional(), a_valeur: z.number().optional(),
+  })).max(3).optional(),
+  fondu: z.boolean().optional(),
+  dit: z.string().max(400).optional().describe("ce que dit la voix pendant ce plan (sert aux sous-titres quand la voix n'est pas transcrite)"),
+})
+
+export type Personnage = z.infer<typeof personnageSchema>
+export type Plan = z.infer<typeof planSchema>
+export type Brouillon = { format: string; personnages: Record<string, Personnage>; plans: Plan[]; mots_jaunes?: string[]; maj: string }
+
+const cleBrouillon = (compteId: string, cle: string) => `brouillons/${compteId}/${cle}.json`
+
+export async function lireBrouillon(compteId: string, cle: string): Promise<Brouillon | null> {
+  const r2 = await reglagesR2()
+  if (!r2.ok) return null
+  const r = await fetch(`${r2.r2.urlPublique}/${cleBrouillon(compteId, cle)}?v=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) }).catch(() => null)
+  if (!r?.ok) return null
+  return await r.json().catch(() => null) as Brouillon | null
+}
+
+/** Ajoute au brouillon : personnages fusionnés par id, plans remplacés quand ils ont le même début. */
+export async function ecrireBrouillon(compteId: string, cle: string, ajout: {
+  format: string; personnages?: Record<string, Personnage>; plans?: Plan[]; mots_jaunes?: string[]; repartir_de_zero?: boolean
+}) {
+  const r2 = await reglagesR2()
+  if (!r2.ok) throw new Error(`stockage non configuré (${r2.manque.join(", ")})`)
+  const avant = ajout.repartir_de_zero ? null : await lireBrouillon(compteId, cle)
+  const parT = new Map((avant?.plans ?? []).map((p) => [p.t.toFixed(2), p]))
+  for (const p of ajout.plans ?? []) parT.set(p.t.toFixed(2), p)
+  const b: Brouillon = {
+    format: ajout.format,
+    personnages: { ...(avant?.personnages ?? {}), ...(ajout.personnages ?? {}) },
+    plans: [...parT.values()].sort((a, b) => a.t - b.t),
+    mots_jaunes: ajout.mots_jaunes ?? avant?.mots_jaunes,
+    maj: new Date().toISOString(),
+  }
+  await deposerSurR2(r2.r2, cleBrouillon(compteId, cle), Buffer.from(JSON.stringify(b)), "application/json")
+  return b
+}
+
+/** Ce qu'un agent qui reprend doit savoir, sans relire tout le plan. */
+export function resumeBrouillon(b: Brouillon | null, duree: number | null) {
+  if (!b) return null
+  const dernier = b.plans.at(-1)
+  return {
+    personnages: Object.fromEntries(Object.entries(b.personnages).map(([id, p]) => [id, p.nom])),
+    plans: b.plans.length,
+    couvert_jusqua_s: dernier ? dernier.t : 0,
+    ...(duree ? { reste_a_couvrir_s: Math.max(0, Math.round((duree - (dernier?.t ?? 0)) * 10) / 10) } : {}),
+    derniers_plans: b.plans.slice(-3).map((p) => ({ t: p.t, decor: p.decor, cadre: p.cadre, dit: p.dit })),
+  }
+}
+
+/** Ce qui manque au plan pour être rendu. Vide = prêt. */
+export function verifierPlan(b: Brouillon, duree: number) {
+  const pb: string[] = []
+  if (!b.plans.length) pb.push("aucun plan")
+  if (b.plans.length && b.plans[0].t > .5) pb.push(`le premier plan commence à ${b.plans[0].t} s : il doit commencer à 0`)
+  for (const p of b.plans) {
+    if (p.t >= duree) pb.push(`plan à ${p.t} s : après la fin de la vidéo (${duree} s)`)
+    if (p.sujet && !b.personnages[p.sujet]) pb.push(`plan à ${p.t} s : personnage « ${p.sujet} » non décrit`)
+    for (const a of p.autres ?? []) if (!b.personnages[a.qui]) pb.push(`plan à ${p.t} s : personnage « ${a.qui} » non décrit`)
+  }
+  for (let i = 1; i < b.plans.length; i++) if (b.plans[i].t - b.plans[i - 1].t > 8) pb.push(`trou de ${Math.round(b.plans[i].t - b.plans[i - 1].t)} s après le plan à ${b.plans[i - 1].t} s (8 s au plus par plan)`)
+  const fin = b.plans.at(-1)?.t ?? 0
+  if (duree - fin > 8) pb.push(`les ${Math.round(duree - fin)} dernières secondes n'ont pas de plan`)
+  return pb
+}
+
+/** Décors et objets du plan qui ne sont pas dans nos kits : à chercher dans la bibliothèque. */
+export function piecesDuPlan(b: Brouillon) {
+  const s = new Set<string>()
+  for (const p of b.plans) {
+    if (!(C.decors as readonly string[]).includes(p.decor)) s.add(p.decor)
+    if (p.objet && !(C.objets as readonly string[]).includes(p.objet.type)) s.add(p.objet.type)
+  }
+  return [...s]
+}
+
+type Voix = { duree: number | null; mots?: [string, number, number][]; blocs?: { d: number; f: number }[] } | null
+
+/**
+ * Les sous-titres, mot par mot : la transcription de la voix si elle existe, sinon le texte « dit »
+ * de chaque plan, réparti sur les moments où la voix parle (au prorata du temps de parole).
+ */
+export function sousTitres(b: Brouillon, voix: Voix, duree: number): [string, number, number, number?][] {
+  const jaunes = new Set((b.mots_jaunes ?? []).map((m) => m.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")))
+  const jaune = (m: string) => (jaunes.has(m.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")) ? 1 : undefined)
+  const marque = (l: [string, number, number][]) => l.map(([m, d, f]) => (jaune(m) ? [m, d, f, 1] : [m, d, f]) as [string, number, number, number?])
+  if (voix?.mots?.length) return marque(voix.mots)
+  const sortie: [string, number, number][] = []
+  b.plans.forEach((p, i) => {
+    const mots = (p.dit ?? "").split(/\s+/).filter(Boolean)
+    if (!mots.length) return
+    const d0 = p.t, f0 = b.plans[i + 1]?.t ?? duree
+    let blocs = (voix?.blocs ?? []).map((x) => ({ d: Math.max(x.d, d0), f: Math.min(x.f, f0) })).filter((x) => x.f - x.d > .05)
+    if (!blocs.length) blocs = [{ d: d0, f: f0 }]
+    const total = blocs.reduce((n, x) => n + x.f - x.d, 0)
+    let k = 0
+    for (const x of blocs) {
+      const n = Math.round(mots.length * (x.f - x.d) / total)
+      const part = mots.slice(k, x === blocs.at(-1) ? undefined : k + n); k += part.length
+      part.forEach((m, j) => { const pas = (x.f - x.d) / part.length; sortie.push([m, Math.round((x.d + j * pas) * 100) / 100, Math.round((x.d + (j + 1) * pas) * 100) / 100]) })
+    }
+  })
+  return marque(sortie)
+}
+
+/** La page complète, prête à photographier : trois lignes autour du moteur. */
+export function pageDuPlan(o: {
+  moteur: string; titre: string; largeur: number; hauteur: number; duree: number
+  brouillon: Brouillon; mots: [string, number, number, number?][]; pieces: Record<string, { type: string; url: string }>
+  style?: string | null
+}) {
+  const PLAN = {
+    largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, ...ambianceDuStyle(o.style),
+    personnages: o.brouillon.personnages, plans: o.brouillon.plans.map(({ dit: _dit, ...p }) => p), mots: o.mots, pieces: o.pieces,
+  }
+  const json = JSON.stringify(PLAN).replace(/</g, "\\u003c")
+  const titre = o.titre.replace(/[<&]/g, "")
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${titre}</title></head><body>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script>window.READY=false</script>
+<script type="module">import { lancer } from ${JSON.stringify(o.moteur)}; lancer(${json});</script>
+</body></html>`
+}
+
+/**
+ * Le style choisi par l'utilisateur va jusqu'à l'image : il donne l'ambiance par défaut de toute
+ * la vidéo (un plan peut encore la changer). Styles propres à « histoire-blocs » :
+ * « ville colorée de jour » et « nuit / neige (drame) ».
+ */
+export function ambianceDuStyle(style?: string | null): { ambiance?: "jour" | "soir" | "nuit"; neige?: boolean } {
+  const s = (style ?? "").toLowerCase()
+  if (!s) return {}
+  return {
+    ...(/nuit|night|drame/.test(s) ? { ambiance: "nuit" as const } : /soir|couchant|sunset/.test(s) ? { ambiance: "soir" as const } : /jour|day/.test(s) ? { ambiance: "jour" as const } : {}),
+    ...(/neige|snow|hiver/.test(s) ? { neige: true } : {}),
+  }
+}

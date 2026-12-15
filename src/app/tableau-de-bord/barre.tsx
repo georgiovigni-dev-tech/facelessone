@@ -38,6 +38,8 @@ export function Barre({ chaines, active, enCours, credits, compte }: {
   compte: { nom: string; email: string; partage: boolean; superAdmin: boolean }
 }) {
   const chemin = usePathname()
+  // Références = entraînement du modèle : réservé au super admin.
+  const onglets = ONGLETS.filter((o) => o.href !== "/tableau-de-bord/references" || compte.superAdmin)
   const [attente, demarrer] = useTransition()
   const { deconnecter } = useDeconnexion()
   const estActif = (href: string) => (href === "/tableau-de-bord" ? chemin === href : chemin.startsWith(href))
@@ -48,8 +50,8 @@ export function Barre({ chaines, active, enCours, credits, compte }: {
   return (
     <>
     <BarreBas racine="/tableau-de-bord" cacherDes="xl"
-      principaux={ONGLETS.filter((o) => mobiles.includes(o.href)).map((o) => (o.href.endsWith("creations") ? { ...o, label: "Créations" } : o))}
-      tous={[...ONGLETS, { href: "/tableau-de-bord/compte", label: "Mon compte", Icone: UserRound }]} />
+      principaux={onglets.filter((o) => mobiles.includes(o.href)).map((o) => (o.href.endsWith("creations") ? { ...o, label: "Créations" } : o))}
+      tous={[...onglets, { href: "/tableau-de-bord/compte", label: "Mon compte", Icone: UserRound }]} />
     <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-background/85 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-3 overflow-hidden px-4 sm:px-6">
         <Link href="/tableau-de-bord" aria-label="Faceless One · Accueil du studio" className="grid size-10 shrink-0 place-items-center">
@@ -77,7 +79,7 @@ export function Barre({ chaines, active, enCours, credits, compte }: {
 
         {/* Large : tous les onglets. Étroit : le même menu, replié — jamais de barre de défilement. */}
         <nav className="ml-1 hidden shrink-0 items-center gap-0.5 xl:flex">
-          {ONGLETS.filter((o) => PRINCIPAUX.includes(o.href)).map((o) => (
+          {onglets.filter((o) => PRINCIPAUX.includes(o.href)).map((o) => (
             <Link key={o.href} href={o.href} aria-current={estActif(o.href) ? "page" : undefined}
               className={cn("rounded-lg px-2.5 py-2 text-[15px] font-medium whitespace-nowrap transition-colors",
                 estActif(o.href) ? "text-foreground" : "text-foreground/50 hover:text-foreground")}>
@@ -87,12 +89,12 @@ export function Barre({ chaines, active, enCours, credits, compte }: {
           {/* Les pages moins utilisées sont rangées dans « Plus » : la barre tient sur un écran d'ordinateur. */}
           <DropdownMenu>
             <DropdownMenuTrigger className={cn("inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[15px] font-medium whitespace-nowrap transition-colors",
-              ONGLETS.some((o) => !PRINCIPAUX.includes(o.href) && estActif(o.href)) ? "text-foreground" : "text-foreground/50 hover:text-foreground")}>
-              {ONGLETS.find((o) => !PRINCIPAUX.includes(o.href) && estActif(o.href))?.label ?? "Plus"}
+              onglets.some((o) => !PRINCIPAUX.includes(o.href) && estActif(o.href)) ? "text-foreground" : "text-foreground/50 hover:text-foreground")}>
+              {onglets.find((o) => !PRINCIPAUX.includes(o.href) && estActif(o.href))?.label ?? "Plus"}
               <ChevronDown className="size-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-52">
-              {ONGLETS.filter((o) => !PRINCIPAUX.includes(o.href)).map((o) => (
+              {onglets.filter((o) => !PRINCIPAUX.includes(o.href)).map((o) => (
                 <DropdownMenuItem key={o.href} render={<Link href={o.href} />} className="gap-2 py-2">
                   <span className="flex-1 truncate">{o.label}</span>
                   {estActif(o.href) ? <Check className="size-4" /> : null}

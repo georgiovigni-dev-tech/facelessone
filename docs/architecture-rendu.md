@@ -455,3 +455,18 @@ agent ── demarrer_rendu (crédits) ── envoyer_scene(html, durée, dimens
   Message : « Cette vidéo va durer 2 min 30 s, soit 13 crédits. Il vous en reste 8 : crédits
   insuffisants, vous ne pouvez pas la générer. » Durée prise en compte : la durée choisie, sinon
   celle de la voix.
+
+## 14. Plan de montage, bibliothèque partagée, reprise (2026-12-15)
+
+- **Plan de montage** (`src/lib/plan-montage.ts`, moteur `faceless/kit/moteur-blocs.js`) : pour un format qui a un
+  moteur (`MOTEURS`, pour l'instant `histoire-blocs`), l'agent n'écrit plus de code. `ecrire_plan` (personnages +
+  une ligne par plan), puis `rendre_plan` : le serveur fabrique la page, les sous-titres (transcription, sinon
+  champ `dit` réparti sur les blocs de parole) et lance le rendu comme `envoyer_scene`.
+- **Bibliothèque partagée** (table `pieces`, code sur R2 `kit/pieces/<slug>.js`, `src/lib/pieces.ts`) :
+  `chercher_pieces` liste nos kits + les pièces des agents ; `ajouter_piece` range SEULEMENT la pièce qui manque
+  (module `export default function (outils, o)`, sans import ni réseau). Tous les comptes la réutilisent.
+  Retirer une pièce : `statut = 'retiree'`.
+- **Reprise** : le plan est rangé au fil de l'eau (R2 `brouillons/<compte>/<projet>.json`). `demarrer_rendu` sur un
+  projet qui a déjà un rendu en cours le rend avec ce qui est fait, sans prélever deux fois.
+- **Abandon** : un rendu d'agent sans nouvelle depuis 3 h et sans scène est fermé et remboursé
+  (`fermerRendusAbandonnes`, appelé au passage par demarrer_rendu, etat_rendu, lister_rendus).

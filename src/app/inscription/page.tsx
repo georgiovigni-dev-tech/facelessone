@@ -20,8 +20,7 @@ export default function PageInscription() {
   return (
     <CadreAuth photo={PHOTOS_AUTH.inscription}>
       <p className="text-sm text-muted-foreground">Bienvenue sur <span className="font-medium text-foreground">Faceless One</span></p>
-      <h1 className="mt-2 mb-3 text-[2rem] leading-[1.12] font-semibold tracking-[-0.04em]">Créez votre atelier en une minute</h1>
-      <p className="mb-8 text-[15px] text-muted-foreground">Inscription sur invitation : votre compte est activé après validation.</p>
+      <h1 className="mt-2 mb-8 text-[2rem] leading-[1.12] font-semibold tracking-[-0.04em]">Créez votre atelier en une minute</h1>
       <Suspense fallback={<SilhouetteFormulaire champs={3} />}>
         <Contenu />
       </Suspense>

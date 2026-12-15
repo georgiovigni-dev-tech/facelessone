@@ -425,3 +425,25 @@ export const paiements = pgTable("paiements", {
   creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
   payeLe: timestamp("paye_le", { withTimezone: true }),
 }, (t) => [index("paiements_compte").on(t.compteId, t.creeLe), uniqueIndex("paiements_moneroo").on(t.monerooId), uniqueIndex("paiements_fedapay").on(t.fedapayId)])
+
+/**
+ * La bibliothèque PARTAGÉE de pièces : ce qu'un agent a dû écrire parce que nos kits ne l'avaient
+ * pas (un décor, un objet, un effet, un module de page…). Rangée une fois, elle sert d'office aux
+ * vidéos suivantes de TOUS les comptes : plus personne ne la réécrit. Le code est sur R2
+ * (kit/pieces/<slug>.js), un module « export default function (outils, o) » sans import.
+ * Formats et styles vides = valable partout.
+ */
+export const pieces = pgTable("pieces", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull(),
+  nom: text("nom").notNull(),
+  type: text("type").notNull(), // decor | objet | personnage | effet | module
+  description: text("description").notNull(), // ce qu'elle fait et les options de « o »
+  formats: jsonb("formats").$type<string[]>().notNull().default([]),
+  styles: jsonb("styles").$type<string[]>().notNull().default([]),
+  url: text("url").notNull(),
+  auteurId: uuid("auteur_id").references(() => comptes.id, { onDelete: "set null" }),
+  utilisations: integer("utilisations").notNull().default(0),
+  statut: text("statut").notNull().default("active"), // active | retiree
+  creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("pieces_slug").on(t.slug), index("pieces_type").on(t.type, t.statut)])
