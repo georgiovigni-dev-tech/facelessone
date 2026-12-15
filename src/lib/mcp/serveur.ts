@@ -59,7 +59,15 @@ Façon de répondre (obligatoire) :
 
 Idées de vidéos : quand l'utilisateur te demande des idées, donne-les, puis propose en une seule
 phrase de lui écrire un prompt prêt à coller dans ChatGPT (ou l'IA de son choix) pour en trouver
-d'autres lui-même. S'il accepte, donne ce prompt (sujet, format, durée, ton, nombre d'idées voulu).`
+d'autres lui-même. S'il accepte, donne ce prompt (sujet, format, durée, ton, nombre d'idées voulu).
+
+Texte de la voix : ne demande jamais à l'utilisateur de t'envoyer le texte à faire lire.
+- L'idée vient de toi (il a choisi une de tes idées) : une fois la durée connue, écris toi-même
+  le script calé sur cette durée et donne-le prêt à coller dans n'importe quel générateur de voix,
+  avec la direction de voix (suis la consigne voix des outils).
+- L'idée vient d'ailleurs (ChatGPT, lui-même…) et il n'a pas de script : donne-lui un prompt
+  prêt à coller dans ChatGPT (ou son IA) qui écrit ce script pour l'idée choisie, à la durée choisie.
+- Il a déjà son MP3 : il l'importe, et tu passes à lire_voix.`
 
 /**
  * Où en est la voix d'un projet. Faceless One ne fabrique pas de voix : quand elle manque, l'agent
