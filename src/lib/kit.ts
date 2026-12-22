@@ -26,6 +26,24 @@ export function sansInstallation(regles: string | null): string | null {
   return regles.replace(/^##[^\n]*Mise en route du poste[\s\S]*?(?=^## |(?![\s\S]))/gm, "")
 }
 
+/**
+ * Format monté par plan : l'agent n'écrit que le script et une liste de scènes. On retire donc des
+ * règles ce que le serveur fait tout seul (images, son, technique) : moins à lire, rien de contradictoire.
+ */
+export function reglesDuPlan(regles: string | null): string | null {
+  const r = sansInstallation(regles)
+  if (!r) return r
+  return r.split(/^(?=## )/m).filter((bloc) => !/^## +(l['’]image|image|son\b|le son|chez nous|règles communes|fiche technique|le déroulé|la voix|où sort|enregistrer|licences|pièges|exemple fait|nouvelle référence)/i.test(bloc)).join("").trim()
+}
+
+/** Ce que l'agent reçoit à la place de l'aide « page » quand le format se monte par plan. */
+export const AIDE_PLAN = {
+  possible: true,
+  methode: "PLAN DE MONTAGE, sans code : tu écris le script, le serveur crée la voix, puis tu envoies une courte liste de scènes (ecrire_plan). "
+    + "Le serveur fait les images, les animations, les sous-titres et le rendu. N'écris jamais de page HTML pour ce format, même si ses règles en parlent. "
+    + "demarrer_rendu puis lire_voix donnent les scènes possibles : rien d'autre à lire.",
+}
+
 /** Ce que l'agent doit savoir pour écrire une page rendue par nos serveurs, pour un format donné. */
 export function aideRendu(format: string, urlPublique: string | null) {
   if (RENDU_IMPOSSIBLE[format]) {
@@ -45,6 +63,5 @@ export function aideRendu(format: string, urlPublique: string | null) {
         + '{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}',
     },
     ...(MODELES[format] ? { modele: `${base}/modeles/${format}.html`, modele_note: "Page complète de ce format, déjà en ligne : lis-la et pars d'elle. Elle expose window.render et window.READY, acceptés comme window.rendre et window.pret." } : {}),
-    ...(format === "lemo-studio" ? { lemo: "Le plugin Lemo n'est pas utilisé ici : écris toi-même la page en suivant la fiche complète du style (lire_style). La voix vient de l'utilisateur, jamais de Kokoro." } : {}),
   }
 }

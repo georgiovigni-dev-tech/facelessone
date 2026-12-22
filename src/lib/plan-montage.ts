@@ -1,6 +1,7 @@
 import "server-only"
 import { z } from "zod"
-import { FORMAT_MOTION, type SceneMotion, styleMotion } from "@/lib/plan-motion"
+import { type AllureChoisie, type MontageFormat, donneesMoteur, pageMoteur } from "@/lib/montage-format"
+import { type SceneMotion } from "@/lib/plan-motion"
 import { deposerSurR2, reglagesR2 } from "@/lib/r2"
 
 /**
@@ -12,10 +13,13 @@ import { deposerSurR2, reglagesR2 } from "@/lib/r2"
  * (limite atteinte, connexion perdue) reprend là où elle s'est arrêtée, même avec un autre agent.
  */
 
-/** Formats qui se montent par plan de montage, et le moteur qui les monte (sur R2 sous kit/). */
-export const MOTEURS: Record<string, string> = {
-  "histoire-blocs": "faceless/kit/moteur-blocs.js",
-  [FORMAT_MOTION]: "faceless/kit/moteur-motion.js",
+/**
+ * Les moteurs qui jouent un plan (sur R2 sous kit/). Quel format utilise lequel : montageDuFormat
+ * (src/lib/montage-format.ts). Un nouveau format n'ajoute donc rien ici.
+ */
+export const MOTEURS: Record<"motion" | "blocs", string> = {
+  blocs: "faceless/kit/moteur-blocs.js",
+  motion: "faceless/kit/moteur-motion.js",
 }
 
 /** Miroir de CATALOGUE dans faceless/kit/moteur-blocs.js : à garder identique. */
@@ -94,7 +98,7 @@ export async function ecrireBrouillon(compteId: string, cle: string, ajout: {
   format: string; personnages?: Record<string, Personnage>; plans?: PlanEntree[]; mots_jaunes?: string[]; repartir_de_zero?: boolean
   /** Texte lu par la voix, quand elle n'est pas transcrite : les sous-titres se répartissent dessus. */
   script?: string
-  /** Motion design : toutes les scènes de la vidéo ; la liste envoyée remplace la précédente. */
+  /** Moteur commun : toutes les scènes de la vidéo ; la liste envoyée remplace la précédente. */
   scenes?: SceneMotion[]
   /** Plan tout prêt, calé sur la voix (planDeBase) : posé sous les modifications de l'agent. */
   base?: Plan[]
@@ -270,20 +274,15 @@ export function pageDuPlan(o: {
   moteur: string; titre: string; largeur: number; hauteur: number; duree: number
   brouillon: Brouillon; mots: [string, number, number, number?][]; pieces: Record<string, { type: string; url: string }>
   style?: string | null
+  /** Moteur commun : le profil du format et l'allure du style choisi. */
+  motion?: { montage: MontageFormat; allure: AllureChoisie }
 }) {
-  const PLAN = o.brouillon.format === FORMAT_MOTION ? {
-    largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, style: styleMotion(o.style), scenes: o.brouillon.scenes ?? [], mots: o.mots,
-  } : {
-    largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, ...ambianceDuStyle(o.style),
-    personnages: o.brouillon.personnages, plans: o.brouillon.plans.map(({ dit: _dit, ...p }) => p), mots: o.mots, pieces: o.pieces,
-  }
-  const json = JSON.stringify(PLAN).replace(/</g, "\\u003c")
-  const titre = o.titre.replace(/[<&]/g, "")
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${titre}</title></head><body>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script>window.READY=false</script>
-<script type="module">import { lancer } from ${JSON.stringify(o.moteur)}; lancer(${json});</script>
-</body></html>`
+  return pageMoteur(o.moteur, o.titre, o.motion
+    ? donneesMoteur(o.motion.montage, o.motion.allure, { largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, scenes: o.brouillon.scenes ?? [], mots: o.mots })
+    : {
+        largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, ...ambianceDuStyle(o.style),
+        personnages: o.brouillon.personnages, plans: o.brouillon.plans.map(({ dit: _dit, ...p }) => p), mots: o.mots, pieces: o.pieces,
+      })
 }
 
 /**

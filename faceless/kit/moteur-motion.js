@@ -3,8 +3,13 @@
  * L'agent choisit la scène et écrit les textes ; mise en page, rythme, transitions et calage sur
  * la voix sont faits ici. window.rendre(t) est synchrone et ne dépend que de t.
  *
- *   lancer({ largeur, hauteur, duree, style, scenes: [{ t, type, ... }], mots: [[mot, debut, fin]] })
+ *   lancer({ largeur, hauteur, duree, style, scenes: [{ t, type, ... }], mots: [[mot, debut, fin]],
+ *            sous_titres: 'bas' | 'centre' | false, progression: true })
+ *
+ * `style` = un nom de STYLES, ou une ALLURE en données : { base: 'papier', fond: '#fff', accent: … }.
+ * Un nouveau format ou un nouveau style n'est donc jamais du code : seulement une allure.
  */
+import { chargerDessins, hypno, scenesPlus } from './scenes-motion.js';
 
 /* ---------- Styles : une palette, deux polices, un fond, une matière de trait ---------- */
 const F = (n, g) => `https://cdn.jsdelivr.net/npm/@fontsource/${n}/files/${n}-latin-${g}-normal.woff2`;
@@ -21,7 +26,8 @@ export const STYLES = {
 
 /** Ce que l'agent peut demander : le serveur en tire les listes et les contrôles. */
 export const CATALOGUE = {
-  scenes: ['titre', 'mot', 'chiffre', 'liste', 'etapes', 'comparaison', 'barres', 'courbe', 'anneau', 'schema', 'frise', 'citation', 'fin'],
+  scenes: ['titre', 'mot', 'chiffre', 'liste', 'etapes', 'comparaison', 'barres', 'courbe', 'anneau', 'schema', 'frise', 'citation', 'fin',
+    'dessin', 'photo', 'calcul', 'sms', 'post', 'quiz', 'choix', 'rang', 'recit'],
   styles: Object.keys(STYLES), transitions: ['volet', 'glisse', 'zoom', 'rideau', 'coupe'],
 };
 
@@ -34,6 +40,8 @@ const doux = k => { k = borne(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-
 const ressort = k => { k = borne(k); return k === 1 ? 1 : 1 - Math.exp(-6.2 * k) * Math.cos(9 * k); };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const nu = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const clarte = c => { const v = [1, 3, 5].map(i => { const x = parseInt(c.slice(i, i + 2), 16) / 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+const contraste = (a, b) => { const [x, y] = [clarte(a), clarte(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 const nombre = (v, dec) => { const [e, d] = Math.abs(v).toFixed(dec).split('.'); return (v < 0 ? '−' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + (d ? ',' + d : ''); };
 const decimales = v => (String(v).split('.')[1] || '').length;
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
@@ -41,11 +49,13 @@ const SVG = (l, h, c) => `<svg width="${l}" height="${h}" viewBox="0 0 ${l} ${h}
 
 export async function lancer(P) {
   window.READY = false;
-  const L = P.largeur || 1080, H = P.hauteur || 1920, S = { ...(STYLES[P.style] || STYLES.papier) }, vertical = H >= L;
+  const L = P.largeur || 1080, H = P.hauteur || 1920, al = typeof P.style === 'object' && P.style ? P.style : { base: P.style }, S = { ...(STYLES[al.base] || STYLES.papier), ...al }, vertical = H >= L;
+  S.surTotal ??= contraste(S.accent, S.encre) >= 3 ? S.accent : S.fond; S.clair = clarte(S.fond) > .35;
   const M = Math.round(Math.min(L, H) * .085), LU = L - 2 * M;            // marge et largeur utile
   const HAUT = vertical ? H * .13 : H * .11, BAS = vertical ? H * .21 : H * .2;  // zones couvertes par l'interface des téléphones et les sous-titres
   const HU = H - HAUT - BAS, G = S.grand || 1;
   window.SIZE = [L, H]; window.DUR = P.duree;
+  const dessins = chargerDessins(P.scenes), centre = P.sous_titres === 'centre';
 
   const polices = [['Titre', ...S.titre], ['Corps', ...S.corps]];
   await Promise.all(polices.map(async ([nom, f, g]) => {
@@ -55,14 +65,19 @@ export async function lancer(P) {
   document.head.append(el(`<style>
     *{box-sizing:border-box;margin:0;padding:0} html,body{width:${L}px;height:${H}px;overflow:hidden;background:${S.fond}}
     body{color:${S.encre};font-family:Corps,sans-serif;-webkit-font-smoothing:antialiased;position:relative}
-    .sc{position:absolute;inset:0;overflow:hidden;background:${S.fond};will-change:transform}
+    .sc{position:absolute;inset:0;overflow:hidden;background:${S.motif === 'hypno' ? 'transparent' : S.fond};will-change:transform}
     .z{position:absolute;left:${M}px;top:${HAUT}px;width:${LU}px;height:${HU}px;display:flex;flex-direction:column;justify-content:center;transform-origin:50% 45%}
     .ti{font-family:Titre,sans-serif;line-height:1.02;letter-spacing:${S.serre ?? -.02}em;text-wrap:balance}
     .li{display:block;overflow:hidden;padding:.06em 0 .14em;margin-bottom:-.12em}.li>span{display:inline-block;white-space:pre}
-    .ac{color:${S.accent}} .m{display:inline-block;white-space:pre}
+    .ac{${S.surligne ? `background:${S.surligne};color:${S.surSurligne || S.encre};padding:0 .12em;margin:0 -.06em;border-radius:.08em` : `color:${S.accent}`}} .nb.ac,.gu.ac{background:none;color:${S.accent}} .m{
+      display:inline-block;white-space:pre}
     .carte{background:${S.doux};border-radius:${S.rayon}px;${S.ombre ? `box-shadow:12px 12px 0 ${S.encre};border:6px solid ${S.encre};` : ''}}
-    .cap{position:absolute;left:${M}px;right:${M}px;bottom:${vertical ? H * .115 : H * .08}px;text-align:center;font:${Math.round(66 * G)}px/1.25 Corps,sans-serif;color:${S.encre}}
+    .cap{position:absolute;left:${M}px;right:${M}px;${centre ? 'top:50%;transform:translateY(-50%)' : `bottom:${vertical ? H * .115 : H * .08}px`};text-align:center;font:${centre ? `${Math.round(128 * G)}px/1.12 Titre` : `${Math.round(66 * G)}px/1.25 Corps`},sans-serif;color:${centre ? '#fff' : S.encre};${centre ? '-webkit-text-stroke:22px #000;paint-order:stroke fill;' : ''}}
+    .chap{position:absolute;left:${M}px;right:${M}px;top:${HAUT - 78}px;font:${Math.round(40 * G)}px/1 Corps,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:${S.accent}}
+    .sour{position:absolute;left:${M}px;right:${M}px;bottom:${Math.max(BAS - 62, P.sous_titres === false || centre ? 0 : (vertical ? H * .115 : H * .08) + 66 * G * 1.25 + 14)}px;font:${Math.round(32 * G)}px/1.2 Corps,sans-serif;opacity:.75}
+    .tamp{position:absolute;right:${M}px;bottom:${BAS + 20}px;padding:10px 40px;border:14px solid ${S.tampon || S.accent};color:${S.tampon || S.accent};background:${S.fond}e6;border-radius:16px;font:${Math.round(120 * G)}px/1.1 Titre,sans-serif;white-space:nowrap}
     .cap span{padding:0 .13em;margin:0 -.13em;border-radius:.2em;display:inline-block}
+    ${S.entree === 'rebond' ? '.li{overflow:visible}' : ''} ${S.capitales ? '.ti{text-transform:uppercase}' : ''}
     ${S.lueur ? `.ti,.lum{text-shadow:0 0 26px ${S.accent}aa,0 0 70px ${S.accent}55} svg .lum{filter:drop-shadow(0 0 14px ${S.accent})}` : ''}
   </style>`));
 
@@ -75,6 +90,14 @@ export async function lancer(P) {
     points: () => `<div class="der" style="position:absolute;inset:-120px;background:radial-gradient(${S.encre}1f 7px,transparent 8px) 0 0/44px 44px;-webkit-mask:linear-gradient(200deg,#000,transparent 55%)"></div>`,
     halo: () => `<div class="der" style="position:absolute;inset:-300px;background:radial-gradient(circle at 30% 28%,${S.accent}30,transparent 42%),radial-gradient(circle at 78% 82%,${S.second}1f,transparent 40%)"></div>`,
     neon: () => `<div class="der" style="position:absolute;inset:-300px;background:radial-gradient(circle at 72% 24%,${S.accent}38,transparent 40%),radial-gradient(circle at 20% 80%,${S.second}2e,transparent 42%)"></div>`,
+    uni: () => '',
+    cercle: () => `<div class="der" style="position:absolute;left:${L / 2 - Math.min(L, H) * .56}px;top:${H * .46 - Math.min(L, H) * .56}px;width:${Math.min(L, H) * 1.12}px;height:${Math.min(L, H) * 1.12}px;border-radius:50%;background:${S.doux}"></div>`,
+    trame: () => `<div class="der" style="position:absolute;inset:-120px;background:radial-gradient(${S.encre}26 5px,transparent 6px) 0 0/24px 24px;-webkit-mask:linear-gradient(20deg,#000,transparent 60%)"></div>`,
+    lignes: () => `<div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,${S.encre}12 0 2px,transparent 2px 7px),radial-gradient(circle at 50% 45%,${S.accent}22,transparent 65%)"></div>`,
+    relief: () => `<svg class="der" width="${L + 240}" height="${H + 240}" viewBox="0 0 ${L + 240} ${H + 240}" style="position:absolute;left:-120px;top:-120px">${[[.25, .3], [.82, .7]].map(([x, y], j) => Array.from({ length: 9 }, (_, i) => { const R = 90 + i * 95; return `<path d="M${Array.from({ length: 48 }, (_, k) => { const a = k / 48 * 2 * Math.PI, q = R * (1 + .16 * Math.sin(a * 3 + i * .5 + j) + .09 * Math.sin(a * 5 - i * .3)); return `${((L + 240) * x + Math.cos(a) * q).toFixed(0)} ${((H + 240) * y + Math.sin(a) * q).toFixed(0)}`; }).join('L')}Z" fill="none" stroke="${S.trace || S.encre}" stroke-opacity="${i % 3 ? .1 : .2}" stroke-width="3"/>`; }).join('')).join('')}</svg>`,
+    ondes: () => `<svg class="der" width="${L + 240}" height="${H + 240}" style="position:absolute;left:-120px;top:-120px">${Array.from({ length: 7 }, (_, i) => { const y = (H + 240) * (i + .5) / 7; return `<path d="M0 ${y} C${L * .4} ${y - 190} ${L * .7} ${y + 190} ${L + 240} ${y - 40}" fill="none" stroke="${S.encre}" stroke-opacity=".09" stroke-width="3"/>`; }).join('')}</svg>`,
+    etoiles: () => `<svg class="der" width="${L + 240}" height="${H + 240}" style="position:absolute;left:-120px;top:-120px">${Array.from({ length: 150 }, (_, i) => `<circle cx="${(i * 7919) % (L + 240)}" cy="${(i * 104729) % (H + 240)}" r="${1.5 + (i % 5) * .8}" fill="${i % 9 ? S.encre : S.accent}" opacity="${.25 + (i % 4) * .17}"/>`).join('')}</svg>`,
+    hypno: () => '',
     filets: () => `<div style="position:absolute;left:${M}px;right:${M}px;top:${HAUT * .72}px;border-top:3px solid ${S.encre}"></div><div style="position:absolute;left:${M}px;right:${M}px;top:${HAUT * .72 + 9}px;border-top:1px solid ${S.encre}"></div>`,
   };
 
@@ -84,7 +107,7 @@ export async function lancer(P) {
   function composer(texte, { max = 170, min = 34, l = LU, h = HU * .5, police = 'Titre', serre, inter = 1.06, num } = {}) {
     const mots = String(texte ?? '').trim().split(/[ \n\t]+/); let taille = Math.round(max * G), lignes = [];
     for (; taille >= min; taille -= 3) {
-      mesure.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${l}px;font:${taille}px/${inter} ${police},sans-serif;letter-spacing:${serre ?? (police === 'Titre' ? S.serre ?? -.02 : 0)}em;text-wrap:balance${num ? ';font-variant-numeric:tabular-nums' : ''}`;
+      mesure.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${l}px;font:${taille}px/${inter} ${police},sans-serif;letter-spacing:${serre ?? (police === 'Titre' ? S.serre ?? -.02 : 0)}em;text-wrap:balance${S.capitales && police === 'Titre' ? ';text-transform:uppercase' : ''}${num ? ';font-variant-numeric:tabular-nums' : ''}`;
       mesure.innerHTML = mots.map(m => `<span style="display:inline-block">${esc(m.replace(/\*/g, ''))}</span>`).join(' ');
       if (mesure.scrollWidth > l + 1 || mesure.scrollHeight > h) continue;
       break;
@@ -102,21 +125,31 @@ export async function lancer(P) {
     }).join(' ')}</span></span>`).join('');
     return `<div class="ti" style="font-size:${c.taille}px;${o.css || ''}">${html}</div>`;
   }
-  const monter = (r, loc, d = 0, pas = .07) => r.querySelectorAll('.mo').forEach((m, i) => { const k = sortie((loc - d - i * pas) / .6); m.style.transform = `translateY(${(1 - k) * 115}%) rotate(${(1 - k) * 3}deg)`; });
+  const ENTREES = {
+    // Machine à écrire : lettre après lettre. À la main : le trait avance sans à-coups.
+    machine: (m, loc, i, l) => { const n = [...l].slice(0, i).reduce((a, x) => a + x.textContent.length, 0), c = m.textContent.length, k = borne((loc * 34 - n) / c); m.style.clipPath = `inset(-20% ${100 - Math.floor(k * c) / c * 100}% -20% 0)`; },
+    main: (m, loc, i, l) => { const n = [...l].slice(0, i).reduce((a, x) => a + x.textContent.length, 0), c = m.textContent.length; m.style.clipPath = `inset(-20% ${100 - borne((loc * 26 - n) / c) * 104}% -20% -5%)`; },
+    rebond: (m, loc, i) => { const u = (loc - i * .12) / .7; m.style.opacity = borne(u * 6); m.style.transform = `scale(${mix(.3, 1, ressort(u))})`; m.style.transformOrigin = '20% 80%'; },
+  };
+  const monter = (r, loc, d = 0, pas = .07) => ENTREES[S.entree] ? r.querySelectorAll('.mo').forEach((m, i, l) => ENTREES[S.entree](m, loc - d, i, l)) : r.querySelectorAll('.mo').forEach((m, i) => { const k = sortie((loc - d - i * pas) / .6); m.style.transform = `translateY(${(1 - k) * 115}%) rotate(${(1 - k) * 3}deg)`; });
   const para = (texte, taille = 50, css = '') => `<div class="pa" style="font-size:${Math.round(taille * G)}px;line-height:1.3;${css}">${esc(texte)}</div>`;
   const paraitre = (n, loc, d, dy = 34) => { if (!n) return; const k = sortie((loc - d) / .55); n.style.opacity = k; n.style.transform = `translateY(${(1 - k) * dy}px)`; };
 
   /* ---------- Calage : un élément apparaît quand la voix le dit ---------- */
-  const mots = P.mots || [];
+  // La transcription coupe parfois un mot en deux (« C » « 'est », « 60 » « 000 », « rien » « ? ») : on le recolle.
+  const mots = []; for (const [m, d, f] of P.mots || []) { const av = mots.at(-1); if (av && (/^['’\-?!.,;:%…]/.test(m) || /['’]$/.test(av[0]) || (/^\d{3}\D?$/.test(m) && /^[\d\u202f]+$/.test(av[0])))) { av[0] += (/^\d/.test(m) ? '\u202f' : /^[?!;:%]/.test(m) ? '\u00a0' : '') + m; av[2] = f; } else mots.push([m, d, f]); }
   const VIDES = new Set('avec dans pour plus tout tous toute sans mais elle vous nous leur cette etre fait faire comme quand'.split(' '));
   // La voix dit « quinze », l'écran montre « 15 » : on reconnaît les deux.
   const LETTRES = Object.fromEntries('deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize'.split(' ').map((x, i) => [i + 2, x]).concat([[20, 'vingt'], [30, 'trente'], [40, 'quarante'], [50, 'cinquante'], [60, 'soixante'], [100, 'cent'], [1000, 'mille']]));
   function instants(items, debut, fin, textes, marge = .5) {
     const n = items.length, utile = Math.max(.4, fin - debut - 1.1), trouve = []; let depuis = debut;
+    const chercher = i => {
+      const cles = String(textes[i] ?? '').split(/[\s’'\-]+/).map(nu).filter(m => (m.length > 3 && !VIDES.has(m)) || /^\d+$/.test(m)).flatMap(m => LETTRES[m] ? [m, LETTRES[m]] : [m]);
+      return mots.find(m => m[1] >= depuis - .05 && m[1] < fin && cles.some(c => { const x = nu(String(m[0]).replace(/^(?:[a-z]|qu)['’]/i, '')); return x === c || (c.length > 4 && x.length > 4 && x.slice(0, 5) === c.slice(0, 5)); }));
+    };
     for (let i = 0; i < n; i++) {
       if (items[i]?.a != null) { trouve.push(items[i].a); continue; }
-      const cles = String(textes[i] ?? '').split(/[\s’'\-]+/).map(nu).filter(m => (m.length > 3 && !VIDES.has(m)) || /^\d+$/.test(m)).flatMap(m => LETTRES[m] ? [m, LETTRES[m]] : [m]);
-      const w = mots.find(m => m[1] >= depuis - .05 && m[1] < fin && cles.some(c => { const x = nu(m[0]).replace(/^[ldjmtsnc](?=[aeiouh])/, ''); return x === c || (c.length > 4 && x.length > 4 && x.slice(0, 5) === c.slice(0, 5)); }));
+      let w = chercher(i); const apres = w && i + 1 < n && chercher(i + 1); if (apres && apres[1] < w[1]) w = null;  // le suivant est dit avant : celui-ci ne doit pas le retarder
       if (w) { trouve.push(w[1] - debut - .12); depuis = w[2]; } else trouve.push(null);
     }
     // Ce que la voix ne dit pas se répartit entre ses voisins, toujours dans l'ordre.
@@ -143,7 +176,7 @@ export async function lancer(P) {
       return { html: `${d.sur ? para(d.sur, 58, 'margin-bottom:6px') : ''}<div class="ti ac lum nb" style="font-size:${c.taille}px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums"></div>
           <div style="height:${S.trait * 2}px;background:${S.doux};margin:46px 0 40px;border-radius:${S.rayon ? 99 : 0}px;overflow:hidden"><div class="ba" style="height:100%;background:${S.accent};transform-origin:0 50%"></div></div>${d.texte ? titre(d.texte, { max: 88, h: HU * .26 }) : ''}`,
         prepare(deb, fin) { this.at = Math.min(borne(instants([d], deb, fin, [`${Math.trunc(d.valeur)} ${d.dit || ''}`], .3)[0], .1, 9), Math.max(.2, fin - deb - 1.6)); },
-        anime(r, l) { const k = sortie((l - .1) / Math.max(.9, this.at + .45)), n = r.querySelector('.nb'), de = +(d.de || 0); n.innerHTML = `${esc(d.avant || '')}${nombre(mix(de, +d.valeur, k), dec)}${uni}`;
+        anime(r, l) { const e = sortie((l - .1) / Math.max(.9, this.at + .45)), k = e > .998 ? 1 : e, n = r.querySelector('.nb'), de = +(d.de || 0); n.innerHTML = `${esc(d.avant || '')}${nombre(mix(de, +d.valeur, k), dec)}${uni}`;
           const p = borne((l - this.at - .3) / .35); n.style.transform = `scale(${mix(.86, 1, sortie(l / .6)) + Math.sin(p * Math.PI) * .06})`; n.style.transformOrigin = '0 60%'; n.style.opacity = borne(l / .15); r.querySelector('.ba').style.transform = `scaleX(${k})`; paraitre(r.querySelector('.pa'), l, 0); monter(r, l, .35); } };
     },
     liste: d => {
@@ -195,7 +228,7 @@ export async function lancer(P) {
     schema: d => {
       const n = d.noeuds.length, W = LU, T = Math.min(HU * (d.titre ? .74 : .95), vertical ? LU * 1.35 : HU), cx = W / 2, cy = T / 2, rx = W / 2 - 135, ry = T / 2 - 92, pos = d.noeuds.map((_, i) => { const a = -Math.PI / 2 + (i + (n === 2 ? .5 : 0)) * 2 * Math.PI / n; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
       const N = d.noeuds.map(x => typeof x === 'string' ? { t: x } : x), boite = (x, y, l, h, t, cl, css, max) => { const c = composer(t, { max, min: 28, l: l - 40, h: h - 30 }); return `<div class="${cl} ti" style="position:absolute;left:${x - l / 2}px;top:${y - h / 2}px;width:${l}px;height:${h}px;display:grid;place-items:center;text-align:center;font-size:${c.taille}px;line-height:1.05;padding:0 20px;${css}">${esc(t)}</div>`; };
-      return { html: enTete(d) + `<div style="position:relative;height:${T}px"><svg width="${W}" height="${T}" style="position:absolute;overflow:visible">${pos.map(([x, y]) => `<line class="ln" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${S.encre}" stroke-width="${S.trait}" pathLength="1" stroke-dasharray="1"/><circle class="im" r="13" fill="${S.accent}"/>`).join('')}</svg>${N.map((x, i) => boite(pos[i][0], pos[i][1], 270, 170, x.t, 'no carte', '', 52)).join('')}${boite(cx, cy, 270, 230, d.centre, 'ce', `background:${S.accent};color:${S.fond};border-radius:${S.rayon ? 44 : 0}px;`, 72)}</div>`,
+      return { html: enTete(d) + `<div style="position:relative;height:${T}px"><svg width="${W}" height="${T}" style="position:absolute;overflow:visible">${pos.map(([x, y]) => `<line class="ln" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${S.encre}" stroke-width="${S.trait}" pathLength="1" stroke-dasharray="1"/><circle class="im" r="13" fill="${S.accent}"/>`).join('')}</svg>${N.map((x, i) => boite(pos[i][0], pos[i][1], 270, 170, x.t, 'no carte', '', 52)).join('')}${boite(cx, cy, 270, 230, d.centre, 'ce', `background:${S.accent};color:${S.surAccent || S.fond};border-radius:${S.rayon ? 44 : 0}px;`, 72)}</div>`,
         prepare(deb, fin) { this.at = instants(N, deb, fin, N.map(x => x.t), .6); },
         anime(r, l) { monter(r, l); r.querySelector('.ce').style.transform = `scale(${ressort((l - .1) / .8)})`; const ln = r.querySelectorAll('.ln'), im = r.querySelectorAll('.im'); r.querySelectorAll('.no').forEach((c, i) => { const u = l - this.at[i]; ln[i].style.strokeDashoffset = 1 - doux((u + .25) / .4); ln[i].style.opacity = u > -.25 ? 1 : 0; c.style.transform = `scale(${u > 0 ? ressort(u / .7) : 0})`; const k = ((l * .7 + i * .37) % 1); im[i].setAttribute('cx', mix(cx, pos[i][0], k)); im[i].setAttribute('cy', mix(cy, pos[i][1], k)); im[i].style.opacity = u > .5 ? Math.sin(k * Math.PI) : 0; }); } };
     },
@@ -210,43 +243,50 @@ export async function lancer(P) {
       anime(r, l) { const g = r.querySelector('.gu'); g.style.transform = `scale(${ressort(l / .8)})`; g.style.transformOrigin = '0 50%'; monter(r, l, .2, .1); paraitre(r.querySelector('.pa'), l, .9); },
     }),
     fin: d => ({
-      html: `<svg class="on" width="${LU}" height="${LU}" style="position:absolute;left:0;top:${HU / 2 - LU / 2}px;overflow:visible">${[0, 1, 2].map(() => `<circle cx="${LU / 2}" cy="${LU / 2}" r="1" fill="none" stroke="${S.accent}" stroke-width="${S.trait}"/>`).join('')}</svg>${titre(d.texte, { max: 180, h: HU * .5, align: 'center', css: 'position:relative;' })}${d.sous ? `<div class="bo ti" style="position:relative;align-self:center;margin-top:60px;padding:28px 56px;background:${S.accent};color:${S.fond};font-size:${Math.round(58 * G)}px;border-radius:${S.rayon ? 99 : 0}px;text-align:center">${esc(d.sous)}</div>` : ''}`,
+      html: `<svg class="on" width="${LU}" height="${LU}" style="position:absolute;left:0;top:${HU / 2 - LU / 2}px;overflow:visible">${[0, 1, 2].map(() => `<circle cx="${LU / 2}" cy="${LU / 2}" r="1" fill="none" stroke="${S.accent}" stroke-width="${S.trait}"/>`).join('')}</svg>${titre(d.texte, { max: 180, h: HU * .5, align: 'center', css: 'position:relative;' })}${d.sous ? `<div class="bo ti" style="position:relative;align-self:center;margin-top:60px;padding:28px 56px;background:${S.accent};color:${S.surAccent || S.fond};font-size:${Math.round(58 * G)}px;border-radius:${S.rayon ? 99 : 0}px;text-align:center">${esc(d.sous)}</div>` : ''}`,
       anime(r, l) { r.querySelectorAll('.on circle').forEach((c, i) => { const k = ((l * .42 + i / 3) % 1); c.setAttribute('r', mix(LU * .54, LU * .98, k)); c.style.opacity = (1 - k) * .5 * borne(l / .5); }); monter(r, l, .1); const b = r.querySelector('.bo'); if (b) b.style.transform = `scale(${l > .7 ? ressort((l - .7) / .7) * (1 + Math.sin(l * 5) * .012) : 0})`; },
     }),
   };
 
   /* ---------- Montage ---------- */
+  const { ico, img } = await dessins;
+  Object.assign(TYPES, scenesPlus({ S, L, H, M, LU, HU, HAUT, BAS, G, P, vertical, ico, img, scenes: P.scenes, mots, titre, monter, composer, enTete, para, paraitre, instants, esc, nu, nombre, decimales, borne, mix, sortie, doux, ressort }));
   const scenes = P.scenes.filter(s => TYPES[s.type]).sort((a, b) => a.t - b.t);
-  const SUITE = ['volet', 'glisse', 'zoom', 'rideau'];
+  const SUITE = S.transitions?.length ? S.transitions : ['volet', 'glisse', 'zoom', 'rideau'];
+  const fondVivant = S.motif === 'hypno' ? hypno(L, H, S) : null; if (fondVivant) document.body.prepend(fondVivant);
   const dessus = ['grain', 'craie'].includes(S.motif); if (dessus) document.body.append(el(motifs[S.motif]()));
   /** Une grande forme discrète derrière la scène : elle remplit le cadre et donne de la profondeur. */
   const forme = (d, i) => {
-    if (['halo', 'neon', 'quadrillage', 'filets'].includes(S.motif)) return '';
+    if (S.formes === false || d.type === 'rang' || !['grain', 'craie', 'grille', 'points'].includes(S.motif)) return '';
     const T = Math.round(Math.min(L, H) * [1.05, .8, 1.2][i % 3]), x = [L * .98, L * .06, L * .85][i % 3], y = [H * .84, H * .9, H * .1][i % 3];
     return `<div class="fo" style="position:absolute;left:${x - T / 2}px;top:${y - T / 2}px;width:${T}px;height:${T}px;${S.rayon ? 'border-radius:50%;' : ''}${i % 3 === 1 ? `border:${T * .13}px solid ${S.doux}` : `background:${S.doux}`};opacity:.75"></div>`;
   };
   const S_ = scenes.map((d, i) => {
-    const deb = d.t, fin = scenes[i + 1]?.t ?? P.duree, sc = TYPES[d.type](d);
-    const r = el(`<div class="sc" style="visibility:hidden;z-index:${i}">${dessus ? '' : motifs[S.motif]()}${forme(d, i)}<div class="z">${sc.html.replaceAll('CLIP', 'clip' + i).replaceAll('"dg"', `"dg${i}"`).replaceAll('#dg)', `#dg${i})`)}</div></div>`);
-    document.body.append(r); sc.prepare?.(deb, fin);
-    return { r, z: r.querySelector('.z'), der: r.querySelector('.der'), fo: r.querySelector('.fo'), sc, deb, fin, tr: i ? d.transition || SUITE[(i - 1) % SUITE.length] : 'coupe' };
+    const deb = d.t, fin = scenes[i + 1]?.t ?? P.duree, sc = TYPES[d.type](d), meme = scenes[i - 1]?.type === 'rang' && d.type === 'rang';
+    const r = el(`<div class="sc" style="visibility:hidden;z-index:${i}">${dessus ? '' : (motifs[S.motif] || motifs.uni)()}${forme(d, i)}${d.chapitre ? `<div class="chap">${esc(d.chapitre)}</div>` : ''}<div class="z">${sc.html.replaceAll('CLIP', 'clip' + i).replaceAll('"dg"', `"dg${i}"`).replaceAll('#dg)', `#dg${i})`)}</div>${d.source && !sc.plein ? `<div class="sour">Source : ${esc(d.source)}</div>` : ''}${d.tampon ? `<div class="tamp">${esc(d.tampon)}</div>` : ''}</div>`);
+    document.body.append(r); sc.racine = r.querySelector('.z'); sc.prepare?.(deb, fin);
+    const ta = r.querySelector('.tamp'), atT = ta ? borne(instants([{}], deb, fin, [d.tampon], .3)[0], .5, Math.max(.5, fin - deb - 1)) : 0;
+    return { r, z: r.querySelector('.z'), der: r.querySelector('.der'), fo: r.querySelector('.fo'), sc, deb, fin, ta, atT, tr: i ? d.transition || (meme ? 'coupe' : SUITE[(i - 1) % SUITE.length]) : 'coupe' };
   });
   const volet = el(`<div style="position:absolute;top:-5%;left:0;width:100%;height:110%;background:${S.accent};z-index:900;visibility:hidden"></div>`);
-  const cap = el(`<div class="cap" style="z-index:800"></div>`); document.body.append(volet, cap);
+  const cap = el(`<div class="cap" style="z-index:800"></div>`); const barre = P.progression ? el(`<div style="position:absolute;left:0;top:0;height:${vertical ? 16 : 10}px;width:100%;background:${S.accent};transform-origin:0 50%;z-index:801"></div>`) : ''; document.body.append(volet, cap, barre);
   window.CUTS = S_.slice(1).map(s => s.deb);
 
   // Sous-titres par groupes de quelques mots, coupés aux phrases et aux silences.
+  const regle = document.createElement('canvas').getContext('2d'); regle.font = `${Math.round(66 * G)}px Corps`;
+  const parLigne = Math.max(12, Math.min(26, Math.floor(LU * .92 / (regle.measureText('une phrase de tous les jours').width / 28))));  // une seule ligne, même avec une police large
   const phrases = []; for (const m of P.sous_titres === false ? [] : mots) { const g = phrases.at(-1), av = g?.at(-1); if (!g || /[.!?…]$/.test(av[0]) || m[1] - av[2] > .45) phrases.push([m]); else g.push(m); }
   const groupes = phrases.flatMap(p => {
-    const car = p.map(x => x[0]).join(' ').length, n = Math.min(p.length, Math.ceil(car / 26)), parts = []; let vu = 0;
+    const car = p.map(x => x[0]).join(' ').length, n = Math.min(p.length, Math.ceil(car / (centre ? 13 : parLigne))), parts = []; let vu = 0;
     for (const m of p) { const i = Math.min(n - 1, Math.floor((vu + m[0].length / 2) / (car / n))); (parts[i] ||= []).push(m); vu += m[0].length + 1; }
     return parts.filter(Boolean);
   });
 
   // Bruitages : un souffle à chaque transition, un son discret quand un élément apparaît.
-  const SONS = { liste: 'tic', etapes: 'pop', comparaison: 'pop', barres: 'tic', schema: 'pop', frise: 'tic' };
+  const SONS = { liste: 'tic', etapes: 'pop', comparaison: 'pop', barres: 'tic', schema: 'pop', frise: 'tic', calcul: 'tic', dessin: 'pop' };
   window.SFX = S_.flatMap((s, i) => {
     const type = scenes[i].type, o = i && s.tr !== 'coupe' ? [[s.deb - .22, 'whoosh']] : [], av = s.tr === 'coupe' ? 0 : .25;
+    if (s.sc.sons) for (const [a, n] of s.sc.sons) o.push([s.deb - av + a, n]); if (s.ta) o.push([s.deb - av + s.atT, 'tampon']);
     if (SONS[type]) for (const a of s.sc.at) o.push([s.deb - av + a, SONS[type]]);
     if (type === 'chiffre') o.push([s.deb - av + s.sc.at + .3, 'ding']); if (type === 'mot') o.push([s.deb + .05, 'tampon']);
     if (type === 'courbe' && scenes[i].etiquette) o.push([s.deb - av + .35 + s.sc.d * .86, 'ding']); if (type === 'fin') o.push([s.deb + .1, 'succes']);
@@ -273,9 +313,12 @@ export async function lancer(P) {
       if (s.der) s.der.style.transform = `translate(${Math.sin(t * .22) * 60}px,${Math.cos(t * .18) * 60}px)`;
       if (s.fo) s.fo.style.transform = `translate(${Math.sin(t * .5 + i) * 22}px,${mix(46, -46, p)}px) scale(${mix(.55, 1, ressort(loc / 1.1))}) rotate(${S.rayon ? 0 : mix(12, 24, p)}deg)`;
       s.sc.anime(s.z, loc, dur);
+      if (s.ta) { const u = loc - s.atT; s.ta.style.opacity = u > 0 ? 1 : 0; s.ta.style.transform = `rotate(-9deg) scale(${mix(2.6, 1, sortie(u / .28))})`; }
     });
+    fondVivant?.dessine(t); if (barre) barre.style.transform = `scaleX(${borne(t / P.duree)})`;
+    const ici = Math.max(0, S_.findLastIndex(s => t >= s.deb - .1)), sansTexte = S_[ici]?.sc.plein || (centre && scenes[ici]?.type !== 'recit');  // la scène porte déjà le texte
     const g = groupes.find((x, i) => t >= x[0][1] - .05 && t < Math.min(x.at(-1)[2] + .35, groupes[i + 1]?.[0][1] - .05 || 1e9));
-    cap.innerHTML = g ? g.map((m, i) => `<span style="${t >= m[1] - .03 && t < (g[i + 1] ? g[i + 1][1] - .03 : m[2] + .1) ? `background:${S.accent};color:${S.fond}` : ''}">${esc(m[0])}</span>`).join(' ') : '';
+    cap.innerHTML = g && !sansTexte ? g.map((m, i) => `<span style="${t >= m[1] - .03 && t < (g[i + 1] ? g[i + 1][1] - .03 : m[2] + .1) ? centre ? `color:${S.accent}` : `background:${S.accent};color:${S.surAccent || S.fond}` : ''}">${esc(m[0])}</span>`).join(' ') : '';
   }
   mesure.remove(); rendre(0);
   window.rendre = rendre; window.render = rendre; window.READY = true;

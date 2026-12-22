@@ -78,6 +78,11 @@ export const FICHE_LEMO = (contenu: string | null) => contenu
         + "Applique le style d'après son nom, sa famille, bon_pour et a_eviter ci-dessus.",
     }
 
+/** Format monté par plan : le serveur applique le style lui-même, la fiche n'a pas à être lue. */
+export const STYLE_AUTOMATIQUE =
+  "Le serveur applique ce style tout seul (couleurs, polices, matière, animations) : rien à lire ni à décrire. "
+  + "Mets-le seulement dans les réglages du projet. Il ne refait pas les dessins ni la 3D de son film d'exemple."
+
 export const METHODE_STYLE = [
   "1. Lis la fiche du style (ou, pour un style propre, la section qui le décrit dans lire_format).",
   "2. Écris la palette exacte (codes couleur), la matière et le trait AVANT le storyboard.",

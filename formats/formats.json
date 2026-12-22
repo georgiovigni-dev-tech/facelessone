@@ -66,7 +66,11 @@
   "textes": [
    "Étiquettes + cartouches de source (Hors Cadre)"
   ],
-  "chaine": "docs-et-faits"
+  "chaine": "docs-et-faits",
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "De la vraie 3D (mannequins, studio) : la page s'écrit."
+  }
  },
  "short-3d": {
   "nom": "Short 3D",
@@ -131,7 +135,11 @@
    "Aucun (comme le sous-marin)",
    "Sous-titres 2 mots (comme la piscine)"
   ],
-  "chaine": "docs-et-faits"
+  "chaine": "docs-et-faits",
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "De la vraie 3D (vue en coupe, mannequins) : la page s'écrit."
+  }
  },
  "foot-resume": {
   "chaine": "football",
@@ -215,7 +223,11 @@
    "countdown",
    "kino-montage",
    "city-symphony"
-  ]
+  ],
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "De vraies images de match, à monter."
+  }
  },
  "foot-classement": {
   "chaine": "football",
@@ -301,7 +313,11 @@
    "telestrator",
    "news-package",
    "caption-news"
-  ]
+  ],
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "De vraies images de joueurs, ou de la 3D."
+  }
  },
  "foot-short": {
   "chaine": "football",
@@ -379,7 +395,11 @@
    "text-flash-cuts",
    "countdown",
    "visual-investigation"
-  ]
+  ],
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "De vraies images de match, ou de la 3D."
+  }
  },
  "histoire-blocs": {
   "chaine": "faceless-ia",
@@ -456,7 +476,10 @@
    "Voix off 1re personne",
    "1 min 30 à 3 min"
   ],
-  "exemple": "test-bloc.mp4"
+  "exemple": "test-bloc.mp4",
+  "montage": {
+   "moteur": "blocs"
+  }
  },
  "motivation": {
   "chaine": "faceless-ia",
@@ -520,7 +543,12 @@
    "Sans voix · musique",
    "10 à 60 s, en boucle"
   ],
-  "exemple": "ex-motivation.mp4"
+  "exemple": "ex-motivation.mp4",
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "Des personnages 3D qui font la même tâche de deux façons : pars de la page modèle.",
+   "sans_voix": true
+  }
  },
  "demonstration": {
   "chaine": "faceless-ia",
@@ -596,7 +624,51 @@
    "Voix off posée",
    "1 à 7 min"
   ],
-  "exemple": "ex-demonstration.mp4"
+  "exemple": "ex-demonstration.mp4",
+  "montage": {
+   "moteur": "motion",
+   "progression": true,
+   "scenes": [
+    "calcul",
+    "chiffre",
+    "comparaison",
+    "etapes",
+    "barres",
+    "courbe",
+    "dessin",
+    "titre",
+    "fin"
+   ],
+   "deroule": "La question (chiffre ou titre), les coûts un par un (calcul avec total), « Il faut être juste » (comparaison), « Retiens bien ceci » (chiffre), question finale (fin). chapitre = le lieu ou le prénom.",
+   "allure": {
+    "base": "papier",
+    "fond": "#f6efe4",
+    "encre": "#17203a",
+    "accent": "#e87a12",
+    "second": "#2b5fa8",
+    "doux": "#ffffff",
+    "motif": "cercle",
+    "surTotal": "#ffb454",
+    "surAccent": "#ffffff",
+    "rayon": 34,
+    "titre": [
+     "manrope",
+     800
+    ],
+    "corps": [
+     "manrope",
+     500
+    ]
+   },
+   "allures": {
+    "Plan isométrique (immersion)": {
+     "fond": "#e6eef6",
+     "motif": "quadrillage",
+     "second": "#17637a"
+    }
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "enigme": {
   "chaine": "faceless-ia",
@@ -667,7 +739,42 @@
    "1-2 mots en capitales, mot clé jaune"
   ],
   "image": "/assets/fl-enigme.jpg",
-  "etiquette": "ÉNIGME"
+  "etiquette": "ÉNIGME",
+  "montage": {
+   "moteur": "motion",
+   "scenes": [
+    "dessin",
+    "choix",
+    "quiz",
+    "schema",
+    "calcul",
+    "barres",
+    "mot",
+    "titre",
+    "fin"
+   ],
+   "deroule": "La situation (« Tu es… », dessin avec un personnage), le problème (schema, barres ou calcul), la question (choix ou quiz avec sa pause), la solution pas à pas, la question au spectateur (fin).",
+   "allure": {
+    "base": "papier",
+    "fond": "#fdf4e3",
+    "encre": "#22303c",
+    "accent": "#e2502f",
+    "second": "#2374ad",
+    "doux": "#d5e9f5",
+    "motif": "cercle",
+    "titre": [
+     "fredoka",
+     600
+    ],
+    "corps": [
+     "fredoka",
+     400
+    ],
+    "rayon": 36,
+    "surAccent": "#ffffff"
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "tableau-blanc": {
   "chaine": "faceless-ia",
@@ -734,7 +841,73 @@
    "Uniquement ce que la main écrit"
   ],
   "image": "/assets/fl-tableau.jpg",
-  "etiquette": "TABLEAU"
+  "etiquette": "TABLEAU",
+  "montage": {
+   "moteur": "motion",
+   "sous_titres": false,
+   "scenes": [
+    "dessin",
+    "calcul",
+    "chiffre",
+    "comparaison",
+    "etapes",
+    "liste",
+    "titre",
+    "fin"
+   ],
+   "deroule": "Le petit chiffre du quotidien (dessin puis chiffre), le calcul posé ligne par ligne (calcul), la grosse somme (chiffre), ce qu'elle permettrait (dessin ou liste), fin.",
+   "allures": {
+    "Fond blanc, feutre bleu / vert / orange / rouge": {
+     "base": "papier",
+     "fond": "#ffffff",
+     "encre": "#1d3a8f",
+     "accent": "#d62828",
+     "second": "#1b8a4b",
+     "doux": "#eef2f8",
+     "motif": "uni",
+     "surAccent": "#ffffff",
+     "titre": [
+      "patrick-hand",
+      400
+     ],
+     "corps": [
+      "patrick-hand",
+      400
+     ],
+     "entree": "main",
+     "trait": 8,
+     "rayon": 24,
+     "grand": 1.15,
+     "serre": 0,
+     "formes": false
+    },
+    "Papier kraft + bonshommes (relations, famille)": {
+     "base": "papier",
+     "fond": "#dcbf93",
+     "encre": "#2b1d10",
+     "accent": "#a4231b",
+     "second": "#1f5f4a",
+     "doux": "#cda978",
+     "motif": "grain",
+     "surAccent": "#ffffff",
+     "titre": [
+      "patrick-hand",
+      400
+     ],
+     "corps": [
+      "patrick-hand",
+      400
+     ],
+     "entree": "main",
+     "trait": 8,
+     "rayon": 24,
+     "grand": 1.15,
+     "serre": 0,
+     "formes": false
+    }
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "illustration": {
   "chaine": "faceless-ia",
@@ -801,7 +974,49 @@
    "Phrase en haut, mots clés orange"
   ],
   "image": "/assets/fl-illustration.jpg",
-  "etiquette": "ILLUSTRATION"
+  "etiquette": "ILLUSTRATION",
+  "montage": {
+   "moteur": "motion",
+   "scenes": [
+    "dessin",
+    "comparaison",
+    "chiffre",
+    "etapes",
+    "calcul",
+    "liste",
+    "titre",
+    "fin"
+   ],
+   "deroule": "Une phrase par image : presque toutes les scènes sont un dessin (personnage + pictogrammes) avec texte = l'idée en 3 à 6 mots. Le piège, pourquoi, la sortie en étapes, fin.",
+   "allure": {
+    "base": "papier",
+    "encre": "#14213d",
+    "accent": "#e8590c",
+    "second": "#1f8a5b",
+    "titre": [
+     "fredoka",
+     600
+    ],
+    "corps": [
+     "fredoka",
+     400
+    ],
+    "motif": "cercle",
+    "rayon": 36,
+    "surAccent": "#ffffff"
+   },
+   "allures": {
+    "Fond crème + grand cercle pâle": {
+     "fond": "#fdf6ea",
+     "doux": "#f7e5c6"
+    },
+    "Fond jaune doux": {
+     "fond": "#ffe9a8",
+     "doux": "#ffdb70"
+    }
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "neon": {
   "chaine": "faceless-ia",
@@ -866,7 +1081,43 @@
    "Machine à écrire en haut, mots clés colorés"
   ],
   "image": "/assets/fl-neon.jpg",
-  "etiquette": "NÉON"
+  "etiquette": "NÉON",
+  "montage": {
+   "moteur": "motion",
+   "scenes": [
+    "dessin",
+    "chiffre",
+    "mot",
+    "etapes",
+    "comparaison",
+    "titre",
+    "fin"
+   ],
+   "deroule": "Accroche (titre), puis pour chaque business : dessin (1 à 3 pictogrammes et leur nom), chiffre (ce qu'il rapporte). Fin : la question.",
+   "allure": {
+    "base": "neon",
+    "fond": "#050508",
+    "encre": "#ffffff",
+    "accent": "#ff8a1f",
+    "second": "#2ee66b",
+    "doux": "#15151f",
+    "titre": [
+     "space-mono",
+     700
+    ],
+    "corps": [
+     "space-mono",
+     400
+    ],
+    "entree": "machine",
+    "capitales": true,
+    "serre": -0.04,
+    "motif": "neon",
+    "lueur": true,
+    "traitPerso": 16
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "infographie": {
   "chaine": "faceless-ia",
@@ -936,7 +1187,68 @@
    "Titre de chapitre surligné + cartes + sources"
   ],
   "image": "/assets/fl-infographie.jpg",
-  "etiquette": "INFOGRAPHIE"
+  "etiquette": "INFOGRAPHIE",
+  "montage": {
+   "moteur": "motion",
+   "scenes": [
+    "chiffre",
+    "photo",
+    "barres",
+    "frise",
+    "comparaison",
+    "courbe",
+    "citation",
+    "anneau",
+    "titre",
+    "fin"
+   ],
+   "deroule": "Des chapitres de 15 à 25 s : le titre du chapitre (titre), son chiffre clé (chiffre), une preuve (photo, barres, frise ou citation). chapitre et source sur CHAQUE scène à chiffre. tampon sur le moment le plus grave.",
+   "allures": {
+    "Carte satellite sombre + jaune": {
+     "base": "nuit",
+     "fond": "#0a1424",
+     "encre": "#f4f6fa",
+     "accent": "#ffd400",
+     "second": "#5fb3ff",
+     "doux": "#152640",
+     "motif": "relief",
+     "trace": "#6fa8d8",
+     "surligne": "#ffd400",
+     "surSurligne": "#0a0f18",
+     "surAccent": "#0a0f18",
+     "tampon": "#ff4438",
+     "titre": [
+      "archivo-black",
+      400
+     ],
+     "corps": [
+      "archivo",
+      600
+     ],
+     "rayon": 12
+    },
+    "Ville en dessin plat + bandeau": {
+     "base": "papier",
+     "fond": "#dcecf8",
+     "encre": "#14213d",
+     "accent": "#e2502f",
+     "second": "#1f63a8",
+     "doux": "#c3dcf0",
+     "motif": "cercle",
+     "surAccent": "#ffffff",
+     "titre": [
+      "archivo-black",
+      400
+     ],
+     "corps": [
+      "archivo",
+      600
+     ],
+     "rayon": 20
+    }
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "liste": {
   "chaine": "faceless-ia",
@@ -1001,7 +1313,44 @@
    "Mots géants animés + sous-titre bas"
   ],
   "image": "/assets/fl-liste.jpg",
-  "etiquette": "LISTE"
+  "etiquette": "LISTE",
+  "montage": {
+   "moteur": "motion",
+   "progression": true,
+   "scenes": [
+    "mot",
+    "rang",
+    "dessin",
+    "chiffre",
+    "liste",
+    "comparaison",
+    "fin"
+   ],
+   "deroule": "La promesse (mot), puis pour chaque idée : son nom (dessin ou mot, chapitre = « Idée 1/5 »), ce qu'elle rapporte (chiffre), à qui elle va (liste). Fin : la question.",
+   "allure": {
+    "base": "suisse",
+    "fond": "#ffffff",
+    "encre": "#111111",
+    "accent": "#12924a",
+    "second": "#f26a1b",
+    "doux": "#f0f2f5",
+    "motif": "ondes",
+    "entree": "rebond",
+    "surligne": "#ffe14d",
+    "titre": [
+     "archivo-black",
+     400
+    ],
+    "corps": [
+     "archivo",
+     600
+    ],
+    "rayon": 28,
+    "serre": -0.02,
+    "surAccent": "#ffffff"
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "corps-3d": {
   "chaine": "faceless-ia",
@@ -1070,7 +1419,11 @@
    "Sous-titres bas + étiquettes de données"
   ],
   "image": "/assets/fl-corps3d.jpg",
-  "etiquette": "CORPS 3D"
+  "etiquette": "CORPS 3D",
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "De la vraie 3D (mannequins qui courent, vue rayons X) : la page s'écrit."
+  }
  },
  "lemo-studio": {
   "nom": "Studio 99 styles",
@@ -1152,7 +1505,11 @@
     "id": "publie",
     "nom": "Publié"
    }
-  ]
+  ],
+  "montage": {
+   "moteur": "motion",
+   "deroule": "Le style choisi dans la bibliothèque donne toute l'allure. Accroche en une scène, puis une scène par idée, fin en une phrase."
+  }
  },
  "openmotion-copie": {
   "nom": "Copie de référence",
@@ -1209,7 +1566,11 @@
     "nom": "Gabarit validé et réutilisable"
    }
   ],
-  "stylesAutorises": []
+  "stylesAutorises": [],
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "Une vidéo de référence mesurée image par image."
+  }
  },
  "pub-produit-3d": {
   "chaine": "faceless-ia",
@@ -1251,7 +1612,12 @@
     "id": "publie",
     "nom": "Publiée"
    }
-  ]
+  ],
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "Un objet 3D filmé en studio : la page s'écrit.",
+   "sans_voix": true
+  }
  },
  "marque-tuto": {
   "chaine": "faceless-ia",
@@ -1295,7 +1661,31 @@
     "id": "publie",
     "nom": "Publiée"
    }
-  ]
+  ],
+  "montage": {
+   "moteur": "motion",
+   "scenes": [
+    "etapes",
+    "liste",
+    "dessin",
+    "sms",
+    "chiffre",
+    "titre",
+    "fin"
+   ],
+   "deroule": "Le besoin du client (titre), le service (dessin), comment faire (etapes ou liste qui se coche), rassurer (chiffre), le nom de la marque (fin). Ton calme, scènes de 5 à 10 s.",
+   "allure": {
+    "base": "nuit",
+    "fond": "#f6f9fd",
+    "encre": "#0f2540",
+    "accent": "#1565d8",
+    "second": "#0f8f63",
+    "doux": "#e2ebf7",
+    "motif": "cercle",
+    "surAccent": "#ffffff"
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "dessin-anime-3d": {
   "nom": "Dessin animé 3D",
@@ -1362,7 +1752,11 @@
     "id": "publie",
     "nom": "Publié"
    }
-  ]
+  ],
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "Des personnages et une ville en 3D peinte."
+  }
  },
  "faux-sms": {
   "chaine": "faceless-ia",
@@ -1420,7 +1814,58 @@
    "Aucun sous-titre (les messages sont le texte)"
   ],
   "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-faux-sms.webp",
-  "etiquette": "SMS"
+  "etiquette": "SMS",
+  "montage": {
+   "moteur": "motion",
+   "sous_titres": false,
+   "scenes": [
+    "sms"
+   ],
+   "deroule": "UNE SEULE scène sms de 0 à la fin, avec tous les messages dans l'ordre. moi: true = la personne à droite. Le prénom lu par la voix ne s'écrit pas dans t.",
+   "allures": {
+    "Discussion sombre, bulles vertes et grises": {
+     "base": "nuit",
+     "fond": "#0b0b0f",
+     "encre": "#f5f5f7",
+     "accent": "#1fae52",
+     "second": "#8e8e98",
+     "doux": "#26262c",
+     "surAccent": "#ffffff",
+     "titre": [
+      "inter",
+      700
+     ],
+     "corps": [
+      "inter",
+      400
+     ],
+     "motif": "uni",
+     "rayon": 40,
+     "serre": -0.01
+    },
+    "Discussion claire, bulles bleues et grises": {
+     "base": "suisse",
+     "fond": "#ffffff",
+     "encre": "#111114",
+     "accent": "#1d6ff2",
+     "second": "#80808a",
+     "doux": "#e8e8ed",
+     "surAccent": "#ffffff",
+     "titre": [
+      "inter",
+      700
+     ],
+     "corps": [
+      "inter",
+      400
+     ],
+     "motif": "uni",
+     "rayon": 40,
+     "serre": -0.01
+    }
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "tweet-x": {
   "chaine": "faceless-ia",
@@ -1478,7 +1923,62 @@
    "Sous-titres mot par mot en bas"
   ],
   "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-tweet-x.webp",
-  "etiquette": "POST"
+  "etiquette": "POST",
+  "montage": {
+   "moteur": "motion",
+   "scenes": [
+    "post",
+    "chiffre",
+    "comparaison",
+    "fin"
+   ],
+   "deroule": "UNE scène post de 0 jusqu'au verdict : texte = la publication, points = les 3 arguments (3 à 5 mots), verdict. Puis fin = la question au spectateur.",
+   "allures": {
+    "Carte blanche sur fond flou sombre": {
+     "base": "nuit",
+     "fond": "#10141c",
+     "encre": "#f4f6fa",
+     "accent": "#3b9eff",
+     "second": "#ffb020",
+     "doux": "#1c2432",
+     "surAccent": "#07121f",
+     "cartePost": "#ffffff",
+     "encrePost": "#0f1419",
+     "tampon": "#e0262b",
+     "motif": "halo",
+     "titre": [
+      "inter",
+      900
+     ],
+     "corps": [
+      "inter",
+      500
+     ]
+    },
+    "Carte sombre sur fond dégradé": {
+     "base": "nuit",
+     "fond": "#2a1a5e",
+     "encre": "#ffffff",
+     "accent": "#ff7ac6",
+     "second": "#5ee7df",
+     "doux": "#3b2a7a",
+     "surAccent": "#1c1040",
+     "cartePost": "#15161a",
+     "encrePost": "#f4f4f6",
+     "tampon": "#ff5a5f",
+     "motif": "halo",
+     "titre": [
+      "inter",
+      900
+     ],
+     "corps": [
+      "inter",
+      500
+     ]
+    }
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "tu-preferes": {
   "chaine": "faceless-ia",
@@ -1535,7 +2035,39 @@
    "Aucun sous-titre (les choix sont à l'écran)"
   ],
   "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-tu-preferes.webp",
-  "etiquette": "CHOIX"
+  "etiquette": "CHOIX",
+  "montage": {
+   "moteur": "motion",
+   "sous_titres": false,
+   "scenes": [
+    "choix",
+    "titre",
+    "fin"
+   ],
+   "deroule": "Intro (titre, 2 à 3 s), puis une scène choix par dilemme (t = la lecture de A), avec icone et valeur (les deux pourcentages font 100), fin.",
+   "allure": {
+    "base": "nuit",
+    "fond": "#14151b",
+    "encre": "#ffffff",
+    "accent": "#d92534",
+    "second": "#1f55d6",
+    "doux": "#262833",
+    "surAccent": "#ffffff",
+    "motif": "uni",
+    "titre": [
+     "archivo-black",
+     400
+    ],
+    "corps": [
+     "archivo",
+     600
+    ],
+    "transitions": [
+     "glisse"
+    ]
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "classement": {
   "chaine": "faceless-ia",
@@ -1593,7 +2125,36 @@
    "Sous-titres mot par mot en bas"
   ],
   "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-classement.webp",
-  "etiquette": "TOP"
+  "etiquette": "TOP",
+  "montage": {
+   "moteur": "motion",
+   "scenes": [
+    "rang",
+    "titre",
+    "fin"
+   ],
+   "deroule": "La promesse (titre), puis une scène rang par place, du dernier au 1er (t = quand la voix annonce la place), fin = « Tu aurais mis qui ? ».",
+   "allure": {
+    "base": "nuit",
+    "fond": "#12100b",
+    "encre": "#f8f3e7",
+    "accent": "#c99a2e",
+    "second": "#cfd6de",
+    "doux": "#2b261b",
+    "surAccent": "#12100b",
+    "motif": "halo",
+    "titre": [
+     "archivo-black",
+     400
+    ],
+    "corps": [
+     "archivo",
+     600
+    ],
+    "rayon": 20
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "quiz": {
   "chaine": "faceless-ia",
@@ -1650,7 +2211,39 @@
    "Aucun sous-titre (questions à l'écran)"
   ],
   "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-quiz.webp",
-  "etiquette": "QUIZ"
+  "etiquette": "QUIZ",
+  "montage": {
+   "moteur": "motion",
+   "sous_titres": false,
+   "scenes": [
+    "quiz",
+    "titre",
+    "fin"
+   ],
+   "deroule": "Intro (titre), puis une scène quiz par question (t = la lecture de la question, numero et sur_total remplis), fin = « Ton score ? ».",
+   "allure": {
+    "base": "nuit",
+    "fond": "#0d1b4c",
+    "encre": "#ffffff",
+    "accent": "#ffc93c",
+    "second": "#4cc9f0",
+    "doux": "#1d3180",
+    "surAccent": "#0d1b4c",
+    "motif": "halo",
+    "titre": [
+     "archivo-black",
+     400
+    ],
+    "corps": [
+     "archivo",
+     600
+    ],
+    "transitions": [
+     "glisse"
+    ]
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "histoire-reddit": {
   "chaine": "faceless-ia",
@@ -1707,7 +2300,33 @@
    "Sous-titres mot par mot, centrés et énormes"
   ],
   "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-histoire-reddit.webp",
-  "etiquette": "RÉCIT"
+  "etiquette": "RÉCIT",
+  "montage": {
+   "moteur": "motion",
+   "sous_titres": "centre",
+   "scenes": [
+    "post",
+    "recit"
+   ],
+   "deroule": "DEUX scènes : post de 0 à la fin du titre lu (pseudo « u/… » inventé, texte = le titre, sans points ni verdict), puis recit jusqu'à la fin.",
+   "allure": {
+    "base": "pop",
+    "fond": "#1b1240",
+    "encre": "#ffffff",
+    "accent": "#ffe14d",
+    "second": "#ff5c8a",
+    "doux": "#42258c",
+    "surAccent": "#1b1240",
+    "cartePost": "#ffffff",
+    "encrePost": "#1a1a1b",
+    "motif": "hypno",
+    "ombre": false,
+    "transitions": [
+     "coupe"
+    ]
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "psychologie-pictos": {
   "chaine": "faceless-ia",
@@ -1765,7 +2384,41 @@
    "Petite ligne + mot fort en grosses capitales, mot à mot"
   ],
   "etiquette": "PSYCHO",
-  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-psychologie-pictos.webp"
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-psychologie-pictos.webp",
+  "montage": {
+   "moteur": "motion",
+   "scenes": [
+    "dessin",
+    "mot",
+    "chiffre",
+    "comparaison",
+    "schema",
+    "fin"
+   ],
+   "deroule": "Presque que des dessins : sur = la petite ligne, dessins = 1 ou 2 (bonhomme et objet-symbole), texte = LE mot fort. fort: true sur un seul dessin. tampon pour le mot qui juge (« PARESSE »).",
+   "allure": {
+    "base": "nuit",
+    "fond": "#1c1c1e",
+    "encre": "#f2f2f2",
+    "accent": "#ee5358",
+    "second": "#a5a5ab",
+    "doux": "#2d2d31",
+    "surAccent": "#ffffff",
+    "motif": "uni",
+    "mono": true,
+    "capitales": true,
+    "titre": [
+     "archivo-black",
+     400
+    ],
+    "corps": [
+     "inter",
+     500
+    ],
+    "rayon": 16
+   }
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
  },
  "but-redessine": {
   "chaine": "faceless-ia",
@@ -1817,7 +2470,12 @@
    "Aucun texte"
   ],
   "etiquette": "BUT",
-  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-but-redessine.webp"
+  "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-but-redessine.webp",
+  "montage": {
+   "moteur": "page",
+   "pourquoi": "Un but redessiné d'après une vidéo donnée.",
+   "sans_voix": true
+  }
  },
  "motion-design": {
   "chaine": "faceless-ia",
@@ -1894,5 +2552,10 @@
    "13 types de scènes",
    "8 styles",
    "20 s à 2 min"
-  ]
- }}
+  ],
+  "montage": {
+   "moteur": "motion"
+  },
+  "catalogueStyles": "formats/lemo-styles.json"
+ }
+}

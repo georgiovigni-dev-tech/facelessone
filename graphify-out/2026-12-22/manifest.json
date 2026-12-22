@@ -372,15 +372,15 @@
     "semantic_hash": ""
   },
   "formats/chaines.json": {
-    "mtime": 1797347874.995659,
-    "seen": 1797348094.6701381,
-    "ast_hash": "9b950ddcb9e5b2abf0553b5c068a3391",
+    "mtime": 1797951426.6412265,
+    "seen": 1797958137.4223907,
+    "ast_hash": "8f50e565ab15dfea45839ba728c7ceb9",
     "semantic_hash": ""
   },
   "formats/formats.json": {
-    "mtime": 1797348012.535227,
-    "seen": 1797348094.670149,
-    "ast_hash": "d7934d1f1b415c3cfcf848efec877c58",
+    "mtime": 1797951426.6388838,
+    "seen": 1797958137.4226608,
+    "ast_hash": "b075e1eeaa9689c854ac822f6675bfe7",
     "semantic_hash": ""
   },
   "formats/lemo-styles.json": {
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/creer/page.tsx": {
-    "mtime": 1797263041.768518,
-    "seen": 1797263266.7019918,
-    "ast_hash": "746bd886558d77395743e1ae7b828015",
+    "mtime": 1797957950.9269247,
+    "seen": 1797958137.48107,
+    "ast_hash": "68801a2ea079d035be73e39aa42321a2",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/creer/rendus-direct.tsx": {
@@ -984,9 +984,9 @@
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/creer/studio.tsx": {
-    "mtime": 1797931243.0812628,
-    "seen": 1797931528.9030807,
-    "ast_hash": "baeb3c9c06fe348be8a4465f22af36ca",
+    "mtime": 1797957964.7957077,
+    "seen": 1797958137.4815054,
+    "ast_hash": "24d8d4ff9fdf7b731d6b02a005daf092",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/explorer/page.tsx": {
@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "src/lib/mcp/serveur.ts": {
-    "mtime": 1797932464.5587568,
-    "seen": 1797932506.51069,
-    "ast_hash": "9898660225c6aa8182fb34e2a99776a5",
+    "mtime": 1797957950.9259427,
+    "seen": 1797958137.5163586,
+    "ast_hash": "87b8f94f3957581556d3ca17c9b7c3b6",
     "semantic_hash": ""
   },
   "src/lib/modeles.ts": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "tools/sfxlist.js": {
-    "mtime": 1796040699.7136955,
-    "seen": 1797243632.0081027,
-    "ast_hash": "49f6b8dd1676e8c3e731c640185c1dd7",
+    "mtime": 1797950984.2089086,
+    "seen": 1797958137.5339222,
+    "ast_hash": "adc9e1d686e601df1421f60515964c49",
     "semantic_hash": ""
   },
   "tools/studio.js": {
@@ -2454,9 +2454,9 @@
     "semantic_hash": ""
   },
   "docs/architecture-rendu.md": {
-    "mtime": 1797337270.6055672,
-    "seen": 1797337284.4327555,
-    "ast_hash": "29d645f83a2c0cfe9ba2868588fe94d7",
+    "mtime": 1797957950.9471796,
+    "seen": 1797958137.580808,
+    "ast_hash": "ac9620fa967b59874422ea76ca759443",
     "semantic_hash": ""
   },
   "docs/lettre-licence-lemo.md": {
@@ -2478,15 +2478,15 @@
     "semantic_hash": ""
   },
   "docs/poste-de-travail.md": {
-    "mtime": 1797932464.5587568,
-    "seen": 1797932506.5713367,
-    "ast_hash": "cfc7557f884a2546882d0cff7be06567",
+    "mtime": 1797932689.1501756,
+    "seen": 1797958137.5822308,
+    "ast_hash": "b18d5c726f1ce8b0f096a0cf3f047cc6",
     "semantic_hash": ""
   },
   "docs/rendu-video.md": {
-    "mtime": 1796158603.260201,
-    "seen": 1797243632.008658,
-    "ast_hash": "cbe6ffa794fb41baf641c2efd5efa658",
+    "mtime": 1797950428.762985,
+    "seen": 1797958137.5822394,
+    "ast_hash": "ed172e213e6c54a9d47a9f9b365e5b7a",
     "semantic_hash": ""
   },
   "faceless/ANALYSE_LOT_20261130-1137.md": {
@@ -3252,9 +3252,9 @@
     "semantic_hash": ""
   },
   "src/lib/voix.ts": {
-    "mtime": 1797332582.3806272,
-    "seen": 1797332671.4914486,
-    "ast_hash": "82b85a41d053367fd3e499e5e26af94e",
+    "mtime": 1797951356.7755518,
+    "seen": 1797958137.5280588,
+    "ast_hash": "c9443cab48da48ad25a51f9a0bfc8cfa",
     "semantic_hash": ""
   },
   "drizzle/meta/0022_snapshot.json": {
@@ -3336,9 +3336,9 @@
     "semantic_hash": ""
   },
   "src/lib/plan-montage.ts": {
-    "mtime": 1797345156.593482,
-    "seen": 1797346994.053802,
-    "ast_hash": "0419eeb0a77420f2f2b483c4bc133c1e",
+    "mtime": 1797951245.271229,
+    "seen": 1797958137.5205288,
+    "ast_hash": "641ab4c4d7e1a930a830d06eb346f84a",
     "semantic_hash": ""
   },
   "faceless/ANALYSE_LOT_20261215-1605.md": {
@@ -3417,6 +3417,114 @@
     "mtime": 1797931243.2195506,
     "seen": 1797931529.0166972,
     "ast_hash": "76c22df5805666815964e0ebc4acbf36",
+    "semantic_hash": ""
+  },
+  "faceless/kit/moteur-motion.js": {
+    "mtime": 1797951833.3994524,
+    "seen": 1797958137.4223828,
+    "ast_hash": "924a8acb6d9fb7f7a3070b9bdf1bee99",
+    "semantic_hash": ""
+  },
+  "formats/voix.json": {
+    "mtime": 1797951356.77355,
+    "seen": 1797958137.4234655,
+    "ast_hash": "82724c93815b5304781400fde82b37a3",
+    "semantic_hash": ""
+  },
+  "projets/essai-mcp/v.json": {
+    "mtime": 1797951496.0190332,
+    "seen": 1797958137.431521,
+    "ast_hash": "a1ec117437e78882a9467a4fbc3bb755",
+    "semantic_hash": ""
+  },
+  "projets/un-pour-cent/mots.json": {
+    "mtime": 1797950671.5305169,
+    "seen": 1797958137.4367342,
+    "ast_hash": "3f4ee20f573e5d375c5e22280a571c5d",
+    "semantic_hash": ""
+  },
+  "projets/un-pour-cent/plan.json": {
+    "mtime": 1797950743.38467,
+    "seen": 1797958137.4367416,
+    "ast_hash": "242cbfc1c4063def92c03924faa593bb",
+    "semantic_hash": ""
+  },
+  "projets/un-pour-cent/projet.json": {
+    "mtime": 1797957792.552103,
+    "seen": 1797958137.4367473,
+    "ast_hash": "ba78982adde57af6b54bcca1d99cbf8b",
+    "semantic_hash": ""
+  },
+  "projets/un-pour-cent/voix.json": {
+    "mtime": 1797950630.082176,
+    "seen": 1797958137.4367523,
+    "ast_hash": "1ccb8aa0eac495a4e8663b940664a856",
+    "semantic_hash": ""
+  },
+  "scripts/sync-voix.ts": {
+    "mtime": 1797951384.3777142,
+    "seen": 1797958137.4414163,
+    "ast_hash": "af9fbd7f5e80a0a613b8cbb7acb3cda6",
+    "semantic_hash": ""
+  },
+  "services/voix/huggingface/app.py": {
+    "mtime": 1797946625.9050465,
+    "seen": 1797958137.442338,
+    "ast_hash": "61c2e58d29eeb53505078c1a9b107195",
+    "semantic_hash": ""
+  },
+  "src/lib/plan-motion.ts": {
+    "mtime": 1797951245.156669,
+    "seen": 1797958137.5205371,
+    "ast_hash": "4b8c59b35cde13073c003246d58ee9b8",
+    "semantic_hash": ""
+  },
+  "src/lib/voix-ia.ts": {
+    "mtime": 1797957950.9216654,
+    "seen": 1797958137.528049,
+    "ast_hash": "ee6cd9813a3755d6523c4bdfcfaea90e",
+    "semantic_hash": ""
+  },
+  "tools/voix.py": {
+    "mtime": 1797950176.6043036,
+    "seen": 1797958137.5341716,
+    "ast_hash": "d32dc9af7a357642f2a7b547a15acc80",
+    "semantic_hash": ""
+  },
+  "formats/motion-design.md": {
+    "mtime": 1797951426.4418006,
+    "seen": 1797958137.5937293,
+    "ast_hash": "b2a2bf6d6906c9aabff279e9a4c41f8f",
+    "semantic_hash": ""
+  },
+  "projets/essai-mcp/scene.html": {
+    "mtime": 1797951810.7533014,
+    "seen": 1797958137.6013966,
+    "ast_hash": "140339d024a5aa4c35770dcc0d702099",
+    "semantic_hash": ""
+  },
+  "projets/un-pour-cent/SCRIPT.md": {
+    "mtime": 1797950553.153778,
+    "seen": 1797958137.6065433,
+    "ast_hash": "c08bd935d183c46a780ea52ef4be4f85",
+    "semantic_hash": ""
+  },
+  "projets/un-pour-cent/scene.html": {
+    "mtime": 1797950743.38467,
+    "seen": 1797958137.6065528,
+    "ast_hash": "c5f52ddac82da702224c2bffc5867c52",
+    "semantic_hash": ""
+  },
+  "services/voix/huggingface/README.md": {
+    "mtime": 1797946625.7869186,
+    "seen": 1797958137.608236,
+    "ast_hash": "8a39af0fb1f93e7bb8ff2fdfc511ef51",
+    "semantic_hash": ""
+  },
+  "services/voix/huggingface/requirements.txt": {
+    "mtime": 1797946625.8473487,
+    "seen": 1797958137.6082428,
+    "ast_hash": "5d04d5320f8573a4b25cf5fb77488f5c",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

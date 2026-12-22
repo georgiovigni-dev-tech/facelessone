@@ -8,9 +8,10 @@ import { db, chaines, fichesStyles, formats, performances, projets, rendus, vide
 import { deposerSurR2, reglagesR2 } from "@/lib/r2"
 import { adresseSite, jetonRendu, typeMime } from "@/lib/rendu-serveur/outils"
 import { after } from "next/server"
-import { aideRendu, sansInstallation } from "@/lib/kit"
+import { AIDE_PLAN, aideRendu, reglesDuPlan, sansInstallation } from "@/lib/kit"
 import { creerVoix, VOIX_DU_SITE, voixPourReglage, VoixIndisponible, voixDuSiteActive } from "@/lib/voix-ia"
-import { FORMAT_MOTION, GUIDE_MOTION, reperesVoix, sceneMotionSchema, STYLES_MOTION, styleMotion, verifierScenes } from "@/lib/plan-motion"
+import { allurePour, montageDuFormat, type MontageFormat, scenesDuFormat } from "@/lib/montage-format"
+import { guideMotion, lireScenes, pictosInconnus, reperesVoix, sceneEntreeSchema, verifierScenes } from "@/lib/plan-motion"
 import { type Brouillon, ecrireBrouillon, HEROS_PAR_DEFAUT, lireBrouillon, MOTEURS, pageDuPlan, personnageSchema, piecesDuPlan, planDeBase, planEnLignes, planEntreeSchema, resumeBrouillon, sousTitres, verifierPlan, CATALOGUE_BLOCS } from "@/lib/plan-montage"
 import { ajouterPiece, chercherPieces, compterUtilisations, piecesParSlug, TYPES_PIECE } from "@/lib/pieces"
 import { echouer as echouerRenduServeur, effacerLivraison, fermerRendusAbandonnes, LIVRAISON_HEURES, nettoyerLivraisons } from "@/lib/rendu-serveur/finir"
@@ -24,7 +25,7 @@ import { blocsDeParoleDepuisUrl, cheminDepotVoix, DEPOT_VOIX_MINUTES, recevoirVo
 import { delaiLisible, rendreVideo, reserverVideo } from "@/lib/limites"
 import { refusAgent, signalerContenu, verifierContenu } from "@/lib/moderation"
 import { STYLES_LEMO } from "@/lib/styles-lemo"
-import { accepteLemo, FICHE_LEMO, formatPourLemo, libelleLemo, METHODE_STYLE, PRIORITE_STYLE, resumeLemo, stylesDuFormat, trouverLemo, trouverPropre } from "@/lib/mcp/styles"
+import { accepteLemo, FICHE_LEMO, formatPourLemo, libelleLemo, METHODE_STYLE, PRIORITE_STYLE, resumeLemo, STYLE_AUTOMATIQUE, stylesDuFormat, trouverLemo, trouverPropre } from "@/lib/mcp/styles"
 
 type Compte = { id: string; nom: string; role: string; illimite?: boolean }
 
@@ -192,8 +193,15 @@ const CONTRAT_PAGE = {
   fin: "N'appelle ni enregistrer_video ni terminer_rendu pour ce rendu : le serveur le fait.",
 }
 
-/** Formats qui se montent sans voix off (sur de la musique). Tous les autres l'exigent. */
+/** Formats sans voix off : leur profil le dit (montage.sans_voix). Tous les autres l'exigent. */
 const FORMATS_SANS_VOIX = new Set(["motivation", "pub-produit-3d"])
+const sansVoixOff = (f: { slug: string; options?: unknown } | null | undefined) => !!f && (FORMATS_SANS_VOIX.has(f.slug) || !!montageDuFormat(f).sans_voix)
+/** Les colonnes d'un format dont dépend son montage. */
+/** Ce format se monte par plan (le serveur fait l'image) et non par une page écrite par l'agent. */
+const parPlan = (f: { slug: string; options?: unknown }) => montageDuFormat(f).moteur !== "page"
+const COLONNES_MONTAGE = { slug: formats.slug, nom: formats.nom, accroche: formats.accroche, technique: formats.technique, options: formats.options }
+type FormatMontage = { slug: string; nom: string; accroche: string | null; technique: string | null; options: unknown }
+const styleDe = (reglages: unknown) => { const s = (reglages as Record<string, unknown> | null)?.style; return typeof s === "string" ? s : null }
 
 /** Ce que lire_projet montre de la voix : l'essentiel, pas la transcription entière (coût en jetons). */
 const resumeVoix = (v: { url: string; nom: string; duree: number | null; texte?: string | null } | null) =>
@@ -217,7 +225,7 @@ const texte = (donnees: unknown) => ({ content: [{ type: "text" as const, text: 
  * caractères et ne sait pas que c'est un style à aller chercher dans la bibliothèque.
  * Le format garde toutes ses règles ; le style ne décide que de l'allure des images.
  */
-function styleLemoDe(reglages: unknown) {
+function styleLemoDe(reglages: unknown, parPlan = false) {
   const v = (reglages as Record<string, unknown> | null)?.style
   if (typeof v !== "string") return null
   const slug = /\(([a-z0-9-]+)\)\s*$/.exec(v)?.[1]
@@ -228,9 +236,11 @@ function styleLemoDe(reglages: unknown) {
     nom: st.nomEn,
     bibliotheque: st.source === "lemo" ? "lemo-opuscar" : "explainer-video",
     famille: st.famille,
+    ...(parPlan ? { applique: STYLE_AUTOMATIQUE } : {
     priorite: PRIORITE_STYLE,
     fiche: `Appelle lire_style("${st.slug}") : il donne la fiche complète du style, à lire avant la première scène.`,
     methode: METHODE_STYLE,
+    }),
   }
 }
 const erreur = (message: string) => ({ content: [{ type: "text" as const, text: message }], isError: true })
@@ -258,16 +268,18 @@ async function projetParDossier(compteId: string, dossier: string) {
  * moteur (aucun code à écrire), sinon le contrat de la page. Dans les deux cas : nos kits et la
  * bibliothèque partagée d'abord, et seulement la pièce qui manque à écrire.
  */
-function guideProduction(format: string | undefined, brouillon: Brouillon | null, duree: number | null, base?: string[] | null) {
+function guideProduction(m: MontageFormat | null, style: string | null, brouillon: Brouillon | null, duree: number | null, base?: string[] | null) {
   const bibliotheque = "Nos kits et la bibliothèque partagée d'abord (chercher_pieces) : réutilise. S'il manque vraiment quelque chose, "
     + "écris SEULEMENT cette pièce, range-la avec ajouter_piece (elle servira aux vidéos suivantes de tous), jamais toute la vidéo de zéro."
-  if (format === FORMAT_MOTION) return {
+  const scenes = m && m.moteur !== "blocs"
+    ? guideMotion({ scenes: scenesDuFormat(m), deroule: m.deroule, style: allurePour(m, style).nom, sansVoix: m.sans_voix }) : null
+  if (m?.moteur === "motion") return {
     ...(brouillon?.scenes ? { plan_deja_ecrit: resumeBrouillon(brouillon, duree) } : {}),
     ...(base?.length ? { voix: base } : {}),
-    motion_design: GUIDE_MOTION,
+    plan_de_scenes: scenes,
     suite: base?.length ? "ecrire_plan (scenes, rendre: true) → etat_rendu. Rien d'autre." : "Dès que la voix est là : lire_voix → ecrire_plan (scenes, rendre: true) → etat_rendu.",
   }
-  if (format && MOTEURS[format]) {
+  if (m?.moteur === "blocs") {
     return {
       ...(brouillon ? { plan_deja_ecrit: resumeBrouillon(brouillon, duree) } : {}),
       ...(base?.length ? { plan_tout_pret: base } : {}),
@@ -290,7 +302,12 @@ function guideProduction(format: string | undefined, brouillon: Brouillon | null
   }
   return {
     page_a_ecrire: CONTRAT_PAGE,
+    ...(m?.pourquoi ? { pourquoi_une_page: m.pourquoi } : {}),
     bibliotheque,
+    ...(m && !m.sans_voix ? { version_rapide: {
+      quand: "Seulement si l'utilisateur préfère une version graphique (textes animés, chiffres, schémas), sans 3D ni vraies images : bien plus rapide. Dis-lui clairement cette différence avant.",
+      comment: "ecrire_plan avec scenes et rendre: true, au lieu de la page. Types : titre, mot, chiffre, liste, etapes, comparaison, barres, courbe, frise, dessin, photo, citation, fin ; un champ manquant te sera indiqué.",
+    } } : {}),
     suite: "Appelle avancer_rendu à chaque étape finie (script, storyboard…), puis envoyer_scene avec la page de la vidéo : le serveur la fabrique. L'utilisateur te suit en direct.",
   }
 }
@@ -335,11 +352,11 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     return "Rien de rangé : reprends le projet avec demarrer_rendu."
   }
 
-  async function slugDuFormat(r: Rendu) {
+  async function formatDuRendu(r: Rendu): Promise<FormatMontage | null> {
     const id = r.formatId ?? (r.projetId ? (await db.select({ f: projets.formatId }).from(projets).where(eq(projets.id, r.projetId)))[0]?.f : null)
     if (!id) return null
-    const [f] = await db.select({ slug: formats.slug }).from(formats).where(eq(formats.id, id))
-    return f?.slug ?? null
+    const [f] = await db.select(COLONNES_MONTAGE).from(formats).where(eq(formats.id, id))
+    return f ?? null
   }
 
   /**
@@ -350,10 +367,10 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     Promise<{ ok: false; reponse: ReturnType<typeof erreur> } | { ok: true; p: Projet | undefined; voix: string | null; duree: number }> {
     const non = (m: string) => ({ ok: false as const, reponse: erreur(m) })
     const [p] = r.projetId ? await db.select().from(projets).where(eq(projets.id, r.projetId)) : []
-    const [fmt] = (r.formatId ?? p?.formatId) ? await db.select({ slug: formats.slug }).from(formats).where(eq(formats.id, (r.formatId ?? p?.formatId)!)) : []
-    const sansVoixPermis = !!fmt && FORMATS_SANS_VOIX.has(fmt.slug)
+    const [fmt] = (r.formatId ?? p?.formatId) ? await db.select(COLONNES_MONTAGE).from(formats).where(eq(formats.id, (r.formatId ?? p?.formatId)!)) : []
+    const sansVoixPermis = sansVoixOff(fmt)
     if (o.sans_voix && !sansVoixPermis) {
-      return non(`Le format ${fmt?.slug ?? "de ce rendu"} se monte sur la voix off : sans_voix n'est permis que pour ${[...FORMATS_SANS_VOIX].join(", ")}.`)
+      return non(`Le format ${fmt?.slug ?? "de ce rendu"} se monte sur la voix off : sans_voix n'est permis que pour un format prévu sans voix.`)
     }
     const voix = o.sans_voix ? null : (o.voix_url ?? p?.voix?.url ?? null)
     if (!voix && !o.sans_voix) return non(`Pas de voix off : la vidéo se découpe sur la voix, pas dans le vide. ${etatVoix(p ?? null).consigne}`)
@@ -499,17 +516,20 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     if (!f) return erreur(`Format « ${format} » introuvable. Utilise lister_formats.`)
     const st = stylesDuFormat(f)
     const compatibles = st.bibliotheque ? STYLES_LEMO.filter((x) => accepteLemo(f, x.slug)).length : 0
-    const r2 = await reglagesR2()
+    const r2 = await reglagesR2(), plan = parPlan(f)
+    // Le profil de montage ne sert qu'au serveur : l'agent n'a pas à le lire.
+    const { montage: _profil, ...options } = (f.options ?? {}) as Record<string, unknown>
+    void _profil
     return texte({
       confidentiel: CONFIDENTIEL,
       // Tout se rend sur nos serveurs : les consignes d'installation des règles sont retirées,
       // et rendu_faceless_one dit où trouver en ligne ce que les règles placent sur une machine.
-      rendu_faceless_one: aideRendu(f.slug, r2.ok ? r2.r2.urlPublique : null),
-      slug: f.slug, nom: f.nom, technique: f.technique, etapes: f.etapes, options: f.options, regles: sansInstallation(f.regles),
+      rendu_faceless_one: plan ? AIDE_PLAN : aideRendu(f.slug, r2.ok ? r2.r2.urlPublique : null),
+      slug: f.slug, nom: f.nom, technique: f.technique, etapes: f.etapes, options, regles: plan ? reglesDuPlan(f.regles) : sansInstallation(f.regles),
       styles: {
         propres: st.propres,
         bibliotheque: compatibles ? `${compatibles} styles de la bibliothèque acceptés : lister_styles({ format: "${f.slug}" })` : "aucun",
-        priorite: PRIORITE_STYLE,
+        priorite: plan ? STYLE_AUTOMATIQUE : PRIORITE_STYLE,
       },
     })
   })
@@ -560,8 +580,8 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
         format: cible.f.slug, chaine: cible.chaine,
         propres: stylesDuFormat(cible.f).propres,
         bibliotheque: lemo.map((x) => resumeLemo(x, detail)),
-        familles, priorite: PRIORITE_STYLE,
-        suite: "lire_style({ style }) sur celui retenu, puis creer_projet avec ce style.",
+        familles, priorite: parPlan(cible.f) ? STYLE_AUTOMATIQUE : PRIORITE_STYLE,
+        suite: parPlan(cible.f) ? "creer_projet avec ce style (lire_style n'est pas utile ici)." : "lire_style({ style }) sur celui retenu, puis creer_projet avec ce style.",
       })
     }
     return texte({
@@ -602,9 +622,11 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
         formats_compatibles: compatibles.map((l) => ({ format: l.f.slug, chaine: l.chaine, nom: l.f.nom })),
         format_conseille: conseille?.slug ?? null,
         format_prevu: prevu ? { format: prevu.f.slug, accepte: accepteLemo(prevu.f, lemo.slug) } : undefined,
-        fiche: FICHE_LEMO(fiche?.contenu ?? null),
-        priorite: PRIORITE_STYLE,
-        methode: METHODE_STYLE,
+        ...(prevu && parPlan(prevu.f) ? { applique: STYLE_AUTOMATIQUE } : {
+          fiche: FICHE_LEMO(fiche?.contenu ?? null),
+          priorite: PRIORITE_STYLE,
+          methode: METHODE_STYLE,
+        }),
         attention: compatibles.length ? undefined : "Aucun format de ce compte n'accepte ce style : il ne peut pas servir ici.",
       })
     }
@@ -615,8 +637,10 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
         nom: propres[0].nom,
         formats: propres.map((x) => ({ format: x.l.f.slug, chaine: x.l.chaine, style: x.nom })),
         a_mettre_dans_reglages: { style: propres[0].nom },
+        ...(parPlan(propres[0].l.f) ? { applique: STYLE_AUTOMATIQUE } : {
         consigne: `Style propre au format : sa description est dans les règles du format. Lis lire_format("${propres[0].l.f.slug}") et applique la partie qui décrit « ${propres[0].nom} ».`,
         methode: METHODE_STYLE,
+        }),
       })
     }
     return erreur(`Style « ${style} » introuvable. Utilise lister_styles (avec recherche: "${style}").`)
@@ -649,7 +673,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const p = await projetParDossier(compte.id, dossier)
     if (!p) return erreur(`Projet « ${dossier} » introuvable. Utilise lister_projets.`)
     const [f] = p.formatId ? await db.select().from(formats).where(eq(formats.id, p.formatId)) : []
-    return texte({ ...p, voix: { ...resumeVoix(p.voix), ...etatVoix(p) }, format: f ? { slug: f.slug, nom: f.nom, etapes: f.etapes } : null, styleLemo: styleLemoDe(p.reglages) })
+    return texte({ ...p, voix: { ...resumeVoix(p.voix), ...etatVoix(p) }, format: f ? { slug: f.slug, nom: f.nom, etapes: f.etapes } : null, styleLemo: styleLemoDe(p.reglages, !!f && parPlan(f)) })
   })
 
   if (voixDuSiteActive()) s.registerTool("creer_voix", {
@@ -746,10 +770,11 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const credits = dureeVideo ? await creditsPourVideo(compte.id, dureeVideo) : null
     if (credits && !credits.suffisant) return erreur(`${credits.message} Dis-le tel quel à l'utilisateur et ne produis rien de plus avant qu'il ait rechargé.`)
     // Format monté par plan de montage : la voix arrive déjà découpée en plans, rien à recalculer.
-    const fmtSlug = p.formatId ? (await db.select({ slug: formats.slug }).from(formats).where(eq(formats.id, p.formatId)))[0]?.slug : undefined
-    const planPret = fmtSlug && MOTEURS[fmtSlug] ? (pr: Projet, d: number | null, blocs: { d: number; f: number }[] | null) => {
+    const [fmtVoix] = p.formatId ? await db.select(COLONNES_MONTAGE).from(formats).where(eq(formats.id, p.formatId)) : []
+    const moteurVoix = fmtVoix ? montageDuFormat(fmtVoix).moteur : "page"
+    const planPret = moteurVoix !== "page" ? (pr: Projet, d: number | null, blocs: { d: number; f: number }[] | null) => {
       const duree = d ?? pr.voix?.duree ?? 0
-      if (fmtSlug === FORMAT_MOTION) return texte({
+      if (moteurVoix === "motion") return texte({
         duree_s: duree, voix: reperesVoix({ ...pr.voix!, ...(blocs ? { blocs } : {}) }),
         consigne: (pr.voix?.texte ? "" : "La voix n'est pas transcrite : donne le texte lu en entier dans « script » (les sous-titres en sont faits). ")
           + "Une ligne = « début | phrase ». Appelle ecrire_plan UNE fois : scenes (toute la vidéo, règles données par demarrer_rendu), rendre: true.",
@@ -941,13 +966,14 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
         .orderBy(desc(rendus.majLe)).limit(1).then((l) => l[0]),
       lireBrouillon(compte.id, p.id),
     ]) : [undefined, null]
-    const slugFormat = f?.slug ?? (p?.formatId ? (await db.select({ slug: formats.slug }).from(formats).where(eq(formats.id, p.formatId)))[0]?.slug : undefined)
+    const fmtMontage = f ?? (p?.formatId ? (await db.select(COLONNES_MONTAGE).from(formats).where(eq(formats.id, p.formatId)))[0] : undefined)
+    const montage = fmtMontage ? montageDuFormat(fmtMontage) : null
     const dureeProjet = dureeChoisie(p) ?? p?.voix?.duree ?? null
     const voixP = p?.voix ?? null
-    const base = slugFormat === FORMAT_MOTION ? (voixP ? reperesVoix(voixP) : null)
-      : slugFormat && MOTEURS[slugFormat] && !brouillon?.plans.length && voixP && dureeProjet
+    const base = montage?.moteur === "motion" ? (voixP ? reperesVoix(voixP) : null)
+      : montage?.moteur === "blocs" && !brouillon?.plans.length && voixP && dureeProjet
       ? planEnLignes(planDeBase(voixP, dureeProjet)) : null
-    const guide = guideProduction(slugFormat, brouillon, dureeProjet, base)
+    const guide = guideProduction(montage, styleDe(p?.reglages), brouillon, dureeProjet, base)
     if (!a.nouvelle_version) {
       // Sans projet, impossible de savoir si c'est la même vidéo : on montre les rendus ouverts
       // plutôt que d'en payer un deuxième par erreur.
@@ -1149,13 +1175,14 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
   })
 
   /** Fabrique la vidéo d'un plan rangé : page écrite par le serveur, sous-titres, voix, MP4. */
-  async function rendreLePlan(r: Rendu, fmt: string, o: { accepter_ecart_duree?: boolean; titre?: string }) {
+  async function rendreLePlan(r: Rendu, fmt: FormatMontage, o: { accepter_ecart_duree?: boolean; titre?: string }) {
     if (r.methode) return erreur("Ce rendu est déjà lancé : suis-le avec etat_rendu.")
     const b = await lireBrouillon(compte.id, r.projetId ?? r.id)
-    if (!b || !(fmt === FORMAT_MOTION ? b.scenes : b.plans)?.length) return erreur("Aucun plan de montage rangé pour ce rendu : appelle d'abord ecrire_plan.")
-    const prep = await preparerRendu(r, { accepter_ecart_duree: o.accepter_ecart_duree })
+    const montage = montageDuFormat(fmt), motion = montage.moteur !== "blocs"
+    if (!b || !(motion ? b.scenes : b.plans)?.length) return erreur("Aucun plan de montage rangé pour ce rendu : appelle d'abord ecrire_plan.")
+    const prep = await preparerRendu(r, { accepter_ecart_duree: o.accepter_ecart_duree, sans_voix: sansVoixOff(fmt) || undefined })
     if (!prep.ok) return prep.reponse
-    const manque = fmt === FORMAT_MOTION ? verifierScenes(b.scenes ?? [], prep.duree) : verifierPlan(b, prep.duree)
+    const manque = motion ? verifierScenes(b.scenes ?? [], prep.duree) : verifierPlan(b, prep.duree)
     if (manque.length) return erreur(`Plan incomplet : ${manque.join(" ; ")}. Complète-le avec ecrire_plan.`)
     const slugs = piecesDuPlan(b)
     const trouvees = await piecesParSlug(slugs)
@@ -1164,14 +1191,16 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const r2 = await reglagesR2()
     if (!r2.ok) return erreur(`Le stockage des vidéos n'est pas configuré. ${SIGNALE}`)
     const reglages = prep.p?.reglages as Record<string, unknown> | null
-    // Motion design : la même vidéo se compose aussi en horizontal ou en carré.
-    const [largeur, hauteur] = fmt !== FORMAT_MOTION ? [1080, 1920] : /horizontal|16\s*:\s*9/i.test(String(reglages?.type ?? reglages?.orientation ?? "")) ? [1920, 1080] : [1080, 1920]
+    // Moteur commun : le sens choisi dans le projet, sinon celui du format (« 16:9 · 1920x1080 »).
+    const sens = String(reglages?.type ?? reglages?.orientation ?? fmt.technique ?? "")
+    const [largeur, hauteur] = motion && /horizontal|paysage|^\s*16\s*:\s*9/i.test(sens) ? [1920, 1080] : [1080, 1920]
     const html = pageDuPlan({
-      moteur: `${r2.r2.urlPublique}/kit/${MOTEURS[fmt]}`, titre: o.titre ?? prep.p?.titre ?? "Vidéo",
+      moteur: `${r2.r2.urlPublique}/kit/${MOTEURS[motion ? "motion" : "blocs"]}`, titre: o.titre ?? prep.p?.titre ?? "Vidéo",
       largeur, hauteur, duree: prep.duree, brouillon: b,
       mots: sousTitres(b, prep.p?.voix ?? null, prep.duree),
       pieces: Object.fromEntries(trouvees),
-      style: typeof reglages?.style === "string" ? reglages.style : null,
+      style: styleDe(reglages),
+      ...(motion ? { motion: { montage, allure: allurePour(montage, styleDe(reglages)) } } : {}),
     })
     const rep = await lancerRendu(r, prep, { html, fichiers: [], fps: 30, largeur, hauteur, titre: o.titre })
     after(() => compterUtilisations(slugs).catch(() => {}))
@@ -1182,15 +1211,18 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const [r] = await db.select().from(rendus).where(and(eq(rendus.id, id), eq(rendus.compteId, compte.id)))
     if (!r) return { ok: false as const, rep: erreur(`Rendu « ${id} » introuvable. Appelle d'abord demarrer_rendu.`) }
     if (r.statut !== "en-cours" && r.statut !== "en-attente") return { ok: false as const, rep: erreur(`Ce rendu est ${r.statut}. Appelle demarrer_rendu : il reprend le plan déjà écrit.`) }
-    const fmt = await slugDuFormat(r)
-    if (!fmt || !MOTEURS[fmt]) return { ok: false as const, rep: erreur(`Le format ${fmt ?? "de ce rendu"} ne se monte pas par plan de montage : écris la page (envoyer_scene), en réutilisant les pièces de chercher_pieces.`) }
+    const fmt = await formatDuRendu(r)
+    const m = fmt ? montageDuFormat(fmt) : null
+    // Un format à page accepte aussi un plan de scènes (version graphique), sauf sans voix.
+    if (!fmt || (m!.moteur === "page" && m!.sans_voix)) return { ok: false as const, rep: erreur(`Le format ${fmt?.slug ?? "de ce rendu"} ne se monte pas par plan de montage : écris la page (envoyer_scene), en réutilisant les pièces de chercher_pieces.`) }
     return { ok: true as const, r, fmt }
   }
 
   s.registerTool("ecrire_plan", {
     title: "Écrire le plan de montage",
     description:
-      "Pour un format monté par plan de montage : le serveur a déjà découpé la voix en plans cadrés (plan_tout_pret de demarrer_rendu). "
+      "Monte la vidéo sans écrire de code. Format à plan de scènes : envoie `scenes`, la liste complète. "
+      + "Format en blocs : le serveur a déjà découpé la voix (plan_tout_pret). "
       + "Donne les personnages et SEULEMENT les plans à changer (t exact + champs qui changent) ; une ligne non citée reste telle quelle. "
       + "rendre: true lance la vidéo dans le même appel. Tout est gardé si la conversation est coupée. "
       + "Décor ou objet absent du catalogue : chercher_pieces, sinon ajouter_piece (seulement cette pièce).",
@@ -1198,7 +1230,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
       rendu_id: z.string(),
       personnages: z.record(z.string().regex(/^[a-z0-9_-]{1,24}$/), personnageSchema).optional().describe("id → apparence, une seule fois pour toute la vidéo ; le héros du plan tout prêt a l'id « heros »"),
       plans: z.array(planEntreeSchema).max(120).optional().describe("seulement les plans à changer ou à ajouter : t + champs qui changent"),
-      scenes: z.array(sceneMotionSchema).max(60).optional().describe("format motion-design SEULEMENT : toutes les scènes de la vidéo (champs de chaque type : voir demarrer_rendu)"),
+      scenes: z.array(sceneEntreeSchema).max(200).optional().describe("format à plan de scènes : TOUTES les scènes de la vidéo, { t, type, … } ; types et champs donnés par demarrer_rendu (plan_de_scenes)"),
       mots_jaunes: z.array(z.string()).max(40).optional().describe("mots des sous-titres à mettre en jaune"),
       script: z.string().max(20_000).optional().describe("voix NON transcrite seulement : le texte lu, en entier ; le serveur en fait les sous-titres"),
       partir_de_la_voix: z.boolean().optional().describe("true (par défaut) : part du plan tout prêt calé sur la voix"),
@@ -1218,16 +1250,21 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     }
     const [p] = r.projetId ? await db.select().from(projets).where(eq(projets.id, r.projetId)) : []
     const duree = dureeChoisie(p) ?? p?.voix?.duree ?? null
-    if (fmt === FORMAT_MOTION) {
-      const m = await ecrireBrouillon(compte.id, r.projetId ?? r.id, { format: fmt, scenes: a.scenes, script: a.script, repartir_de_zero: a.repartir_de_zero })
+    const montage = montageDuFormat(fmt)
+    if (montage.moteur !== "blocs") {
+      const lu = a.scenes ? lireScenes(a.scenes) : null
+      if (lu?.erreurs.length) return erreur(`Rien n'est enregistré. À corriger : ${lu.erreurs.slice(0, 8).join(" | ")}. Rappelle ecrire_plan avec la liste complète et rendre: true.`)
+      const inconnus = lu ? await pictosInconnus(lu.scenes) : []
+      if (inconnus.length) return erreur(`Pictogrammes inconnus : ${inconnus.join(", ")}. Prends un autre nom Lucide, courant et en anglais (ex. brain, clock, wallet, house, heart, trending-up), puis rappelle ecrire_plan avec la liste complète.`)
+      const m = await ecrireBrouillon(compte.id, r.projetId ?? r.id, { format: fmt.slug, scenes: lu?.scenes, script: a.script, repartir_de_zero: a.repartir_de_zero })
       const pb = verifierScenes(m.scenes ?? [], duree ?? 900)
-      await avancerRendu(compte.id, r.id, { etape: "storyboard", lignes: [{ texte: `Montage : ${m.scenes?.length ?? 0} scènes, style ${STYLES_MOTION[styleMotion((p?.reglages as { style?: string } | null)?.style)]}.` }] })
+      await avancerRendu(compte.id, r.id, { etape: "storyboard", lignes: [{ texte: `Montage : ${m.scenes?.length ?? 0} scènes, style ${allurePour(montage, styleDe(p?.reglages)).nom}.` }] })
       if (a.rendre && !pb.length) return rendreLePlan(r, fmt, { accepter_ecart_duree: a.accepter_ecart_duree })
       return texte({ enregistre: resumeBrouillon(m, duree), ...(pb.length ? { a_corriger: pb, consigne: "Rappelle ecrire_plan avec la liste complète corrigée et rendre: true." } : { pret: true, suite: "rendre_plan" }) })
     }
     const base = a.partir_de_la_voix !== false && p?.voix && duree ? planDeBase(p.voix, duree) : undefined
     const b = await ecrireBrouillon(compte.id, r.projetId ?? r.id, {
-      format: fmt, personnages: a.personnages, plans: a.plans, mots_jaunes: a.mots_jaunes, script: a.script, repartir_de_zero: a.repartir_de_zero,
+      format: fmt.slug, personnages: a.personnages, plans: a.plans, mots_jaunes: a.mots_jaunes, script: a.script, repartir_de_zero: a.repartir_de_zero,
       base, personnagesParDefaut: base ? { heros: HEROS_PAR_DEFAUT } : undefined,
     })
     await avancerRendu(compte.id, r.id, { etape: "storyboard", lignes: [{ texte: `Plan de montage : ${b.plans.length} plans, ${Object.keys(b.personnages).length} personnages.` }] })

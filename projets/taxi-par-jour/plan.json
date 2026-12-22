@@ -1,0 +1,7 @@
+{ "scenes": [
+  { "t": 0, "type": "dessin", "sur": "Le taxi, chaque jour", "dessins": [{ "icone": "car-taxi-front", "fort": true }, { "personnage": "pense" }], "texte": "*2 000 F*, c'est rien ?" },
+  { "t": 3.95, "type": "calcul", "titre": "Le vrai total", "unite": "F", "lignes": [{ "nom": "Par jour", "valeur": 2000 }, { "nom": "Par mois", "valeur": 60000 }], "total": { "nom": "Par an", "valeur": 730000 }, "source": "calcul : 2 000 F × 30 et × 365 jours" },
+  { "t": 8.4, "type": "comparaison", "gauche": { "titre": "Taxi tous les jours", "valeur": "0 F gardé" }, "droite": { "titre": "Marche un jour sur deux", "valeur": "365 000 F gardés" } },
+  { "t": 13.0, "type": "etapes", "titre": "C'est simple", "etapes": ["Note chaque trajet", "Choisis tes jours de marche", "Mets l'argent de côté"] },
+  { "t": 18.2, "type": "fin", "texte": "Tu commences *demain* ?" }
+] }
