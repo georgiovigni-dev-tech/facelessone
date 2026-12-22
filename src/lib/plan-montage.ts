@@ -81,7 +81,7 @@ export type PlanEntree = z.infer<typeof planEntreeSchema>
 
 export type Personnage = z.infer<typeof personnageSchema>
 export type Plan = z.infer<typeof planSchema>
-export type Brouillon = { format: string; personnages: Record<string, Personnage>; plans: Plan[]; scenes?: SceneMotion[]; mots_jaunes?: string[]; script?: string; maj: string }
+export type Brouillon = { format: string; personnages: Record<string, Personnage>; plans: Plan[]; scenes?: SceneMotion[]; musique?: string; allure?: Record<string, unknown>; mots_jaunes?: string[]; script?: string; maj: string }
 
 const cleBrouillon = (compteId: string, cle: string) => `brouillons/${compteId}/${cle}.json`
 
@@ -100,6 +100,10 @@ export async function ecrireBrouillon(compteId: string, cle: string, ajout: {
   script?: string
   /** Moteur commun : toutes les scènes de la vidéo ; la liste envoyée remplace la précédente. */
   scenes?: SceneMotion[]
+  /** Ambiance musicale voulue ; sinon celle du format. */
+  musique?: string
+  /** Couleurs et polices relevées sur une référence (formats allure_libre). */
+  allure?: Record<string, unknown>
   /** Plan tout prêt, calé sur la voix (planDeBase) : posé sous les modifications de l'agent. */
   base?: Plan[]
   /** Personnages posés seulement s'ils n'existent pas encore (le héros par défaut). */
@@ -126,6 +130,8 @@ export async function ecrireBrouillon(compteId: string, cle: string, ajout: {
     personnages: { ...(ajout.personnagesParDefaut ?? {}), ...(avant?.personnages ?? {}), ...(ajout.personnages ?? {}) },
     plans,
     ...(ajout.scenes ?? avant?.scenes ? { scenes: [...(ajout.scenes ?? avant!.scenes!)].sort((x, y) => x.t - y.t) } : {}),
+    musique: ajout.musique ?? avant?.musique,
+    ...(ajout.allure ?? avant?.allure ? { allure: ajout.allure ?? avant?.allure } : {}),
     mots_jaunes: ajout.mots_jaunes ?? avant?.mots_jaunes,
     script: ajout.script ?? avant?.script,
     maj: new Date().toISOString(),
@@ -278,9 +284,9 @@ export function pageDuPlan(o: {
   motion?: { montage: MontageFormat; allure: AllureChoisie }
 }) {
   return pageMoteur(o.moteur, o.titre, o.motion
-    ? donneesMoteur(o.motion.montage, o.motion.allure, { largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, scenes: o.brouillon.scenes ?? [], mots: o.mots })
+    ? donneesMoteur(o.motion.montage, o.motion.allure, { largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, scenes: o.brouillon.scenes ?? [], mots: o.mots, musique: o.brouillon.musique })
     : {
-        largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, ...ambianceDuStyle(o.style),
+        largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, musique: o.brouillon.musique ?? "espoir", ...ambianceDuStyle(o.style),
         personnages: o.brouillon.personnages, plans: o.brouillon.plans.map(({ dit: _dit, ...p }) => p), mots: o.mots, pieces: o.pieces,
       })
 }

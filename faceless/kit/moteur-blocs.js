@@ -355,6 +355,11 @@ export async function lancer(PLAN) {
     const pf = plans.find(p => p.fondu && Math.abs(t - p.t) < .3); fondu.style.opacity = pf ? String(1 - Math.abs(t - pf.t) / .3) : '0';
   }
   rendre(0);
+  // Son : un souffle aux changements de décor, un bruit pour chaque incrustation, la foule quand elle réagit.
+  const BRUIT = { nom: 'pop', tampon: 'tampon', onomat: 'tampon', chrono: 'tictac', bulle: 'pop', gros: 'ding' };
+  window.DUR = DUREE; window.MUSIQUE = PLAN.musique || 'espoir';
+  window.SFX = plans.flatMap((p, i) => [...(i && p.decor !== plans[i - 1].decor ? [[p.t - .15, 'whoosh']] : []), ...(p.foule === 'applaudit' && plans[i - 1]?.foule !== 'applaudit' ? [[p.t, 'foule']] : []),
+    ...(p.incrust || []).map(x => [p.t + sauf(x.a, .3), BRUIT[x.style] || 'pop'])]).filter(x => x[0] >= 0 && x[0] < DUREE).sort((a, b) => a[0] - b[0]);
   window.rendre = rendre; window.render = rendre; window.READY = true;
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

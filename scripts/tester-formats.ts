@@ -5,14 +5,17 @@
  *   npx tsx scripts/tester-formats.ts <dossier-sortie> [format]            → le format, avec ses scènes d'essai
  *   npx tsx scripts/tester-formats.ts <dossier-sortie> styles [n° de lot]  → les styles de la bibliothèque
  *   npx tsx scripts/tester-formats.ts <dossier-sortie> <format> <style>    → un format dans un style donné
+ *   npx tsx scripts/tester-formats.ts <dossier-sortie> plan <plan.json>    → vos scènes : { format, style?, scenes, instants? }
  *
  * Même profil, même allure et mêmes contrôles que le serveur (src/lib/montage-format.ts).
  */
 import fs from "node:fs"
 import http from "node:http"
 import path from "node:path"
-import { chromium } from "playwright"
-import { allurePour, montageDuFormat, scenesDuFormat } from "../src/lib/montage-format"
+import { spawnSync } from "node:child_process"
+import { chromium, type Page } from "playwright"
+import { servirExtraits } from "../faceless/kit/extraits.js"
+import { allurePour, donneesMoteur, montageDuFormat, pageMoteur, scenesDuFormat } from "../src/lib/montage-format"
 import { lireScenes, type TypeScene, verifierScenes } from "../src/lib/plan-motion"
 
 const RACINE = path.resolve(__dirname, "..")
@@ -43,12 +46,19 @@ const ESSAIS: Record<TypeScene, Record<string, unknown>> = {
   choix: { a: { texte: "Voler comme un oiseau", icone: "bird", valeur: 68 }, b: { texte: "Respirer sous l'eau", icone: "fish", valeur: 32 }, revele: 3 },
   rang: { rang: 3, nom: "Lagos", valeur: 15.9, unite: "M", texte: "d'habitants, et ça monte" },
   recit: {},
+  scene3d: { acteurs: [{ geste: "marche", nom: "Awa, 34 ans" }], decor: "ville", moment: "soir" },
+  coupe3d: { genre: "immeuble", parties: [{ nom: "Le grenier", objet: "coffre" }, { nom: "La chambre", geste: "dort" }, { nom: "L'atelier", geste: "repare", objet: "engrenage" }] },
+  duel3d: { tache: "pousse", unite: "m", couloirs: [{ nom: "Force", methode: "force", valeur: 40 }, { nom: "Méthode", methode: "malin", valeur: 100 }], texte: "Travaille *mieux*" },
+  produit3d: { objet: "flacon", vue: "tourne", texte: "Une seule *goutte*", marque: "NOYA" },
+  podium3d: { donnees: [{ nom: "Ghana", valeur: 135 }, { nom: "Mali", valeur: 67 }, { nom: "Guinée", valeur: 62 }], unite: "t", texte: "L'or d'*Afrique*" },
+  foot3d: { equipes: [{ nom: "Bleus", couleur: "#2456c8" }, { nom: "Rouges", couleur: "#d3342f" }], score: [1, 0], minute: 87, actions: [{ nom: "Le 8", x: 62, y: 40, geste: "passe" }, { nom: "Le 11", x: 82, y: 54, geste: "centre" }, { nom: "Le 9", x: 96, y: 33, geste: "tir", issue: "but" }] },
+  carte3d: { pays: [{ nom: "Sénégal" }, { nom: "Mali" }], villes: [{ nom: "Dakar", lat: 14.7, lon: -17.45 }, { nom: "Bamako", lat: 12.65, lon: -8 }], trajet: true },
+  extrait: { url: "https://exemple.test/essai.mp4" },
 }
 const DUREE = 6
 const MOTS = "Alors voilà, ce soir je te raconte la fin de cette histoire".split(" ").map((m, i) => [m, i * .5, i * .5 + .45])
 
-const page = (plan: unknown) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body><script>window.READY=false</script>
-<script type="module">import { lancer } from "/faceless/kit/moteur-motion.js"; lancer(${JSON.stringify(plan).replace(/</g, "\\u003c")});</script></body></html>`
+const page = (donnees: unknown) => pageMoteur("/faceless/kit/moteur-motion.js", "Essai", donnees)
 
 function plan(slug: string, style: string | null, types?: TypeScene[]) {
   const f = FORMATS[slug]
@@ -61,7 +71,7 @@ function plan(slug: string, style: string | null, types?: TypeScene[]) {
   if (pb.length) throw new Error(`${slug} : ${pb.join(" | ")}`)
   const horizontal = /^\s*16\s*:\s*9/.test(f.format)
   const mots = liste.flatMap((_, i) => MOTS.map(([a, d, e]) => [a, (d as number) + i * DUREE, (e as number) + i * DUREE]))
-  return { liste, nom: al.nom, deduit: m.deduit, donnees: { largeur: horizontal ? 1920 : 1080, hauteur: horizontal ? 1080 : 1920, duree: liste.length * DUREE, style: al.allure, sous_titres: m.sous_titres, progression: m.progression, scenes, mots } }
+  return { liste, nom: al.nom, deduit: m.deduit, donnees: donneesMoteur(m, al, { largeur: horizontal ? 1920 : 1080, hauteur: horizontal ? 1080 : 1920, duree: liste.length * DUREE, scenes, mots }) }
 }
 
 async function main() {
@@ -73,19 +83,28 @@ async function main() {
     const u = decodeURIComponent((q.url ?? "/").split("?")[0])
     if (u === "/") { r.writeHead(200, { "Content-Type": "text/html" }); r.end(html); return }
     const p = path.join(RACINE, u)
-    if (!p.startsWith(path.join(RACINE, "faceless")) || !fs.existsSync(p)) { r.writeHead(404); r.end(); return }
+    if (!/^(faceless|assets)$/.test(path.relative(RACINE, p).split(path.sep)[0]) || !fs.existsSync(p)) { r.writeHead(404); r.end(); return }
     r.writeHead(200, { "Content-Type": "text/javascript" }); fs.createReadStream(p).pipe(r)
   })
   await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok))
   const url = `http://127.0.0.1:${(srv.address() as any).port}/`
   const racineNav = path.join(process.env.LOCALAPPDATA ?? "", "ms-playwright")
   const exe = fs.existsSync(racineNav) ? fs.readdirSync(racineNav).filter((n) => /^chromium-\d+$/.test(n)).sort().reverse().map((d) => path.join(racineNav, d, "chrome-win64", "chrome.exe")).find((p) => fs.existsSync(p)) : undefined
-  const nav = await chromium.launch({ executablePath: exe })
+  // LOGICIEL=1 : dessine la 3D sans carte graphique, comme le serveur (pour mesurer le temps).
+  const nav = await chromium.launch({ executablePath: exe, args: process.env.LOGICIEL ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu"] })
+
+  // Une vidéo d'essai fabriquée sur place, à la place de l'extrait que fournit l'utilisateur.
+  const mire = path.join(sortie, "essai.mp4")
+  const extraits = async (pg: Page) => {
+    if (!fs.existsSync(mire)) spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=25:d=20", "-pix_fmt", "yuv420p", mire])
+    await servirExtraits(pg, { ffmpeg: "ffmpeg", dossier: path.join(sortie, "extraits"), local: (n) => (n === ESSAIS.extrait.url ? mire : null) })
+  }
 
   async function images(nom: string, p: ReturnType<typeof plan>, instant = 4.6) {
     html = page(p.donnees)
     const pg = await nav.newPage({ viewport: { width: p.donnees.largeur, height: p.donnees.hauteur }, deviceScaleFactor: .4 })
     pg.on("pageerror", (e) => console.log("ERREUR", nom, e.message))
+    await extraits(pg)
     await pg.goto(url)
     await pg.waitForFunction(() => (window as any).READY === true, null, { timeout: 60_000 })
     for (const [i, type] of p.liste.entries()) {
@@ -95,11 +114,20 @@ async function main() {
     await pg.close()
   }
 
-  if (quoi === "styles") {
+  if (quoi === "plan") {
+    const o = JSON.parse(fs.readFileSync(arg, "utf8")) as { format: string; style?: string; duree?: number; scenes: { t?: number }[]; instants?: number[]; rendu3d?: string; echelle3d?: number }
+    const f = FORMATS[o.format], m = montageDuFormat({ slug: o.format, nom: f.nom, accroche: f.accroche, technique: f.format, options: f }), h = /^\s*16\s*:\s*9/.test(f.format)
+    const duree = o.duree ?? o.scenes.length * DUREE, { scenes, erreurs } = lireScenes(o.scenes.map((x, i) => ({ t: i * DUREE, transition: "coupe", ...x })))
+    const pb = [...erreurs, ...verifierScenes(scenes, duree)]; if (pb.length) throw new Error(pb.join(" | "))
+    html = page({ ...donneesMoteur(m, allurePour(m, o.style), { largeur: h ? 1920 : 1080, hauteur: h ? 1080 : 1920, duree, scenes, mots: [] }), ...(o.rendu3d ? { rendu3d: o.rendu3d } : {}), ...(o.echelle3d ? { echelle3d: o.echelle3d } : {}) })
+    const pg = await nav.newPage({ viewport: { width: h ? 1920 : 1080, height: h ? 1080 : 1920 }, deviceScaleFactor: process.env.LOGICIEL ? 1 : .5 }); pg.on("pageerror", (e) => console.log("ERREUR", e.message)); pg.on("console", (x) => { if (x.type() === "error" || x.type() === "warning") console.log(x.text().slice(0, 300)) })
+    await extraits(pg); const t0 = Date.now(); await pg.goto(url); await pg.waitForFunction(() => (window as any).READY === true, null, { timeout: 120_000 }); console.log("prête en", Date.now() - t0, "ms")
+    for (const [i, t] of (o.instants ?? scenes.map((s) => s.t + 3.6)).entries()) { const a = Date.now(); await pg.evaluate((x) => (window as any).rendre(x), t); const b = Date.now(); await pg.screenshot({ path: path.join(sortie, `${path.basename(arg, ".json")}--${String(i + 1).padStart(2, "0")}.jpg`), type: "jpeg", quality: 85 }); console.log(t, "s :", b - a, "+", Date.now() - b, "ms") }
+  } else if (quoi === "styles") {
     const lot = arg ? STYLES.slice((+arg - 1) * 60, +arg * 60) : STYLES
     // Chaque style est essayé dans un format différent : c'est le mélange des deux qui doit tenir.
     const essais: [string, TypeScene][] = [["liste", "chiffre"], ["enigme", "dessin"], ["motion-design", "comparaison"], ["quiz", "quiz"], ["infographie", "barres"], ["marque-tuto", "etapes"], ["demonstration", "calcul"], ["classement", "rang"], ["motion-design", "titre"]]
-    for (const [i, s] of lot.entries()) { const [f, t] = essais[i % essais.length]; await images(s, plan(f, `Style (${s})`, [t])) }
+    for (const [i, s] of lot.entries()) { const [f, t] = essais[i % essais.length]; await images(s, plan(f, `Style (${s})`, ["dessin", t].filter((x, k, l) => l.indexOf(x) === k) as TypeScene[])) }
     console.log(lot.length, "styles")
   } else {
     const slugs = quoi ? [quoi] : Object.keys(FORMATS)

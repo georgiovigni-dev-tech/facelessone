@@ -12,8 +12,8 @@ export const ICONES = 'https://cdn.jsdelivr.net/npm/lucide-static@1.95.0/icons/'
 export async function chargerDessins(scenes) {
   const noms = new Set(), photos = new Set(), ico = {}, img = {};
   for (const s of scenes) {
-    for (const x of [s, ...(s.dessins || []), s.a, s.b]) if (x?.icone) noms.add(x.icone);
-    if (s.url) photos.add(s.url);
+    for (const x of [s, ...(s.dessins || []), s.a, s.b, ...(s.objets || []), ...(s.parties || []).map(p => p.objet)]) if (x?.icone) noms.add(x.icone);
+    if (s.url && s.type !== 'extrait') photos.add(s.url);
   }
   await Promise.all([
     ...[...noms].map(async n => {
@@ -28,13 +28,13 @@ export async function chargerDessins(scenes) {
 }
 
 /* Bonhomme au trait : angles en degrés depuis la verticale basse, [haut, bas] de chaque membre. */
-const POSES = {
+export const POSES = {
   debout: { bg: [-18, -8], bd: [18, 8], jg: [-9, -5], jd: [9, 5] },
   marche: { bg: [0, 0], bd: [0, 0], jg: [0, 0], jd: [0, 0], pas: 30 },
   court: { bg: [0, 0], bd: [0, 0], jg: [0, 0], jd: [0, 0], pas: 52, pench: 14 },
   joie: { bg: [-150, -165], bd: [150, 165], jg: [-16, -8], jd: [16, 8], saut: 1 },
   pense: { bg: [-20, 10], bd: [42, 165], jg: [-9, -5], jd: [9, 5] },
-  triste: { bg: [-8, -2], bd: [8, 2], jg: [-7, -4], jd: [7, 4], tete: 14 },
+  triste: { bg: [-19, -7], bd: [19, 7], jg: [-11, -7], jd: [11, 7], tete: 14 },
   montre: { bg: [-18, -8], bd: [100, 95], jg: [-9, -5], jd: [9, 5] },
   pousse: { bg: [80, 86], bd: [88, 92], jg: [-34, -30], jd: [22, -14], pench: 20 },
   assis: { bg: [20, 60], bd: [26, 66], jg: [84, 4], jd: [88, 6] },
@@ -56,13 +56,19 @@ function bonhomme(nom, t) {
 }
 
 export function scenesPlus(o) {
-  const { S, L, H, M, LU, HU, HAUT, G, vertical, ico, img, scenes, mots, titre, monter, composer, enTete, para, paraitre, instants, esc, nu, nombre, decimales, borne, mix, sortie, doux, ressort } = o;
+  const { S, MA, L, H, M, LU, HU, HAUT, G, vertical, ico, img, scenes, mots, titre, monter, composer, enTete, para, paraitre, instants, esc, nu, nombre, decimales, borne, mix, sortie, doux, ressort } = o;
   const sur = S.surAccent || S.fond;
   const plein = (html, css = '') => `<div style="position:absolute;left:${-M - 40}px;top:${-HAUT - 40}px;width:${L + 80}px;height:${H + 80}px;padding:40px;overflow:hidden;${css}">${html}</div>`;
-  const picto = (n, c, t, css = '') => ico[n] ? `<svg class="ic lum" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${S.traitIcone || 1.6}" stroke-linecap="round" stroke-linejoin="round" style="overflow:visible;flex:none;${css}">${ico[n]}</svg>` : '';
+  const picto = (n, c, t, css = '') => {
+    if (!ico[n]) return '';
+    // Certaines manières posent le pictogramme sur une tuile (application, disque plat, verre).
+    if (MA?.tuile) { const u = Math.round(t * .56), k = MA.surTuile ? o.surCouleur(c) : c; return `<div style="flex:none;width:${t}px;height:${t}px;display:grid;place-items:center;${MA.tuile(c)};${css}">${trait(n, k, u, '')}</div>`; }
+    return trait(n, c, t, css);
+  };
+  const trait = (n, c, t, css) => `<svg class="ic lum" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${S.traitIcone || 1.6}" stroke-linecap="round" stroke-linejoin="round" style="overflow:visible;flex:none;${css}">${MA?.dessous(c, ico[n], t) || ''}${ico[n]}</svg>`;
   /** Trace un pictogramme trait après trait, comme à la main. */
   const tracer = (svg, k) => {
-    if (!svg) return; const l = svg.querySelectorAll('.tra'), n = l.length;
+    if (!svg) return; const l = svg.querySelectorAll('.tra'), n = l.length; svg.querySelectorAll('.rem').forEach(g => { g.style.opacity = borne(k * 1.6 - .5); });
     l.forEach((p, i) => { const q = doux(k * (n * .6 + .4) - i * .6); p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1 - q; p.style.opacity = q > .001 ? 1 : 0; });
   };
   o.picto = picto; o.tracer = tracer;
@@ -99,6 +105,20 @@ export function scenesPlus(o) {
   const abrege = v => v >= 1e6 ? nombre(v / 1e6, 1) + ' M' : v >= 1e4 ? nombre(v / 1e3, 0) + ' k' : nombre(v, 0);
 
   return {
+    /* Une vraie vidéo, plein cadre : l'image exacte de chaque instant est fournie par extraits.js. */
+    extrait: d => {
+      const n0 = Math.round((d.debut_s || 0) * 30), v = d.vitesse || 1, IL = L + 80, IH = H + 80;
+      return {
+        surImage: true,
+        html: `${plein(`<img class="xt" width="${IL}" height="${IH}" style="position:absolute;left:0;top:0;width:100%;height:100%">`, 'background:#000')}${d.texte ? `<div style="position:absolute;left:0;right:0;top:${vertical ? 10 : -HAUT * .35}px;color:#fff;text-shadow:0 0 22px #000a,0 3px 10px #0009">${titre(d.texte, { max: vertical ? 104 : 88, h: HU * .22, align: 'center' })}</div>` : ''}`,
+        async anime(r, l) {
+          monter(r, l, .15); const i = r.querySelector('.xt'), n = n0 + Math.max(0, Math.round(l * 30 * v)); if (this.n === n) return; this.n = n;
+          const src = k => `/__extrait/${k}-${IL}x${IH}.jpg?u=${encodeURIComponent(d.url)}`; i.src = src(n);
+          try { await i.decode(); this.bon = n; } catch { if (this.bon == null) throw new Error(`Extrait illisible (vidéo introuvable, privée ou trop courte) : ${d.url}`); i.src = src(this.bon); await i.decode(); }  // la vidéo est finie : sa dernière image reste
+        },
+      };
+    },
+
     /* Dessins au trait : pictogrammes et bonshommes, un mot fort dessous. */
     dessin: d => {
       const l = d.dessins, n = l.length, c = vertical && n > 3 ? 2 : n, r = Math.ceil(n / c), noms = l.some(x => x.nom);
@@ -106,7 +126,7 @@ export function scenesPlus(o) {
       const objet = (x, i) => {
         const col = x.fort ? S.accent : S.mono ? S.encre : n > 1 ? [S.accent, S.second, S.encre][i % 3] : S.accent;
         const image = x.personnage
-          ? `<svg class="pe lum" width="${T}" height="${T}" viewBox="-40 0 280 320" fill="none" stroke="${x.fort ? S.accent : S.encre}" stroke-width="${S.traitPerso || 13}" stroke-linecap="round" stroke-linejoin="round" style="overflow:visible"></svg>`
+          ? `<svg class="pe lum" width="${T}" height="${T}" viewBox="-40 0 280 320" fill="none" stroke="${x.fort ? S.accent : S.encre}" stroke-width="${S.traitPerso || 13}" stroke-linecap="round" stroke-linejoin="round" style="overflow:visible;color:${x.fort ? S.accent : S.encre}"></svg>`
           : picto(x.icone, col, T * .82, `margin:${T * .09}px`);
         return `<div class="it" style="display:flex;flex-direction:column;align-items:center">${image}${x.nom ? `<div style="font-size:${Math.round(48 * G)}px;line-height:1.15;text-align:center;max-width:${T + 30}px;margin-top:14px">${esc(x.nom)}</div>` : ''}</div>`;
       };

@@ -13,8 +13,9 @@ L'agent n'écrit jamais de code : il écrit le script, puis une courte liste de 
 2. L'ajouter dans `formats/formats.json` (`nom`, `accroche`, `format`, `regles`, `etapes`, `styles`…) et dans sa chaîne (`formats/chaines.json`).
    Avec `"catalogueStyles": "formats/lemo-styles.json"`, il accepte aussi les 230 styles.
 3. **C'est tout.** Sans autre réglage, le système décide seul :
-   - 3D, mannequins, vraies images ou extraits dans son nom ou sa technique → l'agent écrit une page (ancien chemin) ;
-   - sinon → plan de scènes. Les couleurs viennent du nom du style : « Fond vert menthe, encre bleu nuit, accent orange ».
+   - toujours un plan de scènes. « 3D » ou « mannequin » dans son nom ou sa technique → les scènes 3D viennent en premier ;
+     « vraies images », « extraits » → la scène `extrait` (vidéo fournie par l'utilisateur) ; « dessin animé » → 3D dessinée.
+   - Les couleurs viennent du nom du style : « Fond vert menthe, encre bleu nuit, accent orange ».
 4. Vérifier, puis envoyer :
 
 ```bash
@@ -37,8 +38,9 @@ npx tsx scripts/sync-format.ts <slug>                 # envoie en base (le site 
 }
 ```
 
-- `moteur` : `motion` (plan de scènes), `blocs` (personnages en blocs), `page` (l'agent écrit la page ; dire pourquoi dans `pourquoi`).
-- `scenes` : celles montrées à l'agent en premier. Les 22 types sont dans `src/lib/plan-motion.ts` (`SCENES_MOTION`).
+- `moteur` : `motion` (plan de scènes), `blocs` (personnages en blocs), `page` (l'agent écrit la page ; plus aucun format n'en a besoin, à éviter).
+- `scenes` : celles montrées à l'agent en premier. Tous les types sont dans `src/lib/plan-motion.ts` (`SCENES_MOTION`) et, pour la 3D, le foot, la carte et les extraits, `src/lib/plan-3d.ts` (`SCENES_3D`).
+- `rendu3d` : `argile`, `habille`, `toon` ou `croquis` (`rendus3d` pour le choisir par style). `allure_libre: true` : l'agent relève les couleurs d'une référence.
 - `sous_titres` : `"bas"`, `"centre"` ou `false`. `sans_voix: true` si le format n'a pas de voix.
 - Le schéma complet est `montageSchema` dans `src/lib/montage-format.ts` ; `sync-format.ts` refuse un profil faux.
 
@@ -67,5 +69,7 @@ tools/faire_video.sh <dossier>                                                  
 
 ## Limites
 
-- Les formats 3D et ceux qui montent de vraies images gardent la page écrite par l'agent.
-- Un style de la bibliothèque donne ses couleurs, ses polices et sa matière, pas les dessins ni la 3D de son film d'exemple.
+- Un style de la bibliothèque donne ses couleurs, ses polices, sa matière et sa **manière de dessiner** (`maniere` : craie, gravure, verre, bande dessinée…,
+  `faceless/kit/manieres.js`). Il ne recopie pas les dessins précis de son film d'exemple.
+- `extrait` lit un fichier vidéo en `https` accessible à tous. Un lien YouTube ou Google Drive n'est pas un fichier : il est refusé.
+- La 3D se limite aux gestes, objets et décors de la liste (`src/lib/plan-3d.ts`) ; un objet absent s'affiche avec un pictogramme en relief.

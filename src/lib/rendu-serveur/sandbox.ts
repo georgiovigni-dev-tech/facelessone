@@ -57,12 +57,17 @@ try {
   await dire({ etape: "Machine de secours prête (Chromium et ffmpeg installés). Photographie de " + N + " images." })
 
   mkdirSync("images", { recursive: true })
+  // Vraies vidéos dans la page : le même module que le rendu normal.
+  let X = null
+  try { const r = await fetch(E.EXTRAITS); if (r.ok) { writeFileSync("extraits.mjs", await r.text()); X = await import("./extraits.mjs") } } catch {}
   const nav = await lancer()
   const P = 4
-  let faites = 0, palier = 0.25
+  let faites = 0, palier = 0.25, son = null
   async function onglet(depart) {
     const p = await nav.newPage({ viewport: { width: L, height: H }, deviceScaleFactor: 1 })
     await p.emulateMedia({ reducedMotion: "reduce" })
+    await p.addInitScript(() => { window.ECHELLE_3D = 0.75 })
+    if (X) await X.servirExtraits(p, { ffmpeg: ffmpeg, dossier: "extraits" + depart })
     await p.goto(E.PAGE, { waitUntil: "load", timeout: 60000 })
     await p.evaluate(async () => {
       await (document.fonts && document.fonts.ready)
@@ -74,8 +79,9 @@ try {
       if (typeof window.rendre !== "function" && typeof window.render === "function") window.rendre = window.render
     })
     if (!(await p.evaluate(() => typeof window.rendre === "function"))) throw new Error("La page n'expose pas window.rendre(t).")
+    if (!depart) son = await p.evaluate(() => ({ sfx: window.SFX, musique: window.MUSIQUE }))
     for (let i = depart; i < N; i += P) {
-      await p.evaluate((t) => window.rendre(t), i / F)
+      await p.evaluate(async (t) => { await window.rendre(t) }, i / F)
       await p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => ok(null))))
       const jpeg = await p.screenshot({ type: "jpeg", quality: 92, animations: "disabled" })
       writeFileSync("images/img-" + String(i + 1).padStart(5, "0") + ".jpg", jpeg)
@@ -87,14 +93,28 @@ try {
   await Promise.all(Array.from({ length: Math.min(P, N) }, (_, k) => onglet(k)))
   await nav.close()
 
-  let voix = ""
+  let entrees = "", sortie = "", num = 1, nVoix = null
   if (E.VOIX) {
     const r = await fetch(E.VOIX)
     if (!r.ok) throw new Error("voix introuvable (HTTP " + r.status + ")")
     writeFileSync("voix", Buffer.from(await r.arrayBuffer()))
-    voix = " -i voix -map 0:v -map 1:a -c:a aac -b:a 192k"
+    entrees = " -i voix"; sortie = " -map 1:a -c:a aac -b:a 192k"; nVoix = num++
   }
-  sh("\"" + ffmpeg + "\" -nostdin -hide_banner -y -framerate " + F + " -i images/img-%05d.jpg" + voix
+  // Musique et bruitages : le même fichier que l'assemblage normal. S'il manque, la voix suffit.
+  try {
+    const r = await fetch(E.SON)
+    if (r.ok) {
+      writeFileSync("son.mjs", await r.text())
+      const K = await import("./son.mjs")
+      const D = Number(E.DUREE), liste = K.lireBruitages(son && son.sfx, D)
+      const morceau = son && typeof son.musique === "string" && K.MUSIQUES[son.musique] && son.musique !== "aucune" ? son.musique : null
+      let nMus = null, nBru = null
+      if (morceau) { writeFileSync("musique.wav", K.enWav(K.fabriquerMusique(morceau).pcm, 2)); entrees += " -stream_loop -1 -i musique.wav"; nMus = num++ }
+      if (liste.length) { writeFileSync("bruitages.wav", K.enWav(K.fabriquerBruitages(liste, D), 1)); entrees += " -i bruitages.wav"; nBru = num++ }
+      if (morceau || liste.length) sortie = " -filter_complex \"" + K.melange({ voix: nVoix, musique: nMus, bruitages: nBru, duree: D }) + "\" -map \"[son]\" -c:a aac -b:a 192k"
+    }
+  } catch {}
+  sh("\"" + ffmpeg + "\" -nostdin -hide_banner -y -framerate " + F + " -i images/img-%05d.jpg" + entrees + " -map 0:v" + sortie
     + " -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -t " + E.DUREE + " -movflags +faststart finale.mp4")
   const corps = readFileSync("finale.mp4")
   const depot = await fetch(E.DEPOT, { method: "PUT", body: corps, headers: { "content-type": "video/mp4" } })
@@ -130,7 +150,7 @@ export async function lancerSandbox(renduId: string) {
     cmd: "node", args: ["rendre.mjs"], detached: true,
     env: {
       RENDU: renduId, JETON: jetonRendu(renduId), RETOUR: `${adresseSite()}/api/rendu-serveur/fini`,
-      PAGE: s.page, VOIX: s.voix ?? "", DUREE: String(s.duree), FPS: String(s.fps),
+      PAGE: s.page, VOIX: s.voix ?? "", SON: `${r2.r2.urlPublique}/kit/faceless/kit/son.js`, EXTRAITS: `${r2.r2.urlPublique}/kit/faceless/kit/extraits.js`, DUREE: String(s.duree), FPS: String(s.fps),
       LARGEUR: String(s.largeur), HAUTEUR: String(s.hauteur),
       DEPOT: urlDepotSignee(r2.r2, `${s.dossier}/${s.fichier}`, MINUTES_MAX * 60),
     },

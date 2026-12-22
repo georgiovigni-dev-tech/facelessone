@@ -41,6 +41,9 @@ function serve() {
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('pageerror', e => console.log('PAGE ERROR', e.message));
   p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
+  // Vraies vidéos d'une scène « extrait » : une adresse https, ou un fichier de ce projet (ex. foot/rushes/x.mp4).
+  const X = await import('../faceless/kit/extraits.js');
+  const finir = await X.servirExtraits(p, { ffmpeg: 'ffmpeg', dossier: path.join(proj, 'build', 'extraits'), local: n => { if (/^https?:/.test(n)) return null; const f = path.resolve(ROOT, n); return f.startsWith(ROOT) ? f : null; } });
   await p.goto(url);
   await p.waitForFunction(() => window.DUR && window.READY !== false, null, { timeout: 120000 });
   const size = await p.evaluate(() => window.SIZE || [1080, 1920]);
@@ -71,6 +74,6 @@ function serve() {
     }
   }
   console.log('rendu', ((Date.now() - t0) / 1000).toFixed(0) + ' s');
-  await b.close();
+  await b.close(); finir();
   srv.close();
 })();

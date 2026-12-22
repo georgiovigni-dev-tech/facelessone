@@ -1,4 +1,6 @@
 import { z } from "zod"
+import { adressePublique } from "../../faceless/kit/extraits.js"
+import { champs3d, COMPLET_3D, LONGUES_3D, noms3d, SCENES_3D } from "@/lib/plan-3d"
 
 /**
  * Le PLAN DE SCÈNES : l'agent envoie une courte liste (type + textes), le moteur commun
@@ -37,6 +39,7 @@ export const SCENES_MOTION = {
   choix: "a {texte, valeur? (%), icone?}, b {idem} ; revele? (comme quiz)",
   rang: "rang (nombre), nom ; valeur?, unite?, texte?",
   recit: "rien : le fond et les sous-titres",
+  ...SCENES_3D,
 } as const
 export type TypeScene = keyof typeof SCENES_MOTION
 export const TYPES_SCENE = Object.keys(SCENES_MOTION) as [TypeScene, ...TypeScene[]]
@@ -46,7 +49,7 @@ const court = z.string().max(140)
 const cote = z.object({ titre: court, valeur: z.union([z.string().max(24), z.number()]).optional(), texte: court.optional() })
 const icone = z.string().regex(/^[a-z0-9-]{2,40}$/)
 const option = z.object({ texte: z.string().max(80), valeur: z.number().min(0).max(100).optional(), icone: icone.optional() })
-const ligne = z.object({ nom: z.string().max(40), valeur: z.number() })
+const ligne = z.object({ nom: z.string().max(40), valeur: z.number(), unite: z.string().max(12).optional() })
 export const sceneMotionSchema = z.object({
   t: z.number().min(0),
   type: z.enum(TYPES_SCENE),
@@ -70,6 +73,7 @@ export const sceneMotionSchema = z.object({
   a: option.optional(), b: option.optional(), rang: z.number().int().min(1).max(12).optional(),
   chapitre: z.string().max(40).optional(), source: z.string().max(90).optional(), tampon: z.string().max(14).optional(),
   transition: z.enum(["volet", "glisse", "zoom", "rideau", "coupe"]).optional(),
+  ...champs3d,
 })
 export type SceneMotion = z.infer<typeof sceneMotionSchema>
 
@@ -115,9 +119,10 @@ const COMPLET: Record<TypeScene, (s: SceneMotion) => boolean> = {
   choix: (s) => !!s.a && !!s.b,
   rang: (s) => !!s.rang && !!s.nom,
   recit: () => true,
+  ...COMPLET_3D,
 }
 /** Durée maximale d'une scène : 12 s, sauf celles qui vivent d'elles-mêmes. */
-const LONGUES: Partial<Record<TypeScene, number>> = { sms: 90, post: 45, recit: 150, quiz: 25, choix: 25, rang: 15 }
+const LONGUES: Partial<Record<TypeScene, number>> = { sms: 90, post: 45, recit: 150, quiz: 25, choix: 25, rang: 15, ...LONGUES_3D }
 
 /** Ce qui empêche de fabriquer la vidéo. Vide = prête. */
 export function verifierScenes(scenes: SceneMotion[], duree: number) {
@@ -136,10 +141,25 @@ export function verifierScenes(scenes: SceneMotion[], duree: number) {
 
 /** Les pictogrammes demandés qui n'existent pas : mieux vaut le dire que laisser un trou à l'image. */
 export async function pictosInconnus(scenes: SceneMotion[]): Promise<string[]> {
-  const noms = [...new Set(scenes.flatMap((s) => [...(s.dessins ?? []), s.a, s.b].flatMap((x) => (x?.icone ? [x.icone] : []))))]
+  const noms = [...new Set(scenes.flatMap((s) => [...(s.dessins ?? []), s.a, s.b, ...(s.objets ?? []), ...(s.parties ?? []).map((p) => (typeof p.objet === "object" ? p.objet : undefined))].flatMap((x) => (x?.icone ? [x.icone] : []))))]
   const etats = await Promise.all(noms.map((n) =>
     fetch(`https://cdn.jsdelivr.net/npm/lucide-static@1.95.0/icons/${n}.svg`, { method: "HEAD", signal: AbortSignal.timeout(8000) }).then((r) => r.status !== 404).catch(() => true)))
   return noms.filter((_, i) => !etats[i])
+}
+
+/** Les vidéos « extrait » que le serveur ne pourra pas lire : dit tout de suite, pas après dix minutes de rendu. */
+export async function videosRefusees(scenes: SceneMotion[]): Promise<string[]> {
+  const urls = [...new Set(scenes.flatMap((s) => (s.type === "extrait" && s.url ? [s.url] : [])))]
+  const etats = await Promise.all(urls.map(async (u) => {
+    if (!(await adressePublique(u))) return "adresse non publique"
+    try {
+      const r = await fetch(u, { headers: { range: "bytes=0-1023" }, redirect: "error", signal: AbortSignal.timeout(12_000) })
+      await r.body?.cancel()
+      const type = r.headers.get("content-type") ?? ""
+      return !r.ok ? `erreur ${r.status}` : /^video\/|octet-stream/.test(type) ? "" : `ce n'est pas un fichier vidéo (${type.split(";")[0]})`
+    } catch { return "ne répond pas, ou renvoie vers une autre adresse" }
+  }))
+  return urls.flatMap((u, i) => (etats[i] ? [`${u.slice(0, 120)} : ${etats[i]}`] : []))
 }
 
 type VoixLue = { phrases?: { d: number; f: number; t: string }[]; blocs?: { d: number; f: number }[] } | null
@@ -151,7 +171,7 @@ export function reperesVoix(voix: VoixLue): string[] {
 }
 
 /** Le guide donné à l'agent : la méthode commune, et seulement les scènes utiles à CE format. */
-export function guideMotion(o: { scenes: TypeScene[]; deroule?: string; style: string; sansVoix?: boolean }) {
+export function guideMotion(o: { scenes: TypeScene[]; deroule?: string; style: string; sansVoix?: boolean; allure?: Record<string, string> }) {
   const autres = TYPES_SCENE.filter((x) => !o.scenes.includes(x))
   return {
     regle: "N'écris PAS de page ni de code. UN SEUL appel : ecrire_plan avec scenes (toute la vidéo) et rendre: true.",
@@ -161,7 +181,9 @@ export function guideMotion(o: { scenes: TypeScene[]; deroule?: string; style: s
       + "Textes très courts, avec les mots de la voix (chaque élément apparaît quand elle le dit). *mot* = mis en valeur, un par scène. "
       + "Les sous-titres sont gérés par le format : ne recopie pas la voix. Chiffres : seulement ceux de la voix ou vérifiés, jamais inventés.",
     style_applique: `${o.style} : couleurs, polices et matière déjà posées par le serveur. Ne lis pas de fiche de style.`,
+    ...(o.allure ? { allure_relevee: o.allure } : {}),
     scenes: Object.fromEntries(o.scenes.map((x) => [x, SCENES_MOTION[x]])),
+    ...(Object.keys(noms3d(o.scenes)).length ? { noms_permis: noms3d(o.scenes) } : {}),
     ...(autres.length ? { autres_scenes_possibles: Object.fromEntries(autres.map((x) => [x, SCENES_MOTION[x].split(" ; ")[0]])) } : {}),
     sur_toute_scene: "chapitre? (petite ligne en haut), source? (d'où vient le chiffre), tampon? (mot tamponné)",
     exemple: [{ t: 0, type: "chiffre", valeur: 71, unite: "%", texte: "de la Terre, c'est de l'*eau*" }, { t: 3.4, type: "comparaison", gauche: { titre: "Eau salée", valeur: "97 %" }, droite: { titre: "Eau douce", valeur: "3 %" } }],

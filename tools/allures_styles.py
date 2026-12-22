@@ -64,6 +64,28 @@ FAMILLES = {
     'Art et graphisme': {**AFFICHE, 'motif': 'uni'},
 }
 
+# La main qui dessine (faceless/kit/manieres.js) : d'abord les mots du slug, puis la famille.
+MANIERES = [
+    (r'chalk', 'craie'), (r'marker', 'feutre'), (r'pixel|hd-2d|microgame|one-bit', 'pixel'), (r'neon|firefly|oscilloscope|wavefield|flow-field|bioluminescent', 'neon'),
+    (r'hologram|glitch|xray|radar|ascii|lidar|thermal|crt', 'hologramme'), (r'watercolor|ink-wash|impasto|urban-sketch|parchment', 'aquarelle'),
+    (r'engraving|woodcut|vintage-collage|gilded|art-deco|heraldry|ink-and-crimson', 'gravure'), (r'paper|popup|lantern|stained|collage|storybook', 'decoupe'),
+    (r'shadow-puppet|silhouette|spy-titles|kino', 'silhouette'), (r'pencil|crayon|structural-load', 'crayon'),
+    (r'whiteboard|marker|sketch|doodle|stick|one-line|ipad|hand-drawn|minimal-ink|mindset|thought-experiment', 'feutre'),
+    (r'comic|manga|pop-art|toon|anime|hose|satire|memphis|game-show', 'comic'), (r'halftone|risograph|silkscreen|printed|dossier', 'trame'),
+    (r'glass|frosted|spatial', 'verre'), (r'blueprint|plotter|circuit|engineering|instruction|hardcore|precise|teardown|exploded|algorithm|topology|assembly', 'plan'),
+    (r'brick|lowpoly|diorama|white-model|data-physical|blob|domino|tilt-shift|monument|temple|isometric|iso-|3d-anatomy|tissue|scale|marble|gear', 'relief'),
+    (r'silent|scratch|newsreel|backrooms|symphony|double-exposure|archive|film|vintage', 'pellicule'),
+    (r'swiss|bauhaus|pictogram|flat|pastel|infographic|transit|metro|vector|midcentury|atlas|percussion|kinetic|typography', 'aplat'),
+    (r'keynote|saas|app|phone|laptop|mobile|screencast|desktop|command|chat|thread|wrapped|spreadsheet|dashboard|launch', 'ecran'),
+]
+MANIERE_FAMILLE = {
+    'Instruments et preuves': 'instrument', 'Graphisme et typographie': 'aplat', 'Pellicule et vidéo': 'pellicule', 'Schémas au trait': 'plan', '3D et miniatures': 'relief',
+    'Montage et documentaire': 'instrument', 'Dessins animés': 'comic', 'Croquis et tableau': 'feutre', 'Lumière et lignes': 'neon', 'Peinture et illustration': 'aquarelle',
+    'Écrans et interfaces': 'ecran', 'Données et cartes': 'aplat', 'Impression et gravure': 'trame', 'Jeux vidéo': 'relief', 'Arts traditionnels': 'decoupe',
+    'Produits et applications': 'ecran', 'Formats courts et défis': 'aplat', 'IA et technologie': 'hologramme', 'Enquêtes et mystères': 'instrument',
+    'Argent, cartes et histoire': 'aplat', 'Sciences et coupes 3D': 'relief', "Idées et état d'esprit": 'feutre', 'Art et graphisme': 'aplat',
+}
+
 lum = lambda c: sum(k * (x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4) for k, x in zip((.2126, .7152, .0722), [v / 255 for v in c]))
 def contraste(a, b):
     x, y = sorted((lum(a), lum(b)))
@@ -120,9 +142,10 @@ def main():
             except Exception as e:
                 rates.append(f'{slug}: {e}'); continue
             r = next((d for m, d in REGLES if re.search(m, slug)), None) or FAMILLES[st['famille']]
-            d = {'base': 'papier', **pal, **r}
+            d = {'base': 'papier', **pal, **r, 'maniere': next((n for m, n in MANIERES if re.search(m, slug)), None) or MANIERE_FAMILLE[st['famille']]}
             if lum([int(d['accent'][i:i + 2], 16) for i in (1, 3, 5)]) > .35 and lum([int(d['fond'][i:i + 2], 16) for i in (1, 3, 5)]) > .5: d['surAccent'] = d['encre']
             if d['motif'] == 'neon' and d['fond'] > '#888888': d['motif'] = 'halo'; d.pop('lueur', None)
+            if d['maniere'] == 'neon' and lum([int(d['fond'][i:i + 2], 16) for i in (1, 3, 5)]) > .3: d['maniere'] = 'aplat'  # la lumière ne se voit pas sur du clair
             sortie[slug] = d
     with open(os.path.join(RACINE, 'formats/styles-allures.json'), 'w', encoding='utf8', newline='\n') as f:
         f.write('{\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in sortie.items()) + '\n}\n')

@@ -434,7 +434,9 @@ agent ── demarrer_rendu (crédits) ── envoyer_scene(html, durée, dimens
   choisie dans le projet. Pas de bouton ni de page « voix » : la personne donne une idée, elle reçoit une vidéo.
   Limite gratuite : 5 min de carte graphique par jour (environ 10 min de voix).
 - **Système général (2026-12-22)** : un format = des données (`montage`), un style = une allure, un seul moteur les dessine.
-  L'agent envoie ses scènes (`ecrire_plan`, champ `scenes`), sans code. Seuls les formats 3D ou à vraies images gardent la page.
+  L'agent envoie ses scènes (`ecrire_plan`, champ `scenes`), sans code, pour tous les formats : 2D, 3D, foot, cartes et extraits vidéo.
+  La 3D se dessine sans carte graphique sur le serveur : morceaux d'une seconde (`lourde`) et image calculée aux trois quarts (`ECHELLE_3D`).
+  Musique et bruitages : fabriqués par `faceless/kit/son.js` au moment d'assembler (`src/lib/rendu-serveur/son.ts`), plus besoin du PC.
   Ajouter un format ou un style : `docs/ajouter-un-format.md`.
 - Voix importée (toujours possible, ou si le service est arrêté) : l'agent donne à l'utilisateur un
   prompt prêt à coller dans le générateur de son choix (texte exact + direction de voix), puis

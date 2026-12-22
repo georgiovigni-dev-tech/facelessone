@@ -7,8 +7,10 @@ import { db, rendus } from "@/db"
 import { eq } from "drizzle-orm"
 import { deposerSurR2, effacerSurR2, reglagesR2 } from "@/lib/r2"
 import { avancerRendu } from "@/lib/rendus"
-import { adresseSite, ffmpeg, jetonRendu, lancerChromium } from "./outils"
+import { servirExtraits } from "../../../faceless/kit/extraits.js"
+import { adresseSite, cheminFfmpeg, ffmpeg, jetonRendu, lancerChromium } from "./outils"
 import { finaliser, lireRendu, signaler } from "./finir"
+import { lireSonDePage, pistesSon } from "./son"
 
 /**
  * Méthode 2 (tentée en premier) : le film est coupé en morceaux de quelques secondes, chaque
@@ -28,14 +30,18 @@ const DELAI_REPRISE_MS = 100_000
 type Scene = NonNullable<Awaited<ReturnType<typeof lireRendu>>>["scene"] & {}
 
 export const nombreImages = (s: Scene) => Math.max(1, Math.round(s.duree * s.fps))
-const imagesParMorceau = (s: Scene) => Math.max(3, Math.ceil(s.duree / MORCEAUX_VISES)) * s.fps
+/** La 3D se dessine sans carte graphique, donc lentement : 1 s par morceau, 2 s au-delà de 2 minutes. */
+const imagesParMorceau = (s: Scene) => (s.lourde ? (s.duree > 120 ? 2 : 1) : Math.max(3, Math.ceil(s.duree / MORCEAUX_VISES))) * s.fps
 export const nombreMorceaux = (s: Scene) => Math.ceil(nombreImages(s) / imagesParMorceau(s))
+const cleSon = (s: Scene) => `${s.dossier}/morceaux/son.json`
 const cleMorceau = (s: Scene, i: number) => `${s.dossier}/morceaux/${String(i).padStart(4, "0")}.mp4`
 
 /** Ouvre la page de l'agent et attend qu'elle soit prête à dessiner. */
-async function ouvrirPage(navigateur: Awaited<ReturnType<typeof lancerChromium>>, s: Scene) {
+async function ouvrirPage(navigateur: Awaited<ReturnType<typeof lancerChromium>>, s: Scene, dossier: string) {
   const p = await navigateur.newPage({ viewport: { width: s.largeur, height: s.hauteur }, deviceScaleFactor: 1 })
   await p.emulateMedia({ reducedMotion: "reduce" })
+  await p.addInitScript(() => { (globalThis as unknown as { ECHELLE_3D: number }).ECHELLE_3D = .75 })
+  if (s.lourde) await servirExtraits(p, { ffmpeg: await cheminFfmpeg(), dossier: path.join(dossier, "extraits") })
   await p.goto(s.page, { waitUntil: "load", timeout: 45_000 })
   await p.evaluate(async () => {
     await document.fonts?.ready
@@ -68,10 +74,10 @@ export async function rendreMorceau(renduId: string, i: number) {
   const sortie = path.join(dossier, "m.mp4")
   const navigateur = await lancerChromium()
   try {
-    const p = await ouvrirPage(navigateur, s)
+    const p = await ouvrirPage(navigateur, s, dossier)
     async function* images() {
       for (let k = debut; k < fin; k++) {
-        await p.evaluate((t: number) => { (globalThis as unknown as { rendre: (t: number) => unknown }).rendre(t) }, k / s.fps)
+        await p.evaluate(async (t: number) => { await (globalThis as unknown as { rendre: (t: number) => unknown }).rendre(t) }, k / s.fps)
         await p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => ok(null))))
         yield await p.screenshot({ type: "jpeg", quality: 92, animations: "disabled" })
       }
@@ -83,6 +89,11 @@ export async function rendreMorceau(renduId: string, i: number) {
     ], images())
     const r2 = await reglagesR2()
     if (!r2.ok) throw new Error(`R2 non configuré : ${r2.manque.join(", ")}`)
+    // La page annonce sa musique et ses bruitages : le premier morceau les note pour l'assemblage.
+    if (i === 0) {
+      const brut = await p.evaluate(() => { const g = globalThis as unknown as { SFX?: unknown; MUSIQUE?: unknown }; return { sfx: g.SFX, musique: g.MUSIQUE } })
+      await deposerSurR2(r2.r2, cleSon(s), Buffer.from(JSON.stringify(lireSonDePage(brut, s.duree))), "application/json")
+    }
     await deposerSurR2(r2.r2, cleMorceau(s, i), await readFile(sortie), "video/mp4")
     return { i, images: fin - debut }
   } finally {
@@ -171,24 +182,27 @@ export async function assembler(renduId: string) {
       await writeFile(path.join(dossier, `${i}.mp4`), Buffer.from(await rep.arrayBuffer()))
     }))
     await writeFile(path.join(dossier, "liste.txt"), Array.from({ length: n }, (_, i) => `file '${i}.mp4'`).join("\n"))
-    const avecVoix: string[] = []
+    let voix: string | null = null
     if (s.voix) {
       const rep = await fetch(s.voix, { cache: "no-store" })
       if (!rep.ok) throw new Error(`voix introuvable (HTTP ${rep.status}) : ${s.voix}`)
-      await writeFile(path.join(dossier, "voix"), Buffer.from(await rep.arrayBuffer()))
-      avecVoix.push("-i", path.join(dossier, "voix"))
+      voix = path.join(dossier, "voix")
+      await writeFile(voix, Buffer.from(await rep.arrayBuffer()))
     }
+    const annonce = await fetch(`${r2.r2.urlPublique}/${cleSon(s).split("/").map(encodeURIComponent).join("/")}`, { cache: "no-store" })
+      .then((x) => (x.ok ? x.json() : null)).catch(() => null)
+    const son = await pistesSon(dossier, lireSonDePage(annonce, s.duree), voix, s.duree)
     const finale = path.join(dossier, "finale.mp4")
     await ffmpeg([
-      "-f", "concat", "-safe", "0", "-i", path.join(dossier, "liste.txt"), ...avecVoix,
-      "-map", "0:v", ...(s.voix ? ["-map", "1:a", "-c:a", "aac", "-b:a", "192k"] : []),
+      "-f", "concat", "-safe", "0", "-i", path.join(dossier, "liste.txt"), ...son.entrees,
+      "-map", "0:v", ...son.sortie,
       "-c:v", "copy", "-t", String(s.duree), "-movflags", "+faststart", finale,
     ])
     const taille = (await stat(finale)).size
     const cle = `${s.dossier}/${s.fichier}`
     const url = await deposerSurR2(r2.r2, cle, await readFile(finale), "video/mp4")
     // Les morceaux ne servent plus : on ne les garde pas (la règle R2 « rendus/ » rattrape un oubli).
-    await Promise.all(Array.from({ length: n }, (_, i) => effacerSurR2(r2.r2, cleMorceau(s, i)).catch(() => false)))
+    await Promise.all([cleSon(s), ...Array.from({ length: n }, (_, i) => cleMorceau(s, i))].map((c) => effacerSurR2(r2.r2, c).catch(() => false)))
     return finaliser(renduId, { cle, url, taille, duree: s.duree })
   } finally {
     await rm(dossier, { recursive: true, force: true }).catch(() => {})

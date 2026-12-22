@@ -85,7 +85,7 @@ export async function creerVoix(texte: string, voix: string, dureeVisee?: number
     void journal
     const duree = dureeDepuisFfmpeg(await ffmpeg(["-i", entier, "-f", "null", "-"]))
     const rapport = duree && dureeVisee ? duree / (dureeVisee - .4) : 1
-    const tempo = rapport >= .9 && rapport <= 1.1 ? rapport : 1
+    const tempo = rapport >= .85 && rapport <= 1.15 ? rapport : 1
     await ffmpeg(["-i", entier, "-af", `${tempo !== 1 ? `atempo=${tempo.toFixed(4)},` : ""}loudnorm=I=-16:TP=-1.5:LRA=11`, "-ar", "44100", sortie])
     return await readFile(sortie)
   } finally {

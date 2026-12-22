@@ -3,6 +3,8 @@
   "titre": "2 000 francs de taxi par jour, ça fait combien ?",
   "chaine": "faceless-ia",
   "format": "demonstration",
-  "reglages": { "style": "Formes Bauhaus (bauhaus-shapes)" },
-  "notes": "Essai du système général : format « démonstration » monté par plan de scènes, style de la bibliothèque. Chiffres = calculs (2 000 F × 30, × 365)."
+  "reglages": {
+    "style": "Formes Bauhaus (bauhaus-shapes)"
+  },
+  "notes": "Refaite avec le style Formes Bauhaus, musique et bruitages."
 }

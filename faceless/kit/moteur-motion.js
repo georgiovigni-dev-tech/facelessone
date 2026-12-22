@@ -1,7 +1,7 @@
 /**
  * Moteur MOTION DESIGN : une vidéo décrite en données (une ligne par scène), dessinée en code.
  * L'agent choisit la scène et écrit les textes ; mise en page, rythme, transitions et calage sur
- * la voix sont faits ici. window.rendre(t) est synchrone et ne dépend que de t.
+ * la voix sont faits ici. window.rendre(t) ne dépend que de t (à attendre s'il y a une vraie vidéo).
  *
  *   lancer({ largeur, hauteur, duree, style, scenes: [{ t, type, ... }], mots: [[mot, debut, fin]],
  *            sous_titres: 'bas' | 'centre' | false, progression: true })
@@ -9,6 +9,7 @@
  * `style` = un nom de STYLES, ou une ALLURE en données : { base: 'papier', fond: '#fff', accent: … }.
  * Un nouveau format ou un nouveau style n'est donc jamais du code : seulement une allure.
  */
+import { preparerManiere } from './manieres.js';
 import { chargerDessins, hypno, scenesPlus } from './scenes-motion.js';
 
 /* ---------- Styles : une palette, deux polices, un fond, une matière de trait ---------- */
@@ -17,17 +18,18 @@ export const STYLES = {
   'papier':     { nom: 'Papier',            fond: '#f3ecdf', encre: '#1d1b18', accent: '#e4572e', second: '#2f6f6a', doux: '#e3d8c4', titre: ['bricolage-grotesque', 800], corps: ['bricolage-grotesque', 500], motif: 'grain', rayon: 26, trait: 7 },
   'suisse':     { nom: 'Affiche suisse',    fond: '#ffffff', encre: '#111111', accent: '#e30613', second: '#111111', doux: '#ececec', titre: ['inter', 900], corps: ['inter', 500], motif: 'grille', rayon: 0, trait: 10, serre: -.045 },
   'nuit':       { nom: 'Présentation nuit', fond: '#0b0d12', encre: '#f5f6f8', accent: '#6ea8ff', second: '#ffb86b', doux: '#1b2030', titre: ['manrope', 800], corps: ['manrope', 500], motif: 'halo', rayon: 34, trait: 6 },
-  'tableau':    { nom: 'Tableau noir',      fond: '#23382f', encre: '#f4f1e6', accent: '#ffd45e', second: '#ff9d8a', doux: '#2f493e', titre: ['patrick-hand', 400], corps: ['patrick-hand', 400], motif: 'craie', rayon: 18, trait: 7, grand: 1.18 },
-  'neon':       { nom: 'Néon',              fond: '#0a0614', encre: '#ffffff', accent: '#ff3d9a', second: '#29e6ff', doux: '#1d1233', titre: ['outfit', 800], corps: ['outfit', 400], motif: 'neon', rayon: 40, trait: 7, lueur: true },
-  'editorial':  { nom: 'Magazine',          fond: '#f7f3ee', encre: '#231a16', accent: '#9c2f22', second: '#c79a4b', doux: '#e9dfd3', titre: ['playfair-display', 800], corps: ['source-serif-4', 400], motif: 'filets', rayon: 4, trait: 4 },
-  'plan':       { nom: 'Plan technique',    fond: '#113c78', encre: '#eaf3ff', accent: '#ffe066', second: '#8fd0ff', doux: '#1b4d92', titre: ['space-grotesk', 700], corps: ['space-grotesk', 400], motif: 'quadrillage', rayon: 0, trait: 4 },
-  'pop':        { nom: 'Pop',               fond: '#ffd23f', encre: '#16130a', accent: '#ff3b5c', second: '#3a4bff', doux: '#ffc21a', titre: ['archivo-black', 400], corps: ['archivo', 600], motif: 'points', rayon: 30, trait: 10, ombre: true },
+  'tableau':    { nom: 'Tableau noir',      fond: '#23382f', encre: '#f4f1e6', accent: '#ffd45e', second: '#ff9d8a', doux: '#2f493e', titre: ['patrick-hand', 400], corps: ['patrick-hand', 400], motif: 'craie', maniere: 'craie', rayon: 18, trait: 7, grand: 1.18 },
+  'neon':       { nom: 'Néon',              fond: '#0a0614', encre: '#ffffff', accent: '#ff3d9a', second: '#29e6ff', doux: '#1d1233', titre: ['outfit', 800], corps: ['outfit', 400], motif: 'neon', maniere: 'neon', rayon: 40, trait: 7, lueur: true },
+  'editorial':  { nom: 'Magazine',          fond: '#f7f3ee', encre: '#231a16', accent: '#9c2f22', second: '#c79a4b', doux: '#e9dfd3', titre: ['playfair-display', 800], corps: ['source-serif-4', 400], motif: 'filets', maniere: 'gravure', rayon: 4, trait: 4 },
+  'plan':       { nom: 'Plan technique',    fond: '#113c78', encre: '#eaf3ff', accent: '#ffe066', second: '#8fd0ff', doux: '#1b4d92', titre: ['space-grotesk', 700], corps: ['space-grotesk', 400], motif: 'quadrillage', maniere: 'plan', rayon: 0, trait: 4 },
+  'pop':        { nom: 'Pop',               fond: '#ffd23f', encre: '#16130a', accent: '#ff3b5c', second: '#3a4bff', doux: '#ffc21a', titre: ['archivo-black', 400], corps: ['archivo', 600], motif: 'points', maniere: 'comic', rayon: 30, trait: 10, ombre: true },
 };
 
 /** Ce que l'agent peut demander : le serveur en tire les listes et les contrôles. */
 export const CATALOGUE = {
   scenes: ['titre', 'mot', 'chiffre', 'liste', 'etapes', 'comparaison', 'barres', 'courbe', 'anneau', 'schema', 'frise', 'citation', 'fin',
-    'dessin', 'photo', 'calcul', 'sms', 'post', 'quiz', 'choix', 'rang', 'recit'],
+    'dessin', 'photo', 'calcul', 'sms', 'post', 'quiz', 'choix', 'rang', 'recit', 'extrait',
+    'scene3d', 'coupe3d', 'duel3d', 'produit3d', 'podium3d', 'foot3d', 'carte3d'],
   styles: Object.keys(STYLES), transitions: ['volet', 'glisse', 'zoom', 'rideau', 'coupe'],
 };
 
@@ -54,7 +56,8 @@ export async function lancer(P) {
   const M = Math.round(Math.min(L, H) * .085), LU = L - 2 * M;            // marge et largeur utile
   const HAUT = vertical ? H * .13 : H * .11, BAS = vertical ? H * .21 : H * .2;  // zones couvertes par l'interface des téléphones et les sous-titres
   const HU = H - HAUT - BAS, G = S.grand || 1;
-  window.SIZE = [L, H]; window.DUR = P.duree;
+  window.SIZE = [L, H]; window.DUR = P.duree; window.MUSIQUE = P.musique || 'douce';  // la piste est fabriquée au montage (son.js)
+  const MA = preparerManiere(S), surCouleur = c => contraste(c, S.fond) >= contraste(c, S.encre) ? S.fond : S.encre;
   const dessins = chargerDessins(P.scenes), centre = P.sous_titres === 'centre';
 
   const polices = [['Titre', ...S.titre], ['Corps', ...S.corps]];
@@ -76,10 +79,13 @@ export async function lancer(P) {
     .chap{position:absolute;left:${M}px;right:${M}px;top:${HAUT - 78}px;font:${Math.round(40 * G)}px/1 Corps,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:${S.accent}}
     .sour{position:absolute;left:${M}px;right:${M}px;bottom:${Math.max(BAS - 62, P.sous_titres === false || centre ? 0 : (vertical ? H * .115 : H * .08) + 66 * G * 1.25 + 14)}px;font:${Math.round(32 * G)}px/1.2 Corps,sans-serif;opacity:.75}
     .tamp{position:absolute;right:${M}px;bottom:${BAS + 20}px;padding:10px 40px;border:14px solid ${S.tampon || S.accent};color:${S.tampon || S.accent};background:${S.fond}e6;border-radius:16px;font:${Math.round(120 * G)}px/1.1 Titre,sans-serif;white-space:nowrap}
+    .cap.img{color:#fff;-webkit-text-stroke:${Math.round(13 * G)}px #000c;paint-order:stroke fill}.cap.img span{-webkit-text-stroke:0}.cap.img span:not([style*=back]){-webkit-text-stroke:${Math.round(13 * G)}px #000c}
     .cap span{padding:0 .13em;margin:0 -.13em;border-radius:.2em;display:inline-block}
     ${S.entree === 'rebond' ? '.li{overflow:visible}' : ''} ${S.capitales ? '.ti{text-transform:uppercase}' : ''}
+    ${MA?.feuille || ''}
     ${S.lueur ? `.ti,.lum{text-shadow:0 0 26px ${S.accent}aa,0 0 70px ${S.accent}55} svg .lum{filter:drop-shadow(0 0 14px ${S.accent})}` : ''}
   </style>`));
+  if (MA) document.body.append(el(MA.defs));
 
   /* ---------- Fond : une matière propre au style, qui dérive lentement ---------- */
   const motifs = {
@@ -105,7 +111,7 @@ export async function lancer(P) {
   const mesure = el(`<div style="position:absolute;visibility:hidden;left:0;top:0;width:${LU}px"></div>`); document.body.append(mesure);
   /** Plus grande taille qui tient dans la boîte ; renvoie les lignes telles que le navigateur les coupe. */
   function composer(texte, { max = 170, min = 34, l = LU, h = HU * .5, police = 'Titre', serre, inter = 1.06, num } = {}) {
-    const mots = String(texte ?? '').trim().split(/[ \n\t]+/); let taille = Math.round(max * G), lignes = [];
+    const mots = String(texte ?? '').trim().replace(/ +([?!:;»])/g, '\u00a0$1').replace(/« +/g, '«\u00a0').split(/[ \n\t]+/); let taille = Math.round(max * G), lignes = [];
     for (; taille >= min; taille -= 3) {
       mesure.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${l}px;font:${taille}px/${inter} ${police},sans-serif;letter-spacing:${serre ?? (police === 'Titre' ? S.serre ?? -.02 : 0)}em;text-wrap:balance${S.capitales && police === 'Titre' ? ';text-transform:uppercase' : ''}${num ? ';font-variant-numeric:tabular-nums' : ''}`;
       mesure.innerHTML = mots.map(m => `<span style="display:inline-block">${esc(m.replace(/\*/g, ''))}</span>`).join(' ');
@@ -120,7 +126,7 @@ export async function lancer(P) {
   function titre(texte, o = {}) {
     let fort = false; const c = composer(texte, o);
     const html = c.lignes.map(l => `<span class="li" style="text-align:${o.align || 'left'}"><span class="mo">${l.map(m => {
-      const debut = m.startsWith('*'), fin = /\*[.,!?…:;]*$/.test(m); if (debut) fort = true;
+      const debut = m.startsWith('*'), fin = /\*[\s.,!?…:;»]*$/.test(m); if (debut) fort = true;
       const r = `<span class="${fort ? 'ac' : ''}">${esc(m.replace(/\*/g, ''))}</span>`; if (fin) fort = false; return r;
     }).join(' ')}</span></span>`).join('');
     return `<div class="ti" style="font-size:${c.taille}px;${o.css || ''}">${html}</div>`;
@@ -141,7 +147,7 @@ export async function lancer(P) {
   const VIDES = new Set('avec dans pour plus tout tous toute sans mais elle vous nous leur cette etre fait faire comme quand'.split(' '));
   // La voix dit « quinze », l'écran montre « 15 » : on reconnaît les deux.
   const LETTRES = Object.fromEntries('deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize'.split(' ').map((x, i) => [i + 2, x]).concat([[20, 'vingt'], [30, 'trente'], [40, 'quarante'], [50, 'cinquante'], [60, 'soixante'], [100, 'cent'], [1000, 'mille']]));
-  function instants(items, debut, fin, textes, marge = .5) {
+  function instants(items, debut, fin, textes, marge = .5, vite = false) {
     const n = items.length, utile = Math.max(.4, fin - debut - 1.1), trouve = []; let depuis = debut;
     const chercher = i => {
       const cles = String(textes[i] ?? '').split(/[\s’'\-]+/).map(nu).filter(m => (m.length > 3 && !VIDES.has(m)) || /^\d+$/.test(m)).flatMap(m => LETTRES[m] ? [m, LETTRES[m]] : [m]);
@@ -153,7 +159,7 @@ export async function lancer(P) {
       if (w) { trouve.push(w[1] - debut - .12); depuis = w[2]; } else trouve.push(null);
     }
     // Ce que la voix ne dit pas se répartit entre ses voisins, toujours dans l'ordre.
-    for (let i = 0; i < n; i++) if (trouve[i] == null) { let j = i; while (j < n && trouve[j] == null) j++; const a = i ? trouve[i - 1] : marge - .3, b = j < n ? trouve[j] : Math.max(a + .3, utile); trouve[i] = a + (b - a) / (j - i + (j < n ? 1 : 0)); }
+    for (let i = 0; i < n; i++) if (trouve[i] == null) { let j = i; while (j < n && trouve[j] == null) j++; const a = i ? trouve[i - 1] : marge - .3, b = j < n ? trouve[j] : Math.max(a + .3, vite ? Math.min(utile, a + (j - i) * .8) : utile); trouve[i] = a + (b - a) / (j - i + (j < n ? 1 : 0)); }
     return trouve.map((x, i) => Math.max(i * .16, x));
   }
 
@@ -204,7 +210,7 @@ export async function lancer(P) {
     },
     barres: d => {
       const n = d.donnees.length, max = Math.max(...d.donnees.map(x => Math.abs(x.valeur))) || 1, h = Math.min(230, HU * (d.titre ? .72 : .92) / n), dec = Math.max(...d.donnees.map(x => decimales(x.valeur)));
-      return { html: enTete(d) + d.donnees.map((x) => `<div class="it" style="height:${h}px;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:${Math.round(Math.min(54, h * .27) * G)}px;margin-bottom:12px"><span>${esc(x.nom)}</span><span class="ti va" style="font-size:1.2em"></span></div><div style="height:${h * .3}px;background:${S.doux};border-radius:${Math.min(S.rayon, h * .15)}px;overflow:hidden"><div class="ba" style="height:100%;width:100%;transform-origin:0 50%;background:${x.fort || (Math.abs(x.valeur) === max && !d.donnees.some(y => y.fort)) ? S.accent : S.second}"></div></div></div>`).join(''),
+      return { html: enTete(d) + d.donnees.map((x) => `<div class="it" style="height:${h}px;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:${Math.round(Math.min(54, h * .27) * G)}px;margin-bottom:12px"><span>${esc(x.nom)}</span><span class="ti va" style="font-size:1.2em"></span></div><div class="bf" style="height:${h * .3}px;background:${S.doux};border-radius:${Math.min(S.rayon, h * .15)}px;overflow:hidden"><div class="ba" style="height:100%;width:100%;transform-origin:0 50%;background:${x.fort || (Math.abs(x.valeur) === max && !d.donnees.some(y => y.fort)) ? S.accent : S.second}"></div></div></div>`).join(''),
         prepare(deb, fin) { this.at = instants(d.donnees, deb, fin, d.donnees.map(x => x.nom)); },
         anime(r, l) { monter(r, l); r.querySelectorAll('.it').forEach((c, i) => { const x = d.donnees[i], u = l - this.at[i], k = sortie(u / .8); c.style.opacity = borne(u / .2); c.querySelector('.ba').style.transform = `scaleX(${k * Math.abs(x.valeur) / max})`; c.querySelector('.va').textContent = nombre(x.valeur * k, dec) + (d.unite ? '\u202f' + d.unite : ''); }); } };
     },
@@ -233,7 +239,14 @@ export async function lancer(P) {
         anime(r, l) { monter(r, l); r.querySelector('.ce').style.transform = `scale(${ressort((l - .1) / .8)})`; const ln = r.querySelectorAll('.ln'), im = r.querySelectorAll('.im'); r.querySelectorAll('.no').forEach((c, i) => { const u = l - this.at[i]; ln[i].style.strokeDashoffset = 1 - doux((u + .25) / .4); ln[i].style.opacity = u > -.25 ? 1 : 0; c.style.transform = `scale(${u > 0 ? ressort(u / .7) : 0})`; const k = ((l * .7 + i * .37) % 1); im[i].setAttribute('cx', mix(cx, pos[i][0], k)); im[i].setAttribute('cy', mix(cy, pos[i][1], k)); im[i].style.opacity = u > .5 ? Math.sin(k * Math.PI) : 0; }); } };
     },
     frise: d => {
-      const n = d.dates.length, h = Math.min(320, HU * (d.titre ? .76 : .95) / n);
+      const n = d.dates.length;
+      if (!vertical && n > 1 && n < 6) {  // en largeur, le temps avance de gauche à droite
+        const w = LU / n, y0 = d.titre ? 60 : HU * .2;
+        return { html: enTete(d) + `<div style="position:relative;height:${HU * (d.titre ? .7 : .9)}px"><div class="fil" style="position:absolute;left:17px;top:${y0 + 17 - S.trait / 2}px;width:${w * (n - 1)}px;height:${S.trait}px;background:${S.accent};transform-origin:0 50%"></div>${d.dates.map((x, i) => `<div class="it" style="position:absolute;left:${i * w}px;top:${y0}px;width:${w - 40}px"><i style="display:block;width:34px;height:34px;border-radius:50%;background:${S.accent};border:8px solid ${S.fond};box-shadow:0 0 0 ${S.trait}px ${S.accent}"></i><div class="ti ac" style="font-size:${Math.round(Math.min(92, w * .19) * G)}px;line-height:1;margin-top:46px;white-space:nowrap">${esc(x.date)}</div><div style="margin-top:22px;line-height:1.2;font-size:${composer(x.texte, { max: 54, min: 30, l: w - 50, h: HU * .32, police: 'Corps', inter: 1.2 }).taille}px">${esc(x.texte)}</div></div>`).join('')}</div>`,
+          prepare(deb, fin) { this.at = instants(d.dates, deb, fin, d.dates.map(x => `${x.date} ${x.texte}`)); },
+          anime(r, l) { monter(r, l); let y = 0; for (let i = 1; i < n; i++) y += doux((l - this.at[i] + .45) / .45); r.querySelector('.fil').style.transform = `scaleX(${y / (n - 1)})`; r.querySelectorAll('.it').forEach((c, i) => { const k = sortie((l - this.at[i]) / .55); c.style.opacity = k; c.style.transform = `translateY(${(1 - k) * 50}px)`; }); } };
+      }
+      const h = Math.min(320, HU * (d.titre ? .76 : .95) / n);
       return { html: enTete(d) + `<div style="position:relative">${`<div class="fil" style="position:absolute;left:12px;top:${h * .3}px;width:${S.trait}px;height:${h * (n - 1)}px;background:${S.accent};transform-origin:50% 0"></div>`}${d.dates.map(x => { const c = composer(x.texte, { max: 54, min: 30, l: LU - 90, h: h * .42, police: 'Corps', inter: 1.2 }); return `<div class="it" style="position:relative;height:${h}px;padding-left:84px"><i style="position:absolute;left:${-4 + S.trait / 2}px;top:${h * .3 - 16}px;width:34px;height:34px;border-radius:50%;background:${S.accent};border:8px solid ${S.fond};box-shadow:0 0 0 ${S.trait}px ${S.accent}"></i><div class="ti ac" style="font-size:${Math.round(Math.min(104, h * .36) * G)}px">${esc(x.date)}</div><div style="font-size:${c.taille}px;line-height:1.2;margin-top:8px">${esc(x.texte)}</div></div>`; }).join('')}</div>`,
         prepare(deb, fin) { this.at = instants(d.dates, deb, fin, d.dates.map(x => `${x.date} ${x.texte}`)); },
         anime(r, l) { monter(r, l); let y = 0; for (let i = 1; i < n; i++) y += doux((l - this.at[i] + .45) / .45); r.querySelector('.fil').style.transform = `scaleY(${n > 1 ? y / (n - 1) : 0})`; r.querySelectorAll('.it').forEach((c, i) => { const u = l - this.at[i], k = sortie(u / .55); c.style.opacity = k; c.style.transform = `translateX(${(1 - k) * 60}px)`; }); } };
@@ -250,11 +263,15 @@ export async function lancer(P) {
 
   /* ---------- Montage ---------- */
   const { ico, img } = await dessins;
-  Object.assign(TYPES, scenesPlus({ S, L, H, M, LU, HU, HAUT, BAS, G, P, vertical, ico, img, scenes: P.scenes, mots, titre, monter, composer, enTete, para, paraitre, instants, esc, nu, nombre, decimales, borne, mix, sortie, doux, ressort }));
+  const outils = { S, MA, surCouleur, L, H, M, LU, HU, HAUT, BAS, G, P, vertical, ico, img, scenes: P.scenes, mots, titre, monter, composer, enTete, para, paraitre, instants, esc, nu, nombre, decimales, borne, mix, sortie, doux, ressort };
+  Object.assign(TYPES, scenesPlus(outils));
+  // La 3D (three.js, mannequins) ne se charge que si une scène s'en sert.
+  if (P.scenes.some(s => /3d$/.test(s.type))) Object.assign(TYPES, await (await import('./scenes-3d.js')).scenes3d(outils));
   const scenes = P.scenes.filter(s => TYPES[s.type]).sort((a, b) => a.t - b.t);
   const SUITE = S.transitions?.length ? S.transitions : ['volet', 'glisse', 'zoom', 'rideau'];
   const fondVivant = S.motif === 'hypno' ? hypno(L, H, S) : null; if (fondVivant) document.body.prepend(fondVivant);
   const dessus = ['grain', 'craie'].includes(S.motif); if (dessus) document.body.append(el(motifs[S.motif]()));
+  const voile = MA?.voile && el(`<canvas width="${L / 2}" height="${H / 2}" style="position:absolute;inset:0;width:100%;height:100%;z-index:790"></canvas>`); if (voile) document.body.append(voile);
   /** Une grande forme discrète derrière la scène : elle remplit le cadre et donne de la profondeur. */
   const forme = (d, i) => {
     if (S.formes === false || d.type === 'rang' || !['grain', 'craie', 'grille', 'points'].includes(S.motif)) return '';
@@ -283,7 +300,7 @@ export async function lancer(P) {
   });
 
   // Bruitages : un souffle à chaque transition, un son discret quand un élément apparaît.
-  const SONS = { liste: 'tic', etapes: 'pop', comparaison: 'pop', barres: 'tic', schema: 'pop', frise: 'tic', calcul: 'tic', dessin: 'pop' };
+  const SONS = { liste: 'tic', etapes: 'pop', comparaison: 'pop', barres: 'tic', schema: 'pop', frise: 'tic', calcul: 'tic', dessin: 'pop', podium3d: 'pop', carte3d: 'pop' };
   window.SFX = S_.flatMap((s, i) => {
     const type = scenes[i].type, o = i && s.tr !== 'coupe' ? [[s.deb - .22, 'whoosh']] : [], av = s.tr === 'coupe' ? 0 : .25;
     if (s.sc.sons) for (const [a, n] of s.sc.sons) o.push([s.deb - av + a, n]); if (s.ta) o.push([s.deb - av + s.atT, 'tampon']);
@@ -295,6 +312,8 @@ export async function lancer(P) {
 
   const DT = .5;  // durée d'une transition, posée AVANT le début de la scène : la voix n'attend jamais
   function rendre(t) {
+    if (voile) MA.voile(voile.getContext('2d'), L / 2, H / 2, t);
+    const attente = [];  // une vraie vidéo arrive image par image : le rendu l'attend
     volet.style.visibility = 'hidden';
     S_.forEach((s, i) => {
       const suiv = S_[i + 1], av = s.tr === 'coupe' ? 0 : DT * .5, vu = t >= s.deb - av - 1e-6 && t < s.fin + (suiv && suiv.tr !== 'coupe' ? DT * .5 : 0) + (suiv ? 0 : 1);
@@ -312,14 +331,16 @@ export async function lancer(P) {
       const p = borne(loc / (dur + DT)); s.z.style.transform = `scale(${mix(1, 1.035, p)}) translateY(${mix(8, -8, p)}px)`;  // la caméra avance toujours un peu
       if (s.der) s.der.style.transform = `translate(${Math.sin(t * .22) * 60}px,${Math.cos(t * .18) * 60}px)`;
       if (s.fo) s.fo.style.transform = `translate(${Math.sin(t * .5 + i) * 22}px,${mix(46, -46, p)}px) scale(${mix(.55, 1, ressort(loc / 1.1))}) rotate(${S.rayon ? 0 : mix(12, 24, p)}deg)`;
-      s.sc.anime(s.z, loc, dur);
+      const pr = s.sc.anime(s.z, loc, dur); if (pr?.then) attente.push(pr);
       if (s.ta) { const u = loc - s.atT; s.ta.style.opacity = u > 0 ? 1 : 0; s.ta.style.transform = `rotate(-9deg) scale(${mix(2.6, 1, sortie(u / .28))})`; }
     });
     fondVivant?.dessine(t); if (barre) barre.style.transform = `scaleX(${borne(t / P.duree)})`;
-    const ici = Math.max(0, S_.findLastIndex(s => t >= s.deb - .1)), sansTexte = S_[ici]?.sc.plein || (centre && scenes[ici]?.type !== 'recit');  // la scène porte déjà le texte
+    const ici = Math.max(0, S_.findLastIndex(s => t >= s.deb - .1)), sansTexte = S_[ici]?.sc.plein || S_[ici]?.sc.muet || (centre && scenes[ici]?.type !== 'recit');  // la scène porte déjà le texte
     const g = groupes.find((x, i) => t >= x[0][1] - .05 && t < Math.min(x.at(-1)[2] + .35, groupes[i + 1]?.[0][1] - .05 || 1e9));
+    cap.classList.toggle('img', !centre && !!S_[ici]?.sc.surImage);  // sur une image, le texte est blanc et cerné
     cap.innerHTML = g && !sansTexte ? g.map((m, i) => `<span style="${t >= m[1] - .03 && t < (g[i + 1] ? g[i + 1][1] - .03 : m[2] + .1) ? centre ? `color:${S.accent}` : `background:${S.accent};color:${S.surAccent || S.fond}` : ''}">${esc(m[0])}</span>`).join(' ') : '';
+    if (attente.length) return Promise.all(attente).then(() => {});
   }
-  mesure.remove(); rendre(0);
+  mesure.remove(); await rendre(0);
   window.rendre = rendre; window.render = rendre; window.READY = true;
 }

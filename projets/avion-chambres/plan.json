@@ -1,0 +1,11 @@
+{ "scenes": [
+  { "t": 0, "type": "scene3d", "objets": [{ "type": "avion" }], "decor": "montagne", "moment": "soir", "cadre": "orbite" },
+  { "t": 3.4, "type": "coupe3d", "genre": "avion", "parties": [
+    { "nom": "cabine", "geste": "assis" },
+    { "nom": "couchette", "geste": "dort", "femme": true, "etage": 1 },
+    { "nom": "pilote", "geste": "conduit" },
+    { "nom": "soute", "objet": "caisse", "etage": -1 }
+  ] },
+  { "t": 19.45, "type": "scene3d", "acteurs": [{ "geste": "montre", "nom": "Simple placard ?", "vers": "trois_quarts" }], "objets": [{ "icone": "door-closed" }], "decor": "interieur", "cadre": "avance" },
+  { "t": 22.8, "type": "fin", "texte": "Tu vas la *chercher* ?" }
+] }

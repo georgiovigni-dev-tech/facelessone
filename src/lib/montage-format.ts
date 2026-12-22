@@ -1,5 +1,6 @@
 import { z } from "zod"
 import ALLURES_STYLES from "../../formats/styles-allures.json"
+import { RENDUS_3D } from "@/lib/plan-3d"
 import { STYLES_MOTION, type TypeScene, TYPES_SCENE } from "@/lib/plan-motion"
 
 /**
@@ -17,12 +18,15 @@ const hexa = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 const police = z.tuple([z.string().regex(/^[a-z0-9-]+$/), z.number()])
 export const MATIERES = ["uni", "grain", "craie", "grille", "quadrillage", "points", "trame", "halo", "neon", "filets", "cercle", "lignes", "relief", "ondes", "etoiles", "hypno"] as const
 
-/** Une allure : des couleurs, deux polices, une matière de fond, une façon d'écrire les titres. */
+/** La main qui dessine : miroir de MANIERES (faceless/kit/manieres.js). */
+export const MANIERES = ["craie", "feutre", "crayon", "gravure", "aquarelle", "decoupe", "relief", "verre", "ecran", "aplat", "comic", "trame", "pixel", "neon", "hologramme", "plan", "silhouette", "pellicule", "instrument"] as const
+
+/** Une allure : des couleurs, deux polices, une matière de fond, une façon de dessiner et d'écrire les titres. */
 export const allureSchema = z.object({
   base: z.string().optional(),
   fond: hexa, encre: hexa, accent: hexa, second: hexa, doux: hexa,
   surAccent: hexa, cartePost: hexa, encrePost: hexa, tampon: hexa, surligne: hexa, surSurligne: hexa, cadre: hexa, surTotal: hexa,
-  titre: police, corps: police, motif: z.enum(MATIERES),
+  titre: police, corps: police, motif: z.enum(MATIERES), maniere: z.enum(MANIERES),
   entree: z.enum(["monte", "machine", "main", "rebond"]),
   trace: hexa, traitPerso: z.number(), traitIcone: z.number(),
   rayon: z.number(), trait: z.number(), grand: z.number(), serre: z.number(),
@@ -30,6 +34,8 @@ export const allureSchema = z.object({
   transitions: z.array(z.enum(["volet", "glisse", "zoom", "rideau", "coupe"])),
 }).partial()
 export type Allure = z.infer<typeof allureSchema>
+
+export const MUSIQUES_FOND = ["douce", "espoir", "energie", "tension", "claire", "aucune"] as const
 
 export const montageSchema = z.object({
   /** motion : plan de scènes, sans code. blocs : histoire 3D en blocs. page : l'agent écrit la page. */
@@ -46,6 +52,14 @@ export const montageSchema = z.object({
   sous_titres: z.union([z.literal(false), z.enum(["bas", "centre"])]).optional(),
   progression: z.boolean().optional(),
   sans_voix: z.boolean().optional(),
+  /** La musique de fond, fabriquée par le serveur (faceless/kit/son.js). */
+  musique: z.enum(MUSIQUES_FOND).optional(),
+  /** Le rendu des scènes 3D : mannequins d'argile, vêtus, dessin animé, ou croquis au trait. */
+  rendu3d: z.enum(RENDUS_3D).optional(),
+  /** Un rendu 3D par style du format, au nom exact du style. */
+  rendus3d: z.record(z.string(), z.enum(RENDUS_3D)).optional(),
+  /** L'agent peut donner les couleurs et polices relevées sur une vidéo de référence (ecrire_plan, « allure »). */
+  allure_libre: z.boolean().optional(),
 })
 export type Montage = z.infer<typeof montageSchema>
 
@@ -54,8 +68,10 @@ export type MontageFormat = Montage & { moteur: "motion" | "blocs" | "page"; ded
 
 const nu = (x: string) => x.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, " ").trim()
 
-/** Un format ajouté sans profil : ces mots annoncent ce que le moteur commun ne sait pas dessiner. */
-const HORS_MOTEUR = /\b3d\b|\bmannequins?\b|\b(vraies?|vrais) (images?|videos?)\b|\bvideos? reelles?\b|\bextraits?\b|\bimages? par image\b/
+/** Un format ajouté sans profil : ces mots de son nom ou de sa technique disent quelles scènes montrer en premier. */
+const EN_3D = /\b3d\b|\bmannequins?\b/
+const EN_VIDEO = /\b(vraies?|vrais) (images?|videos?)\b|\bvideos? reelles?\b|\bextraits?\b/
+const DESSINE = /\bdessins? animes?\b|\bcartoon\b|\btoon\b|\bbande dessinee\b/
 
 /** Comment se monte ce format : son profil, sinon la règle par défaut. */
 export function montageDuFormat(f: LigneFormat): MontageFormat {
@@ -66,9 +82,8 @@ export function montageDuFormat(f: LigneFormat): MontageFormat {
   if (f.slug === "histoire-blocs") return { ...m, moteur: "blocs", stylesPropres }
   if (m.moteur) return { ...m, moteur: m.moteur, stylesPropres }
   const mots = nu([f.nom, f.accroche, f.technique, ...stylesPropres].filter(Boolean).join(" "))
-  return HORS_MOTEUR.test(mots)
-    ? { ...m, moteur: "page", deduit: true, stylesPropres, pourquoi: "Ce format demande de la 3D ou de vraies images." }
-    : { ...m, moteur: "motion", deduit: true, stylesPropres }
+  const scenes = m.scenes ?? [...(EN_VIDEO.test(mots) ? ["extrait"] : []), ...(EN_3D.test(mots) ? ["scene3d", "coupe3d", "podium3d", "carte3d", "produit3d"] : [])] as NonNullable<Montage["scenes"]>
+  return { ...m, moteur: "motion", deduit: true, stylesPropres, ...(scenes.length ? { scenes: m.scenes ?? [...scenes, "titre", "chiffre", "fin"] } : {}), ...(DESSINE.test(mots) && !m.rendu3d ? { rendu3d: "toon" as const } : {}) }
 }
 
 /* ---------- Allures ---------- */
@@ -111,6 +126,26 @@ export function allureDesMots(texte: string): Allure {
   }
 }
 
+const POLICES = [...new Set(Object.values(ALLURES_STYLES as unknown as Record<string, Allure>).flatMap((a) => [a.titre?.[0], a.corps?.[0]]).filter((x): x is string => !!x))].sort()
+
+/** Ce que l'agent peut relever sur une référence, dit seulement aux formats qui l'acceptent. */
+export const GUIDE_ALLURE = {
+  champs: "fond, encre, accent, second, doux, surAccent (tous #rrggbb ; fond et encre obligatoires), titre et corps ([police, graisse]), motif, maniere (la façon de dessiner), entree, rayon (0 à 60), capitales, transitions",
+  motifs: MATIERES.join(", "), manieres: MANIERES.join(", "), entrees: "monte, machine, main, rebond", transitions: "volet, glisse, zoom, rideau, coupe", polices: POLICES.join(", "),
+}
+
+/** L'allure relevée par l'agent : valide et lisible, ou la raison du refus. */
+export function lireAllure(brut: unknown): { allure: Allure } | { erreur: string } {
+  const lu = allureSchema.safeParse(brut)
+  if (!lu.success) return { erreur: lu.error.issues.slice(0, 4).map((i) => `${i.path.join(".")} : ${i.message}`).join(" ; ") }
+  const a = lu.data
+  if (!a.fond || !a.encre) return { erreur: "fond et encre sont obligatoires (#rrggbb)" }
+  if (contraste(a.fond, a.encre) < 4) return { erreur: `texte ${a.encre} illisible sur le fond ${a.fond} : prends une encre plus ${clarte(a.fond) > .3 ? "sombre" : "claire"}` }
+  for (const x of [a.titre?.[0], a.corps?.[0]]) if (x && !POLICES.includes(x)) return { erreur: `police « ${x} » absente ; la plus proche parmi : ${POLICES.join(", ")}` }
+  const clair = clarte(a.fond) > .3
+  return { allure: { base: clair ? "suisse" : "nuit", motif: "uni", doux: melange(a.fond, a.encre, .1), ...(a.accent ? { surAccent: clarte(a.accent) > .3 ? "#15161a" : "#ffffff" } : {}), ...a } }
+}
+
 export type AllureChoisie = { allure: Allure; nom: string; source: "bibliotheque" | "format" | "commun" | "defaut" }
 
 /**
@@ -146,10 +181,13 @@ export function allurePour(m: MontageFormat, style?: string | null): AllureChois
 }
 
 /** Ce que reçoit le moteur commun : même chose sur le serveur, en local et au banc d'essai. */
-export function donneesMoteur(m: MontageFormat, al: AllureChoisie, o: { largeur: number; hauteur: number; duree: number; scenes: unknown[]; mots: unknown[] }) {
+export function donneesMoteur(m: MontageFormat, al: AllureChoisie, o: { largeur: number; hauteur: number; duree: number; scenes: unknown[]; mots: unknown[]; musique?: string | null }) {
   return {
     largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, style: al.allure,
     ...(m.sous_titres !== undefined ? { sous_titres: m.sous_titres } : {}),
+    musique: o.musique ?? m.musique ?? "douce",
+    // Un style de bande dessinée ou de papier découpé change aussi la 3D : personnages dessinés, à plat.
+    rendu3d: m.rendus3d?.[al.nom] ?? (al.source === "bibliotheque" && /comic|decoupe|crayon|feutre/.test(al.allure.maniere ?? "") && m.rendu3d !== "croquis" ? "toon" : m.rendu3d ?? "argile"),
     ...(m.progression ? { progression: true } : {}),
     scenes: o.scenes, mots: o.mots,
   }

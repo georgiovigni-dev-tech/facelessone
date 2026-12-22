@@ -263,6 +263,8 @@ export const rendus = pgTable("rendus", {
    */
   scene: jsonb("scene").$type<{
     page: string; dossier: string; duree: number; fps: number; largeur: number; hauteur: number
+    /** Scènes 3D ou vraies vidéos : des morceaux plus courts. */
+    lourde?: boolean
     voix: string | null; titre: string; fichier: string
     /**
      * La vidéo finie, remise à l'agent : elle n'est PAS gardée. Lien valable 24 h, effacée de R2

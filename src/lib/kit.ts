@@ -14,11 +14,7 @@ export const MODELES: Record<string, string> = {
 }
 
 /** Formats qui ne peuvent pas (encore) être rendus par nos serveurs, et pourquoi. */
-export const RENDU_IMPOSSIBLE: Record<string, string> = {
-  "dessin-anime-3d": "Ce format dépend d'un skill (cartoon-3d-short) et de Remotion installés sur une machine : nos serveurs ne savent pas encore le rendre.",
-  "foot-resume": "Ce format monte les vraies images d'un match : il faut les fichiers du match, que nos serveurs ne reçoivent pas encore.",
-  "openmotion-copie": "Ce format mesure une vidéo de référence image par image sur une machine : nos serveurs ne savent pas encore le faire.",
-}
+export const RENDU_IMPOSSIBLE: Record<string, string> = {}
 
 /** Retire des règles d'un format les consignes d'installation sur une machine : tout se rend sur nos serveurs. */
 export function sansInstallation(regles: string | null): string | null {
@@ -33,7 +29,7 @@ export function sansInstallation(regles: string | null): string | null {
 export function reglesDuPlan(regles: string | null): string | null {
   const r = sansInstallation(regles)
   if (!r) return r
-  return r.split(/^(?=## )/m).filter((bloc) => !/^## +(l['’]image|image|son\b|le son|chez nous|règles communes|fiche technique|le déroulé|la voix|où sort|enregistrer|licences|pièges|exemple fait|nouvelle référence)/i.test(bloc)).join("").trim()
+  return r.split(/^(?=## )/m).filter((bloc) => !/^## +(l['’]image|image|les images|son\b|le son|⚠|limite à connaître|ce qui est à nous|mise en route|enregistrement|chez nous|règles communes|fiche technique|le déroulé|déroulé de production|la voix|où sort|enregistrer|licences|pièges|exemple fait|nouvelle référence)/i.test(bloc)).join("").trim()
 }
 
 /** Ce que l'agent reçoit à la place de l'aide « page » quand le format se monte par plan. */

@@ -18,7 +18,7 @@ import { deposerSurR2, reglagesR2 } from "../src/lib/r2"
 import { MODELES } from "../src/lib/kit"
 
 const RACINE = path.resolve(__dirname, "..")
-const DOSSIERS_ASSETS = ["fonts", "avatars", "3d", "ual", "textures", "hdris"]
+const DOSSIERS_ASSETS = ["fonts", "avatars", "3d", "ual", "textures", "hdris", "geo"]
 
 const TYPES: Record<string, string> = {
   ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".html": "text/html; charset=utf-8",
@@ -69,7 +69,8 @@ async function main() {
   let envoyes = 0, inchanges = 0
   for (const e of envois) {
     const url = `${r2.r2.urlPublique}/${e.cle.split("/").map(encodeURIComponent).join("/")}`
-    if (!tout) {
+    // Un moteur modifié peut garder la même taille : les .js partent toujours.
+    if (!tout && e.type !== TYPES[".js"]) {
       const h = await fetch(url, { method: "HEAD" }).catch(() => null)
       if (h?.ok && Number(h.headers.get("content-length")) === e.corps.length) { inchanges++; continue }
     }

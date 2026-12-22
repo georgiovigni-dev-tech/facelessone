@@ -70,8 +70,12 @@ if (A.audio && fs.existsSync(A.audio)) {
 }
 const dp = path.join(base, "projets", dossier)
 fs.mkdirSync(dp, { recursive: true })
-fs.writeFileSync(path.join(dp, "projet.json"), JSON.stringify(
-  { dossier, titre: A.titre, chaine: ch.slug, format: f.slug, reglages: {}, notes: A.notes ?? null }, null, 2))
+// Les réglages déjà choisis (style, voix, durée) restent : ce sont eux qui montent la vidéo.
+const fp = path.join(dp, "projet.json")
+let avant = {}
+try { avant = JSON.parse(fs.readFileSync(fp, "utf8")) } catch { /* premier enregistrement */ }
+fs.writeFileSync(fp, JSON.stringify(
+  { ...avant, dossier, titre: A.titre, chaine: ch.slug, format: f.slug, reglages: avant.reglages ?? {}, notes: A.notes ?? avant.notes ?? null }, null, 2))
 
 // 5. Dimensions et durée réelles du fichier ----------------------------------
 const probe = (k) => {
