@@ -9,6 +9,7 @@ import { modeleDe, versStudio } from "@/lib/modeles"
 import { COUTS, plateformeGratuite } from "@/lib/credits"
 import { Studio } from "./studio"
 import { formatPourStyle } from "./style-seul"
+import { voixDuSiteActive } from "@/lib/voix-ia"
 
 async function Contenu({ searchParams }: { searchParams: Promise<{ format?: string; modele?: string; style?: string }> }) {
   await connection()
@@ -41,6 +42,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ format?: stri
       styleInitial={styleSeul && format && formatPourStyle(formats, styleSeul.slug, format) ? styleSeul.slug : undefined}
       modele={modele}
       coutAuto={compte.role !== "admin" && await plateformeGratuite() ? 0 : COUTS.worker}
+      voixAuto={voixDuSiteActive()}
       rendusServeur={peutRendreSurServeur(compte)}
       stylesLemo={STYLES_LEMO}
       famillesLemo={FAMILLES_LEMO}

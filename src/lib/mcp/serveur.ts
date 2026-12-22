@@ -9,6 +9,8 @@ import { deposerSurR2, reglagesR2 } from "@/lib/r2"
 import { adresseSite, jetonRendu, typeMime } from "@/lib/rendu-serveur/outils"
 import { after } from "next/server"
 import { aideRendu, sansInstallation } from "@/lib/kit"
+import { creerVoix, VOIX_DU_SITE, voixPourReglage, VoixIndisponible, voixDuSiteActive } from "@/lib/voix-ia"
+import { FORMAT_MOTION, GUIDE_MOTION, reperesVoix, sceneMotionSchema, STYLES_MOTION, styleMotion, verifierScenes } from "@/lib/plan-motion"
 import { type Brouillon, ecrireBrouillon, HEROS_PAR_DEFAUT, lireBrouillon, MOTEURS, pageDuPlan, personnageSchema, piecesDuPlan, planDeBase, planEnLignes, planEntreeSchema, resumeBrouillon, sousTitres, verifierPlan, CATALOGUE_BLOCS } from "@/lib/plan-montage"
 import { ajouterPiece, chercherPieces, compterUtilisations, piecesParSlug, TYPES_PIECE } from "@/lib/pieces"
 import { echouer as echouerRenduServeur, effacerLivraison, fermerRendusAbandonnes, LIVRAISON_HEURES, nettoyerLivraisons } from "@/lib/rendu-serveur/finir"
@@ -101,15 +103,18 @@ Texte de la voix : ne demande jamais à l'utilisateur de t'envoyer le texte à f
 - L'idée vient d'ailleurs (ChatGPT, lui-même…) et il n'a pas de script : donne-lui un prompt
   prêt à coller dans ChatGPT (ou son IA) qui écrit ce script pour l'idée choisie, à la durée choisie,
   et qui demande le script en UN SEUL paragraphe sans retour à la ligne.
+- Il n'a pas de voix : l'outil creer_voix (s'il est proposé) la crée à partir de ton script ; pas de prompt à lui donner.
 - Il a déjà son MP3 : déposé avec deposer_voix (ou importé sur le site), puis lire_voix.`
 
 /**
- * Où en est la voix d'un projet. Faceless One ne fabrique pas de voix : quand elle manque, l'agent
+ * Où en est la voix d'un projet. Quand elle manque, creer_voix la crée ; sinon (service arrêté, autre voix voulue) l'agent
  * donne à l'utilisateur un prompt prêt à coller dans le générateur de voix de son choix, puis
  * l'utilisateur importe le MP3 dans le projet (Mes créations, carte du projet, « Importer la voix »).
  */
 /** Débit moyen d'une voix off en français : sert à calibrer le script sur la durée choisie. */
 const MOTS_PAR_MINUTE = 150
+/** Débit mesuré des voix créées par le site (creer_voix), plus rapides. */
+const MOTS_PAR_MINUTE_SITE = 190
 /**
  * La durée choisie par l'utilisateur fait loi : 2 min = une vidéo de 120 s, sans tolérance.
  * La voix doit tenir dedans (jamais coupée) et ne pas laisser plus d'une seconde de silence
@@ -148,19 +153,34 @@ const etatVoix = (p?: ProjetVoix | null) => {
   return {
     recue: false, ...calibre,
     consigne: (cible ? `L'utilisateur a choisi ${Math.round(cible)} s, et c'est la durée exacte de la vidéo : écris un script d'environ ${calibre.mots_du_script} mots (${MOTS_PAR_MINUTE} mots par minute), pas plus. ` : "")
-      + "Faceless One ne génère pas de voix. Demande à l'utilisateur quel générateur il utilise "
-      + "(ElevenLabs, ou un autre), puis donne-lui UN prompt prêt à coller dans ce générateur : le texte "
+      + (voixDuSiteActive() ? "Faceless One crée la voix : écris le script, puis appelle creer_voix (" + (cible ? `cette voix lit plus vite : vise ${Math.round((cible / 60) * MOTS_PAR_MINUTE_SITE)} mots ; ` : "") + "la voix choisie dans le projet est prise toute seule). Rien à lui demander de plus. "
+        + "Seulement s'il préfère sa propre voix ou un autre générateur : " : "")
+      + "Demande à l'utilisateur quel générateur il utilise "
+      + "(ElevenLabs, Voicebox qui est gratuit, ou un autre), puis donne-lui UN prompt prêt à coller dans ce générateur : le texte "
       + "exact à lire (le script, sans indications de mise en scène), et la direction de voix adaptée à "
       + "cet outil (langue, ton, rythme, pauses, type de voix" + (cible ? `, durée visée ${Math.round(cible)} s` : "") + " ; pour ElevenLabs : voix suggérée, modèle, "
       + "réglages de stabilité et de style). Le texte à lire tient en UN SEUL paragraphe, sans aucun retour à la ligne "
       + "(sinon ElevenLabs ne lit que la première ligne). Pour ElevenLabs, dis-lui de le coller dans la zone "
-      + "« Text to Speech » ; s'il utilise le mode Studio, de cliquer sur « Generate all ». Pour recevoir le MP3, appelle deposer_voix : il te donne une page d'envoi en un bouton pour l'utilisateur. Il peut aussi l'importer dans le projet « "
+      + "« Text to Speech » ; s'il utilise le mode Studio, de cliquer sur « Generate all ». " + VOIX_VOICEBOX + "Pour recevoir le MP3, appelle deposer_voix : il te donne une page d'envoi en un bouton pour l'utilisateur. Il peut aussi l'importer dans le projet « "
       + (p?.titre ?? "de la vidéo") + " » sur Faceless One : Mes créations, carte du projet, « Importer la voix ». "
       + "Attends la voix : rien de plus que le script avant qu'elle soit là (lire_projet → voix). "
       + "S'il a déjà un MP3 public : voix_url à envoyer_scene (pas de transcription dans ce cas). "
       + "Seuls les formats sans voix (motivation, pub-produit-3d) s'en passent.",
   }
 }
+
+/**
+ * Voicebox (jamiepine/voicebox, MIT) : une voix gratuite, fabriquée sur l'ordinateur de l'utilisateur.
+ * Notre serveur n'y a pas accès : c'est l'agent qui l'appelle, puis dépose le MP3.
+ * Kokoro est écarté (voix française faible). OmniVoice est permis : usage non commercial (décision du 2026-12-22).
+ */
+const VOIX_VOICEBOX = "Voix gratuite avec Voicebox (logiciel à installer sur son ordinateur, voicebox.sh) : possible seulement si tu peux "
+  + "lancer des commandes sur l'ordinateur de l'utilisateur. S'il dit utiliser Voicebox, fabrique la voix toi-même au lieu de lui donner un prompt : "
+  + "1) GET http://127.0.0.1:17493/v1/audio/voices pour lister ses voix (pas de réponse : Voicebox n'est pas ouvert, dis-le-lui), et demande-lui laquelle prendre ; "
+  + "2) POST http://127.0.0.1:17493/v1/audio/speech, en JSON UTF-8 : {\"model\":\"tts-1\",\"voice\":\"<voix>\",\"input\":\"<script>\",\"response_format\":\"mp3\"}, réponse enregistrée dans voix.mp3 "
+  + "(plusieurs minutes sans carte graphique : laisse finir) ; 3) deposer_voix, puis envoie le fichier avec la commande donnée. "
+  + "Pour le français, une voix sur le moteur Qwen, Chatterbox Multilingual ou OmniVoice ; jamais Kokoro (français faible). "
+  + "Voix clonée : seulement la sienne, ou celle d'une personne qui a donné son accord. "
 
 /** Le contrat de la page, rendu par demarrer_rendu : inutile de le lire avant de produire. */
 const CONTRAT_PAGE = {
@@ -193,7 +213,7 @@ const texte = (donnees: unknown) => ({ content: [{ type: "text" as const, text: 
 
 /**
  * Le studio écrit le style des images sous la forme « Nom français (slug) ». Quand ce slug est
- * l'un des 99 de la bibliothèque, on le ressort à part : sans ça, l'agent lit une chaîne de
+ * l'un de ceux de la bibliothèque, on le ressort à part : sans ça, l'agent lit une chaîne de
  * caractères et ne sait pas que c'est un style à aller chercher dans la bibliothèque.
  * Le format garde toutes ses règles ; le style ne décide que de l'allure des images.
  */
@@ -206,7 +226,7 @@ function styleLemoDe(reglages: unknown) {
   return {
     slug: st.slug,
     nom: st.nomEn,
-    bibliotheque: "lemo-opuscar",
+    bibliotheque: st.source === "lemo" ? "lemo-opuscar" : "explainer-video",
     famille: st.famille,
     priorite: PRIORITE_STYLE,
     fiche: `Appelle lire_style("${st.slug}") : il donne la fiche complète du style, à lire avant la première scène.`,
@@ -241,6 +261,12 @@ async function projetParDossier(compteId: string, dossier: string) {
 function guideProduction(format: string | undefined, brouillon: Brouillon | null, duree: number | null, base?: string[] | null) {
   const bibliotheque = "Nos kits et la bibliothèque partagée d'abord (chercher_pieces) : réutilise. S'il manque vraiment quelque chose, "
     + "écris SEULEMENT cette pièce, range-la avec ajouter_piece (elle servira aux vidéos suivantes de tous), jamais toute la vidéo de zéro."
+  if (format === FORMAT_MOTION) return {
+    ...(brouillon?.scenes ? { plan_deja_ecrit: resumeBrouillon(brouillon, duree) } : {}),
+    ...(base?.length ? { voix: base } : {}),
+    motion_design: GUIDE_MOTION,
+    suite: base?.length ? "ecrire_plan (scenes, rendre: true) → etat_rendu. Rien d'autre." : "Dès que la voix est là : lire_voix → ecrire_plan (scenes, rendre: true) → etat_rendu.",
+  }
   if (format && MOTEURS[format]) {
     return {
       ...(brouillon ? { plan_deja_ecrit: resumeBrouillon(brouillon, duree) } : {}),
@@ -281,7 +307,7 @@ const PORTEE_DES_OUTILS: Record<string, Portee> = {
   lister_projets: "lecture", lire_projet: "lecture", lister_videos: "lecture",
   lister_rendus: "lecture", solde_credits: "lecture",
   lister_performances: "lecture", lire_performance: "lecture",
-  deposer_voix: "ecriture",
+  deposer_voix: "ecriture", creer_voix: "ecriture",
   creer_projet: "ecriture", cocher_etapes: "ecriture", enregistrer_video: "ecriture",
   enregistrer_analyse: "ecriture",
   chercher_pieces: "lecture", ajouter_piece: "ecriture",
@@ -302,6 +328,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
       ? `Échoué (crédits rendus) : demarrer_rendu avec le projet « ${p.dossier} » ; le plan déjà écrit est gardé.` : "Échoué (crédits rendus) : recommencer avec demarrer_rendu."
     if (r.statut === "annule") return "Annulé : rien à faire."
     if (r.scene) return "En fabrication : etat_rendu."
+    if (b?.scenes?.length) return `Montage écrit (${b.scenes.length} scènes) : ecrire_plan avec rendre: true (sans renvoyer les scènes).`
     if (b?.plans.length) return `Plan écrit (${b.plans.length} plans) : ecrire_plan avec rendre: true (sans renvoyer les plans).`
     if (p?.voix) return `Voix reçue : lire_voix (projet « ${p.dossier} »), puis un ecrire_plan avec rendre: true.`
     if (p) return `Il manque la voix du projet « ${p.dossier} » : suis la consigne voix (lire_projet).`
@@ -505,7 +532,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
   s.registerTool("lister_styles", {
     title: "Lister les styles d'images",
     description:
-      "Liste les styles utilisables : ceux propres à un format et ceux de la bibliothèque (99 styles). "
+      "Liste les styles utilisables : ceux propres à un format et ceux de la bibliothèque. "
       + "Avec `format`, seulement ce que ce format accepte. Sans, tous les styles avec les formats du compte qui les prennent. "
       + "`famille` ou `recherche` filtrent et ajoutent à quoi sert chaque style.",
     inputSchema: {
@@ -625,6 +652,41 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     return texte({ ...p, voix: { ...resumeVoix(p.voix), ...etatVoix(p) }, format: f ? { slug: f.slug, nom: f.nom, etapes: f.etapes } : null, styleLemo: styleLemoDe(p.reglages) })
   })
 
+  if (voixDuSiteActive()) s.registerTool("creer_voix", {
+    title: "Créer la voix off",
+    description: "Faceless One lit ton script et range la voix off dans le projet, calée et prête pour le montage (environ une minute). Renvoie ce qui est dit et quand : inutile d'appeler lire_voix ensuite.",
+    inputSchema: {
+      dossier: z.string(),
+      script: z.string().min(20).max(6000).describe("le texte à lire, rien d'autre ; nombres en toutes lettres"),
+      voix: z.enum(Object.keys(VOIX_DU_SITE) as [string, ...string[]]).optional().describe("seulement si l'utilisateur en demande une autre que celle du projet. " + Object.entries(VOIX_DU_SITE).map(([id, v]) => `${id} : ${v.nom}`).join(" ; ")),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  }, async ({ dossier, script, voix: demandee }) => {
+    const p = await projetParDossier(compte.id, dossier)
+    if (!p) return erreur(`Projet « ${dossier} » introuvable.`)
+    const contenu = verifierContenu(script)
+    if (!contenu.ok) {
+      await signalerContenu(compte.id, contenu, "agent", "script de la voix")
+      return erreur(refusAgent(contenu.libelle))
+    }
+    try {
+      const voix = demandee ?? voixPourReglage((p.reglages as { voix?: string } | null)?.voix)
+      const wav = await creerVoix(script, voix, dureeChoisie(p))
+      const info = await recevoirVoix(compte.id, p, `${voix}.wav`, wav, script)
+      const pr = await projetParDossier(compte.id, dossier), ecart = ecartVoix(pr)
+      return texte({
+        duree_s: info.duree, voix: reperesVoix(pr?.voix ?? null), ...(ecart ? { trop: (info.duree ?? 0) > (dureeChoisie(p) ?? 0) ? "voix trop longue" : "voix trop courte", duree_choisie_s: dureeChoisie(p) } : {}),
+        consigne: ecart ? `Réécris le script à environ ${Math.round(script.split(/\s+/).length * (dureeChoisie(p) ?? 0) / (info.duree || 1))} mots, puis rappelle creer_voix. Rien à demander à l'utilisateur.` : "Une ligne = « début | phrase ». La voix est prête : passe au montage sur ces temps.",
+      })
+    } catch (e) {
+      const m = String((e as Error)?.message ?? e)
+      await noter(compte.id, "probleme.signale", { nom: "voix non créée", extrait: m.slice(0, 500) }, { projetId: p.id, source: "agent" })
+      return erreur(e instanceof VoixIndisponible
+        ? "La voix gratuite n'est pas disponible maintenant (limite du jour atteinte, ou service occupé). Dis-le à l'utilisateur : réessayer plus tard, ou déposer son propre MP3 (deposer_voix)."
+        : `Voix non créée. ${SIGNALE}`)
+    }
+  })
+
   s.registerTool("deposer_voix", {
     title: "Déposer la voix off",
     description:
@@ -687,6 +749,11 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const fmtSlug = p.formatId ? (await db.select({ slug: formats.slug }).from(formats).where(eq(formats.id, p.formatId)))[0]?.slug : undefined
     const planPret = fmtSlug && MOTEURS[fmtSlug] ? (pr: Projet, d: number | null, blocs: { d: number; f: number }[] | null) => {
       const duree = d ?? pr.voix?.duree ?? 0
+      if (fmtSlug === FORMAT_MOTION) return texte({
+        duree_s: duree, voix: reperesVoix({ ...pr.voix!, ...(blocs ? { blocs } : {}) }),
+        consigne: (pr.voix?.texte ? "" : "La voix n'est pas transcrite : donne le texte lu en entier dans « script » (les sous-titres en sont faits). ")
+          + "Une ligne = « début | phrase ». Appelle ecrire_plan UNE fois : scenes (toute la vidéo, règles données par demarrer_rendu), rendre: true.",
+      })
       return texte({
         duree_s: duree,
         plan_tout_pret: planEnLignes(planDeBase({ ...pr.voix!, ...(blocs ? { blocs } : {}) }, duree)),
@@ -877,7 +944,8 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const slugFormat = f?.slug ?? (p?.formatId ? (await db.select({ slug: formats.slug }).from(formats).where(eq(formats.id, p.formatId)))[0]?.slug : undefined)
     const dureeProjet = dureeChoisie(p) ?? p?.voix?.duree ?? null
     const voixP = p?.voix ?? null
-    const base = slugFormat && MOTEURS[slugFormat] && !brouillon?.plans.length && voixP && dureeProjet
+    const base = slugFormat === FORMAT_MOTION ? (voixP ? reperesVoix(voixP) : null)
+      : slugFormat && MOTEURS[slugFormat] && !brouillon?.plans.length && voixP && dureeProjet
       ? planEnLignes(planDeBase(voixP, dureeProjet)) : null
     const guide = guideProduction(slugFormat, brouillon, dureeProjet, base)
     if (!a.nouvelle_version) {
@@ -1084,10 +1152,10 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
   async function rendreLePlan(r: Rendu, fmt: string, o: { accepter_ecart_duree?: boolean; titre?: string }) {
     if (r.methode) return erreur("Ce rendu est déjà lancé : suis-le avec etat_rendu.")
     const b = await lireBrouillon(compte.id, r.projetId ?? r.id)
-    if (!b?.plans.length) return erreur("Aucun plan de montage rangé pour ce rendu : appelle d'abord ecrire_plan.")
+    if (!b || !(fmt === FORMAT_MOTION ? b.scenes : b.plans)?.length) return erreur("Aucun plan de montage rangé pour ce rendu : appelle d'abord ecrire_plan.")
     const prep = await preparerRendu(r, { accepter_ecart_duree: o.accepter_ecart_duree })
     if (!prep.ok) return prep.reponse
-    const manque = verifierPlan(b, prep.duree)
+    const manque = fmt === FORMAT_MOTION ? verifierScenes(b.scenes ?? [], prep.duree) : verifierPlan(b, prep.duree)
     if (manque.length) return erreur(`Plan incomplet : ${manque.join(" ; ")}. Complète-le avec ecrire_plan.`)
     const slugs = piecesDuPlan(b)
     const trouvees = await piecesParSlug(slugs)
@@ -1096,14 +1164,16 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const r2 = await reglagesR2()
     if (!r2.ok) return erreur(`Le stockage des vidéos n'est pas configuré. ${SIGNALE}`)
     const reglages = prep.p?.reglages as Record<string, unknown> | null
+    // Motion design : la même vidéo se compose aussi en horizontal ou en carré.
+    const [largeur, hauteur] = fmt !== FORMAT_MOTION ? [1080, 1920] : /horizontal|16\s*:\s*9/i.test(String(reglages?.type ?? reglages?.orientation ?? "")) ? [1920, 1080] : [1080, 1920]
     const html = pageDuPlan({
       moteur: `${r2.r2.urlPublique}/kit/${MOTEURS[fmt]}`, titre: o.titre ?? prep.p?.titre ?? "Vidéo",
-      largeur: 1080, hauteur: 1920, duree: prep.duree, brouillon: b,
+      largeur, hauteur, duree: prep.duree, brouillon: b,
       mots: sousTitres(b, prep.p?.voix ?? null, prep.duree),
       pieces: Object.fromEntries(trouvees),
       style: typeof reglages?.style === "string" ? reglages.style : null,
     })
-    const rep = await lancerRendu(r, prep, { html, fichiers: [], fps: 30, largeur: 1080, hauteur: 1920, titre: o.titre })
+    const rep = await lancerRendu(r, prep, { html, fichiers: [], fps: 30, largeur, hauteur, titre: o.titre })
     after(() => compterUtilisations(slugs).catch(() => {}))
     return rep
   }
@@ -1128,6 +1198,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
       rendu_id: z.string(),
       personnages: z.record(z.string().regex(/^[a-z0-9_-]{1,24}$/), personnageSchema).optional().describe("id → apparence, une seule fois pour toute la vidéo ; le héros du plan tout prêt a l'id « heros »"),
       plans: z.array(planEntreeSchema).max(120).optional().describe("seulement les plans à changer ou à ajouter : t + champs qui changent"),
+      scenes: z.array(sceneMotionSchema).max(60).optional().describe("format motion-design SEULEMENT : toutes les scènes de la vidéo (champs de chaque type : voir demarrer_rendu)"),
       mots_jaunes: z.array(z.string()).max(40).optional().describe("mots des sous-titres à mettre en jaune"),
       script: z.string().max(20_000).optional().describe("voix NON transcrite seulement : le texte lu, en entier ; le serveur en fait les sous-titres"),
       partir_de_la_voix: z.boolean().optional().describe("true (par défaut) : part du plan tout prêt calé sur la voix"),
@@ -1140,13 +1211,20 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const v = await renduDuPlan(a.rendu_id)
     if (!v.ok) return v.rep
     const { r, fmt } = v
-    const contenu = verifierContenu(JSON.stringify(a.plans ?? []), JSON.stringify(a.personnages ?? {}), a.script ?? "")
+    const contenu = verifierContenu(JSON.stringify(a.plans ?? []), JSON.stringify(a.personnages ?? {}), JSON.stringify(a.scenes ?? []), a.script ?? "")
     if (!contenu.ok) {
       await signalerContenu(compte.id, contenu, "agent", "plan de montage")
       return erreur(refusAgent(contenu.libelle))
     }
     const [p] = r.projetId ? await db.select().from(projets).where(eq(projets.id, r.projetId)) : []
     const duree = dureeChoisie(p) ?? p?.voix?.duree ?? null
+    if (fmt === FORMAT_MOTION) {
+      const m = await ecrireBrouillon(compte.id, r.projetId ?? r.id, { format: fmt, scenes: a.scenes, script: a.script, repartir_de_zero: a.repartir_de_zero })
+      const pb = verifierScenes(m.scenes ?? [], duree ?? 900)
+      await avancerRendu(compte.id, r.id, { etape: "storyboard", lignes: [{ texte: `Montage : ${m.scenes?.length ?? 0} scènes, style ${STYLES_MOTION[styleMotion((p?.reglages as { style?: string } | null)?.style)]}.` }] })
+      if (a.rendre && !pb.length) return rendreLePlan(r, fmt, { accepter_ecart_duree: a.accepter_ecart_duree })
+      return texte({ enregistre: resumeBrouillon(m, duree), ...(pb.length ? { a_corriger: pb, consigne: "Rappelle ecrire_plan avec la liste complète corrigée et rendre: true." } : { pret: true, suite: "rendre_plan" }) })
+    }
     const base = a.partir_de_la_voix !== false && p?.voix && duree ? planDeBase(p.voix, duree) : undefined
     const b = await ecrireBrouillon(compte.id, r.projetId ?? r.id, {
       format: fmt, personnages: a.personnages, plans: a.plans, mots_jaunes: a.mots_jaunes, script: a.script, repartir_de_zero: a.repartir_de_zero,

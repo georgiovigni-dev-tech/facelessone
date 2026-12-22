@@ -130,3 +130,11 @@ python -I make_video.py <nom> audio/<fichier>.mp3                 # vidéo final
   sous-titres mot par mot (mot courant jaune, contour noir), étiquettes posées sur un point 3D (`onpt`), bouton Abonne-toi final.
   Corrections Whisper : tableau `FIX`. Rendu ~0,11 s/image en vertical.
 - **Méthode de production changée le 2026-11-23** : l utilisateur génère les images IA et les anime avec Kling à partir de ma liste de scènes ; je fais le montage (voir mémoire workflow-ia-kling). La 3D en code reste pour les insertions (coupes, cartes) si utile.
+
+## Voix off fabriquée ici (gratuite, sans limite)
+
+`uv run tools/voix.py <dossier> --voix femme-jeune` lit la section « ## Script » de `projets/<dossier>/SCRIPT.md`
+et range `audio/<dossier>.mp3` + `voix.json`, comme le studio. `--liste` donne les voix (`formats/voix.json`),
+`--essai "texte"` fait un extrait. La carte graphique gratuite en ligne sert d'abord ; quand sa limite du jour est
+atteinte, ce PC continue avec la même voix (`--moteur pc` pour ne faire que ça). Modèles, programme et extraits
+des voix : `~/.faceless-one/voix/`. OmniVoice : licence non commerciale.

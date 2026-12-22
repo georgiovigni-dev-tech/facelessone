@@ -3,7 +3,7 @@ import { STYLES_LEMO, type StyleLemo } from "@/lib/styles-lemo"
 
 /**
  * Les styles, côté MCP. Deux sortes :
- *  - la bibliothèque (99 styles Lemo-Opuscar), ouverte par un format qui le permet ;
+ *  - la bibliothèque (Lemo-Opuscar et explainer-video), ouverte par un format qui le permet ;
  *  - les styles propres d'un format (ses options « styles », décrits dans ses règles).
  * ⚠ Licence : on cite les noms et nos propres résumés (bon / à éviter), jamais la fiche
  * STYLE.md. Le serveur la lui donne avec lire_style (table fiches_styles) : rien à installer.
@@ -26,7 +26,7 @@ export function stylesDuFormat(f: LigneFormat) {
   }
 }
 
-/** Le format accepte-t-il ce style de la bibliothèque ? Liste blanche d'abord, sinon les 99 moins les refusés. */
+/** Le format accepte-t-il ce style de la bibliothèque ? Liste blanche d'abord, sinon toute la bibliothèque moins les refusés. */
 export function accepteLemo(f: LigneFormat, slug: string) {
   const s = stylesDuFormat(f)
   if (!s.bibliotheque) return false
@@ -88,6 +88,6 @@ export const METHODE_STYLE = [
 
 export function resumeLemo(s: StyleLemo, detail = false) {
   return detail
-    ? { slug: s.slug, num: s.num, nom: s.nom, nomEn: s.nomEn, famille: s.famille, bon_pour: s.bon, a_eviter: s.eviter }
+    ? { slug: s.slug, num: s.num, nom: s.nom, nomEn: s.nomEn, famille: s.famille, bon_pour: s.bon, a_eviter: s.eviter || undefined }
     : { slug: s.slug, nom: s.nom, famille: s.famille }
 }

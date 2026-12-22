@@ -1,5 +1,6 @@
 import "server-only"
 import { z } from "zod"
+import { FORMAT_MOTION, type SceneMotion, styleMotion } from "@/lib/plan-motion"
 import { deposerSurR2, reglagesR2 } from "@/lib/r2"
 
 /**
@@ -14,6 +15,7 @@ import { deposerSurR2, reglagesR2 } from "@/lib/r2"
 /** Formats qui se montent par plan de montage, et le moteur qui les monte (sur R2 sous kit/). */
 export const MOTEURS: Record<string, string> = {
   "histoire-blocs": "faceless/kit/moteur-blocs.js",
+  [FORMAT_MOTION]: "faceless/kit/moteur-motion.js",
 }
 
 /** Miroir de CATALOGUE dans faceless/kit/moteur-blocs.js : à garder identique. */
@@ -75,7 +77,7 @@ export type PlanEntree = z.infer<typeof planEntreeSchema>
 
 export type Personnage = z.infer<typeof personnageSchema>
 export type Plan = z.infer<typeof planSchema>
-export type Brouillon = { format: string; personnages: Record<string, Personnage>; plans: Plan[]; mots_jaunes?: string[]; script?: string; maj: string }
+export type Brouillon = { format: string; personnages: Record<string, Personnage>; plans: Plan[]; scenes?: SceneMotion[]; mots_jaunes?: string[]; script?: string; maj: string }
 
 const cleBrouillon = (compteId: string, cle: string) => `brouillons/${compteId}/${cle}.json`
 
@@ -92,6 +94,8 @@ export async function ecrireBrouillon(compteId: string, cle: string, ajout: {
   format: string; personnages?: Record<string, Personnage>; plans?: PlanEntree[]; mots_jaunes?: string[]; repartir_de_zero?: boolean
   /** Texte lu par la voix, quand elle n'est pas transcrite : les sous-titres se répartissent dessus. */
   script?: string
+  /** Motion design : toutes les scènes de la vidéo ; la liste envoyée remplace la précédente. */
+  scenes?: SceneMotion[]
   /** Plan tout prêt, calé sur la voix (planDeBase) : posé sous les modifications de l'agent. */
   base?: Plan[]
   /** Personnages posés seulement s'ils n'existent pas encore (le héros par défaut). */
@@ -117,6 +121,7 @@ export async function ecrireBrouillon(compteId: string, cle: string, ajout: {
     format: ajout.format,
     personnages: { ...(ajout.personnagesParDefaut ?? {}), ...(avant?.personnages ?? {}), ...(ajout.personnages ?? {}) },
     plans,
+    ...(ajout.scenes ?? avant?.scenes ? { scenes: [...(ajout.scenes ?? avant!.scenes!)].sort((x, y) => x.t - y.t) } : {}),
     mots_jaunes: ajout.mots_jaunes ?? avant?.mots_jaunes,
     script: ajout.script ?? avant?.script,
     maj: new Date().toISOString(),
@@ -181,6 +186,7 @@ export const HEROS_PAR_DEFAUT: Personnage = { nom: "Héros", peau: "#f1c27d", ch
 /** Ce qu'un agent qui reprend doit savoir, sans relire tout le plan. */
 export function resumeBrouillon(b: Brouillon | null, duree: number | null) {
   if (!b) return null
+  if (b.scenes) return { scenes: b.scenes.length, derniere_scene_s: b.scenes.at(-1)?.t ?? 0 }
   const dernier = b.plans.at(-1)
   return {
     personnages: Object.fromEntries(Object.entries(b.personnages).map(([id, p]) => [id, p.nom])),
@@ -265,7 +271,9 @@ export function pageDuPlan(o: {
   brouillon: Brouillon; mots: [string, number, number, number?][]; pieces: Record<string, { type: string; url: string }>
   style?: string | null
 }) {
-  const PLAN = {
+  const PLAN = o.brouillon.format === FORMAT_MOTION ? {
+    largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, style: styleMotion(o.style), scenes: o.brouillon.scenes ?? [], mots: o.mots,
+  } : {
     largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, ...ambianceDuStyle(o.style),
     personnages: o.brouillon.personnages, plans: o.brouillon.plans.map(({ dit: _dit, ...p }) => p), mots: o.mots, pieces: o.pieces,
   }

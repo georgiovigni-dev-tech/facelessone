@@ -1,0 +1,1181 @@
+{
+ "titanium-laptop-reveal": {
+  "num": "101",
+  "nom": "Ordinateur portable en studio",
+  "nomEn": "Titanium Laptop Reveal",
+  "famille": "Produits et applications",
+  "ligne": "Un ordinateur s'ouvre sur un plateau tournant blanc, la caméra entre dans l'écran.",
+  "bon": "Lancer un logiciel ou une application de bureau",
+  "origine": "macbook-3d-showcase"
+ },
+ "spatial-glass-walkthrough": {
+  "num": "102",
+  "nom": "Interface en verre dépoli",
+  "nomEn": "Spatial Glass Walkthrough",
+  "famille": "Produits et applications",
+  "ligne": "Un espace de travail incliné en 3D, un curseur qui agit, des chiffres qui montent.",
+  "bon": "Faire visiter un logiciel en ligne",
+  "origine": "saas-spatial-tour"
+ },
+ "mobile-studio-reel": {
+  "num": "103",
+  "nom": "Téléphone en studio 3D",
+  "nomEn": "Mobile Studio Reel",
+  "famille": "Produits et applications",
+  "ligne": "Un téléphone dans un décor clair, ses cartes glissent et s'ouvrent.",
+  "bon": "Présenter une application mobile",
+  "origine": "iphone-spatial-reel"
+ },
+ "command-k-spotlight": {
+  "num": "104",
+  "nom": "Barre de commande lumineuse",
+  "nomEn": "Command-K Spotlight",
+  "famille": "Produits et applications",
+  "ligne": "Une barre de recherche en verre reçoit une commande et tout se déclenche.",
+  "bon": "Montrer un outil rapide, un raccourci, un gain de temps",
+  "origine": "spatial-command-k"
+ },
+ "commit-skyline": {
+  "num": "105",
+  "nom": "Ville de contributions 3D",
+  "nomEn": "Commit Skyline",
+  "famille": "Produits et applications",
+  "ligne": "Des tours vertes forment une ville que la caméra survole.",
+  "bon": "Un bilan d'année, l'étape importante d'un projet",
+  "origine": "github-3d-skyline"
+ },
+ "keynote-bento-grid": {
+  "num": "106",
+  "nom": "Grille de présentation",
+  "nomEn": "Keynote Bento Grid",
+  "famille": "Produits et applications",
+  "ligne": "Des tuiles claires montrent chacune un point fort, la caméra plonge dedans.",
+  "bon": "Résumer les points forts d'un produit",
+  "origine": "bento-keynote"
+ },
+ "launch-day-reel": {
+  "num": "107",
+  "nom": "Jour de lancement",
+  "nomEn": "Launch Day Reel",
+  "famille": "Produits et applications",
+  "ligne": "L'avant et l'après d'un travail, puis la carte du produit se retourne.",
+  "bon": "Annoncer la sortie d'un produit, problème puis solution",
+  "origine": "product-hunt-teaser"
+ },
+ "before-and-after-split-wipe": {
+  "num": "108",
+  "nom": "Avant / après qui glisse",
+  "nomEn": "Before & After Split Wipe",
+  "famille": "Produits et applications",
+  "ligne": "Une poignée balaie l'image et fait disparaître le superflu.",
+  "bon": "Comparer deux versions d'une page ou d'un objet",
+  "origine": "before-after-ux-slider"
+ },
+ "saas-pricing-and-pro-tier-spotlight": {
+  "num": "109",
+  "nom": "Formules de prix en vitrine",
+  "nomEn": "SaaS Pricing & Pro-Tier Spotlight",
+  "famille": "Produits et applications",
+  "ligne": "Trois offres tournent autour d'un bouton, puis deviennent un revenu.",
+  "bon": "Expliquer des tarifs, un abonnement",
+  "origine": "pricing-tier-magnet"
+ },
+ "founder-revenue-milestone": {
+  "num": "110",
+  "nom": "Palier de revenus",
+  "nomEn": "Founder Revenue Milestone",
+  "famille": "Produits et applications",
+  "ligne": "On suit le premier abonnement jusqu'à un gros revenu mensuel.",
+  "bon": "Raconter une réussite d'entrepreneur, un bilan de ventes",
+  "origine": "founder-mrr-milestone"
+ },
+ "percussion-type-stomp": {
+  "num": "111",
+  "nom": "Mots qui frappent au tambour",
+  "nomEn": "Percussion Type Stomp",
+  "famille": "Formats courts et défis",
+  "ligne": "Des mots pleine page changent de couleur à chaque coup.",
+  "bon": "Une accroche très rapide, une bande-annonce",
+  "origine": "kinetic-stomp-drums"
+ },
+ "thread-and-chat-breakdown": {
+  "num": "112",
+  "nom": "Fil de messages décortiqué",
+  "nomEn": "Thread & Chat Breakdown",
+  "famille": "Formats courts et défis",
+  "ligne": "Une publication et des messages en 3D, une loupe surligne l'essentiel.",
+  "bon": "Décortiquer une publication ou une discussion",
+  "origine": "social-thread-viral"
+ },
+ "annual-wrapped-reel": {
+  "num": "113",
+  "nom": "Rétrospective de l'année",
+  "nomEn": "Annual Wrapped Reel",
+  "famille": "Formats courts et défis",
+  "ligne": "Rubans, compteurs qui défilent et classement final.",
+  "bon": "Un bilan annuel, des chiffres personnels",
+  "origine": "year-wrapped-recap"
+ },
+ "satire-punch-explainer": {
+  "num": "114",
+  "nom": "Satire qui tape",
+  "nomEn": "Satire Punch Explainer",
+  "famille": "Formats courts et défis",
+  "ligne": "Un bonhomme sûr de lui change une petite chose et tout s'écroule.",
+  "bon": "Se moquer d'une idée reçue avec humour",
+  "origine": "satire-punch-explainer"
+ },
+ "5-second-brain-teaser-quiz-reel": {
+  "num": "115",
+  "nom": "Énigme en 5 secondes",
+  "nomEn": "5-Second Brain-Teaser Quiz Reel",
+  "famille": "Formats courts et défis",
+  "ligne": "Une question, trois choix, cinq secondes pour répondre.",
+  "bon": "Faire jouer le spectateur",
+  "origine": "quiz-countdown-hook"
+ },
+ "itemized-cost-receipt-unroll": {
+  "num": "116",
+  "nom": "Ticket de caisse qui s'allonge",
+  "nomEn": "Itemized Cost Receipt Unroll",
+  "famille": "Formats courts et défis",
+  "ligne": "Une facture se déroule et chaque ligne ajoute un frais.",
+  "bon": "Révéler des frais cachés, un vrai coût",
+  "origine": "receipt-expose-scroll"
+ },
+ "30-day-experiment-scoreboard": {
+  "num": "117",
+  "nom": "Défi de 30 jours",
+  "nomEn": "30-Day Experiment Scoreboard",
+  "famille": "Formats courts et défis",
+  "ligne": "Un tableau se remplit jour après jour, bons et mauvais jours.",
+  "bon": "Raconter un défi, une habitude, une expérience",
+  "origine": "day30-challenge-tracker"
+ },
+ "editorial-book-quote-highlighter": {
+  "num": "118",
+  "nom": "Citation surlignée",
+  "nomEn": "Editorial Book Quote Highlighter",
+  "famille": "Formats courts et défis",
+  "ligne": "Un livre s'ouvre et deux couleurs surlignent la phrase forte.",
+  "bon": "Partager une citation, une phrase de livre",
+  "origine": "quote-highlighter-reel"
+ },
+ "3-second-pattern-interrupt-hook": {
+  "num": "119",
+  "nom": "Accroche en 3 secondes",
+  "nomEn": "3-Second Pattern-Interrupt Hook",
+  "famille": "Formats courts et défis",
+  "ligne": "Une goutte remonte au lieu de tomber : on veut savoir pourquoi.",
+  "bon": "Ouvrir une vidéo sur une image impossible",
+  "origine": "viral-retention-hook"
+ },
+ "deadpan-minimalist-stick-doodle": {
+  "num": "120",
+  "nom": "Gribouillage pince-sans-rire",
+  "nomEn": "Deadpan Minimalist Stick Doodle",
+  "famille": "Formats courts et défis",
+  "ligne": "Un trait maladroit, un long regard gêné et un graphique qui fait rire.",
+  "bon": "L'humour de bureau, les petites absurdités",
+  "origine": "casually-minimal-doodle"
+ },
+ "bold-flat-motion-infographic": {
+  "num": "121",
+  "nom": "Infographie plate et colorée",
+  "nomEn": "Bold Flat Motion Infographic",
+  "famille": "Formats courts et défis",
+  "ligne": "Des personnages plats et vifs passent d'une scène à l'autre.",
+  "bon": "Expliquer l'économie ou une décision publique",
+  "origine": "infographics-flat-motion"
+ },
+ "multi-agent-topology": {
+  "num": "122",
+  "nom": "Équipe d'agents en réseau",
+  "nomEn": "Multi-Agent Topology",
+  "famille": "IA et technologie",
+  "ligne": "Un centre envoie des tâches à plusieurs postes qui se corrigent.",
+  "bon": "Expliquer un travail partagé entre plusieurs IA",
+  "origine": "agent-swarm-orch"
+ },
+ "code-diff-and-flamegraph": {
+  "num": "123",
+  "nom": "Code avant / après",
+  "nomEn": "Code Diff & Flamegraph",
+  "famille": "IA et technologie",
+  "ligne": "Quelques lignes changent et le temps de calcul s'effondre.",
+  "bon": "Montrer une amélioration de code",
+  "origine": "cinema-code-diff"
+ },
+ "frosted-cli-walkthrough": {
+  "num": "124",
+  "nom": "Terminal en verre",
+  "nomEn": "Frosted CLI Walkthrough",
+  "famille": "IA et technologie",
+  "ligne": "Une seule commande tapée, le résultat apparaît à côté.",
+  "bon": "Présenter un outil pour développeurs",
+  "origine": "cli-terminal-launch"
+ },
+ "3d-neural-and-math-matrix": {
+  "num": "125",
+  "nom": "Matrices et réseau 3D",
+  "nomEn": "3D Neural & Math Matrix",
+  "famille": "IA et technologie",
+  "ligne": "Quatre mots traversent des couches de chiffres jusqu'au mot suivant.",
+  "bon": "Expliquer comment fonctionne une IA",
+  "origine": "llm-transformer-3d"
+ },
+ "isometric-cloud-diagram": {
+  "num": "126",
+  "nom": "Schéma de serveurs isométrique",
+  "nomEn": "Isometric Cloud Diagram",
+  "famille": "IA et technologie",
+  "ligne": "Une demande voyage entre serveurs et base de données sur fond blanc.",
+  "bon": "Expliquer un système informatique",
+  "origine": "system-arch-iso"
+ },
+ "animated-algorithm-visualizer": {
+  "num": "127",
+  "nom": "Algorithme animé",
+  "nomEn": "Animated Algorithm Visualizer",
+  "famille": "IA et technologie",
+  "ligne": "Deux recherches avancent comme des vagues jusqu'au même chemin.",
+  "bon": "Comparer deux méthodes, un peu de maths",
+  "origine": "algorithm-manim-canvas"
+ },
+ "intuitive-3d-physics": {
+  "num": "128",
+  "nom": "Physique intuitive 3D",
+  "nomEn": "Intuitive 3D Physics",
+  "famille": "IA et technologie",
+  "ligne": "Des flèches suivent un circuit, puis on entre dans le composant.",
+  "bon": "L'électricité, les champs, les forces",
+  "origine": "intuitive-3d-physics"
+ },
+ "kinetic-data-poster": {
+  "num": "129",
+  "nom": "Affiche de chiffres animée",
+  "nomEn": "Kinetic Data Poster",
+  "famille": "IA et technologie",
+  "ligne": "Une voiture traverse les chiffres d'une année, graphique après graphique.",
+  "bon": "Les résultats d'une entreprise, une croissance",
+  "origine": "kinetic-data-poster"
+ },
+ "animated-bar-chart-race": {
+  "num": "130",
+  "nom": "Course de barres",
+  "nomEn": "Animated Bar Chart Race",
+  "famille": "IA et technologie",
+  "ligne": "Dix barres se doublent au fil des siècles.",
+  "bon": "Un classement qui change dans le temps",
+  "origine": "stat-chart-race"
+ },
+ "illustrated-thought-experiment-fable": {
+  "num": "131",
+  "nom": "Fable illustrée",
+  "nomEn": "Illustrated Thought-Experiment Fable",
+  "famille": "IA et technologie",
+  "ligne": "Un gardien naïf gagne une médaille en faisant exactement ce qu'il ne fallait pas.",
+  "bon": "Une idée abstraite racontée comme une fable",
+  "origine": "ai-risk-creature-fable"
+ },
+ "autonomous-content-and-lead-pipeline": {
+  "num": "132",
+  "nom": "Machine à billes",
+  "nomEn": "Autonomous Content & Lead Pipeline",
+  "famille": "IA et technologie",
+  "ligne": "Des billes passent des portes en laiton et font tourner une roue.",
+  "bon": "Montrer une chaîne de travail automatique",
+  "origine": "ai-automation-pipeline"
+ },
+ "manual-vs-ai-split-comparison": {
+  "num": "133",
+  "nom": "Ancienne et nouvelle méthode",
+  "nomEn": "Manual vs. AI Split Comparison",
+  "famille": "IA et technologie",
+  "ligne": "Le même travail par un tuyau tordu, puis par une ligne droite.",
+  "bon": "Comparer deux façons de faire",
+  "origine": "old-vs-new-workflow"
+ },
+ "multi-channel-content-flywheel": {
+  "num": "134",
+  "nom": "Une idée, cinq formats",
+  "nomEn": "Multi-Channel Content Flywheel",
+  "famille": "IA et technologie",
+  "ligne": "Une seule idée prend cinq formes et nourrit la suivante.",
+  "bon": "Expliquer comment réutiliser un contenu",
+  "origine": "prompt-to-profit-loop"
+ },
+ "roi-tier-and-ranking-scoreboard": {
+  "num": "135",
+  "nom": "Tableau des scores",
+  "nomEn": "ROI Tier & Ranking Scoreboard",
+  "famille": "IA et technologie",
+  "ligne": "Cinq activités notées sur la même grille.",
+  "bon": "Comparer des idées de business",
+  "origine": "side-hustle-scoreboard"
+ },
+ "saas-vs-open-source-cost-breakdown": {
+  "num": "136",
+  "nom": "Facture découpée",
+  "nomEn": "SaaS vs. Open-Source Cost Breakdown",
+  "famille": "IA et technologie",
+  "ligne": "Une grosse facture se déchire ligne par ligne.",
+  "bon": "Comparer des coûts, trouver des économies",
+  "origine": "api-cost-showdown"
+ },
+ "cloud-vs-local-ai-architecture": {
+  "num": "137",
+  "nom": "Sur place ou dans le nuage",
+  "nomEn": "Cloud vs. Local AI Architecture",
+  "famille": "IA et technologie",
+  "ligne": "Une demande part au loin ou reste sur la machine.",
+  "bon": "Comparer deux solutions techniques, la vie privée",
+  "origine": "local-vs-cloud-stack"
+ },
+ "solo-creator-tech-stack-layers": {
+  "num": "138",
+  "nom": "Atelier en couches",
+  "nomEn": "Solo Creator Tech Stack Layers",
+  "famille": "IA et technologie",
+  "ligne": "Quatre plaques de verre s'écartent et montrent les outils.",
+  "bon": "Présenter ses outils et leur rôle",
+  "origine": "tool-stack-blueprint"
+ },
+ "3d-microchip-and-silicon-cutaway": {
+  "num": "139",
+  "nom": "Puce électronique en coupe",
+  "nomEn": "3D Microchip & Silicon Cutaway",
+  "famille": "IA et technologie",
+  "ligne": "On descend du boîtier jusqu'à un seul circuit.",
+  "bon": "Ouvrir un appareil électronique",
+  "origine": "branch-hardware-3d"
+ },
+ "dark-tech-empire-documentary": {
+  "num": "140",
+  "nom": "Empire technologique sombre",
+  "nomEn": "Dark Tech Empire Documentary",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Une pièce de jeu vidéo devient le cœur d'un centre de données.",
+  "bon": "L'histoire d'une grande entreprise",
+  "origine": "coldfusion-empire"
+ },
+ "editorial-halftone-and-relief-map": {
+  "num": "141",
+  "nom": "Trame de presse et relief",
+  "nomEn": "Editorial Halftone & Relief Map",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Une ville vue du ciel, puis un immeuble détaillé, avec un grain de journal.",
+  "bon": "Une enquête sur une ville, un lieu",
+  "origine": "vox-halftone"
+ },
+ "investigative-evidence-board": {
+  "num": "142",
+  "nom": "Tableau d'enquête",
+  "nomEn": "Investigative Evidence Board",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Un fil rouge relie des documents sous une lampe qui bouge.",
+  "bon": "Une enquête financière, une affaire",
+  "origine": "magnates-corkboard"
+ },
+ "split-timeline-heist": {
+  "num": "143",
+  "nom": "Écran partagé, même horloge",
+  "nomEn": "Split Timeline Heist",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Deux actions avancent en parallèle jusqu'à se croiser.",
+  "bon": "Une évasion, un casse, deux témoins",
+  "origine": "split-timeline-heist"
+ },
+ "creator-rise-and-fall-documentary": {
+  "num": "144",
+  "nom": "Gloire et chute",
+  "nomEn": "Creator Rise & Fall Documentary",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Quatre ans pour monter, trois minutes pour tout perdre.",
+  "bon": "L'histoire d'une célébrité, d'un créateur",
+  "origine": "sunnyv2-rise-fall"
+ },
+ "flight-radar-and-black-box-timeline": {
+  "num": "145",
+  "nom": "Radar et boîte noire",
+  "nomEn": "Flight Radar & Black-Box Timeline",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Un avion disparaît du radar, les enregistreurs continuent.",
+  "bon": "Reconstituer un vol, minute par minute",
+  "origine": "aviation-blackbox-radar"
+ },
+ "3d-isometric-crime-scene": {
+  "num": "146",
+  "nom": "Scène de crime en 3D",
+  "nomEn": "3D Isometric Crime Scene",
+  "famille": "Enquêtes et mystères",
+  "ligne": "On traverse la pièce, puis on lit le trajet sur le plan.",
+  "bon": "Reconstituer un fait dans un lieu",
+  "origine": "fern-3d-crime-room"
+ },
+ "3d-ponzi-liquidity-collapse": {
+  "num": "147",
+  "nom": "Pyramide qui s'effondre",
+  "nomEn": "3D Ponzi Liquidity Collapse",
+  "famille": "Enquêtes et mystères",
+  "ligne": "L'argent monte dans une pyramide, puis la base cède.",
+  "bon": "Expliquer une arnaque pyramidale",
+  "origine": "ponzi-pyramid-collapse"
+ },
+ "monochrome-ink-and-crimson-essay": {
+  "num": "148",
+  "nom": "Encre noire et rouge",
+  "nomEn": "Monochrome Ink & Crimson Essay",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Une ombre propose encore une minute, l'horloge compte.",
+  "bon": "Un texte personnel, le temps, le sommeil",
+  "origine": "dayone-docu-essay"
+ },
+ "cinematic-3d-aviation-cutaway": {
+  "num": "149",
+  "nom": "Avion en coupe",
+  "nomEn": "Cinematic 3D Aviation Cutaway",
+  "famille": "Enquêtes et mystères",
+  "ligne": "On tourne autour d'un avion et sa coque s'ouvre.",
+  "bon": "L'histoire et la conception d'un avion",
+  "origine": "aviation-design-chronicle"
+ },
+ "paper-cut-heist-blueprint": {
+  "num": "150",
+  "nom": "Casse en papier découpé",
+  "nomEn": "Paper-Cut Heist Blueprint",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Une corde coupée, trois suspects, un masque disparu.",
+  "bon": "Un vol, un mystère en lieu clos",
+  "origine": "kento-bento-blueprint"
+ },
+ "dark-minimalist-mystery-dossier": {
+  "num": "151",
+  "nom": "Dossier noir minimaliste",
+  "nomEn": "Dark Minimalist Mystery Dossier",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Un portrait à l'encre, un point rouge, deux témoins.",
+  "bon": "Un mystère historique raconté avec calme",
+  "origine": "lemmino-noir-dossier"
+ },
+ "atmospheric-3d-historical-campaign": {
+  "num": "152",
+  "nom": "Campagne historique 3D",
+  "nomEn": "Atmospheric 3D Historical Campaign",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Un chef donne un signal dans la tempête, une carte suit sa flotte.",
+  "bon": "Une bataille, un grand chef de guerre",
+  "origine": "epichistory-3d-campaign"
+ },
+ "noir-3d-night-mystery-scene": {
+  "num": "153",
+  "nom": "Mystère de nuit en 3D",
+  "nomEn": "Noir 3D Night Mystery Scene",
+  "famille": "Enquêtes et mystères",
+  "ligne": "Un hélicoptère cherche, une seconde lumière reste immobile.",
+  "bon": "Une disparition, un phénomène inexpliqué",
+  "origine": "macmave-3d-mystery"
+ },
+ "3d-subsea-and-orbital-network": {
+  "num": "154",
+  "nom": "Réseau mondial en 3D",
+  "nomEn": "3D Subsea & Orbital Network",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Un signal traverse l'océan dans un câble, puis passe en orbite.",
+  "bon": "Internet, les satellites, les liaisons mondiales",
+  "origine": "3d-globe-network"
+ },
+ "3d-geopolitical-map-and-globe": {
+  "num": "155",
+  "nom": "Géopolitique sur globe",
+  "nomEn": "3D Geopolitical Map & Globe",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "On plonge du globe vers un détroit et on suit le pétrole.",
+  "bon": "Le commerce mondial, un point de tension",
+  "origine": "geopolitics-chokepoint"
+ },
+ "editorial-finance-and-compounding": {
+  "num": "156",
+  "nom": "Coffre et intérêts composés",
+  "nomEn": "Editorial Finance & Compounding",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Un billet déchiré ouvre un coffre où l'argent grandit.",
+  "bon": "L'épargne, l'argent sur le long terme",
+  "origine": "wealth-compounding"
+ },
+ "macroeconomic-gear-train": {
+  "num": "157",
+  "nom": "Engrenages de l'économie",
+  "nomEn": "Macroeconomic Gear Train",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Des roues en laiton montrent l'effet d'un taux sur les prix.",
+  "bon": "Les taux, le crédit, l'inflation",
+  "origine": "macro-cycle-clock"
+ },
+ "dual-path-cashflow-diagram": {
+  "num": "158",
+  "nom": "Deux chemins pour un salaire",
+  "nomEn": "Dual-Path Cashflow Diagram",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Le même salaire part en dépenses ou en placements.",
+  "bon": "Comparer deux habitudes d'argent",
+  "origine": "rich-vs-broke-cashflow"
+ },
+ "purchasing-power-and-shrinkflation": {
+  "num": "159",
+  "nom": "Panier qui rétrécit",
+  "nomEn": "Purchasing Power & Shrinkflation",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Cent dollars dans un magasin, et un paquet de plus en plus léger.",
+  "bon": "L'inflation, le pouvoir d'achat",
+  "origine": "inflation-basket-shrink"
+ },
+ "dark-topographic-spotlight-map": {
+  "num": "160",
+  "nom": "Carte sombre au projecteur",
+  "nomEn": "Dark Topographic Spotlight Map",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Une lumière suit un seul conteneur d'île en île.",
+  "bon": "Un trajet, un problème de transport",
+  "origine": "spotlight-map-flyover"
+ },
+ "market-conquest-map-timelapse": {
+  "num": "161",
+  "nom": "Conquête d'un marché",
+  "nomEn": "Market Conquest Map Timelapse",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Un point sur la carte devient un réseau qui couvre le pays.",
+  "bon": "La croissance d'une entreprise sur un territoire",
+  "origine": "empire-territory-timelapse"
+ },
+ "tactical-battle-maps": {
+  "num": "162",
+  "nom": "Tactique de bataille",
+  "nomEn": "Tactical Battle Maps",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Les rangs avancent et l'ennemi se retrouve encerclé.",
+  "bon": "Expliquer une manœuvre militaire ancienne",
+  "origine": "battle-map-tactics"
+ },
+ "dark-minimalist-wealth-essay": {
+  "num": "163",
+  "nom": "Richesse en noir et or",
+  "nomEn": "Dark Minimalist Wealth Essay",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Un sablier, un pion doré, un escalier de marbre noir.",
+  "bon": "La patience, l'épargne, la motivation",
+  "origine": "billion-dark-cinema"
+ },
+ "metro-line-growth": {
+  "num": "164",
+  "nom": "Métro qui grandit",
+  "nomEn": "Metro Line Growth",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Les lignes poussent station après station.",
+  "bon": "La croissance d'une ville, d'un réseau",
+  "origine": "metro-line-growth"
+ },
+ "tactical-radar-and-naval-unit-tracks": {
+  "num": "165",
+  "nom": "Salle d'opérations",
+  "nomEn": "Tactical Radar & Naval Unit Tracks",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Navires et avions suivent leur trace, heure par heure.",
+  "bon": "Une opération navale, un déplacement",
+  "origine": "ops-room-track"
+ },
+ "military-toande-cards": {
+  "num": "166",
+  "nom": "Fiches d'unités",
+  "nomEn": "Military TO&E Cards",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Une case vide sur une fiche, puis l'équipe complète.",
+  "bon": "Montrer une organisation, un équipement",
+  "origine": "military-toe-cards"
+ },
+ "siege-fortress-diagram": {
+  "num": "167",
+  "nom": "Forteresse assiégée",
+  "nomEn": "Siege Fortress Diagram",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Une carte gravée prend du relief pendant un long siège.",
+  "bon": "Un siège, une ville fortifiée",
+  "origine": "siege-fortress-diagram"
+ },
+ "naval-convoy-chart": {
+  "num": "168",
+  "nom": "Carte de convoi naval",
+  "nomEn": "Naval Convoy Chart",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "On passe de la vue aérienne au trait de crayon sur la carte.",
+  "bon": "Un convoi, une route maritime",
+  "origine": "naval-convoy-chart"
+ },
+ "year-by-year-political-atlas": {
+  "num": "169",
+  "nom": "Atlas année par année",
+  "nomEn": "Year-by-Year Political Atlas",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Une frontière avance d'une année à l'autre.",
+  "bon": "L'évolution d'un territoire",
+  "origine": "polity-year-morph"
+ },
+ "empire-rank-timeline": {
+  "num": "170",
+  "nom": "Classement des empires",
+  "nomEn": "Empire Rank Timeline",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Chaque empire prend sa place selon sa surface.",
+  "bon": "Comparer des empires, un classement historique",
+  "origine": "empire-rank-timeline"
+ },
+ "border-microcartography": {
+  "num": "171",
+  "nom": "Frontières étranges",
+  "nomEn": "Border Microcartography",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Une épingle plonge dans les détours d'une frontière.",
+  "bon": "Les enclaves, les curiosités de géographie",
+  "origine": "border-microcartography"
+ },
+ "geography-puzzles": {
+  "num": "172",
+  "nom": "Énigme de géographie",
+  "nomEn": "Geography Puzzles",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Deux cartes, une différence, et la réponse grain par grain.",
+  "bon": "Un mystère de géographie",
+  "origine": "geo-puzzle-diagram"
+ },
+ "nation-animated-chronicle": {
+  "num": "173",
+  "nom": "Chronique d'un pays",
+  "nomEn": "Nation Animated Chronicle",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Des mains se partagent une table, un pays disparaît de la carte.",
+  "bon": "L'histoire d'un pays",
+  "origine": "nation-animated-chronicle"
+ },
+ "bold-flat-history-character-and-map": {
+  "num": "174",
+  "nom": "Histoire plate et colorée",
+  "nomEn": "Bold Flat History Character & Map",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Deux envoyés s'accordent, un drapeau descend.",
+  "bon": "Un traité, un échange de territoire",
+  "origine": "rise-fall-map-essay"
+ },
+ "ancient-civilization-mapboard": {
+  "num": "175",
+  "nom": "Civilisation antique sur carte",
+  "nomEn": "Ancient Civilization Mapboard",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Des portraits à l'encre et un atlas de parchemin.",
+  "bon": "Un peuple ancien, une migration",
+  "origine": "ancient-civ-mapboard"
+ },
+ "senate-token-diagram": {
+  "num": "176",
+  "nom": "Vote en jetons",
+  "nomEn": "Senate Token Diagram",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Un jeton change de camp et le vote bascule.",
+  "bon": "Un vote, des alliances politiques",
+  "origine": "token-senate-diagram"
+ },
+ "flotilla-track-diagram": {
+  "num": "177",
+  "nom": "Traces de flottille",
+  "nomEn": "Flotilla Track Diagram",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Deux lignes blanches se croisent sur une mer de nuit.",
+  "bon": "Deux événements en parallèle en mer",
+  "origine": "flotilla-track-diagram"
+ },
+ "stylized-finance-history-diorama": {
+  "num": "178",
+  "nom": "Histoire de la finance",
+  "nomEn": "Stylized Finance History Diorama",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Un reçu passe de main en main jusqu'au scandale.",
+  "bon": "Un scandale financier, une biographie",
+  "origine": "finance-diorama-3d"
+ },
+ "pastel-vector-economics": {
+  "num": "179",
+  "nom": "Économie en pastel",
+  "nomEn": "Pastel Vector Economics",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Le même paquet, deux prix : on suit son trajet.",
+  "bon": "Expliquer un prix, une livraison",
+  "origine": "polymatter-vector-econ"
+ },
+ "3d-monument-scale-comparison": {
+  "num": "180",
+  "nom": "Monuments à l'échelle",
+  "nomEn": "3D Monument Scale Comparison",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Des statues géantes alignées, avec leur hauteur.",
+  "bon": "Comparer des tailles réelles",
+  "origine": "realdata-3d-columns"
+ },
+ "parchment-heraldry-battle-map": {
+  "num": "181",
+  "nom": "Bataille sur parchemin",
+  "nomEn": "Parchment Heraldry Battle Map",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Des étendards dorés avancent sur une carte rouge en relief.",
+  "bon": "Une campagne militaire, une frontière",
+  "origine": "bazbattles-war-parchment"
+ },
+ "animated-frontline-war-map": {
+  "num": "182",
+  "nom": "Ligne de front animée",
+  "nomEn": "Animated Frontline War Map",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Le front bouge jour après jour sur la carte.",
+  "bon": "Une guerre racontée jour par jour",
+  "origine": "eastory-frontline-map"
+ },
+ "flat-atlas-and-border-timelapse": {
+  "num": "183",
+  "nom": "Atlas plat et frontières",
+  "nomEn": "Flat Atlas & Border Timelapse",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Une ligne entre deux États s'efface de la carte.",
+  "bon": "Un changement de frontière, un accord",
+  "origine": "geohistory-map-chronicle"
+ },
+ "comic-character-and-map-history": {
+  "num": "184",
+  "nom": "Histoire en comédie",
+  "nomEn": "Comic Character & Map History",
+  "famille": "Argent, cartes et histoire",
+  "ligne": "Deux armées se battent pour une carotte.",
+  "bon": "Raconter l'histoire avec humour",
+  "origine": "oversimplified-history-stage"
+ },
+ "relativistic-black-hole": {
+  "num": "185",
+  "nom": "Trou noir",
+  "nomEn": "Relativistic Black Hole",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On tombe vers un trou noir et la lumière se courbe.",
+  "bon": "L'espace extrême, un sujet spectaculaire",
+  "origine": "blackhole-glsl"
+ },
+ "3d-compute-node-cutaway": {
+  "num": "186",
+  "nom": "Machine éclatée",
+  "nomEn": "3D Compute Node Cutaway",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Un ordinateur puissant s'ouvre pièce par pièce.",
+  "bon": "Montrer ce qu'il y a dans un appareil",
+  "origine": "exploded-3d"
+ },
+ "flat-vector-science-cosmos": {
+  "num": "187",
+  "nom": "Science en dessin plat",
+  "nomEn": "Flat Vector Science Cosmos",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Un rayon blanc traverse un cristal et devient arc-en-ciel.",
+  "bon": "La lumière, l'espace, une science avec des personnages",
+  "origine": "kurzgesagt-cosmos"
+ },
+ "clinical-anatomy-and-cellular-cutaways": {
+  "num": "188",
+  "nom": "Anatomie et cellules",
+  "nomEn": "Clinical Anatomy & Cellular Cutaways",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On passe de la surface d'un organe à ses cellules.",
+  "bon": "Expliquer un organe, une maladie",
+  "origine": "bio-cellular-micro"
+ },
+ "3d-city-scale-size-comparison": {
+  "num": "189",
+  "nom": "Comparaison géante",
+  "nomEn": "3D City-Scale Size Comparison",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Un cube d'un million, puis mille cubes au-dessus de la ville.",
+  "bon": "Faire sentir un très grand nombre",
+  "origine": "wealth-scale-skyscraper"
+ },
+ "neural-pathway-medical-diagram": {
+  "num": "190",
+  "nom": "Circuit du cerveau",
+  "nomEn": "Neural Pathway Medical Diagram",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Un signal traverse une synapse et la courbe monte.",
+  "bon": "La dopamine, les habitudes",
+  "origine": "dopamine-brain-spike"
+ },
+ "clean-vector-explainer": {
+  "num": "191",
+  "nom": "Explication épurée",
+  "nomEn": "Clean Vector Explainer",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Un petit coureur actionne un grand interrupteur.",
+  "bon": "Une habitude, une boucle, une idée simple",
+  "origine": "clean-vector-explainer"
+ },
+ "motorsport-crash-replay": {
+  "num": "192",
+  "nom": "Ralenti de course automobile",
+  "nomEn": "Motorsport Crash Replay",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Deux roues se touchent, l'image se fige.",
+  "bon": "Analyser un incident de course",
+  "origine": "motorsport-crash-replay"
+ },
+ "heritage-architecture-walk": {
+  "num": "193",
+  "nom": "Visite de monument antique",
+  "nomEn": "Heritage Architecture Walk",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On descend des toits vers les arches, pierre par pierre.",
+  "bon": "Faire visiter un lieu ancien",
+  "origine": "heritage-architecture-walk"
+ },
+ "clinical-3d-tissue-cutaway": {
+  "num": "194",
+  "nom": "Tissu du corps en coupe",
+  "nomEn": "Clinical 3D Tissue Cutaway",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Une gouttelette voyage jusqu'à la surface d'une muqueuse.",
+  "bon": "Montrer l'effet d'un spray, d'un soin",
+  "origine": "amerra-medical-3d"
+ },
+ "3d-classical-temple-reconstruction": {
+  "num": "195",
+  "nom": "Temple reconstruit",
+  "nomEn": "3D Classical Temple Reconstruction",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On survole le toit, puis on traverse les colonnes.",
+  "bon": "Reconstituer un temple, une cité antique",
+  "origine": "ancient-athens-3d"
+ },
+ "deep-space-planetary-flyby": {
+  "num": "196",
+  "nom": "Sonde dans l'espace",
+  "nomEn": "Deep Space Planetary Flyby",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Une sonde passe Jupiter et Saturne et quitte le système solaire.",
+  "bon": "Une mission spatiale, une planète",
+  "origine": "astrum-space-odyssey"
+ },
+ "bioluminescent-microscopic-3d-biology": {
+  "num": "197",
+  "nom": "Cellule lumineuse",
+  "nomEn": "Bioluminescent Microscopic 3D Biology",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On entre dans une cellule jusqu'à sa machinerie.",
+  "bon": "La biologie vue de très près",
+  "origine": "cellular-bio-3d"
+ },
+ "3d-vehicle-trajectory-and-impact-physics": {
+  "num": "198",
+  "nom": "Choc de véhicules",
+  "nomEn": "3D Vehicle Trajectory & Impact Physics",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Une voiture entre dans un tunnel, le choc est rejoué.",
+  "bon": "Expliquer une trajectoire, un accident",
+  "origine": "crash-physics-3d"
+ },
+ "evolutionary-blob-agents": {
+  "num": "199",
+  "nom": "Petites créatures qui évoluent",
+  "nomEn": "Evolutionary Blob Agents",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Deux boules se disputent un repas sur cinquante générations.",
+  "bon": "L'évolution, la coopération",
+  "origine": "evolution-agent-blobs"
+ },
+ "stylized-3d-civil-engineering": {
+  "num": "200",
+  "nom": "Génie civil stylisé",
+  "nomEn": "Stylized 3D Civil Engineering",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "La route se lève pour laisser passer un cargo.",
+  "bon": "Un pont, un port, un grand ouvrage",
+  "origine": "hoog-3d-monolith"
+ },
+ "3d-electromechanical-cutaway": {
+  "num": "201",
+  "nom": "Moteur en coupe",
+  "nomEn": "3D Electromechanical Cutaway",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Un moteur s'ouvre et on suit le courant.",
+  "bon": "Expliquer une machine électrique",
+  "origine": "lesics-engineering-3d"
+ },
+ "3d-aerospace-and-cosmic-scale": {
+  "num": "202",
+  "nom": "Du ciel à l'univers",
+  "nomEn": "3D Aerospace & Cosmic Scale",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Un avion au-dessus des nuages, puis le recul jusqu'à l'univers.",
+  "bon": "Les grandes échelles, l'aviation, l'espace",
+  "origine": "science-scale-journeys"
+ },
+ "pharmacology-moa-whiteboard": {
+  "num": "203",
+  "nom": "Médicament au tableau blanc",
+  "nomEn": "Pharmacology MOA Whiteboard",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Un feutre dessine l'estomac et l'endroit où agit le remède.",
+  "bon": "Comment agit un médicament",
+  "origine": "pharma-moa-whiteboard"
+ },
+ "3d-engineering-cutaway": {
+  "num": "204",
+  "nom": "Engin de chantier en coupe",
+  "nomEn": "3D Engineering Cutaway",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On suit une pièce qui bouge à l'intérieur de la machine.",
+  "bon": "Expliquer un engin, un système hydraulique",
+  "origine": "machine-cutaway-3d"
+ },
+ "engineering-force-diagram": {
+  "num": "205",
+  "nom": "Schéma de forces",
+  "nomEn": "Engineering Force Diagram",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "L'eau accélère dans un tuyau, flèches et formules à l'appui.",
+  "bon": "Un cours de physique appliquée",
+  "origine": "engineering-force-diagram"
+ },
+ "civic-infrastructure-exploded": {
+  "num": "206",
+  "nom": "Sous la ville",
+  "nomEn": "Civic Infrastructure Exploded",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "La rue se soulève et montre les câbles et les tuyaux.",
+  "bon": "Internet, l'eau, l'électricité d'une ville",
+  "origine": "civic-infra-exploded"
+ },
+ "structural-load-sketches": {
+  "num": "207",
+  "nom": "Croquis de structure",
+  "nomEn": "Structural Load Sketches",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Des flèches montrent ce qui tient un mur debout.",
+  "bon": "La résistance d'un bâtiment",
+  "origine": "structural-load-sketch"
+ },
+ "industrial-flow-cutaway": {
+  "num": "208",
+  "nom": "Usine en coupe",
+  "nomEn": "Industrial Flow Cutaway",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On suit un liquide du tuyau d'entrée au produit fini.",
+  "bon": "Expliquer une usine, un procédé",
+  "origine": "industrial-flow-cutaway"
+ },
+ "nautical-engineering-cutaways": {
+  "num": "209",
+  "nom": "Navire en coupe",
+  "nomEn": "Nautical Engineering Cutaways",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On passe du dessus à la ligne d'eau du bateau.",
+  "bon": "La conception d'un bateau, la flottaison",
+  "origine": "nautical-diagram-cutaway"
+ },
+ "3d-anatomy-orbit-tutorial": {
+  "num": "210",
+  "nom": "Muscles en 3D",
+  "nomEn": "3D Anatomy Orbit Tutorial",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On tourne autour de l'épaule, muscle par muscle.",
+  "bon": "Un cours d'anatomie, un geste sportif",
+  "origine": "anatomy-orbit-tutorial"
+ },
+ "clean-clinical-anatomy-and-bloodflow": {
+  "num": "211",
+  "nom": "Circulation du sang",
+  "nomEn": "Clean Clinical Anatomy & Bloodflow",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On suit un globule rouge dans un vaisseau.",
+  "bon": "Le sang, le cœur, les veines",
+  "origine": "organ-physiology-anim"
+ },
+ "ambient-cosmos-odyssey": {
+  "num": "213",
+  "nom": "Voyage dans le cosmos",
+  "nomEn": "Ambient Cosmos Odyssey",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On dérive dans une galaxie, puis on recule très loin.",
+  "bon": "Une vidéo calme sur l'univers",
+  "origine": "cosmos-ambient-odyssey"
+ },
+ "speculative-ship-systems": {
+  "num": "214",
+  "nom": "Vaisseau imaginaire",
+  "nomEn": "Speculative Ship Systems",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Un vaisseau perd son blindage, on suit l'énergie jusqu'au moteur.",
+  "bon": "Une machine de science-fiction",
+  "origine": "speculative-ship-systems"
+ },
+ "cinematic-ship-turntable": {
+  "num": "215",
+  "nom": "Vaisseau sur plateau tournant",
+  "nomEn": "Cinematic Ship Turntable",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "On tourne autour d'un cargo usé et on mesure ses jambes.",
+  "bon": "Analyser un engin imaginaire",
+  "origine": "canon-ship-turntable"
+ },
+ "dark-studio-3d-scale-arena": {
+  "num": "216",
+  "nom": "Mondes à l'échelle",
+  "nomEn": "Dark Studio 3D Scale Arena",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "Des lunes alignées, du plus petit au plus grand.",
+  "bon": "Comparer des tailles d'objets",
+  "origine": "globaldata-3d-scale"
+ },
+ "scientific-orbital-and-space-simulation": {
+  "num": "217",
+  "nom": "Simulation spatiale",
+  "nomEn": "Scientific Orbital & Space Simulation",
+  "famille": "Sciences et coupes 3D",
+  "ligne": "La lumière se déforme autour d'un trou noir.",
+  "bon": "Un télescope, un phénomène de l'espace",
+  "origine": "nasa-cosmos-sim"
+ },
+ "exponential-domino-chain": {
+  "num": "218",
+  "nom": "Dominos géants",
+  "nomEn": "Exponential Domino Chain",
+  "famille": "Idées et état d'esprit",
+  "ligne": "Un petit domino en fait tomber trente, le dernier est immense.",
+  "bon": "L'effet boule de neige, les petites habitudes",
+  "origine": "domino-chain-3d"
+ },
+ "minimalist-productivity-and-lever-diagram": {
+  "num": "219",
+  "nom": "Levier du 80/20",
+  "nomEn": "Minimalist Productivity & Lever Diagram",
+  "famille": "Idées et état d'esprit",
+  "ligne": "Une petite boule d'or soulève quatre gros poids.",
+  "bon": "La productivité, une règle simple",
+  "origine": "pareto-80-20-lever"
+ },
+ "desktop-stickman-animation": {
+  "num": "220",
+  "nom": "Bonhomme contre curseur",
+  "nomEn": "Desktop Stickman Animation",
+  "famille": "Idées et état d'esprit",
+  "ligne": "Un bonhomme vole l'outil du curseur et se rebelle.",
+  "bon": "Une histoire drôle sans paroles",
+  "origine": "desktop-stickman-studio"
+ },
+ "minimal-ink-mindset-essays": {
+  "num": "221",
+  "nom": "Encre minimale",
+  "nomEn": "Minimal Ink Mindset Essays",
+  "famille": "Idées et état d'esprit",
+  "ligne": "Un lecteur perd sa page, une petite cloche rouge l'aide.",
+  "bon": "L'attention, la psychologie du quotidien",
+  "origine": "mindset-minimal-ink"
+ },
+ "stick-figure-history-qanda": {
+  "num": "222",
+  "nom": "Questions d'histoire en bonshommes",
+  "nomEn": "Stick-Figure History Q&A",
+  "famille": "Idées et état d'esprit",
+  "ligne": "Ils voulaient un port, on leur offre un territoire.",
+  "bon": "Répondre à une question d'histoire",
+  "origine": "stick-qa-history"
+ },
+ "hand-drawn-chalkboard-history": {
+  "num": "223",
+  "nom": "Histoire à la craie",
+  "nomEn": "Hand-Drawn Chalkboard History",
+  "famille": "Idées et état d'esprit",
+  "ligne": "Un sourcil levé, un sceau d'argile et un mystère.",
+  "bon": "Une civilisation, une découverte",
+  "origine": "illustrated-civilization-story"
+ },
+ "subject-map-and-knowledge-poster": {
+  "num": "224",
+  "nom": "Carte d'un sujet",
+  "nomEn": "Subject Map & Knowledge Poster",
+  "famille": "Idées et état d'esprit",
+  "ligne": "Une pomme tombe et traverse toute la carte de la physique.",
+  "bon": "Donner une vue d'ensemble d'un sujet",
+  "origine": "domain-knowledge-poster"
+ },
+ "monochrome-stick-figure-logic": {
+  "num": "225",
+  "nom": "Logique en bonshommes",
+  "nomEn": "Monochrome Stick-Figure Logic",
+  "famille": "Idées et état d'esprit",
+  "ligne": "Neuf pirates, trois candidats, un seul chapeau.",
+  "bon": "Un vote, une règle, un raisonnement",
+  "origine": "cgpgrey-stick-logic"
+ },
+ "vintage-paper-collage-essay": {
+  "num": "226",
+  "nom": "Collage de papier ancien",
+  "nomEn": "Vintage Paper-Collage Essay",
+  "famille": "Idées et état d'esprit",
+  "ligne": "Des portraits en papier et un disque qui saute.",
+  "bon": "L'amour, une question de philosophie",
+  "origine": "schooloflife-vintage-collage"
+ },
+ "iridescent-wavefield": {
+  "num": "227",
+  "nom": "Ondes irisées",
+  "nomEn": "Iridescent Wavefield",
+  "famille": "Art et graphisme",
+  "ligne": "Un liquide lumineux devient une onde régulière.",
+  "bon": "Un lancement futuriste, une ambiance",
+  "origine": "quantum-fluid-shader"
+ },
+ "swiss-grid-typography": {
+  "num": "228",
+  "nom": "Typographie suisse",
+  "nomEn": "Swiss Grid Typography",
+  "famille": "Art et graphisme",
+  "ligne": "Une grille visible, de l'orange vif, des mots qui glissent.",
+  "bon": "Un manifeste, une marque, un principe",
+  "origine": "swiss-kinetic"
+ },
+ "industrial-glitch-hud": {
+  "num": "229",
+  "nom": "Glitch industriel",
+  "nomEn": "Industrial Glitch HUD",
+  "famille": "Art et graphisme",
+  "ligne": "Du jaune et du noir, des données et des coupures.",
+  "bon": "La sécurité informatique, une annonce nerveuse",
+  "origine": "cyberpunk-glitch"
+ },
+ "liquid-glass-and-serif-manifesto": {
+  "num": "230",
+  "nom": "Verre liquide",
+  "nomEn": "Liquid Glass & Serif Manifesto",
+  "famille": "Art et graphisme",
+  "ligne": "Des lentilles tournent et deux sphères deviennent nettes.",
+  "bon": "Un objet de luxe, un manifeste",
+  "origine": "liquid-glass-manifesto"
+ },
+ "storybook-paper-cut-animation": {
+  "num": "231",
+  "nom": "Conte en papier découpé",
+  "nomEn": "Storybook Paper-Cut Animation",
+  "famille": "Art et graphisme",
+  "ligne": "Une graine s'envole comme un petit voyageur.",
+  "bon": "La nature, une science sans paroles",
+  "origine": "teded-editorial-cutout"
+ },
+ "3d-sports-tactical-telestrator": {
+  "num": "232",
+  "nom": "Palette tactique de sport",
+  "nomEn": "3D Sports Tactical Telestrator",
+  "famille": "Art et graphisme",
+  "ligne": "On fige l'action et on dessine la passe.",
+  "bon": "Expliquer une action de football ou de basket",
+  "origine": "sports-telestrator"
+ }
+}

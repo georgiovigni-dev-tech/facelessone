@@ -9,11 +9,12 @@ import { cleDepuisUrl, deposerSurR2, effacerSurR2, reglagesR2 } from "@/lib/r2"
 import { secrets } from "@/lib/secrets"
 import { noter } from "@/lib/journal"
 import { dureeDepuisFfmpeg, ffmpeg } from "@/lib/rendu-serveur/outils"
+import { calerTexte } from "@/lib/voix-ia"
 
 /**
  * Voix off d'un projet, rangée sur R2 (le disque du serveur est en lecture seule en ligne).
  *
- * Faceless One ne fabrique pas de voix : l'utilisateur l'importe. Le serveur la convertit en MP3
+ * L'utilisateur l'importe, ou le site la crée (src/lib/voix-ia.ts). Le serveur la convertit en MP3
  * puis la TRANSCRIT (texte, phrases, mots, avec leurs temps) : l'agent découpe ensuite le montage
  * sur ce qui est dit, au lieu de monter dans le vide. Une seule voix par projet.
  */
@@ -91,7 +92,7 @@ export async function blocsDeParoleDepuisUrl(url: string, duree: number | null) 
   }
 }
 
-export async function recevoirVoix(compteId: string, projet: { id: string; dossier: string; voix: { url: string } | null }, nom: string, donnees: Buffer) {
+export async function recevoirVoix(compteId: string, projet: { id: string; dossier: string; voix: { url: string } | null }, nom: string, donnees: Buffer, texteLu?: string) {
   const r2 = await reglagesR2()
   if (!r2.ok) throw new Error(`stockage non configuré (${r2.manque.join(", ")})`)
   const dossier = await mkdtemp(path.join(tmpdir(), "voix-"))
@@ -115,11 +116,13 @@ export async function recevoirVoix(compteId: string, projet: { id: string; dossi
       }),
       blocsDeParole(sortie, duree).catch(() => null),
     ])
-    const info = { url, nom, duree, recu: new Date().toISOString(), ...(transcription ?? { texte: null }), ...(blocs ? { blocs } : {}) }
+    // Voix créée ici : le texte est connu, il sert de calage si la transcription manque.
+    const calage = transcription ?? (texteLu && blocs?.length ? calerTexte(texteLu, blocs) : { texte: null })
+    const info = { url, nom, duree, recu: new Date().toISOString(), ...calage, ...(blocs ? { blocs } : {}) }
     await db.update(projets).set({ voix: info, majLe: new Date() }).where(eq(projets.id, projet.id))
     const ancienne = projet.voix?.url ? cleDepuisUrl(r2.r2, projet.voix.url) : null
     if (ancienne) await effacerSurR2(r2.r2, ancienne).catch(() => {})
-    return { fichier: `${projet.dossier}.mp3`, url, nom, duree, recu: info.recu, transcrite: !!transcription }
+    return { fichier: `${projet.dossier}.mp3`, url, nom, duree, recu: info.recu, transcrite: !!calage.texte }
   } finally {
     await rm(dossier, { recursive: true, force: true }).catch(() => {})
   }

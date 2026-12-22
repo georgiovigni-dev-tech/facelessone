@@ -1,6 +1,6 @@
 // lit window.SFX et window.DUR d'une scène : node sfxlist.js <projets/nom>
-const { chromium } = require('E:/Travail/MontageCl/node_modules/playwright');
-const fs = require('fs'), path = require('path'), http = require('http'), ROOT = 'E:/Travail/MontageCl';
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path'), http = require('http'), ROOT = path.resolve(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
 const root = path.join(process.env.LOCALAPPDATA, 'ms-playwright'), d = fs.readdirSync(root).filter(n => /^chromium-\d+$/.test(n)).sort().reverse()[0];
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0, async () => {

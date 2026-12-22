@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { ATTRIBUTION_LEMO, type StyleLemo } from "@/lib/styles-lemo"
 
 /** La phrase à dire à l'agent pour qu'il produise dans ce style. */
-const phrase = (s: StyleLemo) => `Fais ma prochaine vidéo dans le style « ${s.nomEn} » (${s.slug}) de Lemo-Opuscar.`
+const phrase = (s: StyleLemo) => `Fais ma prochaine vidéo avec Faceless One dans le style « ${s.nom} » (${s.slug}).`
 
 function Carte({ s, copie, onCopier }: { s: StyleLemo; copie: string | null; onCopier: (s: StyleLemo) => void }) {
   const actif = copie === s.slug
@@ -18,7 +18,7 @@ function Carte({ s, copie, onCopier }: { s: StyleLemo; copie: string | null; onC
       <div className="relative aspect-video overflow-hidden bg-muted">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={s.apercu} alt={`Image du film de démo « ${s.demo} », style ${s.nom}`}
+          src={s.apercu} alt={`Image du film de démo du style ${s.nom}`}
           width={1280} height={720} loading="lazy" decoding="async"
           className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
@@ -31,7 +31,7 @@ function Carte({ s, copie, onCopier }: { s: StyleLemo; copie: string | null; onC
         <h3 className="text-[15px] leading-tight font-semibold">{s.nom}</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">{s.famille}</p>
         <p className="mt-2 line-clamp-3 text-[13px] leading-snug text-foreground/70">{s.ligne}</p>
-        <p className="mt-2 text-xs text-muted-foreground italic">Démo : {s.demo}</p>
+        {s.demo ? <p className="mt-2 text-xs text-muted-foreground italic">Démo : {s.demo}</p> : null}
         <code className="mt-1 truncate font-mono text-[11px] text-muted-foreground">{s.slug}</code>
         <button type="button" onClick={() => onCopier(s)}
           className="mt-3 inline-flex h-9 items-center justify-center gap-2 rounded-xl border text-[13px] font-medium hover:bg-background">
@@ -74,12 +74,12 @@ export function StylesLemo({ styles, familles }: {
     <div className="mx-auto max-w-[1680px] p-4 sm:p-6">
       <header>
         <h1 className="text-[clamp(1.9rem,4vw,2.6rem)] leading-tight font-semibold tracking-[-0.045em]">
-          Les {styles.length} styles Lemo
+          Les {styles.length} styles
         </h1>
         <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
-          Le catalogue de la bibliothèque Lemo-Opuscar, rangé par famille. Chaque image est
-          une vue du film de démo du style. Copiez la phrase d&apos;un style et donnez-la à votre
-          agent : c&apos;est lui qui a la bibliothèque sur sa machine.
+          Le catalogue des styles d&apos;images, rangé par famille. Chaque image est une vue du
+          film de démo du style. Copiez la phrase d&apos;un style et donnez-la à votre agent :
+          Faceless One lui envoie la fiche complète.
         </p>
       </header>
 
@@ -141,8 +141,9 @@ export function StylesLemo({ styles, familles }: {
           <code className="ml-1 font-mono">formats/lemo-styles.NOTICE.md</code>.
         </p>
         <p className="mt-2">
-          Les descriptions détaillées de chaque style restent dans la bibliothèque, sur votre
-          machine : elles sont sous une autre licence et ne passent jamais par le site.
+          Styles 101 et suivants : bibliothèque explainer-video, sous licence MIT. Copyright (c) 2026 Crazy Mei —{" "}
+          <a href="https://github.com/doorlessai/explainer-video" target="_blank" rel="noreferrer" className="underline underline-offset-2">https://github.com/doorlessai/explainer-video</a>.
+          Photo du style « Trame de presse et relief » : Rob Holland, CC BY 2.0, recadrée et annotée.
         </p>
       </footer>
     </div>

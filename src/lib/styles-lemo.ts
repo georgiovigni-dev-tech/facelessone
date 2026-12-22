@@ -1,8 +1,12 @@
 import catalogue from "../../formats/lemo-styles.json"
+import explainer from "../../formats/explainer-styles.json"
 
 /**
- * Les 99 styles de la bibliothèque Lemo-Opuscar.
+ * Tous les styles d'images du site : les 99 de Lemo-Opuscar, puis ceux d'explainer-video
+ * (MIT, voir `formats/explainer-styles.NOTICE.md`). Un seul catalogue : la page Styles, le
+ * studio et les agents lisent tous cette liste.
  *
+ * Pour les 99 premiers :
  * ⚠ Ce qu'on expose ici, ce sont uniquement les **données** de `style.json` (slug, numéro,
  * nom anglais, famille, titre du film de démo). Elles sont sous licence MIT, qui n'exige
  * que la mention d'attribution — affichée en bas de la page (voir
@@ -25,8 +29,9 @@ export type StyleLemo = {
   apercu: string
   /** Ce que ce style raconte bien — une phrase écrite ici, pas reprise de la bibliothèque. */
   bon: string
-  /** Ce que ce style rate — même règle. */
+  /** Ce que ce style rate — même règle. Vide quand on ne le sait pas : on n'affiche alors rien. */
   eviter: string
+  source: "lemo" | "explainer"
 }
 
 type Brut = {
@@ -54,12 +59,24 @@ type Brut = {
 const COMMIT_LEMO = "439b98af08b04400f8fd8a8dd19cd773c0c96532"
 const BASE_APERCUS = `https://cdn.jsdelivr.net/gh/lemomo-ai/lemo-opuscar@${COMMIT_LEMO}/styleboard/img`
 
-export const STYLES_LEMO: StyleLemo[] = Object.entries(catalogue as Record<string, Brut>)
+type BrutExplainer = { num: string; nom: string; nomEn: string; famille: string; ligne: string; bon: string; origine: string }
+
+/** Une vraie image de chaque film de démo, rangée sur R2 (même URL en local et en ligne). */
+const BASE_EXPLAINER = "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/styles-explainer"
+
+const STYLES_EXPLAINER: StyleLemo[] = Object.entries(explainer as Record<string, BrutExplainer>)
   .map(([slug, s]) => ({
+    slug, num: Number(s.num), nom: s.nom, nomEn: s.nomEn, famille: s.famille, demo: "", ligne: s.ligne,
+    bon: s.bon, eviter: "", apercu: `${BASE_EXPLAINER}/${slug}.webp`, source: "explainer" as const,
+  }))
+
+export const STYLES_LEMO: StyleLemo[] = Object.entries(catalogue as Record<string, Brut>)
+  .map(([slug, s]): StyleLemo => ({
     slug, num: Number(s.num), nom: s.nom, nomEn: s.nomEn, famille: s.famille, demo: s.demo, ligne: s.ligne,
     bon: s.bon, eviter: s.eviter,
-    apercu: `${BASE_APERCUS}/${slug}_0.jpg`,
+    apercu: `${BASE_APERCUS}/${slug}_0.jpg`, source: "lemo",
   }))
+  .concat(STYLES_EXPLAINER)
   .sort((a, b) => a.num - b.num)
 
 /** Les familles, de la plus fournie à la plus petite. */

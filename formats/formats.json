@@ -1818,5 +1818,81 @@
   ],
   "etiquette": "BUT",
   "image": "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one/formats-but-redessine.webp"
- }
-}
+ },
+ "motion-design": {
+  "chaine": "faceless-ia",
+  "nom": "Motion design",
+  "accroche": "Une idée expliquée en texte animé, chiffres et schémas : chaque élément apparaît quand la voix le dit.",
+  "format": "9:16 ou 16:9 · 20 s à 2 min",
+  "regles": "formats/motion-design.md",
+  "exemples": [
+   "Un pour cent par jour : ce que ça change en un an"
+  ],
+  "couleur": "#e4572e",
+  "etapes": [
+   {
+    "id": "sujet",
+    "nom": "Idée choisie"
+   },
+   {
+    "id": "script",
+    "nom": "Script écrit"
+   },
+   {
+    "id": "voix",
+    "nom": "Voix off prête",
+    "auto": "audio"
+   },
+   {
+    "id": "storyboard",
+    "nom": "Scènes choisies"
+   },
+   {
+    "id": "montage",
+    "nom": "Vidéo montée",
+    "auto": "sortie"
+   },
+   {
+    "id": "miniature",
+    "nom": "Titre, description, hashtags"
+   },
+   {
+    "id": "publie",
+    "nom": "Publié"
+   }
+  ],
+  "type": "Vertical (9:16)",
+  "durees": [
+   "30 s",
+   "45 s",
+   "1 min",
+   "1 min 30",
+   "2 min"
+  ],
+  "styles": [
+   "Papier",
+   "Affiche suisse",
+   "Présentation nuit",
+   "Tableau noir",
+   "Néon",
+   "Magazine",
+   "Plan technique",
+   "Pop"
+  ],
+  "voix": [
+   "Jeune femme",
+   "Homme âgé",
+   "Homme grave"
+  ],
+  "textes": [
+   "Sous-titres automatiques, mot dit surligné"
+  ],
+  "image": "/assets/faceless.jpg",
+  "etiquette": "MOTION",
+  "court": "Une idée expliquée en texte animé et en chiffres",
+  "reperes": [
+   "13 types de scènes",
+   "8 styles",
+   "20 s à 2 min"
+  ]
+ }}

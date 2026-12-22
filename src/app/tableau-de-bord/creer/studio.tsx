@@ -125,7 +125,7 @@ function SelecteurStyle({ styles, familles, actuel, onChoisir, onRetirer, onReto
   const [recherche, setRecherche] = useState("")
   const [famille, setFamille] = useState<string | null>(null)
   const carteActive = useRef<HTMLButtonElement>(null)
-  // À l'ouverture, on amène le style déjà choisi sous les yeux : sur 99 cartes, le
+  // À l'ouverture, on amène le style déjà choisi sous les yeux : sur des dizaines de cartes, le
   // retrouver à la main est pénible. On ne le refait pas quand on filtre ensuite.
   useEffect(() => { carteActive.current?.scrollIntoView({ block: "center" }) }, [])
   const visibles = useMemo(() => {
@@ -284,7 +284,7 @@ function Choix({ id, label, options, valeur, onChange }: { id: string; label: st
 
 /* ---------------- Voix off (glisser-déposer) ---------------- */
 
-function ZoneVoix({ fichier, onFichier, requise }: { fichier: File | null; onFichier: (f: File | null) => void; requise?: boolean }) {
+function ZoneVoix({ fichier, onFichier, requise, auto }: { fichier: File | null; onFichier: (f: File | null) => void; requise?: boolean; auto?: boolean }) {
   const entree = useRef<HTMLInputElement>(null)
   const [survol, setSurvol] = useState(false)
   return (
@@ -296,7 +296,7 @@ function ZoneVoix({ fichier, onFichier, requise }: { fichier: File | null; onFic
       className={cn("relative flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed p-3 transition", survol ? "border-brand bg-brand/5" : "border-border hover:bg-muted/60", fichier && "border-solid border-foreground/20 bg-card")}
     >
       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted">{fichier ? <Check className="size-4 text-emerald-600" /> : <Mic className="size-4" />}</span>
-      <p className="min-w-0 flex-1 truncate text-[14px] font-semibold">{fichier ? fichier.name : <>Voix off{requise ? null : <span className="font-normal text-muted-foreground"> · facultatif</span>}</>}</p>
+      <p className="min-w-0 flex-1 truncate text-[14px] font-semibold">{fichier ? fichier.name : <>Voix off{auto ? <span className="font-normal text-muted-foreground"> · créée pour vous, ou la vôtre</span> : requise ? null : <span className="font-normal text-muted-foreground"> · facultatif</span>}</>}</p>
       {fichier ? (
         <button type="button" aria-label="Retirer la voix off" onClick={(e) => { e.stopPropagation(); onFichier(null) }}
           className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-muted"><X className="size-4" /></button>
@@ -311,11 +311,11 @@ function ZoneVoix({ fichier, onFichier, requise }: { fichier: File | null; onFic
 /** Une catégorie sans voix (ex. motivation) le dit dans ses consignes. */
 const voixRequise = (p?: PromptFormat) => !!p && !p.apres.some((a) => /pas de voix/i.test(a))
 
-function AvecChatGPT({ prompt, format, titre, setTitre, reponse, setReponse, fichierVoix, setFichierVoix, style, onStyle, onRetirerStyle }: {
+function AvecChatGPT({ prompt, format, titre, setTitre, reponse, setReponse, fichierVoix, setFichierVoix, voixAuto, style, onStyle, onRetirerStyle }: {
   prompt?: PromptFormat; format: FormatStudio; style?: StyleLemo; onStyle: () => void; onRetirerStyle: () => void
   titre: string; setTitre: (t: string) => void
   reponse: string; setReponse: (t: string) => void
-  fichierVoix: File | null; setFichierVoix: (f: File | null) => void
+  fichierVoix: File | null; setFichierVoix: (f: File | null) => void; voixAuto?: boolean
 }) {
   const [sujet, setSujet] = useState("")
   const [copie, setCopie] = useState<string | null>(null)
@@ -326,7 +326,7 @@ function AvecChatGPT({ prompt, format, titre, setTitre, reponse, setReponse, fic
   }
   const avecVoix = voixRequise(prompt)
   // Les consignes d'origine renvoient au bouton de l'ancien studio : on garde ce qui se fait hors d'ici.
-  const consignes = prompt.apres.filter((a) => !/colle ci-dessous|pas de voix/i.test(a))
+  const consignes = prompt.apres.filter((a) => !/colle ci-dessous|pas de voix/i.test(a) && !(voixAuto && /elevenlabs/i.test(a)))
   const n = prompt.etapes.length
   return (
     <div className="grid gap-4">
@@ -369,9 +369,9 @@ function AvecChatGPT({ prompt, format, titre, setTitre, reponse, setReponse, fic
 `
             + `CE STYLE RACONTE BIEN : ${style.bon}.
 `
-            + `CE STYLE RATE : ${style.eviter}.
-`
-            + `Pour te donner le ton, voici le film de démonstration de ce style — « ${style.demo} » : ${style.ligne}`
+            + (style.eviter ? `CE STYLE RATE : ${style.eviter}.
+` : "")
+            + `Pour te donner le ton, voici le film de démonstration de ce style${style.demo ? ` — « ${style.demo} »` : ""} : ${style.ligne}`
           if (texte.includes("[STYLE]")) texte = texte.split("[STYLE]").join(fiche)
           // Les autres formats n'ont pas de [STYLE] dans leur prompt : on ajoute la fiche à la
           // première étape, celle qui cherche les sujets. Le format garde ses règles ; le style
@@ -424,8 +424,8 @@ LE STYLE DES IMAGES EST IMPOSÉ : ${fiche}
         </label>
         {avecVoix ? (
           <div className="grid gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Voix off générée</span>
-            <ZoneVoix fichier={fichierVoix} onFichier={setFichierVoix} requise />
+            <span className="text-xs font-medium text-muted-foreground">{voixAuto ? "Voix off" : "Voix off générée"}</span>
+            <ZoneVoix fichier={fichierVoix} onFichier={setFichierVoix} requise auto={voixAuto} />
           </div>
         ) : <p className="text-xs text-muted-foreground">Pas de voix pour cette catégorie : la musique est ajoutée automatiquement.</p>}
       </div>
@@ -435,10 +435,12 @@ LE STYLE DES IMAGES EST IMPOSÉ : ${fiche}
 
 /* ---------------- Studio ---------------- */
 
-export function Studio({ chaine, formats, creations: toutes, prompts, formatInitial, styleInitial, modele: modeleInitial, coutAuto = 40, rendusServeur = true, stylesLemo, famillesLemo }: {
+export function Studio({ chaine, formats, creations: toutes, prompts, formatInitial, styleInitial, modele: modeleInitial, coutAuto = 40, rendusServeur = true, voixAuto = false, stylesLemo, famillesLemo }: {
   coutAuto?: number
   /** Rendu par nos serveurs ouvert pour ce compte ? Sinon : l'agent IA de l'utilisateur, via le MCP. */
   rendusServeur?: boolean
+  /** Le site crée la voix : le fichier n'est plus demandé. */
+  voixAuto?: boolean
   chaine: Chaine; formats: FormatStudio[]; creations: Creation[]; prompts: Record<string, PromptFormat>; formatInitial?: string
   /** Slug d'un style de la bibliothèque : la vidéo part de ce style (lien « Créer dans ce style »). */
   styleInitial?: string
@@ -479,7 +481,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
   const entree = useRef<HTMLInputElement>(null)
   const prompt = prompts[f?.slug ?? ""]
   const pret = onglet === "chatgpt"
-    ? !!prompt && !!titre.trim() && !!reponse.trim() && (!voixRequise(prompt) || !!fichierVoix)
+    ? !!prompt && !!titre.trim() && !!reponse.trim() && (voixAuto || !voixRequise(prompt) || !!fichierVoix)
     : !!titre.trim()
   // Création, puis (si déposée) envoi de la voix off, et on montre la création qui avance en direct.
   const [etat, action, enCours] = useActionState<EtatCreation, FormData>(async (avant, form) => {
@@ -647,7 +649,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
                 <input type="hidden" name="style" value={style} />
                 <input type="hidden" name="voix" value={voix} />
                 <input type="hidden" name="texte" value={texte} />
-                <AvecChatGPT key={f.slug} prompt={prompt} format={f} titre={titre} setTitre={setTitre} reponse={reponse} setReponse={setReponse} fichierVoix={fichierVoix} setFichierVoix={setFichierVoix} style={styleLemoActif} onStyle={() => setChoix("styles")} onRetirerStyle={retirerStyle} />
+                <AvecChatGPT key={f.slug} prompt={prompt} format={f} titre={titre} setTitre={setTitre} reponse={reponse} setReponse={setReponse} fichierVoix={fichierVoix} setFichierVoix={setFichierVoix} voixAuto={voixAuto} style={styleLemoActif} onStyle={() => setChoix("styles")} onRetirerStyle={retirerStyle} />
               </>
             ) : (
               <>
@@ -710,7 +712,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
                 ) : null}
 
                 <input type="hidden" name="style" value={style} />
-                <ZoneVoix fichier={fichierVoix} onFichier={setFichierVoix} />
+                <ZoneVoix fichier={fichierVoix} onFichier={setFichierVoix} auto={voixAuto && !rendusServeur} />
 
                 {/* Comme le réglage de Google Flow : tout le reste derrière une icône. */}
                 <button type="button" onClick={() => setReglages((r) => !r)} aria-expanded={reglages}
@@ -766,7 +768,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
             {envoi ? <p role="status" className="mb-2 text-sm text-muted-foreground">{envoi}</p> : null}
             {onglet === "chatgpt" && prompt && !pret && !enCours ? (
               <p className="mb-2 text-xs text-muted-foreground">
-                Il manque : {[!titre.trim() && "le titre", !reponse.trim() && "la réponse de ChatGPT", voixRequise(prompt) && !fichierVoix && "la voix off"].filter(Boolean).join(", ")}.
+                Il manque : {[!titre.trim() && "le titre", !reponse.trim() && "la réponse de ChatGPT", !voixAuto && voixRequise(prompt) && !fichierVoix && "la voix off"].filter(Boolean).join(", ")}.
               </p>
             ) : null}
             {onglet === "creer" && !rendusServeur ? (

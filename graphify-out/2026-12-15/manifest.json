@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1797338898.4802952,
-    "seen": 1797346994.018559,
-    "ast_hash": "14a3175cd67efc1a5652d5baa129ab0a",
+    "mtime": 1797359468.0291152,
+    "seen": 1797359894.122816,
+    "ast_hash": "9434cb59788f2793149df0813ca02752",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/accueil.tsx": {
@@ -888,21 +888,21 @@
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/actions.ts": {
-    "mtime": 1797271272.626273,
-    "seen": 1797271427.4539638,
-    "ast_hash": "1168362ce2835b528eb298b2f748e7b6",
+    "mtime": 1797360002.8880208,
+    "seen": 1797360047.6393254,
+    "ast_hash": "00c1587f1550dae434f3b9744b3b1005",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/agents/agents.tsx": {
-    "mtime": 1797328122.048276,
-    "seen": 1797332348.7841456,
-    "ast_hash": "e976479452d2831fc0bd918e5ad8ba9b",
+    "mtime": 1797360002.8880208,
+    "seen": 1797360047.639333,
+    "ast_hash": "80ec6f908c7c81cd17deddb6e904d706",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/agents/page.tsx": {
-    "mtime": 1796661208.1871743,
-    "seen": 1797243632.0077882,
-    "ast_hash": "a1a5fc99d9518e2c7a99417b9f695ac3",
+    "mtime": 1797360002.8820248,
+    "seen": 1797360047.6393375,
+    "ast_hash": "298cb056e0702b63e84c8b9e280e9a33",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/barre.tsx": {
@@ -954,15 +954,15 @@
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/creations/actions.ts": {
-    "mtime": 1797358611.290326,
-    "seen": 1797358697.1965458,
-    "ast_hash": "9c93503a79f5fec7c6ddc67567c1247c",
+    "mtime": 1797359817.0259025,
+    "seen": 1797359894.1278772,
+    "ast_hash": "09d069b1479669dce88bcb06ae31f1dd",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/creations/creations.tsx": {
-    "mtime": 1797358673.914465,
-    "seen": 1797358697.1965532,
-    "ast_hash": "ed2dc29f18dbd0b7f89fa4a3498a9a46",
+    "mtime": 1797359859.480224,
+    "seen": 1797359894.1278827,
+    "ast_hash": "a19da5f955474fe913e6b88b8a865a11",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/creations/page.tsx": {
@@ -3378,15 +3378,27 @@
     "semantic_hash": ""
   },
   "projets/ex-but-redessine/scene.html": {
-    "mtime": 1797357151.9676611,
-    "seen": 1797358065.2666852,
-    "ast_hash": "3a3fee5917939f892d1df9ef549fd0d5",
+    "mtime": 1797359233.919178,
+    "seen": 1797359894.2294145,
+    "ast_hash": "92f5f2e8ef1b1136a454e27eef759e3b",
     "semantic_hash": ""
   },
   "projets/ex-psychologie-pictos/scene.html": {
     "mtime": 1797354706.4695723,
     "seen": 1797358065.267267,
     "ast_hash": "803bada18e9b31d941890368d6d63368",
+    "semantic_hash": ""
+  },
+  "src/components/confirmer-suppression.tsx": {
+    "mtime": 1797358728.0212715,
+    "seen": 1797358766.8336816,
+    "ast_hash": "f7b1459f61e99bfa1f9e58dfafad71de",
+    "semantic_hash": ""
+  },
+  "projets/ex-but-redessine/projet.json": {
+    "mtime": 1797358861.6867464,
+    "seen": 1797358896.5588293,
+    "ast_hash": "f7956d6836e5e735a8866b58a23852e9",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

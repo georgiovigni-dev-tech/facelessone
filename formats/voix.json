@@ -1,0 +1,15 @@
+{
+  "femme-jeune": { "nom": "Jeune femme", "moteur": "omnivoice", "extrait": "En mille neuf cent soixante-quatorze, un homme achète une île pour le prix d'une voiture. Tout le monde se moque de lui.", "preferee": true },
+  "homme-age": { "nom": "Homme âgé", "moteur": "omnivoice", "extrait": "En mille neuf cent soixante-quatorze, un homme achète une île pour le prix d'une voiture. Tout le monde se moque de lui.", "preferee": true },
+  "homme-grave": { "nom": "Homme grave", "moteur": "omnivoice", "extrait": "En mille neuf cent soixante-quatorze, un homme achète une île pour le prix d'une voiture. Tout le monde se moque de lui." },
+  "supertonic-m1": { "nom": "Homme 1 (rapide)", "moteur": "supertonic", "id": "M1" },
+  "supertonic-m2": { "nom": "Homme 2 (rapide)", "moteur": "supertonic", "id": "M2" },
+  "supertonic-m3": { "nom": "Homme 3 (rapide)", "moteur": "supertonic", "id": "M3" },
+  "supertonic-m4": { "nom": "Homme 4 (rapide)", "moteur": "supertonic", "id": "M4" },
+  "supertonic-m5": { "nom": "Homme 5 (rapide)", "moteur": "supertonic", "id": "M5" },
+  "supertonic-f1": { "nom": "Femme 1 (rapide)", "moteur": "supertonic", "id": "F1" },
+  "supertonic-f2": { "nom": "Femme 2 (rapide)", "moteur": "supertonic", "id": "F2" },
+  "supertonic-f3": { "nom": "Femme 3 (rapide)", "moteur": "supertonic", "id": "F3" },
+  "supertonic-f4": { "nom": "Femme 4 (rapide)", "moteur": "supertonic", "id": "F4" },
+  "supertonic-f5": { "nom": "Femme 5 (rapide)", "moteur": "supertonic", "id": "F5" }
+}

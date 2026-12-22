@@ -288,9 +288,9 @@ export const rendus = pgTable("rendus", {
 ])
 
 /**
- * Les fiches complètes des 99 styles de la bibliothèque Lemo-Opuscar (STYLE.md), servies à
+ * Les fiches complètes des styles de Lemo-Opuscar et d'explainer-video (STYLE.md), servies à
  * l'agent par lire_style : il n'installe rien. Licence réglée par l'utilisateur le 2026-12-15.
- * Remplies par `npx tsx scripts/sync-fiches-styles.ts`.
+ * Remplies par `npx tsx scripts/sync-fiches-styles.ts` et `scripts/sync-styles-explainer.ts`.
  */
 export const fichesStyles = pgTable("fiches_styles", {
   slug: text("slug").primaryKey(),

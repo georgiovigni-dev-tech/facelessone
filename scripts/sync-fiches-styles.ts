@@ -19,7 +19,7 @@ const dossier = process.argv[2] ?? path.join(homedir(), ".claude", "plugins", "m
 if (!existsSync(dossier)) throw new Error(`Dossier introuvable : ${dossier}`)
 
 async function main() {
-const lignes = STYLES_LEMO.map((s) => {
+const lignes = STYLES_LEMO.filter((s) => s.source === "lemo").map((s) => {
   const f = path.join(dossier, s.slug, "STYLE.md")
   if (!existsSync(f)) throw new Error(`Fiche absente : ${f}`)
   return { slug: s.slug, contenu: readFileSync(f, "utf8"), majLe: new Date() }

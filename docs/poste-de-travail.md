@@ -62,6 +62,9 @@ est disponible en secours (`uv python find 3.13`).
 | `openmotion-*` (5 skills, `.agents/skills/`) | `openmotion-copie` |
 | `autoclip` | — | ⛔ non installé — décidé : plus tard, pour F360 |
 | `cartoon-3d-short` (github.com/mromidev/claude-animated-shorts, MIT) | `dessin-anime-3d` | ⚠️ **format écrit, poste à monter** — demande un projet Remotion + `@remotion/three` et un `TEMP` sur un gros disque (chaque assemblage copie ~1,3 Go et ne l'efface pas). Voir `formats/dessin-anime-3d.md`, « Mise en route du poste ». |
+| `explainer-video` (github.com/doorlessai/explainer-video, MIT) | styles 101 et suivants, portés par `lemo-studio` | ✅ **131 styles** : catalogue `formats/explainer-styles.json`, fiches en base (`scripts/sync-styles-explainer.ts`), aperçus sur R2. Moteur non repris : la page suit notre contrat `window.rendre(t)`. |
+| Voicebox (github.com/jamiepine/voicebox, MIT) | tous les formats avec voix | ✅ **consigne donnée à l'agent** (`VOIX_VOICEBOX`, `src/lib/mcp/serveur.ts`) : il fabrique la voix sur l'ordinateur de l'utilisateur (`127.0.0.1:17493`), puis `deposer_voix`. Pas encore essayé avec une vraie voix. Jamais Kokoro (français faible). OmniVoice : permis tant que l'usage reste non commercial. |
+| LangCore Live2D Studio (github.com/Misakago/langcore-live2d-studio) | — | ⛔ abandonné par l'utilisateur le 2026-12-22. |
 
 ### Le cas OpenMotion, en clair
 Ses skills appellent des outils MCP (`openmotion_create_project`, `openmotion_open_preview`…)

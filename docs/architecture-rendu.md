@@ -429,7 +429,12 @@ agent ── demarrer_rendu (crédits) ── envoyer_scene(html, durée, dimens
 
 ### 13 bis. La voix d'abord (décision du 2026-12-15)
 
-- Faceless One **ne fabrique pas de voix**. Quand elle manque, l'agent donne à l'utilisateur un
+- **Depuis le 2026-12-22, la voix est une étape automatique** : l'agent écrit le script, `creer_voix`
+  (`src/lib/voix-ia.ts`, OmniVoice dans l'espace Hugging Face privé, variable `HF_TOKEN`) la crée avec la voix
+  choisie dans le projet. Pas de bouton ni de page « voix » : la personne donne une idée, elle reçoit une vidéo.
+  Limite gratuite : 5 min de carte graphique par jour (environ 10 min de voix).
+- Format `motion-design` : l'agent envoie ses scènes (`ecrire_plan`, champ `scenes`), voir `src/lib/plan-motion.ts`.
+- Voix importée (toujours possible, ou si le service est arrêté) : l'agent donne à l'utilisateur un
   prompt prêt à coller dans le générateur de son choix (texte exact + direction de voix), puis
   l'utilisateur importe le MP3 : carte du projet dans Mes créations, « Importer la voix ».
 - À l'import, le serveur **transcrit** la voix (Whisper : Groq, puis OpenAI en secours ; clés de
