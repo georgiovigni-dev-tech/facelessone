@@ -74,7 +74,12 @@ espaces/*/.empreintes.json
 /.agents/
 /assets/
 /foot/
-/faceless/
+# le moteur part sur R2 (sync-kit) ; le site n'importe que ces deux fichiers
+/faceless/*
+!/faceless/kit
+/faceless/kit/*
+!/faceless/kit/son.js
+!/faceless/kit/extraits.js
 /yout/
 /projets/
 /tools/
