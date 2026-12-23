@@ -21,7 +21,10 @@ export function Toile({ dessin, className, alt }: { dessin: Dessin; className?: 
     const lire = () => { const s = getComputedStyle(el); return { encre: s.color, fond: s.getPropertyValue("--background"), panneau: s.getPropertyValue("--panneau") } }
     let teintes = lire()
     // Le thème vient de changer : nouvelles couleurs, et une image tout de suite si la toile est à l'arrêt.
-    const theme = () => { teintes = lire(); if (!visible) peindre(2000) }
+    // Relues une seconde fois après 400 ms : dans une case à couleurs animées, la première lecture donne encore l'ancien thème.
+    let attente = 0
+    const relire = () => { teintes = lire(); if (!visible) peindre(2000) }
+    const theme = () => { relire(); clearTimeout(attente); attente = window.setTimeout(relire, 400) }
     window.addEventListener("theme-public", theme)
     const peindre = (ms: number) => {
       const l = el.clientWidth, h = el.clientHeight, d = Math.min(devicePixelRatio || 1, 2)
@@ -41,7 +44,7 @@ export function Toile({ dessin, className, alt }: { dessin: Dessin; className?: 
     io.observe(el)
     const ro = new ResizeObserver(() => { if (!visible) peindre(2000) })
     ro.observe(el)
-    return () => { cancelAnimationFrame(id); visible = false; window.removeEventListener("theme-public", theme); io.disconnect(); ro.disconnect() }
+    return () => { cancelAnimationFrame(id); clearTimeout(attente); visible = false; window.removeEventListener("theme-public", theme); io.disconnect(); ro.disconnect() }
   }, [dessin])
   return <canvas ref={ref} className={className} {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })} />
 }

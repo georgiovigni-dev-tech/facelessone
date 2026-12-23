@@ -6,7 +6,7 @@
 - Unclassified: 27 file(s) not represented in the graph (top: .woff2 9, .glb 5, (none) 3)
 
 ## Summary
-- 4989 nodes · 9876 edges · 330 communities (300 shown, 30 thin omitted)
+- 4989 nodes · 9877 edges · 330 communities (300 shown, 30 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 113 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
@@ -339,7 +339,7 @@
 - Dans ce village, chaque mot coûte un franc
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 175 edges
+1. `cn()` - 176 edges
 2. `creerServeurMcp()` - 93 edges
 3. `next` - 92 edges
 4. `react` - 89 edges
@@ -351,14 +351,14 @@
 10. `reglagesR2()` - 40 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `14. Plan de montage, bibliothèque partagée, reprise (2026-12-15)` --references--> `fermerRendusAbandonnes()`  [INFERRED]
-  docs/architecture-rendu.md → src/lib/rendu-serveur/finir.ts
 - `Le paiement n'est pas branché` --references--> `crediter()`  [INFERRED]
   docs/mise-en-ligne.md → src/lib/credits.ts
 - `13 ter. Durée choisie = durée exacte (décision du 2026-12-15)` --references--> `creditsPourVideo()`  [INFERRED]
   docs/architecture-rendu.md → src/lib/credits.ts
 - `Ce qui n'était PAS la cause` --references--> `etatLocal()`  [INFERRED]
   docs/performance.md → src/lib/atelier.ts
+- `14. Plan de montage, bibliothèque partagée, reprise (2026-12-15)` --references--> `fermerRendusAbandonnes()`  [INFERRED]
+  docs/architecture-rendu.md → src/lib/rendu-serveur/finir.ts
 - `Type scale` --references--> `cn()`  [INFERRED]
   .claude/skills/shadcn/design-system.md → src/lib/utils.ts
 
@@ -1568,7 +1568,7 @@ Cohesion: 0.33
 Nodes (5): Catégorie 1 : Histoire 3D en blocs (chaîne Faceless IA créative), Histoire (recette), Image, Script et son (mesurés sur les références, 2026-11-30 : `faceless/ANALYSE_SCRIPTS_SONS.md`), Série participative (ajoutée le 2026-12-15, lot 20261215-1605 : « Silow City » `109f7e44`, `10f9ca52`, `aeb264b1`)
 
 ## Knowledge Gaps
-- **13 isolated node(s):** `RFC-9728`, `RFC-8252`, `RFC-7591`, `RFC-7591`, `RFC-8414` (+8 more)
+- **13 isolated node(s):** `./extraits.mjs`, `RFC-6585`, `RFC-9110`, `RFC-9728`, `RFC-7009` (+8 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2497 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1576,15 +1576,15 @@ Nodes (5): Catégorie 1 : Histoire 3D en blocs (chaîne Faceless IA créative), 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `scenes-3d.js` to `village-decors.js`, `core.js`, `baton.js`, `reel.js`, `package.json`, `dependencies`, `matieres.js`, `bloc.js`, `acteurs.js`, `monde.js`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
+  _High betweenness centrality (0.127) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `cn()` (e.g. with `Type scale` and `Use cn() for conditional classes`) actually correct?**
   _`cn()` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-9728`, `RFC-8252`, `RFC-7591` to the rest of the system?**
+- **What connects `./extraits.mjs`, `RFC-6585`, `RFC-9110` to the rest of the system?**
   _13 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `village-decors.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05446416474732421 - nodes in this community are weakly interconnected._
 - **Why does `next` connect `next` to `lucide-react`, `app/page.tsx`, `credits.ts`, `@clerk/nextjs`, `tableau-de-bord/actions.ts`, `db/index.ts`, `empreintes.ts`, `authorize/page.tsx`, `dependencies`, `rendus.ts`, `agents.tsx`, `formulaires.tsx`, `barre.tsx`, `compteConnecte`, `serveur.ts`, `app/layout.tsx`, `cache.ts`, `package.json`, `mcp/page.tsx`, `humain.tsx`, `utilisateurs/page.tsx`, `realisations.tsx`, `admin/page.tsx`, `entrainement.tsx`, `react`, `mes-chaines.tsx`, `page-legale.tsx`, `fedapay.ts`, `cles/page.tsx`, `cles.tsx`, `finir.ts`, `autorise/page.tsx`, `offres/page.tsx`, `offres.tsx`, `references.tsx`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `compteConnecte()` (e.g. with `Inscriptions fermées par défaut` and `Ce qui a été corrigé`) actually correct?**
   _`compteConnecte()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `lucide-react` be split into smaller, more focused modules?**

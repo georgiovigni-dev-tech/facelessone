@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1798010074.909477,
-    "seen": 1798010198.3303685,
-    "ast_hash": "89bcb5c33215ccd22b85a4213200a656",
+    "mtime": 1798015120.5696692,
+    "seen": 1798015281.602768,
+    "ast_hash": "d43a255486f17a12b7c239f1c0d51488",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/accueil.tsx": {
@@ -1254,9 +1254,9 @@
     "semantic_hash": ""
   },
   "src/db/schema.ts": {
-    "mtime": 1797964787.6670892,
-    "seen": 1797967299.7579055,
-    "ast_hash": "c46f0f24b584f0b76c0df780bd63cbb8",
+    "mtime": 1798014410.7029247,
+    "seen": 1798015281.6267183,
+    "ast_hash": "f18671bd93c497c66f59b5276948c297",
     "semantic_hash": ""
   },
   "src/lib/acces-mcp.ts": {
@@ -1326,9 +1326,9 @@
     "semantic_hash": ""
   },
   "src/lib/ia/cerveau.ts": {
-    "mtime": 1797255006.1531162,
-    "seen": 1797255059.0984716,
-    "ast_hash": "6e0cec3c0ef297f46e8fbbeb7495a368",
+    "mtime": 1798014702.9295402,
+    "seen": 1798015281.6305716,
+    "ast_hash": "b2457f2fc1241948a0ff9b3432517e0d",
     "semantic_hash": ""
   },
   "src/lib/ia/client.ts": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "src/lib/ia/fournisseurs.ts": {
-    "mtime": 1797263018.0693579,
-    "seen": 1797263266.7204375,
-    "ast_hash": "8921e4cb8c1579e60bccf0bc4ec9e3b0",
+    "mtime": 1798014702.9287832,
+    "seen": 1798015281.6308265,
+    "ast_hash": "02f66d52220250e3bc8531da30e257be",
     "semantic_hash": ""
   },
   "src/lib/images.ts": {
@@ -1404,9 +1404,9 @@
     "semantic_hash": ""
   },
   "src/lib/rendus.ts": {
-    "mtime": 1797255437.4622962,
-    "seen": 1797255522.5870187,
-    "ast_hash": "4a3f218d153354f9460abb51da317be4",
+    "mtime": 1798014410.6995876,
+    "seen": 1798015281.638548,
+    "ast_hash": "a2d633a66178d61709034f4506e242ff",
     "semantic_hash": ""
   },
   "src/lib/reseaux.ts": {
@@ -3210,9 +3210,9 @@
     "semantic_hash": ""
   },
   "src/lib/rendu-serveur/finir.ts": {
-    "mtime": 1797337109.339417,
-    "seen": 1797337284.3762913,
-    "ast_hash": "a4cc45e8e4f93b9d43fefc59b69ce816",
+    "mtime": 1798014453.0234325,
+    "seen": 1798015281.637202,
+    "ast_hash": "bf8d2048cb392eb45f1b51319ed23cd1",
     "semantic_hash": ""
   },
   "src/lib/rendu-serveur/morceaux.ts": {
@@ -3731,12 +3731,6 @@
     "ast_hash": "a83f2ae41a27a52e32afaac2a37a6f14",
     "semantic_hash": ""
   },
-  "tools/.mesure-logiciel.tmp.js": {
-    "mtime": 1797978224.8163233,
-    "seen": 1797979513.1329772,
-    "ast_hash": "898c7f49fd3d8cbf62325a8f570c687a",
-    "semantic_hash": ""
-  },
   "faceless/ANALYSE_QUALITE_2026-12-22.md": {
     "mtime": 1797977461.5629785,
     "seen": 1797979513.1854918,
@@ -3747,18 +3741,6 @@
     "mtime": 1797978224.470131,
     "seen": 1797979513.2004464,
     "ast_hash": "18c8a28d188da6908d1f4da06178ec41",
-    "semantic_hash": ""
-  },
-  "projets/essai-tous2/scene.html": {
-    "mtime": 1797979202.2785614,
-    "seen": 1797979513.2004519,
-    "ast_hash": "ad3c9729eff13d46f8299671d48b0b46",
-    "semantic_hash": ""
-  },
-  "projets/essai-tous/scene.html": {
-    "mtime": 1797978624.1696541,
-    "seen": 1797979513.2004573,
-    "ast_hash": "1d4108e6449fad8555bb0b5df55f8727",
     "semantic_hash": ""
   },
   "faceless/kit/moteur-village.js": {
@@ -3807,54 +3789,6 @@
     "mtime": 1798005965.851408,
     "seen": 1798009001.9702308,
     "ast_hash": "ee01d4651e6f013e42e6d70b5557cbb9",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-ancien/plan.json": {
-    "mtime": 1798006161.5449455,
-    "seen": 1798009001.972349,
-    "ast_hash": "47387af20f65ad9fd94b8858434ee5f9",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-foules/plan.json": {
-    "mtime": 1798005512.554188,
-    "seen": 1798009001.972355,
-    "ast_hash": "032cd77c5e20ba144bc0c3466e7697f4",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-gestes/plan.json": {
-    "mtime": 1798005512.5400107,
-    "seen": 1798009001.9723587,
-    "ast_hash": "10f791e7e3b683590acbef156c39bb94",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-neige/plan.json": {
-    "mtime": 1798005512.557204,
-    "seen": 1798009001.9723623,
-    "ast_hash": "d5451a22e166e9246594842876e5ade5",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-objets/plan.json": {
-    "mtime": 1798005512.5507035,
-    "seen": 1798009001.9723659,
-    "ast_hash": "5ff660d6eb48734ce072e2896c32b2c0",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-visages/plan.json": {
-    "mtime": 1798005512.5473385,
-    "seen": 1798009001.972369,
-    "ast_hash": "90540aa735be6e0cdecc944109ae096d",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-vitesse/plan.json": {
-    "mtime": 1798005800.504357,
-    "seen": 1798009001.9723723,
-    "ast_hash": "113f597838ff63b48ee1ffad6ed4659f",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur/plan.json": {
-    "mtime": 1798005389.853998,
-    "seen": 1798009001.9723756,
-    "ast_hash": "36a6daa3c090631ac1fcd7e567839837",
     "semantic_hash": ""
   },
   "projets/essai-reference/monde.js": {
@@ -3906,9 +3840,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/dessins.tsx": {
-    "mtime": 1798009623.9370599,
-    "seen": 1798009857.6842844,
-    "ast_hash": "013c1a99d49854edb5095097086d5bc4",
+    "mtime": 1798015120.5667536,
+    "seen": 1798015281.6175547,
+    "ast_hash": "5731b9e7b53ad39d9787d203bd6c1321",
     "semantic_hash": ""
   },
   "src/components/landing/entete.tsx": {
@@ -3929,12 +3863,6 @@
     "ast_hash": "acde496cd2420dca1f19bf040b0f8206",
     "semantic_hash": ""
   },
-  "tools/.mesure-serveur.tmp.js": {
-    "mtime": 1797979696.6554706,
-    "seen": 1798009002.0313752,
-    "ast_hash": "9c334b0ec1e07da2eebc206a7dea3d24",
-    "semantic_hash": ""
-  },
   "projets/dernier-arrive-maire/SCRIPT.md": {
     "mtime": 1798005891.0554805,
     "seen": 1798009002.096963,
@@ -3945,54 +3873,6 @@
     "mtime": 1798006075.480723,
     "seen": 1798009002.0969682,
     "ast_hash": "6e8c16ab607f04912fc31fa967440090",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-ancien/scene.html": {
-    "mtime": 1798006161.546107,
-    "seen": 1798009002.0988395,
-    "ast_hash": "951f15793b8de33c41a73f115030d6a3",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-foules/scene.html": {
-    "mtime": 1798005512.5551975,
-    "seen": 1798009002.0988448,
-    "ast_hash": "951f15793b8de33c41a73f115030d6a3",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-gestes/scene.html": {
-    "mtime": 1798005512.5432432,
-    "seen": 1798009002.0988486,
-    "ast_hash": "951f15793b8de33c41a73f115030d6a3",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-neige/scene.html": {
-    "mtime": 1798005512.5581982,
-    "seen": 1798009002.098852,
-    "ast_hash": "951f15793b8de33c41a73f115030d6a3",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-objets/scene.html": {
-    "mtime": 1798005512.5519388,
-    "seen": 1798009002.0988557,
-    "ast_hash": "951f15793b8de33c41a73f115030d6a3",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-visages/scene.html": {
-    "mtime": 1798005512.5484862,
-    "seen": 1798009002.098859,
-    "ast_hash": "951f15793b8de33c41a73f115030d6a3",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur-vitesse/scene.html": {
-    "mtime": 1798005800.5063565,
-    "seen": 1798009002.0988622,
-    "ast_hash": "951f15793b8de33c41a73f115030d6a3",
-    "semantic_hash": ""
-  },
-  "projets/essai-moteur/scene.html": {
-    "mtime": 1798005389.692255,
-    "seen": 1798009002.0988653,
-    "ast_hash": "6cccb09be049bdf3296cc102be759f30",
     "semantic_hash": ""
   },
   "projets/essai-reference/scene.html": {
@@ -4023,6 +3903,24 @@
     "mtime": 1798009623.746169,
     "seen": 1798009857.709119,
     "ast_hash": "6d0261af93a5d10f8acf7377cd7a94d9",
+    "semantic_hash": ""
+  },
+  "src/app/api/rendu-serveur/produire/route.ts": {
+    "mtime": 1798014358.4637537,
+    "seen": 1798015281.5926967,
+    "ast_hash": "17a6e2122a51cba1393aa9fb26581895",
+    "semantic_hash": ""
+  },
+  "src/lib/production.ts": {
+    "mtime": 1798014702.9306061,
+    "seen": 1798015281.6366436,
+    "ast_hash": "21929a2f99017ae65ee83fe4928a0eb9",
+    "semantic_hash": ""
+  },
+  "src/lib/realisateur.ts": {
+    "mtime": 1798014224.2488506,
+    "seen": 1798015281.6371963,
+    "ast_hash": "34e26a11fe4797e42f7f7534164769f4",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

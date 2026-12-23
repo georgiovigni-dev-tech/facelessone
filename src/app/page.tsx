@@ -113,14 +113,14 @@ const CREATIONS: Creation[] = [
 
 /* ---------------- 4. Le studio : grille à filets, un petit carré blanc à chaque croisement ---------------- */
 
-type Case = { titre: string; texte: string; href: string; dessin?: "formats" | "voix" | "etapes" | "cadrages" | "courbe" }
+type Case = { titre: string; texte: string; href: string; dessin: "formats" | "voix" | "etapes" | "cadrages" | "courbe" | "prise" }
 
 const STUDIO: Case[] = [
   { titre: "Des formats éprouvés", texte: "Énigmes, Shorts 3D, documentaires, histoires : chaque format applique les codes qui retiennent l'attention.", href: "/tableau-de-bord/modeles", dessin: "formats" },
   { titre: "Voix off synchronisée", texte: "Une voix calée mot par mot, des sous-titres parfaitement synchronisés.", href: "/inscription", dessin: "voix" },
   { titre: "Production suivie en direct", texte: "Chaque étape est visible en temps réel, jusqu'à la livraison.", href: "/tableau-de-bord/creations", dessin: "etapes" },
   { titre: "Tous les cadrages", texte: "Vertical, horizontal ou carré : le bon format pour chaque réseau, en un clic.", href: "/tableau-de-bord/creer", dessin: "cadrages" },
-  { titre: "Pilotable par vos agents IA", texte: "Un serveur MCP standard : votre agent travaille directement dans votre studio.", href: "/docs/api/mcp" },
+  { titre: "Pilotable par vos agents IA", texte: "Un serveur MCP standard : votre agent travaille directement dans votre studio.", href: "/docs/api/mcp", dessin: "prise" },
   { titre: "Analyse des performances", texte: "Vos statistiques analysées, avec des recommandations concrètes pour la prochaine vidéo.", href: "/tableau-de-bord/performances", dessin: "courbe" },
 ]
 
@@ -138,7 +138,7 @@ function Studio() {
           {STUDIO.map((x) => (
             <Link key={x.titre} href={x.href} className="group relative flex flex-col border-r border-b border-foreground/[0.14] transition-colors hover:bg-foreground/[0.03]">
               <Coins encre="bg-foreground" />
-              <div className="flex h-[280px] items-center justify-center lg:h-[320px]">{x.dessin ? <DessinAnime nom={x.dessin} /> : <Reseau marques={["claude", "openai", "googlegemini", "kimi", "n8n", "elevenlabs"]} className="h-[230px]" />}</div>
+              <div className="flex h-[280px] items-center justify-center lg:h-[320px]"><DessinAnime nom={x.dessin} /></div>
               <div className="px-6 pb-8 lg:px-7">
                 <h3 className="flex items-center gap-3 text-[22px] leading-7 font-semibold tracking-[-0.02em]">{x.titre}<ArrowRight className="size-4 shrink-0 text-foreground/60 transition group-hover:translate-x-1 group-hover:text-foreground" /></h3>
                 <p className="mt-2 text-[16px] leading-6 text-muted-foreground">{x.texte}</p>

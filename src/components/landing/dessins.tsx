@@ -261,9 +261,37 @@ const dStudio: Dessin = (c, l, h, t) => {
   if (pret * fin > 0) trait(c, [Q(3.02, 2.4, z), Q(3.02 + 0.95 * pret, 2.4, z)], VIF, fin, 2)
 }
 
+/** Une prise se branche dans le studio ; une fois branchée, les demandes courent le long du câble. */
+const dPrise: Dessin = (c, l, h, t) => {
+  const u = Math.min(l / 8.6, h / 5.6), k = (t * 0.17) % 1
+  const Q = (x: number, y: number, z = 0): [number, number] => { const [a, b] = iso(x, y, z, u); return [l / 2 + a, h / 2 + b + u * 0.25] }
+  const face = (pts: number[][], coul: string) => { c.fillStyle = coul; c.beginPath(); pts.forEach(([X, Y], i) => (i ? c.lineTo(X, Y) : c.moveTo(X, Y))); c.closePath(); c.fill(); trait(c, [...pts, pts[0]], E.encre, 1, 1.2) }
+  const bloc = (x0: number, x1: number, y: number, z0: number, z1: number, coul = E.panneau) => {
+    face([Q(x0, -y, z1), Q(x1, -y, z1), Q(x1, y, z1), Q(x0, y, z1)], coul)
+    face([Q(x0, y, z1), Q(x1, y, z1), Q(x1, y, z0), Q(x0, y, z0)], coul)
+    face([Q(x1, -y, z1), Q(x1, y, z1), Q(x1, y, z0), Q(x1, -y, z0)], coul)
+  }
+  const branche = lisse((k - 0.08) / 0.2) * (1 - lisse((k - 0.9) / 0.09)), e = 1.15 * (1 - branche), uni = branche > 0.98
+  const a1 = -0.35 - e, a0 = a1 - 1.25, b0 = -0.35, b1 = 1.75
+  const cable = (s: number): [number, number] => Q(a0 - (1 - s) * 2.6, Math.sin((1 - s) * 4.2) * 0.75 * (1 - s), 0.45)
+  trait(c, Array.from({ length: 40 }, (_, i) => cable(i / 39)), E.encre, 0.9, 1.6)
+  if (uni) for (let i = 0; i < 3; i++) { const [x, y] = cable((t * 0.55 + i / 3) % 1); carre(c, x, y, Math.max(2, u * 0.085), TEINTES[i]) }
+  bloc(a0, a1, 0.55, 0.12, 0.78)
+  // Les deux broches passent derrière le studio, puis le studio les cache en se fermant dessus.
+  for (const y of [-0.27, 0.27]) for (const dz of [0.4, 0.5]) trait(c, [Q(a1, y, dz), Q(a1 + 0.62, y, dz)], VIF, 1, 1.6)
+  bloc(b0, b1, 1.05, -0.2, 1.1)
+  // Le logo sur le dessus : le quatrième carré s'allume quand c'est branché.
+  for (let i = 0; i < 4; i++) {
+    const x = 0.28 + (i % 2) * 0.5, y = -0.42 + (i >> 1) * 0.5, p = [Q(x, y, 1.1), Q(x + 0.36, y, 1.1), Q(x + 0.36, y + 0.36, 1.1), Q(x, y + 0.36, 1.1)]
+    c.globalAlpha = i === 3 ? 0.3 + 0.7 * branche : 1; c.fillStyle = i === 3 ? VIF : E.encre; c.beginPath(); p.forEach(([X, Y], j) => (j ? c.lineTo(X, Y) : c.moveTo(X, Y))); c.closePath(); c.fill(); c.globalAlpha = 1
+  }
+  // Voyants de la façade
+  for (let i = 0; i < 3; i++) trait(c, [Q(b0 + 0.3 + i * 0.28, 1.05, 0.2), Q(b0 + 0.3 + i * 0.28, 1.05, 0.2 + (uni ? 0.2 + 0.4 * Math.abs(Math.sin(t * 3 + i * 1.1)) : 0.12))], uni ? VIF : E.encre, uni ? 1 : 0.5, 2)
+}
+
 const DESSINS = {
   bobine: dBobine, calques: dCalques, relief: dRelief, formats: dFormats, voix: dVoix, etapes: dEtapes, cadrages: dCadrages, courbe: dCourbe,
-  pierre: dPierre, nappes: dNappes, assemblage: dAssemblage, touche: dTouche, echange: dEchange, studio: dStudio,
+  pierre: dPierre, nappes: dNappes, assemblage: dAssemblage, touche: dTouche, echange: dEchange, studio: dStudio, prise: dPrise,
 } as const
 
 export function DessinAnime({ nom, className }: { nom: keyof typeof DESSINS; className?: string }) {
