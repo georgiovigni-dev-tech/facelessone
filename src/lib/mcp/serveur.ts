@@ -140,6 +140,22 @@ function ecartVoix(p?: ProjetVoix | null) {
     + "Ne lance le rendu avec cet écart que s'il l'accepte expressément (envoyer_scene : accepter_ecart_duree = true)."
 }
 
+/** La voix vient d'ailleurs (sa propre voix, ElevenLabs, Voicebox) : dit seulement quand on en a besoin. */
+function autreGenerateur(p?: ProjetVoix | null) {
+  const cible = dureeChoisie(p)
+  return "Demande à l'utilisateur quel générateur il utilise "
+    + "(ElevenLabs, Voicebox qui est gratuit, ou un autre), puis donne-lui UN prompt prêt à coller dans ce générateur : le texte "
+    + "exact à lire (le script, sans indications de mise en scène), et la direction de voix adaptée à "
+    + "cet outil (langue, ton, rythme, pauses, type de voix" + (cible ? `, durée visée ${Math.round(cible)} s` : "") + " ; pour ElevenLabs : voix suggérée, modèle, "
+    + "réglages de stabilité et de style). Le texte à lire tient en UN SEUL paragraphe, sans aucun retour à la ligne "
+    + "(sinon ElevenLabs ne lit que la première ligne). Pour ElevenLabs, dis-lui de le coller dans la zone "
+    + "« Text to Speech » ; s'il utilise le mode Studio, de cliquer sur « Generate all ». " + VOIX_VOICEBOX + "Pour recevoir le MP3, appelle deposer_voix : il te donne une page d'envoi en un bouton pour l'utilisateur. Il peut aussi l'importer dans le projet « "
+    + (p?.titre ?? "de la vidéo") + " » sur Faceless One : Mes créations, carte du projet, « Importer la voix ». "
+    + "Attends la voix : rien de plus que le script avant qu'elle soit là (lire_projet → voix). "
+    + "S'il a déjà un MP3 public : voix_url à envoyer_scene (pas de transcription dans ce cas). "
+    + "Seuls les formats sans voix (motivation, pub-produit-3d) s'en passent."
+}
+
 const etatVoix = (p?: ProjetVoix | null) => {
   const cible = dureeChoisie(p)
   const calibre = cible ? { duree_choisie_s: Math.round(cible), mots_du_script: Math.round((cible / 60) * MOTS_PAR_MINUTE) } : {}
@@ -155,19 +171,8 @@ const etatVoix = (p?: ProjetVoix | null) => {
   return {
     recue: false, ...calibre,
     consigne: (cible ? `L'utilisateur a choisi ${Math.round(cible)} s, et c'est la durée exacte de la vidéo : écris un script d'environ ${calibre.mots_du_script} mots (${MOTS_PAR_MINUTE} mots par minute), pas plus. ` : "")
-      + (voixDuSiteActive() ? "Faceless One crée la voix : écris le script, puis appelle creer_voix (" + (cible ? `cette voix lit plus vite : vise ${Math.round((cible / 60) * MOTS_PAR_MINUTE_SITE)} mots ; ` : "") + "la voix choisie dans le projet est prise toute seule). Rien à lui demander de plus. "
-        + "Seulement s'il préfère sa propre voix ou un autre générateur : " : "")
-      + "Demande à l'utilisateur quel générateur il utilise "
-      + "(ElevenLabs, Voicebox qui est gratuit, ou un autre), puis donne-lui UN prompt prêt à coller dans ce générateur : le texte "
-      + "exact à lire (le script, sans indications de mise en scène), et la direction de voix adaptée à "
-      + "cet outil (langue, ton, rythme, pauses, type de voix" + (cible ? `, durée visée ${Math.round(cible)} s` : "") + " ; pour ElevenLabs : voix suggérée, modèle, "
-      + "réglages de stabilité et de style). Le texte à lire tient en UN SEUL paragraphe, sans aucun retour à la ligne "
-      + "(sinon ElevenLabs ne lit que la première ligne). Pour ElevenLabs, dis-lui de le coller dans la zone "
-      + "« Text to Speech » ; s'il utilise le mode Studio, de cliquer sur « Generate all ». " + VOIX_VOICEBOX + "Pour recevoir le MP3, appelle deposer_voix : il te donne une page d'envoi en un bouton pour l'utilisateur. Il peut aussi l'importer dans le projet « "
-      + (p?.titre ?? "de la vidéo") + " » sur Faceless One : Mes créations, carte du projet, « Importer la voix ». "
-      + "Attends la voix : rien de plus que le script avant qu'elle soit là (lire_projet → voix). "
-      + "S'il a déjà un MP3 public : voix_url à envoyer_scene (pas de transcription dans ce cas). "
-      + "Seuls les formats sans voix (motivation, pub-produit-3d) s'en passent.",
+      + (voixDuSiteActive() ? "Faceless One crée la voix : écris le script, puis appelle creer_voix (" + (cible ? `cette voix lit plus vite : vise ${Math.round((cible / 60) * MOTS_PAR_MINUTE_SITE)} mots ; ` : "") + "la voix choisie dans le projet est prise toute seule). Rien à lui demander de plus. " : "")
+      + (voixDuSiteActive() ? "S'il veut sa propre voix ou un autre générateur : appelle deposer_voix, qui dit comment faire." : autreGenerateur(p)),
   }
 }
 
@@ -291,6 +296,8 @@ function guideProduction(m: MontageFormat | null, style: string | null, brouillo
           + "2) plans : SEULEMENT les lignes à changer, avec leur t exact et les seuls champs qui changent (décor, action, expression, objet, foule, incrustation sur les moments forts). "
           + "Une ligne non citée reste telle quelle. 3) rendre: true → la vidéo part tout de suite. Ne relis pas la voix, ne réécris pas le plan entier.",
         decors: CATALOGUE_BLOCS.decors, objets: CATALOGUE_BLOCS.objets,
+        image: "Personnages bien distincts (tenue, coiffure, chapeau, couleurs vives). Un gag ou une réaction presque à chaque plan : visage pour l'émotion, "
+          + "duo ou epaule (avec « autres ») pour un dialogue, foule pour la réaction du village. Bulle courte (1 à 3 mots) au-dessus de celui qui parle. Un plan trop long est recoupé tout seul.",
         exemple: { t: 12.4, decor: "mairie", cadre: "gros", sujet: "leo", action: "rire", expression: "rire", parle: true, foule: "choquee", incrust: [{ style: "tampon", t: "DESTITUÉ" }] },
         manque: bibliotheque,
         style: "Le style choisi par l'utilisateur (réglage « style » du projet, creer_projet) donne l'ambiance de toute la vidéo : "
@@ -733,6 +740,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
       return texte({
         page_d_envoi: `${adresseSite()}${chemin.replace("/api/voix-agent/", "/envoyer-voix/")}`,
         valable_minutes: DEPOT_VOIX_MINUTES,
+        ...(voixDuSiteActive() && !p.voix ? { si_la_voix_n_existe_pas_encore: autreGenerateur(p) } : {}),
         si_tu_as_le_fichier: { commande: `curl -sS -X POST --data-binary @<chemin du mp3> "${lien}"` },
         consigne: "Si tu peux lire le fichier MP3 et lancer une commande, envoie-le toi-même avec la commande, sans rien demander. "
           + "Sinon, donne page_d_envoi à l'utilisateur en une phrase : il appuie sur le lien, choisit son MP3, puis revient te dire que c'est envoyé. "

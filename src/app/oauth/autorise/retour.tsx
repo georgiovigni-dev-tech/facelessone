@@ -11,10 +11,10 @@ export function Retour({ vers, nom }: { vers: string; nom: string }) {
   }, [vers])
   return (
     <div className="grid justify-items-center gap-3">
-      <a href={vers} className="inline-flex h-11 items-center gap-2 rounded-[12px] bg-[#242424] px-5 text-[15px] font-semibold text-white hover:bg-[#3a3a3a]">
+      <a href={vers} className="inline-flex h-10 items-center gap-2 rounded-[4px] bg-[#212121] px-5 text-[15px] font-semibold text-white hover:bg-[#3a3a3a]">
         Revenir à {nom} <ArrowRight className="size-4" />
       </a>
-      <p className="flex items-center gap-2 text-[13px] text-[#9ca3af]"><Loader2 className="size-3.5 animate-spin" /> Retour automatique…</p>
+      <p className="flex items-center gap-2 text-[13px] text-[#767676]"><Loader2 className="size-3.5 animate-spin" /> Retour automatique…</p>
     </div>
   )
 }

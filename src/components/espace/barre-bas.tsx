@@ -14,8 +14,8 @@ export type Lien = { href: string; label: string; Icone: LucideIcon }
  * Quatre raccourcis + « Menu », qui ouvre toutes les pages par le bas. Cachée sur ordinateur.
  * Le parent doit laisser `pb-20` sous son contenu pour qu'elle ne le recouvre pas.
  */
-export function BarreBas({ principaux, tous, racine, cacherDes = "lg" }: {
-  principaux: Lien[]; tous: Lien[]; racine: string; cacherDes?: "lg" | "xl"
+export function BarreBas({ principaux, tous, racine }: {
+  principaux: Lien[]; tous: Lien[]; racine: string
 }) {
   const chemin = usePathname()
   const [ouvert, setOuvert] = useState(false)
@@ -25,23 +25,22 @@ export function BarreBas({ principaux, tous, racine, cacherDes = "lg" }: {
   return (
     <>
       <nav aria-label="Navigation"
-        className={cn("fixed inset-x-0 bottom-0 z-50 border-t border-black/[0.06] bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl",
-          cacherDes === "xl" ? "xl:hidden" : "lg:hidden")}>
+        className="fixed inset-x-0 bottom-0 z-50 border-t bg-sidebar pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="mx-auto grid h-16 max-w-xl grid-cols-5">
           {principaux.map(({ href, label, Icone }) => (
             <li key={href} className="min-w-0">
               <Link href={href} aria-current={actif(href) ? "page" : undefined}
                 className={cn("flex h-full flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium",
-                  actif(href) ? "text-foreground" : "text-foreground/50")}>
-                <Icone className={cn("size-[22px]", actif(href) && "text-brand")} strokeWidth={actif(href) ? 2.2 : 1.8} />
+                  actif(href) ? "text-foreground" : "text-foreground/60")}>
+                <Icone className="size-[22px]" strokeWidth={actif(href) ? 2.2 : 1.8} />
                 <span className="max-w-full truncate">{label}</span>
               </Link>
             </li>
           ))}
           <li className="min-w-0">
             <button type="button" onClick={() => setOuvert(true)}
-              className={cn("flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium", dansMenu ? "text-foreground" : "text-foreground/50")}>
-              <LayoutGrid className={cn("size-[22px]", dansMenu && "text-brand")} strokeWidth={dansMenu ? 2.2 : 1.8} />
+              className={cn("flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium", dansMenu ? "text-foreground" : "text-foreground/60")}>
+              <LayoutGrid className="size-[22px]" strokeWidth={dansMenu ? 2.2 : 1.8} />
               <span>Menu</span>
             </button>
           </li>
@@ -56,7 +55,7 @@ export function BarreBas({ principaux, tous, racine, cacherDes = "lg" }: {
               <li key={href}>
                 <Link href={href} onClick={() => setOuvert(false)} aria-current={actif(href) ? "page" : undefined}
                   className={cn("flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-medium", actif(href) ? "bg-muted" : "hover:bg-muted/60")}>
-                  <Icone className={cn("size-5 shrink-0", actif(href) ? "text-brand" : "text-foreground/60")} strokeWidth={1.8} />
+                  <Icone className={cn("size-5 shrink-0", actif(href) ? "" : "text-foreground/60")} strokeWidth={1.8} />
                   <span className="flex-1 truncate">{label}</span>
                   {actif(href) ? <Check className="size-4" /> : null}
                 </Link>

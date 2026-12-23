@@ -18,19 +18,22 @@ import { deposerSurR2, reglagesR2 } from "@/lib/r2"
  * (src/lib/montage-format.ts). Un nouveau format n'ajoute donc rien ici.
  */
 export const MOTEURS: Record<"motion" | "blocs", string> = {
-  blocs: "faceless/kit/moteur-blocs.js",
+  blocs: "faceless/kit/moteur-village.js",
   motion: "faceless/kit/moteur-motion.js",
 }
 
-/** Miroir de CATALOGUE dans faceless/kit/moteur-blocs.js : à garder identique. */
+/** Miroir de CATALOGUE dans faceless/kit/moteur-village.js : à garder identique. */
 export const CATALOGUE_BLOCS = {
-  decors: ["rue", "place", "mairie", "boutique", "parc", "maison", "estrade", "interieur"],
-  objets: ["panneau", "trophee", "pieces", "lingots", "lettre", "sacoche", "pupitre", "horloge", "cadeau", "gateau", "baguette"],
-  cadres: ["large", "decor", "moyen", "gros", "visage", "plongee", "contre_plongee", "travelling", "zoom", "objet", "groupe"],
-  actions: ["repos", "marche", "court", "danse", "bras_leves", "rire", "porte", "montre", "salut", "assis", "a_genoux", "saute", "tremble"],
-  expressions: ["neutre", "sourire", "joie", "rire", "triste", "pleure", "peur", "surprise", "colere", "retient", "dort", "serieux", "fier"],
-  foules: ["calme", "serieuse", "rit", "choquee", "peur", "applaudit", "triste", "colere", "passants"],
+  decors: ["rue", "place", "mairie", "boutique", "parc", "maison", "estrade", "interieur", "bureau", "classe", "entree"],
+  objets: ["panneau", "trophee", "pieces", "lingots", "lettre", "sacoche", "pupitre", "horloge", "cadeau", "gateau", "baguette", "tirelire", "valise", "ardoise", "telephone", "billets", "ballon", "peluche"],
+  cadres: ["large", "decor", "moyen", "gros", "visage", "plongee", "contre_plongee", "travelling", "zoom", "objet", "groupe", "duo", "foule", "epaule"],
+  actions: ["repos", "marche", "court", "danse", "bras_leves", "rire", "porte", "montre", "salut", "assis", "a_genoux", "saute", "tremble", "parle", "applaudit", "reflechit", "croise", "ventre", "tombe", "dort"],
+  expressions: ["neutre", "sourire", "joie", "rire", "triste", "pleure", "peur", "surprise", "colere", "retient", "dort", "serieux", "fier", "amour", "gene"],
+  foules: ["calme", "serieuse", "rit", "choquee", "peur", "applaudit", "triste", "colere", "passants", "dort", "vide"],
   ambiances: ["jour", "soir", "nuit"],
+  tenues: ["uni", "carreaux", "rayures", "fleurs", "etoile", "echarpe", "salopette", "police", "costume", "veste", "capuche", "tablier"],
+  coiffures: ["court", "boucles", "chignon", "chauve", "long", "couettes", "afro", "epis", "mamie"],
+  chapeaux: ["casquette", "haut-de-forme", "bonnet", "beret", "paille", "toque", "kepi", "couronne"],
   incrustations: ["nom", "tampon", "onomat", "chrono", "bulle", "gros"],
 } as const
 const C = CATALOGUE_BLOCS
@@ -39,10 +42,11 @@ const couleur = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 export const personnageSchema = z.object({
   nom: z.string().max(40),
   peau: couleur.optional(), cheveux: couleur.optional(),
-  coiffure: z.enum(["court", "boucles", "chignon", "chauve"]).optional(),
+  coiffure: z.enum(C.coiffures).optional(),
   haut: couleur.optional(), bas: couleur.optional(), manches: couleur.optional(),
-  chapeau: z.enum(["casquette", "haut-de-forme", "bonnet"]).optional(), chapeauCouleur: couleur.optional(),
-  cravate: couleur.optional(), motif: couleur.optional(), lunettes: z.boolean().optional(),
+  tenue: z.enum(C.tenues).optional().describe("motif ou métier du haut"), haut2: couleur.optional().describe("2e couleur de la tenue"),
+  chapeau: z.enum(C.chapeaux).optional(), chapeauCouleur: couleur.optional(),
+  cravate: couleur.optional(), motif: couleur.optional(), lunettes: z.boolean().optional(), barbe: z.boolean().optional(), moustache: z.boolean().optional(),
   taille: z.number().min(.5).max(1.6).optional(),
 })
 
@@ -69,7 +73,7 @@ export const planSchema = z.object({
   incrust: z.array(z.object({
     style: z.enum(C.incrustations), t: z.string().max(40).optional(), sous: z.string().max(40).optional(),
     a: z.number().min(0).optional().describe("secondes après le début du plan"),
-    jusqua: z.number().min(0).optional(), de: z.number().optional(), a_valeur: z.number().optional(),
+    qui: z.string().optional().describe("id de celui qui parle, si ce n'est pas le sujet"), jusqua: z.number().min(0).optional(), de: z.number().optional(), a_valeur: z.number().optional(),
   })).max(3).optional(),
   fondu: z.boolean().optional(),
   dit: z.string().max(400).optional().describe("ce que dit la voix pendant ce plan (sert aux sous-titres quand la voix n'est pas transcrite)"),
@@ -147,7 +151,7 @@ type VoixBase = { duree: number | null; phrases?: { d: number; f: number; t: str
 
 /**
  * Le PLAN TOUT PRÊT : le serveur découpe la voix (phrases transcrites, sinon blocs de parole) en
- * plans de 2 à 5 s, déjà cadrés et variés, avec le héros au centre. L'agent ne réfléchit qu'à ce
+ * plans de 2 à 4 s, déjà cadrés et variés, avec le héros au centre. L'agent ne réfléchit qu'à ce
  * que l'histoire demande (personnages, décors, actions, moments forts) et ne touche que ces plans.
  */
 export function planDeBase(voix: VoixBase, duree: number): Plan[] {
@@ -155,8 +159,8 @@ export function planDeBase(voix: VoixBase, duree: number): Plan[] {
   const src = voix?.phrases?.length ? voix.phrases.map((x) => ({ d: x.d, f: x.f, texte: x.t })) : (voix?.blocs ?? []).map((x) => ({ d: x.d, f: x.f, texte: undefined as string | undefined }))
   for (const x of src) {
     const long = x.f - x.d
-    // Une phrase de plus de 5 s se coupe : un plan trop long endort.
-    const n = Math.max(1, Math.ceil(long / 5))
+    // Une phrase de plus de 3,6 s se coupe : les références changent d'image toutes les 2 à 3 s.
+    const n = Math.max(1, Math.ceil(long / 3.6))
     const mots = (x.texte ?? "").split(/\s+/).filter(Boolean)
     for (let i = 0; i < n; i++) {
       const part = mots.length ? mots.slice(Math.round(i * mots.length / n), Math.round((i + 1) * mots.length / n)).join(" ") : undefined

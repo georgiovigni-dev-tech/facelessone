@@ -11,14 +11,14 @@ import { Studio } from "./studio"
 import { formatPourStyle } from "./style-seul"
 import { voixDuSiteActive } from "@/lib/voix-ia"
 
-async function Contenu({ searchParams }: { searchParams: Promise<{ format?: string; modele?: string; style?: string }> }) {
+async function Contenu({ searchParams }: { searchParams: Promise<{ format?: string; modele?: string; style?: string; idee?: string }> }) {
   await connection()
   const compte = await compteConnecte()
   if (!compte) redirect("/connexion")
   const { active } = await chainesDuCompte(compte)
   if (!active) return <p className="p-10 text-muted-foreground">Aucune chaîne sur ce compte.</p>
   // Formats, projets et paramètres d'URL : rien ne dépend de rien, tout part ensemble.
-  const [formats, projetsBruts, { format: formatDemande, modele: slugModele, style: slugStyle }] = await Promise.all([
+  const [formats, projetsBruts, { format: formatDemande, modele: slugModele, style: slugStyle, idee }] = await Promise.all([
     formatsDe(active.id),
     projetsDeChaine(compte.id, active.id),
     searchParams,
@@ -41,6 +41,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ format?: stri
       formatInitial={format}
       styleInitial={styleSeul && format && formatPourStyle(formats, styleSeul.slug, format) ? styleSeul.slug : undefined}
       modele={modele}
+      ideeInitiale={typeof idee === "string" ? idee.slice(0, 500) : undefined}
       coutAuto={compte.role !== "admin" && await plateformeGratuite() ? 0 : COUTS.worker}
       voixAuto={voixDuSiteActive()}
       rendusServeur={peutRendreSurServeur(compte)}
@@ -52,8 +53,8 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ format?: stri
 
 export default function PageCreer({ searchParams }: PageProps<"/tableau-de-bord/creer">) {
   return (
-    <Suspense fallback={<div className="grid h-[calc(100svh-4rem)] place-items-center text-sm text-muted-foreground">Ouverture du studio…</div>}>
-      <Contenu searchParams={searchParams as Promise<{ format?: string; modele?: string; style?: string }>} />
+    <Suspense fallback={<div className="grid h-[60svh] place-items-center text-sm text-muted-foreground">Ouverture du studio…</div>}>
+      <Contenu searchParams={searchParams as Promise<{ format?: string; modele?: string; style?: string; idee?: string }>} />
     </Suspense>
   )
 }

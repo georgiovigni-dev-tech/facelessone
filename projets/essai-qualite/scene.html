@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Essai qualité</title>
+<style>
+@font-face{font-family:Poppins;font-weight:700;src:url(/assets/fonts/poppins-700.woff2)}
+@font-face{font-family:Poppins;font-weight:800;src:url(/assets/fonts/poppins-800.woff2)}
+@font-face{font-family:Poppins;font-weight:900;src:url(/assets/fonts/poppins-900.woff2)}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><script type="module">
+import { initRendu, cadre, mat, B, clamp, lisse, lerp } from './matieres.js';
+import { perso, expr, pose, marche } from './personnages.js';
+import { immeuble, mairie, reverbere, panneauRegle, guirlande, arbre, pigeon, sol } from './decor.js';
+
+window.READY = false; window.SIZE = [1080, 1920]; window.DUR = 6; window.CUTS = [1.9, 3.8]; window.TEST_TIMES = [.9, 2.8, 4.1, 5.4];
+await Promise.all([700, 800, 900].map(p => document.fonts.load(`${p} 40px Poppins`)));
+const R = await initRendu(1080, 1920), S = R.scene;
+const met = (o, x, y, z, ry = 0) => { (o.racine || o).position.set(x, y, z); (o.racine || o).rotation.y = ry; S.add(o.racine || o); return o; };
+
+// --- la rue
+S.add(sol(10, 90, mat('#b9a58c', 'dalles')));
+for (const s of [-1, 1]) { const t = sol(3.2, 90, mat('#d8cbb4', 'dalles', { rep: .8 }), .165); t.position.x = s * 6; S.add(t); for (let z = 8; z > -36; z -= 1.5) S.add(B(.3, .3, 1.47, mat('#d9cfbd', 'pierre'), s * 4.4, .03, z, .05)); }
+const G = [
+  { c: '#f0cf9a', volets: '#2f6b5a', enseigne: 'BOULANGERIE', boutique: '#7a2f22', store: ['#c8352e', '#fff6e8'], vitrine: ['#d79a4b', '#c47f35', '#e7bd74'] },
+  { c: '#e9a98a', volets: '#3f5f86', enseigne: 'FLEURISTE', boutique: '#2b5a3a', store: ['#3f8a55', '#fff6e8'], vitrine: ['#e5384a', '#ffd34d', '#ff8fb0'], etages: 2, toit: '#8d4a35' },
+  { c: '#f3e2bd', volets: '#8a3f35', enseigne: 'CAFÉ', boutique: '#1f3f5c', store: ['#2657b8', '#fff6e8'], vitrine: ['#e9dcc0', '#b9653c'] },
+  { c: '#dcb98f', volets: '#4b6b45', enseigne: 'LIBRAIRIE', boutique: '#5a3a22', store: ['#e0a22e', '#fff6e8'], vitrine: ['#2657b8', '#c8352e', '#3f8a55'], etages: 2 },
+];
+const D = [
+  { c: '#f2dcae', volets: '#7a3b2c', enseigne: 'FROMAGERIE', boutique: '#214a5a', store: ['#e0a22e', '#fff6e8'], vitrine: ['#f2cf5b', '#f7e7b0'], etages: 2 },
+  { c: '#e7b58f', volets: '#2f5f6b', enseigne: 'COIFFEUR', boutique: '#5c2340', store: ['#c8352e', '#fff6e8'], vitrine: ['#ffffff', '#e59ab0'] },
+  { c: '#f5e4c4', volets: '#4b6b45', enseigne: 'ÉPICERIE', boutique: '#2f5a2c', store: ['#3f8a55', '#fff6e8'], vitrine: ['#e2502f', '#7fb542', '#f2a63b'], etages: 2, toit: '#8d4a35' },
+  { c: '#efc38f', volets: '#3f5f86', enseigne: 'TABAC', boutique: '#7a2f22', store: ['#c8352e', '#fff6e8'], vitrine: ['#c47f35'] },
+];
+G.forEach((o, i) => met(immeuble({ g0: i, ...o }), -10.8, 0, 5 - i * 8.2, Math.PI / 2));
+D.forEach((o, i) => met(immeuble({ g0: i + 1, ...o }), 10.8, 0, 5 - i * 8.2, -Math.PI / 2));
+met(mairie(), 0, 0, -34);
+for (const [x, z] of [[-4.8, 1], [4.8, -5], [-4.8, -12], [4.8, -18]]) met(reverbere(), x, .16, z);
+for (const [x, z, g] of [[4.9, .5, 3], [-4.9, -6.5, 7], [4.9, -12, 11], [-4.9, -19, 15]]) met(arbre(g), x, .16, z);
+const Gu = [guirlande([-7, 8.2, 0], [7, 8.8, -2], 26, 1.3), guirlande([-7, 9, -7], [7, 8.2, -9], 26, 1.3), guirlande([-7, 8.4, -15], [7, 9, -16], 26, 1.2)]; Gu.forEach(g => S.add(g));
+const pan = met(panneauRegle(), -.52, 0, 1.9, .2); pan.scale.setScalar(.6);
+
+// --- les habitants
+const hero = perso({ salopette: 1, motif: 'carreaux', haut: '#c8352e', haut2: '#3a1512', bas: '#2f5590', poil: '#7a3d1c', taches: 1, chapeau: 'casquette', chapC: '#2f5590', graine: 2 });
+const agent = perso({ haut: '#24386f', bas: '#1b2748', basM: 'tissu', chauss: '#15161c', police: 1, chapeau: 'police', poil: '#2b1a12', moustache: 1, peau: '#dfa073', graine: 5 });
+const foule = [
+  perso({ haut: '#e0a22e', maille: 'tricot', bas: '#5b4636', poil: '#1d1512', coiffure: 'boucles', peau: '#8a5534', graine: 3 }),
+  perso({ haut: '#3b3f4a', costume: '#a3272b', bas: '#2f323b', basM: 'tissu', chauss: '#1b1412', chapeau: 'melon', poil: '#5a5048', moustache: 1, graine: 4 }),
+  perso({ haut: '#d6577a', maille: 'tricot', bas: '#e9dfc9', poil: '#c98b3a', coiffure: 'chignon', lunettes: 1, graine: 6, irisClair: '#7fb3c9', iris: '#2c6480' }),
+  perso({ haut: '#3f8a6b', capuche: 1, bas: '#39424f', poil: '#2b1a12', chapeau: 'bonnet', chapC: '#e2502f', peau: '#c98a5c', graine: 7 }),
+  perso({ haut: '#efe6d2', motif: 'rayures', haut2: '#2b4c86', bas: '#7a2f22', poil: '#a8431f', coiffure: 'long', graine: 8, irisClair: '#8fc06a', iris: '#3f6b2a' }),
+  perso({ haut: '#7f5aa8', maille: 'tricot', bas: '#2b4470', poil: '#8d8478', coiffure: 'meches', barbe: 1, graine: 9 }),
+  perso({ haut: '#ffffff', tablier: 1, bas: '#4a5668', poil: '#3a2114', coiffure: 'meches', peau: '#a86c43', graine: 10 }),
+];
+[hero, agent, ...foule].forEach(p => S.add(p.racine));
+const pig = pigeon(); S.add(pig.g);
+const place = (p, x, z, ry = 0) => { p.racine.visible = true; p.racine.position.set(x, 0, z); p.racine.rotation.y = ry; };
+
+const PLANS = [
+  { de: [.9, .95, 9.2], a: [.75, 1.15, 8], vise: [.1, 2.9, -4], viseA: [.05, 2.75, -4], fov: 48, net: 8, flou: .00025, roulis: -.02 },
+  { de: [.75, 2.45, 5], a: [.45, 2.55, 4.1], vise: [0, 2.68, 0], fov: 38, net: 4, flou: .0021 },
+  { de: [-1.4, 1.5, 9.4], a: [-1, 1.75, 8.3], vise: [.2, 2.75, 0], fov: 43, flou: .0007, roulis: .02 },
+];
+window.render = t => {
+  const n = t < CUTS[0] ? 0 : t < CUTS[1] ? 1 : 2, d = [0, ...CUTS][n], f = [...CUTS, DUR][n], u = t - d;
+  Gu.forEach(g => g.userData.bouge(t)); pan.visible = n === 0; pig.g.visible = n === 2;
+  foule.forEach(p => expr(p, n === 2 && u > 1.25 ? 'rire' : 'serieux', t));
+  if (n === 0) {
+    place(hero, 1.25, -1.9 + u * .7, -.06); marche(hero, t, 6.5); expr(hero, 'serieux', t);
+    place(agent, -.35, -4.6 + u * .5, .08); marche(agent, t, 6); expr(agent, 'serieux', t);
+    [[-2.1, -5.4], [2.7, -5.2], [.75, -6.6], [1.3, -8], [-.9, -9.4], [3.1, -10.5], [-3.2, -12]].forEach(([x, z], i) => { place(foule[i], x, z + u * .65, (i % 3 - 1) * .15); marche(foule[i], t, 6.4 + i * .15); });
+  } else if (n === 1) {
+    const tr = Math.sin(t * 46) * .012 * (1 + u); // il tremble en se retenant
+    place(hero, 0, 0, .06); expr(hero, u > 1.2 ? 'craque' : 'retient', t);
+    pose(hero, { tete: [.05 + tr, tr * 1.5, tr], haut: [0, tr, 0], eg: [-.5, 0, -.12], ed: [-.5, 0, .12], cg: [-1, 0, .3], cd: [-1, 0, -.3], y: Math.abs(tr) });
+    place(agent, -1.9, -3.4, .45); pose(agent); expr(agent, 'serieux', t);
+    [[1.9, -4.2], [-3.4, -6], [3.4, -7], [.6, -7.5], [-1.4, -9], [2.4, -10], [-3.6, -11]].forEach(([x, z], i) => { place(foule[i], x, z, -x * .1); pose(foule[i]); });
+  } else {
+    const arr = lisse(0, .55, u), rit = u > 1.05, r = rit ? Math.abs(Math.sin(t * 15)) : 0; // le pigeon se pose, tout le monde craque
+    place(agent, -.75, 0, .32); pose(agent, { tete: [rit ? -.12 : 0, .1, u > .5 && u < .7 ? .05 : 0] }); expr(agent, u > .6 ? 'surprise' : 'serieux', 1);
+    const y0 = 1 + 1.12 + agent.H + .3; pig.g.position.set(-.75 + lerp(2.6, 0, arr), y0 + lerp(1.7, 0, arr) , lerp(-1, .02, arr)); pig.g.rotation.y = lerp(-1.2, .5, arr);
+    pig.bat(arr < 1 ? 1.2 + Math.sin(t * 42) * .8 : .05);
+    place(hero, 1.2, .3, -.34); expr(hero, rit ? 'rire' : 'craque', t);
+    pose(hero, rit ? { tete: [-.22 - r * .07, 0, .06], haut: [-.08, 0, 0], eg: [-.75, 0, .25], ed: [-.75, 0, -.25], cg: [-1.2, 0, .5], cd: [-1.2, 0, -.5], y: r * .05 } : { tete: [0, -.25, Math.sin(t * 46) * .015] });
+    [[-2.5, -2.6], [.45, -2.7], [2.9, -2.4], [-1.4, -4.6], [1.7, -4.9], [3.6, -5.6], [-3.4, -5.4]].forEach(([x, z], i) => {
+      const q = u > 1.25 ? Math.abs(Math.sin(t * 14 + i)) : 0; place(foule[i], x, z, -x * .13); pose(foule[i], q ? { tete: [-.2, 0, .05], y: q * .07, eg: [-.6, 0, .2], ed: [-.6, 0, -.2], cg: [-1.1, 0, .4], cd: [-1.1, 0, -.4] } : {});
+    });
+  }
+  cadre(R, PLANS[n], u / (f - d)); R.composer.render();
+};
+window.R3 = R; render(0); window.READY = true;
+</script></body></html>

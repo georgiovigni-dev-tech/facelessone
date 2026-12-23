@@ -5,7 +5,8 @@
  *
  * Ajouter une scène 3D = une entrée ici + son nom dans src/lib/plan-3d.ts et CATALOGUE (moteur-motion.js).
  */
-import { alea, borne, chargerModeles, creerMonde, GESTES, THREE, V } from './monde3d.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { alea, borne, chargerCiel, chargerModeles, creerMonde, GESTES, THREE, V } from './monde3d.js';
 
 const RAD = Math.PI / 180;
 
@@ -17,14 +18,15 @@ export async function scenes3d(o) {
   /* ---------- Ce qu'il faut charger ---------- */
   const persos = scenes.flatMap(s => [...(s.type === 'scene3d' ? s.acteurs || [] : []), ...(s.type === 'coupe3d' ? (s.parties || []).filter(p => p.geste) : [])]);
   const foot = scenes.some(s => s.type === 'foot3d'), foule = scenes.some(s => s.type === 'scene3d' && s.foule);
-  const corps = rendu === 'toon' ? persos.filter(p => p.rayons_x) : persos;   // en dessin animé, les personnages sont dessinés à plat
-  const gestes = [...corps.map(p => GESTES[p.geste] ? p.geste : 'debout'), ...(foot ? ['debout', 'court', 'sprint', 'garde', 'danse'] : []), ...(foule && rendu !== 'toon' ? ['debout', 'marche'] : [])];
-  const [modeles, PAYS, bat] = await Promise.all([
-    chargerModeles(gestes, corps.some(p => p.femme)),
+  const croq = rendu === 'croquis', corps = croq ? persos : persos.filter(p => p.rayons_x);   // les mannequins ne servent plus qu'aux rayons X et au croquis
+  const gestes = [...corps.map(p => GESTES[p.geste] ? p.geste : 'debout'), ...(foot && croq ? ['debout', 'court', 'sprint', 'garde', 'danse'] : []), ...(foule && croq ? ['debout', 'marche'] : [])];
+  const [modeles, PAYS, bat, hdr] = await Promise.all([
+    gestes.length ? chargerModeles(gestes, corps.some(p => p.femme)) : null,
     scenes.some(s => s.type === 'carte3d') ? fetch('/assets/geo/pays.json').then(r => r.json()) : null,
     scenes.some(s => s.type === 'duel3d') ? import('./baton.js') : null,
+    croq ? null : chargerCiel(),
   ]);
-  const W3 = creerMonde({ S, L: W, H: K, rendu, modeles, icones: ico, echelle: P.echelle3d || window.ECHELLE_3D || 1 });
+  const W3 = creerMonde({ hdr, S, L: W, H: K, rendu, modeles, icones: ico, echelle: P.echelle3d || window.ECHELLE_3D || 1 });
   const { M: MM, G: GG, boite, tube, boule, tour, tourne, barre, poser, plan, mat, lueur, toile, objet, mannequin, acteur, cadrer, projeter } = W3;
 
   /* ---------- L'image et ce qui s'écrit dessus ---------- */
@@ -40,7 +42,7 @@ export async function scenes3d(o) {
   function etiquettes(r, liste, haut) {
     const c = r.querySelector('.etq'), T = Math.round((vertical ? 44 : 38) * G);
     c.innerHTML = `<svg width="${W}" height="${K}" style="position:absolute;left:0;top:0">${liste.map(() => `<line stroke="${S.encre}" stroke-width="4"/><circle r="10" fill="${S.accent}" stroke="#fff" stroke-width="3"/>`).join('')}</svg>` + liste.map(e => `<div style="position:absolute;left:0;top:0;max-width:${LU * .62}px;background:${S.fond};color:${S.encre};padding:12px 26px;border-radius:${Math.min(S.rayon, 22)}px;box-shadow:0 10px 26px #0005;text-align:center"><div style="font:${T}px/1.1 Titre,sans-serif;white-space:nowrap">${esc(e.nom)}</div>${e.sous ? `<div class="so" style="font:${Math.round(T * .78)}px/1.2 Corps,sans-serif;margin-top:2px">${esc(e.sous)}</div>` : ''}</div>`).join('');
-    const bo = [...c.querySelectorAll(':scope > div')], li = c.querySelectorAll('line'), ci = c.querySelectorAll('circle'), dim = bo.map(b => [b.offsetWidth, b.offsetHeight]), HMIN = haut ?? 40 + HAUT * (vertical ? .75 : .4);
+    const bo = [...c.querySelectorAll(':scope > div')], li = c.querySelectorAll('line'), ci = c.querySelectorAll('circle'), dim = bo.map(b => [b.offsetWidth, b.offsetHeight]), t3 = r.querySelector('.t3'), rr = r.getBoundingClientRect(), bas = t3 && rr.height ? (t3.getBoundingClientRect().bottom - rr.top) * (r.offsetHeight / rr.height) + 26 : 0, HMIN = Math.max(bas, haut ?? 40 + HAUT * (vertical ? .75 : .4));   // jamais sur le titre
     return (l, points, at) => {
       const pris = [];
       liste.forEach((e, i) => {
@@ -76,13 +78,17 @@ export async function scenes3d(o) {
         for (let i = 0; i < Math.max(act.length, rang.length); i++) { if (act[i]) ligne.push(act[i]); if (rang[i]) ligne.push(rang[i]); }
         const ec = vertical ? .32 : .6, lt = ligne.reduce((s, b) => s + b.o.l + ec, -ec); let x = -lt / 2, prof = 0;
         for (const b of ligne) { b.x = x + b.o.l / 2; b.z = 0; x += b.o.l + ec; prof = Math.max(prof, b.o.p); }
-        for (const b of devant) { b.x = 0; b.z = .85; } let bx = 0; for (const b of derriere) { b.x = bx; b.z = -b.o.p / 2 - 1.3; bx += b.o.l + 1; } for (const b of derriere) b.x -= (bx - (derriere.at(-1).o.l + 1)) / 2;
+        for (let i = 1; i < ligne.length; i++) for (let k = 0; k < i; k++) {
+          const a = ligne[k], b = ligne[i], v = (b.o.va || 0) - (a.o.va || 0), min = (a.o.l + b.o.l) / 2, d0 = b.x - a.x;
+          if (v && Math.min(d0 - Math.abs(v) * (dur / 2 + .3)) < min && Math.abs(a.z - b.z) < .9) { b.z = a.z - (a.o.p + b.o.p) / 2 - .35; k = -1; }
+        }
+        for (const b of devant) { b.x = 0; b.z = .85; b.o.g.rotation.y = Math.PI; } let bx = 0; for (const b of derriere) { b.x = bx; b.z = -b.o.p / 2 - 1.3; bx += b.o.l + 1; } for (const b of derriere) b.x -= (bx - (derriere.at(-1).o.l + 1)) / 2;
         // Un avion seul à l'image vole ; posé dans l'herbe, il raconterait autre chose.
         const vol = this.vol = !A.length && O.every(x => x.type === 'avion') && d.decor && d.decor !== 'studio' ? 4.2 : 0;
         it.push(...ligne, ...devant, ...derriere); for (const b of it) { b.va = b.o.va || 0; b.o.g.position.set(b.x, 0, b.z); r.s.add(b.o.g); }
         const mv = it.filter(b => b.va); this.va = mv.length ? mv.reduce((s, b) => s + b.va, 0) / mv.length : 0; this.fixe = ligne.some(b => !b.va); this.dur = dur;
         // Des passants, loin derrière, jamais dans le cadre du sujet.
-        if (d.foule) { const al = alea(17), n = Math.min(d.foule, 10); for (let i = 0; i < n; i++) { const g = i % 3 ? 'marche' : 'debout', p = acteur({ geste: g, vers: i % 2 ? 'droite' : 'gauche', couleur: ['#7d8794', '#a58f78', '#5f7a86', '#8c6f7d'][i % 4] }); const b = { d: {}, o: p, va: (p.va || 0) * .7, x: -7 + 14 * (i + al()) / n, z: -3.4 - al() * 3, fd: 1 }; r.s.add(p.g); it.push(b); } }
+        if (d.foule) { const al = alea(17), n = Math.min(d.foule, 10), recul = 2.6 + Math.max(prof / 2, ...derriere.map(b => 1.3 + b.o.p)); for (let i = 0; i < n; i++) { const g = i % 3 ? 'marche' : 'debout', p = acteur({ geste: g, vers: i % 2 ? 'droite' : 'gauche', couleur: ['#7d8794', '#a58f78', '#5f7a86', '#8c6f7d'][i % 4] }); const b = { d: {}, o: p, va: (p.va || 0) * .7, x: -7 + 14 * (i + al() * .4) / n, z: -recul - (g === 'debout' ? 2 : i % 2 ? 0 : 1), fd: 1 }; p.g.position.set(b.x, 0, b.z); r.s.add(p.g); it.push(b); } }
         const hb = Math.max(...ligne.map(b => b.o.h), derriere.length ? Math.min(4.2, Math.max(...derriere.map(b => b.o.h)) * .8) : 0, .5), lb = Math.max(lt, derriere.length ? Math.min(vertical ? 5.6 : 10, derriere.reduce((s, b) => s + b.o.l + .6, 0) * (vertical ? .8 : 1)) : 0);
         this.boite = { l: Math.max(lb, act.length ? 1.5 : lb * 1.25), h: hb * (act.length ? 1.08 : 1.2), y: hb / 2 + vol, prof };
         const noms = it.filter(b => b.d.nom); this.noms = noms; this.at = instants(noms.map(b => b.d), deb, fin, noms.map(b => b.d.nom), .4); this.am = instants(d.donnees || [], deb, fin, (d.donnees || []).map(x => `${x.nom} ${Math.trunc(x.valeur)}`), .5);
@@ -156,7 +162,7 @@ export async function scenes3d(o) {
         prepare(deb, fin) {
           this.dur = fin - deb; this.ctx = this.racine.querySelector('canvas').getContext('2d'); const corps1 = new THREE.MeshStandardMaterial({ color: sombre ? '#f2f2ef' : '#141416', roughness: .3, metalness: .1 }), tete1 = new THREE.MeshStandardMaterial({ color: sombre ? S.accent : '#ececea', roughness: .3 });
           this.c = C.map((c) => {
-            const m = W3.scene('studio'), b = bat.baton(); b.root.traverse(x => { if (x.isMesh && x.material.side !== THREE.BackSide) x.material = x.geometry.type === 'SphereGeometry' && x.geometry.parameters.radius === .3 ? tete1 : corps1; }); m.s.add(b.root);
+            const m = W3.scene('studio'), b = croq ? bat.baton() : W3.batonBloc({ haut: c.methode === 'malin' ? S.accent : c.methode === 'force' ? '#8d99a8' : '#b9a58c' }, this.n = (this.n ?? -1) + 1); if (croq) b.root.traverse(x => { if (x.isMesh && x.material.side !== THREE.BackSide) x.material = x.geometry.type === 'SphereGeometry' && x.geometry.parameters.radius === .3 ? tete1 : corps1; }); m.s.add(b.root);
             const neutre = sombre ? '#6b717d' : '#8f908c', fort = S.accent, o = {}, g = GG(); m.s.add(g);
             if (d.tache === 'escalier') { for (let i = 0; i < 14; i++) g.add(boite(.62, .3 * (i + 1), 1.6, neutre, -3.7 + i * .6, .15 * (i + 1), 0, .02)); g.add(poser(W3.OBJETS.drapeau(fort), 4.5, 4.2, 0, .7)); if (c.methode === 'malin') { o.nacelle = GG(boite(1.3, .14, 1.4, fort), ...[-.6, .6].map(x => tube(.03, .03, 1.1, fort, x, .55, -.6))); g.add(o.nacelle); } }
             else if (d.tache === 'briques') { o.br = Array.from({ length: 40 }, (_, i) => { const q = boite(.62, .28, .4, i % 3 ? '#b75b45' : fort, 1 + (i % 4) * .65 + (Math.floor(i / 4) % 2 ? .16 : -.16), .15 + Math.floor(i / 4) * .3, 0, .02); g.add(q); return q; }); o.main = boite(.62, .28, .4, fort, 0, 0, 0, .02); g.add(o.main); }
@@ -178,7 +184,7 @@ export async function scenes3d(o) {
             else if (d.tache === 'court') { x = mix(-3.6, 3.4, k); if (o.velo) { o.velo.position.x = x; po = { ...PO.assis, assis: 1.45, pench: .35, epG: 1.15, epD: 1.15, coG: .1, coD: .1, haG: 1 + Math.sin(ph * 9) * .35, haD: 1 - Math.sin(ph * 9) * .35, geG: 1.2, geD: 1.2 }; x -= .28; } else po = actif ? { ...marche, pench: .25, coG: 1.3, coD: 1.3 } : assis; }
             else { x = mix(-3.5, 2.1, k); o.cube.position.x = me === 'attend' && !actif ? x + .2 : x + 1.35; if (me === 'attend' && !actif) { po = { ...PO.telephone, assis: 1.33 }; } else po = actif ? { ...marche, pench: me === 'malin' ? .2 : .5, epG: 1.35, epD: 1.45, coG: .15, coD: .15 } : k >= part * .99 && part > .98 ? PO.victoire : assis; }
             if (!actif && me !== 'abandonne' && me !== 'attend' && k >= part * .99) po = PO.victoire; if (po === assis && d.tache !== 'escalier') { po = { ...assis, assis: .3, haG: 1.75, haD: 1.7, geG: 1.9, geD: 1.85 }; }
-            bat.pose(b, po); b.root.position.set(x, y, 0); m.eclaire(V(cible.x, .6, 0), lz * .55); cadrer({ c: cible, l: lz, h: hz }, mix(-10, -2, u), 8, 1.04, vertical ? -.06 : .02, zl / zh); const e = W3.echelle, [zx, zy] = zone(i); W3.rendre(m.s, this.ctx, [zx, zy, zl, zh].map(v => Math.round(v * e)));
+            if (b.pose) b.pose(po, po === PO.victoire ? 'rire' : me === 'abandonne' && !actif ? 'triste' : me === 'attend' && !actif || me === 'malin' ? 'sourire' : 'effort', l); else bat.pose(b, po); b.root.position.set(x, y, 0); m.eclaire(V(cible.x, .6, 0), lz * .55); cadrer({ c: cible, l: lz, h: hz }, mix(-10, -2, u), 8, 1.04, vertical ? -.06 : .02, zl / zh); const e = W3.echelle, [zx, zy] = zone(i); W3.rendre(m.s, this.ctx, [zx, zy, zl, zh].map(v => Math.round(v * e)));
           });
           const f = r.querySelector('.fi'); if (f) { f.style.opacity = fu; monter(f, l - dur + 2, .1); }
         },
@@ -249,19 +255,25 @@ export async function scenes3d(o) {
 
   /* ---------- Football : un terrain aux vraies dimensions (105 × 68 m), l'attaque va vers la droite ---------- */
   function terrain(r) {
-    const cr = W3.croquis, dess = rendu === 'toon' || cr, e = 16, vert = cr ? ['#ffffff', '#ffffff'] : rendu === 'toon' ? ['#5b8f3a', '#5b8f3a'] : ['#4c9a4a', '#458f44'], tr = cr ? '#111111' : '#ffffff';
+    const cr = W3.croquis, dess = cr, e = 16, vert = cr ? ['#ffffff', '#ffffff'] : ['#5f9c3c', '#4f8a33'], tr = cr ? '#111111' : '#ffffff';
     const t = toile(117 * e, 80 * e, x => {
       for (let i = 0; i < 20; i++) { x.fillStyle = vert[i % 2]; x.fillRect((6 + i * 5.25 - (i ? 0 : 6)) * e, 0, (i === 19 ? 12 : i ? 5.3 : 11.3) * e, 80 * e); }
       x.translate(6 * e, 6 * e); x.strokeStyle = tr; x.lineWidth = .14 * e; const R = (a, b, l, h) => x.strokeRect(a * e, b * e, l * e, h * e), C = (a, b, q, d1 = 0, f = 7) => { x.beginPath(); x.arc(a * e, b * e, q * e, d1, f); x.stroke(); };
       R(0, 0, 105, 68); R(0, 13.85, 16.5, 40.3); R(88.5, 13.85, 16.5, 40.3); R(0, 24.85, 5.5, 18.3); R(99.5, 24.85, 5.5, 18.3); x.beginPath(); x.moveTo(52.5 * e, 0); x.lineTo(52.5 * e, 68 * e); x.stroke(); C(52.5, 34, 9.15); C(11, 34, 9.15, -.93, .93); C(94, 34, 9.15, Math.PI - .93, Math.PI + .93); x.fillStyle = tr; for (const a of [11, 52.5, 94]) { x.beginPath(); x.arc(a * e, 34 * e, .25 * e, 0, 7); x.fill(); }
     });
-    r.s.add(plan(117, 80, dess ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false }) : new THREE.MeshStandardMaterial({ map: t, roughness: .95, envMapIntensity: .2 }))); if (dess) { const o2 = plan(117, 80, new THREE.ShadowMaterial({ opacity: .28 }), .01); r.s.add(o2); }
+    r.s.add(plan(117, 80, dess ? new THREE.MeshBasicMaterial({ map: t, toneMapped: false }) : W3.pelouse(t))); if (dess) { const o2 = plan(117, 80, new THREE.ShadowMaterial({ opacity: .28 }), .01); r.s.add(o2); }
     r.s.add(plan(400, 400, dess ? new THREE.MeshBasicMaterial({ color: cr ? '#ffffff' : '#5b8f3a', toneMapped: false }) : mat('#3f7f40'), -.05));
     for (const s of [-1, 1]) { const g = GG(...[-3.66, 3.66].map(z => tube(.06, .06, 2.44, '#ffffff', 0, 1.22, z)), tourne(tube(.06, .06, 7.44, '#ffffff', 0, 2.44), Math.PI / 2)), p = []; for (let z = -3.66; z <= 3.67; z += .366) p.push(0, 2.44, z, 2, 2, z, 2, 2, z, 2, 0, z); for (let y = 0; y <= 2.01; y += .33) p.push(2, y, -3.66, 2, y, 3.66); for (const z of [-3.66, 3.66]) for (let i = 0; i < 6; i++) p.push(i * .4, 0, z, i * .4, 2.2, z, 0, i * .4, z, 2, i * .4, z); const q = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)), new THREE.LineBasicMaterial({ color: cr ? '#999' : '#ffffff', transparent: true, opacity: .55 })); g.add(q); g.position.x = s * 52.5; g.scale.x = s; r.s.add(g); }
     if (!dess) {
-      // Tribunes : des gradins et une foule de points colorés.
-      const f = toile(1024, 384, x => { const a = alea(6); x.fillStyle = '#3a4250'; x.fillRect(0, 0, 1024, 384); for (let i = 0; i < 9000; i++) { x.fillStyle = [S.accent, S.second, '#e9e6df', '#8c96a5', '#2a303c'][Math.floor(a() * 5)]; x.fillRect(a() * 1024, a() * 384, 6, 8); } }); f.wrapS = THREE.RepeatWrapping; f.repeat.x = 3; const mt = new THREE.MeshStandardMaterial({ map: f, roughness: 1 });
-      for (const [l, x, z, ry] of [[130, 0, -46, 0], [96, 68, 0, -Math.PI / 2], [96, -68, 0, Math.PI / 2]]) { const g = GG(); const p = new THREE.Mesh(new THREE.PlaneGeometry(l, 17), mt); p.position.set(0, 7.6, -5); p.rotation.x = -.62; g.add(p, boite(l, 1.1, .2, S.accent, 0, .55, 3.4, .01)); g.position.set(x, 0, z); g.rotation.y = ry; r.s.add(g); }
+      // Tribunes : des gradins en béton, des spectateurs un par un, des panneaux au bord du terrain, des projecteurs.
+      const al = alea(6), hab = [S.accent, S.second, '#f1ede2', '#3d4a5e', '#c9a13b', '#8c2f3a'], pe = ['#eda98a', '#8a5534', '#e2a276', '#5f3b28'], d_ = new THREE.Object3D(), co = new THREE.Color();
+      for (const [l, x, z, ry] of [[118, 0, -42, 0], [84, 64, 0, -Math.PI / 2], [84, -64, 0, Math.PI / 2]]) {
+        const g = GG(), rg = 11, pl = Math.floor(l / .72), n = rg * pl, tr_ = new THREE.InstancedMesh(new RoundedBoxGeometry(.5, .62, .34, 2, .08), mat('#ffffff', { matiere: 'tissu' }), n), te = new THREE.InstancedMesh(new RoundedBoxGeometry(.4, .38, .38, 2, .1), mat('#ffffff', { matiere: null, roughness: .7 }), n), ch = new THREE.InstancedMesh(new RoundedBoxGeometry(.44, .16, .42, 2, .06), mat('#ffffff', { matiere: null, roughness: .8 }), n);
+        for (let j = 0, i = 0; j < rg; j++) { g.add(boite(l, .6, 1, '#b9b4aa', 0, 1 + j * .6, -j, .02, { matiere: 'crepi' })); for (let k = 0; k < pl; k++, i++) { const X = (k - pl / 2) * .72 + (al() - .5) * .14, Y = 1.62 + j * .6 + (al() < .25 ? .16 : 0), vide = al() < .06 ? 0 : 1; const m = (q, y, c) => { d_.position.set(X, Y + y, -j - .05); d_.rotation.y = (al() - .5) * .4; d_.scale.setScalar(vide || .001); d_.updateMatrix(); q.setMatrixAt(i, d_.matrix); q.setColorAt(i, co.set(c)); }; m(tr_, 0, hab[Math.floor(al() * al() * 6)]); m(te, .5, pe[Math.floor(al() * 4)]); m(ch, .7, ['#241710', '#5a3620', '#15110f', '#c98b3a'][Math.floor(al() * 4)]); } }
+        g.add(tr_, te, ch, boite(l, 1.3, .2, '#d9d4c8', 0, .65, .6, .02, { matiere: 'crepi' })); for (let k = 0; k < l / 7; k++) g.add(boite(6.9, .95, .12, [S.accent, '#f4f1e8', S.second][k % 3], (k - l / 14 + .5) * 7, .5, 4.2, .02, { matiere: null, roughness: .5 }));
+        g.position.set(x, 0, z); g.rotation.y = ry; r.s.add(g);
+      }
+      for (const [x, z] of [[-60, -48], [60, -48]]) r.s.add(tube(.4, .6, 26, '#8d939c', x, 13, z, { metalness: .6, roughness: .4 }), boite(7, 4, .5, '#3a3f47', x, 27, z, .1), ...Array.from({ length: 12 }, (_, i) => boite(1.2, .9, .2, lueur('#fff8e6', 1.6), x - 2.5 + (i % 4) * 1.65, 25.7 + Math.floor(i / 4) * 1.25, z + .35, .1)));
     }
   }
   const lire = (p, t) => { if (t <= p[0][0]) return p[0].slice(1); for (let i = 0; i < p.length - 1; i++) if (t < p[i + 1][0]) { const [a, b] = [p[i], p[i + 1]], k = (t - a[0]) / (b[0] - a[0]); return a.slice(1).map((v, j) => mix(v, b[j + 1] ?? v, k)); } return p.at(-1).slice(1); };
@@ -272,9 +284,9 @@ export async function scenes3d(o) {
     return {
       html: cadreHtml({ ...d, type: 'foot3d' }, true, bandeau), surImage: !W3.croquis, plein: nu3,
       prepare(deb, fin) {
-        const dur = fin - deb, r = this.m = W3.scene(q => { q.ciel = nu3 ? (W3.croquis ? ['#ffffff', '#ffffff'] : ['#5b8f3a', '#5b8f3a']) : ['#3d6fa8', '#cfe2f1']; terrain(q); }, 'jour'); r.s.fog = null;
+        const dur = fin - deb, r = this.m = W3.scene(q => { q.ciel = croq ? ['#ffffff', '#ffffff'] : ['#3d6fa8', '#cfe2f1']; terrain(q); }, 'jour'); r.s.fog = null;
         const peaux = ['#8d5a3b', '#c68b5e', '#5e3b28', '#e7b48a', '#a9714a'], tenue = (e, i, g) => { const c = g ? (e ? '#f2c230' : '#22c1a5') : e ? c2 : c1, b = E[e]?.short || (g ? '#22252b' : '#ffffff'), p = peaux[(i * 3 + e) % 5]; if (W3.croquis) { const k = e ? '#8f8f8f' : '#ffffff'; return { tete: '#ffffff', mains: '#ffffff', avant: '#ffffff', torse: k, bras: k, bassin: '#ffffff', cuisse: '#ffffff', mollet: k, pied: '#222222' }; } return { tete: p, mains: g ? '#f4f4f2' : p, avant: p, torse: c, bras: c, bassin: b, cuisse: b, mollet: c, pied: '#1b1c20' }; };
-        const J = this.j = [], ajoute = (e, piste, o = {}) => { const m = mannequin({ geste: 'debout', tenue: tenue(e, J.length, o.gardien) }), court = m.clip('sprint'), jog = m.clip('court'), j = { m, e, piste, ...o, court, jog }; m.g.traverse(x => { if (x.isMesh) x.castShadow = true; }); r.s.add(m.g); J.push(j); return j; };
+        const J = this.j = [], ajoute = (e, piste, o = {}) => { const te = tenue(e, J.length, o.gardien), m = croq ? mannequin({ geste: 'debout', tenue: te }) : W3.footballeurBloc({ maillot: te.torse, short: te.bassin, peau: te.tete, gardien: o.gardien, num: o.gardien ? 1 : [9, 10, 7, 4, 5, 8, 3, 11, 6, 2][J.length % 10] }, J.length), court = croq && m.clip('sprint'), jog = croq && m.clip('court'), j = { m, e, piste, ...o, court, jog }; m.g.traverse(x => { if (x.isMesh) x.castShadow = true; }); r.s.add(m.g); J.push(j); return j; };
         const suivre = (x, y) => t => [x(t), y(t)]; let bal;
         if (d.releve) { const rb = d.releve.ballon; bal = t => { const [x, y, h = 0] = lire(rb, t); return [x, y, h]; }; for (const q of d.releve.joueurs) ajoute(q.e === 1 ? 1 : 0, t => lire(q.p, t), { nom: q.nom, gardien: q.gardien }); this.t1 = 1e9; }
         else {
@@ -285,7 +297,7 @@ export async function scenes3d(o) {
           bal = t => { const q = seg_(t), g = q.a.geste, porte = /dribble|course/.test(g), k = borne((t - q.td) / (q.t1 - q.td)); if (t > this.t1) { const u = t - this.t1, z = g === 'tir' && q.a.issue !== 'arret' ? Math.min(.5, u * 1.2) : 0; return [q.c[0] + z, q.c[1], Math.max(.11, q.c[2] - 4.5 * u * u)]; } const x = mix(q.a.x, q.c[0], k), y = mix(q.a.y, q.c[1], k); return [x + (porte ? .7 + Math.sin(t * 9) * .15 : t < q.td ? .45 : 0), y, .11 + (porte ? 0 : g === 'centre' ? Math.sin(k * Math.PI) * Math.min(7, q.l * .22) : g === 'tir' ? q.c[2] * k * (2 - k) + Math.sin(k * Math.PI) * .3 : Math.sin(k * Math.PI) * .12)]; };
           const vus = new Map(); A.forEach((a, i) => { const c = a.nom ? nu(a.nom) : 'j' + i; if (!vus.has(c)) vus.set(c, []); vus.get(c).push(i); });
           for (const [, l] of vus) { const i0 = l[0], pi = t => { const cours = l.find(i => t >= seg[i].t0 && t <= seg[i].t1 && /dribble|course/.test(A[i].geste)); if (cours != null) { const b = bal(t); return [b[0] - .7, b[1]]; } const av = l.filter(i => t >= seg[i].t0).at(-1); if (av == null) { const q = seg[i0], u = q.t0 - t; return [A[i0].x - Math.min(11, u * 5.2), A[i0].y + Math.min(2, u * .8) * (A[i0].y > 34 ? 1 : -1)]; } const q = seg[av], porte = /dribble|course/.test(A[av].geste), x0 = porte ? q.c[0] : A[av].x, y0 = porte ? q.c[1] : A[av].y, ap = l.find(i => seg[i].t0 > t); if (ap != null) { const k = borne((t - (porte ? q.t1 : q.td)) / (seg[ap].t0 - (porte ? q.t1 : q.td))); return [mix(x0, A[ap].x, k), mix(y0, A[ap].y, k)]; } const u = Math.max(0, t - (porte ? q.t1 : q.td) - .25), fin2 = av === n - 1 && t > this.t1; return [Math.min(101, x0 + 4.5 * (1 - Math.exp(-u * .8))), y0 + (fin2 ? (t - this.t1) * 3.6 * (y0 > 34 ? 1 : -1) : 0)]; }; ajoute(0, pi, { nom: A[i0].nom, frappe: l.filter(i => !/dribble|course/.test(A[i].geste)).map(i => seg[i].td) }); }
-          const att = [...J]; for (const [i, j] of att.slice(-3).entries()) { const p = j.piste; ajoute(1, suivre(t => Math.min(102, p(t - .3)[0] + 1.9 + i * .4), t => { const y = p(t - .3)[1]; return y + (34 - y) * .13 + (i % 2 ? .9 : -.9); })); }
+          const att = [...J]; for (const [i, j] of att.slice(-3).entries()) { const p = j.piste; ajoute(1, suivre(t => Math.min(102, p(t - .3)[0] + 3.7 + i * .5), t => { const y = p(t - .3)[1]; return y + (34 - y) * .13 + (i % 2 ? 1.4 : -1.4); })); }
           ajoute(1, suivre(t => mix(91, 98, borne(t / this.t1)), t => 30 + 5 * Math.sin(t * .4))); if (att.length < 4) ajoute(0, suivre(t => mix(A[0].x - 6, 93, borne(t / this.t1)), () => (A.at(-1).y > 34 ? 24 : 45)));
           const s = seg.at(-1), y1 = s.c[1], tir = s.a.geste === 'tir'; ajoute(1, t => { const k = tir ? doux((t - s.td - .1) / (s.t1 - s.td + .15)) : 0, b = bal(t); return [103.7, 34 + borne((b[1] - 34) * .12, -1.2, 1.2) * (1 - k) + (y1 - 34) * .62 * k]; }, { gardien: 1, plonge: tir ? [s.td + .1, s.t1, Math.sign(y1 - 34)] : null });
         }
@@ -296,6 +308,11 @@ export async function scenes3d(o) {
         r.querySelector('.t3') && monter(r.querySelector('.t3'), l, .15); const t = l, bal = this.bal; let [bx, by, bh] = bal(t);
         for (const j of this.j) {
           const [x, y] = j.piste(t), [x0, y0] = j.piste(t - .08), [x1, y1] = j.piste(t + .08), vx = (x1 - x0) / .16, vy = (y1 - y0) / .16, v = Math.hypot(vx, vy), g = j.m.g; g.position.set(x - 52.5, 0, y - 34); const cap = v > .7 && !j.gardien ? Math.atan2(vx, vy) : Math.atan2(bx - x, by - y); j.cap = cap; g.rotation.set(0, cap, 0);
+          if (j.m.bloc) {
+            const f = j.frappe?.find(q => Math.abs(t - q) < .34), k = j.plonge ? doux((t - j.plonge[0]) / (j.plonge[1] - j.plonge[0])) : 0;
+            if (k > 0) { const s = j.plonge[2], re = borne((t - j.plonge[1]) / .5); g.rotation.set(0, -Math.PI / 2, 0); g.rotateZ(-s * 1.3 * k); g.position.y = Math.sin(k * Math.PI * .6) * .6 * (1 - re) + .3 * k; }
+            j.m.jouer(t, { v, tir: f == null ? null : (t - f) / .34, plonge: k > .05, joie: this.but && !j.e && !j.gardien && t > this.t1 + .15 }); continue;
+          }
           const kc = borne((v - 3.6) / 2.4), kj = borne(v / 1.6) * (1 - kc); j.m.libre = () => { j.m.ac.weight = Math.max(0, 1 - kc - kj); j.jog.weight = kj; j.court.weight = kc; j.m.ac.time = (t + j.m.g.id * .13) % j.m.ac.getClip().duration; j.jog.time = (t * 1.05 + j.m.g.id * .21) % j.jog.getClip().duration; j.court.time = (t + j.m.g.id * .17) % j.court.getClip().duration; };
           const fr = j.frappe?.find(f => Math.abs(t - f) < .34); j.m.apres = fr == null ? null : () => { const u = (t - fr) / .34, a = u < 0 ? -Math.sin((u + 1) * Math.PI) * .8 : Math.sin(borne(u) * Math.PI) * 1.25, q = new THREE.Quaternion().setFromAxisAngle(V(Math.cos(cap), 0, -Math.sin(cap)), -a), os = j.m.os.thigh_r, pq = new THREE.Quaternion(); g.updateWorldMatrix(true, true); os.parent.getWorldQuaternion(pq); os.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq)); };
           if (j.plonge) { const [a, b, s] = j.plonge, k = doux((t - a) / (b - a)), re = borne((t - b) / .5); g.rotation.set(0, Math.atan2(-1, 0), 0); g.rotateZ(s * 1.25 * k); g.position.y = Math.sin(k * Math.PI * .6) * .55 * (1 - re) + .12 * k; }
@@ -304,8 +321,8 @@ export async function scenes3d(o) {
         this.ballon.position.set(bx - 52.5, bh - .11 + .02, by - 34); this.ballon.rotation.set(0, 0, -bx * 2.6);
         // La caméra suit le ballon, avec un peu de retard, comme un cadreur.
         let mx = 0, my = 0; for (let i = -4; i <= 4; i++) { const b = bal(Math.max(0, t + i * .14)); mx += b[0] / 9; my += b[1] / 9; } const cam = d.camera || 'tv', p = borne(l / 6), lim = v => borne(v, 8, 97); 
-        const c = { tv: [{ c: V(lim(mx) - 52.5 + (vertical ? 1 : 3), 1.2, (my - 34) * .85), l: vertical ? nu3 ? 12 : 10.5 : 19, h: vertical ? 9 : 9.5 }, mix(-6, 6, p), vertical ? 15 : 19], derriere: [{ c: V(lim(mx) - 52.5 + 4, 1.4, (my - 34) * .8), l: vertical ? 9 : 17, h: 7 }, -90 + (my > 34 ? 12 : -12), 15], but: [{ c: V(Math.min(46, mx - 52.5 + 3), 1.4, (my - 34) * .6), l: vertical ? 11 : 20, h: 7 }, 74, 13], haut: [{ c: V(lim(mx) - 52.5, 0, (my - 34) * .8), l: vertical ? 24 : 44, h: 26 }, 0, 74] }[cam];
-        this.m.cle.intensity = nu3 ? 2 : 1.5; this.m.eclaire(V(c[0].c.x, 0, c[0].c.z), Math.max(14, c[0].l * .8)); cadrer(c[0], c[1], c[2], 1.05, .02); W3.rendre(this.m.s, this.ctx); this.etq(l, this.noms.map(j => j.m.g.position.clone().add(V(0, 1.95, 0))), this.at);
+        const c = { tv: [{ c: V(lim(mx) - 52.5 + (vertical ? 1 : 3), 1.2, (my - 34) * .85), l: vertical ? 7.6 : 15, h: vertical ? 7 : 7.5 }, mix(-6, 6, p), vertical ? 15 : 19], derriere: [{ c: V(lim(mx) - 52.5 + 4, 1.4, (my - 34) * .8), l: vertical ? 9 : 17, h: 7 }, -90 + (my > 34 ? 12 : -12), 15], but: [{ c: V(Math.min(46, mx - 52.5 + 3), 1.4, (my - 34) * .6), l: vertical ? 11 : 20, h: 7 }, 74, 13], haut: [{ c: V(lim(mx) - 52.5, 0, (my - 34) * .8), l: vertical ? 24 : 44, h: 26 }, 0, 74] }[cam];
+        this.m.cle.intensity = croq ? 2 : 4.2; this.m.eclaire(V(c[0].c.x, 0, c[0].c.z), Math.max(14, c[0].l * .8)); cadrer(c[0], c[1], c[2], 1.05, .02); W3.rendre(this.m.s, this.ctx); this.etq(l, this.noms.map(j => j.m.g.position.clone().add(V(0, 1.95, 0))), this.at);
         const s = r.querySelector('.pts'); if (s) { const [a, b] = d.score, marque = this.but && t < this.t1; s.textContent = `${marque ? Math.max(0, a - 1) : a} – ${b}`; }
       },
     };
@@ -331,7 +348,7 @@ export async function scenes3d(o) {
       anime(r, l, dur) {
         r.querySelector('.t3') && monter(r.querySelector('.t3'), l, .1); this.p.forEach((p, i) => { p.y = Math.max(.02, p.ep * ressort((l - this.at[i]) / .9)); p.g.scale.y = p.y; }); const n = this.p.length; this.v.forEach((v, i) => { const u = l - this.at[n + i], sur = this.p.find(p => { const b = p.v.b, q = v.g.position; return q.x > b[0] && q.x < b[1] && q.z > b[2] && q.z < b[3]; }); v.g.scale.setScalar(Math.max(.001, ressort(u / .6))); v.g.position.y = sur ? sur.y : .02; });
         if (this.cb) { const k = doux((l - .5) / Math.max(1.2, dur - 1.3)); this.tj.geometry.setDrawRange(0, Math.floor(k * 320) * 8 * 6); this.bi.position.copy(this.cb.getPointAt(borne(k, .001, .999))); }
-        const p = borne(l / dur), { c, l: w, h } = this.b; this.m.eclaire(V(c.x, 0, c.z), this.k * 1.1 + 1); cadrer({ c, l: w, h: h * .86 }, mix(-10, 8, doux(p)), 56, mix(1.55, 1.25, doux(p)), .02); W3.rendre(this.m.s, this.ctx);
+        const p = borne(l / dur), { c, l: w, h } = this.b; this.m.eclaire(V(c.x, 0, c.z), this.k * 1.1 + 1); cadrer({ c, l: w, h: h * .86 }, mix(-10, 8, doux(p)), 56, mix(1.55, 1.25, doux(p)) * (d.texte ? 1.12 : 1), d.texte ? -.09 : .02); W3.rendre(this.m.s, this.ctx);
         this.etq(l, [...this.p.map(p => V(p.c.x, p.y, p.c.z)), ...this.v.map(v => v.g.position.clone().add(V(0, (this.k * .018 + .02) * 5.6, 0)))], this.at);
       },
     };

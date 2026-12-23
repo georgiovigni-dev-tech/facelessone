@@ -95,7 +95,7 @@ export function LecteurVideo({ liste, index, onChange, onFermer }: {
                 <ol className="mt-3 grid gap-2 text-sm">
                   {v.etapes.map((e) => (
                     <li key={e.nom} className={cn("flex items-center gap-2", e.fait ? "text-white" : "text-white/40")}>
-                      <span className={cn("size-2 rounded-full", e.fait ? "bg-brand" : "bg-white/25")} /> {e.nom}
+                      <span className={cn("size-2 rounded-full", e.fait ? "bg-vif" : "bg-white/25")} /> {e.nom}
                     </li>
                   ))}
                 </ol>

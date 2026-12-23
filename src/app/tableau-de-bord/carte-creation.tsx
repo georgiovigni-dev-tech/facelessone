@@ -41,7 +41,7 @@ export function CarteCreation({ c, chaine, grande = false, compacte = false, onL
   }
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.35)]">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-[#c4c4c4]">
       <div
         className={cn("relative overflow-hidden bg-[#111]", grande ? "aspect-video" : "aspect-[4/3]", c.video && onLire && "cursor-pointer")}
         onClick={() => c.video && onLire?.()}
@@ -66,8 +66,8 @@ export function CarteCreation({ c, chaine, grande = false, compacte = false, onL
           <span className="absolute right-3 bottom-3 grid size-9 place-items-center rounded-full bg-white/90 text-foreground shadow transition-opacity group-hover:opacity-0"><Play className="size-4 fill-current" /></span>
         ) : rendu !== null ? (
           <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/65 p-3 text-white backdrop-blur">
-            <p className="flex items-center gap-2 text-sm font-medium"><span className="size-2 animate-pulse rounded-full bg-brand" /> Rendu en cours · {rendu} %</p>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20"><div className="h-full bg-brand transition-[width] duration-700" style={{ width: `${rendu}%` }} /></div>
+            <p className="flex items-center gap-2 text-sm font-medium"><span className="size-2 animate-pulse rounded-full bg-vif" /> Rendu en cours · {rendu} %</p>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20"><div className="h-full bg-vif transition-[width] duration-700" style={{ width: `${rendu}%` }} /></div>
           </div>
         ) : (
           <div className="absolute inset-0 grid place-items-center">
@@ -79,7 +79,7 @@ export function CarteCreation({ c, chaine, grande = false, compacte = false, onL
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold tracking-[-0.01em]">{c.titre}</h3>
+        <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold">{c.titre}</h3>
         <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
           {[c.reglages.style, c.reglages.voix && `voix ${c.reglages.voix.toLowerCase()}`].filter(Boolean).join(" · ") || c.dossier}
         </p>
@@ -89,12 +89,12 @@ export function CarteCreation({ c, chaine, grande = false, compacte = false, onL
           </div>
           <span className="text-xs text-muted-foreground tabular-nums">{c.faites}/{c.etapes.length}</span>
         </div>
-        <div className="mt-3 flex items-center justify-between gap-2 border-t pt-3">
+        <div className="mt-3 flex items-center justify-between gap-1 border-t pt-3">
           <ImporterVoix c={c} />
           <button
             type="button"
             onClick={() => { navigator.clipboard.writeText(demandeAgent(c, chaine)); setCopie(true); setTimeout(() => setCopie(false), 1600) }}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium hover:bg-muted"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap hover:bg-muted"
           >
             {copie ? <><Check className="size-3.5" /> Copiée</> : <><Copy className="size-3.5" /> Demande pour l&apos;agent</>}
           </button>

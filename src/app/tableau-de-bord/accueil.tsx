@@ -1,9 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import { useTransition } from "react"
-import { ArrowRight, BookOpen, Clock, LayoutGrid, Mic, Monitor, PenLine, Plus, Radio, Smartphone, Tv } from "lucide-react"
+import { useState, useTransition } from "react"
+import { ArrowRight, ArrowUp, History, LayoutGrid, PenLine, Plus, Radio, Route, Tv } from "lucide-react"
+import { LogoIcone } from "@/components/logo"
 import { plateforme } from "@/lib/reseaux"
+import { cn } from "@/lib/utils"
 import { choisirChaine } from "./actions"
 import type { Creation, FormatStudio } from "@/lib/studio"
 
@@ -11,9 +13,9 @@ type F = FormatStudio & { regles: string | null; nbVideos: number; nbEnCours: nu
 type Chaine = { nom: string; catalogue: boolean; accroche: string | null; regles: string | null; youtube: string | null; couleurs: string[]; lettre: string | null }
 type MaChaine = { slug: string; nom: string; lettre: string | null; couleurs: string[]; reseaux: string[] }
 
-const orientation = (f: FormatStudio) =>
-  /^9:16|vertical/i.test(`${f.technique ?? ""} ${f.type ?? ""}`) ? { label: "Vertical 9:16", Icone: Smartphone } : { label: "Horizontal 16:9", Icone: Monitor }
+const orientation = (f: FormatStudio) => (/^9:16|vertical/i.test(`${f.technique ?? ""} ${f.type ?? ""}`) ? "Vertical 9:16" : "Horizontal 16:9")
 const plage = (d: string[]) => (d.length > 1 ? `${d[0]} à ${d[d.length - 1]}` : d[0] ?? "")
+const degrade = (c: string[]) => `linear-gradient(135deg, ${c[0] ?? "#151515"}, ${c[1] ?? "#151515"})`
 
 const ETAPES = [
   { Icone: Tv, titre: "Ajoutez votre chaîne", texte: "Votre chaîne YouTube, TikTok, Instagram… : la même vidéo peut aller partout." },
@@ -22,181 +24,153 @@ const ETAPES = [
   { Icone: Radio, titre: "Suivez, publiez, analysez", texte: "Regardez la vidéo avancer, publiez-la, puis envoyez vos performances à l'IA." },
 ]
 
+type Onglet = "categories" | "reprendre" | "chaines" | "aide"
+
+const CARTE = "group flex min-w-0 items-start gap-3 rounded-2xl border bg-card p-3 text-left transition-colors hover:border-[#c4c4c4] hover:bg-white"
+
+/** Accueil du studio (référence hedra.com/app/home) : une idée à écrire au centre, puis des cartes rangées par onglets. */
 export function Accueil({ prenom, chaine, mesChaines, formats, aReprendre, enCours }: { prenom: string; chaine: Chaine; mesChaines: MaChaine[]; formats: F[]; aReprendre: Creation[]; enCours: number }) {
   const [attente, demarrer] = useTransition()
-  const degrade = `linear-gradient(135deg, ${chaine.couleurs[0] ?? "#151515"}, ${chaine.couleurs[1] ?? "#151515"})`
+  const [onglet, setOnglet] = useState<Onglet>("categories")
+  const [idee, setIdee] = useState("")
   const total = formats.reduce((s, f) => s + f.nbVideos, 0)
+  const onglets = [
+    { id: "categories" as const, label: "Catégories", Icone: LayoutGrid },
+    ...(aReprendre.length ? [{ id: "reprendre" as const, label: "À reprendre", Icone: History }] : []),
+    { id: "chaines" as const, label: "Mes chaînes", Icone: Tv },
+    { id: "aide" as const, label: "Comment ça marche", Icone: Route },
+  ]
 
   return (
-    <div className="mx-auto grid max-w-[1680px] grid-cols-1 gap-4 p-3 sm:p-4">
-      {/* Bienvenue */}
-      <section className="grid min-w-0 grid-cols-1 gap-8 rounded-3xl border bg-background p-5 sm:p-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
-        <div>
-          <p className="text-sm text-muted-foreground">Bonjour {prenom},</p>
-          <h1 className="mt-2 max-w-[18ch] text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[0.98] font-semibold tracking-[-0.06em]">
-            {chaine.catalogue
-              ? <>Que voulez-vous <span className="text-brand">créer</span> aujourd&apos;hui ?</>
-              : <>Que voulez-vous créer aujourd&apos;hui sur <span className="text-brand">{chaine.nom}</span> ?</>}
-          </h1>
-          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-muted-foreground">
-            {chaine.catalogue
-              ? `${formats.length} catégories de vidéos sans visage, prêtes à tourner. Choisissez une catégorie, ou ajoutez d'abord votre chaîne YouTube, TikTok… pour y ranger vos vidéos.`
-              : chaine.accroche}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#categories" className="inline-flex h-12 items-center gap-2 rounded-2xl bg-brand px-5 text-[16px] font-semibold text-white shadow-[0_4px_0_0_oklch(0.5_0.2_33)] active:translate-y-0.5">
-              Choisir une catégorie <ArrowRight className="size-4" />
-            </a>
-          </div>
-        </div>
-        {chaine.catalogue ? (
-          <div className="rounded-2xl bg-muted/70 p-5">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-semibold">Mes chaînes</p>
-              <Link href="/tableau-de-bord/chaines" className="text-sm font-medium underline-offset-4 hover:underline">Gérer</Link>
-            </div>
-            <ul className="mt-3 grid grid-cols-1 gap-2">
-              {mesChaines.slice(0, 4).map((c) => (
-                <li key={c.slug}>
-                  <button onClick={() => demarrer(() => choisirChaine(c.slug))} disabled={attente}
-                    className="flex w-full items-center gap-3 rounded-xl bg-background p-2.5 text-left hover:shadow-sm">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg font-bold text-white" style={{ background: `linear-gradient(135deg, ${c.couleurs[0] ?? "#151515"}, ${c.couleurs[1] ?? "#151515"})` }}>{c.lettre}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{c.nom}</span>
-                      <span className="flex gap-1 pt-0.5">{c.reseaux.map((r, i) => <span key={i} title={plateforme(r).nom} className="size-2 rounded-full" style={{ background: plateforme(r).couleur }} />)}</span>
-                    </span>
-                    <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-                  </button>
-                </li>
-              ))}
-              {!mesChaines.length ? <li className="rounded-xl bg-background p-3 text-sm text-muted-foreground">Vous n&apos;avez pas encore de chaîne. Ajoutez votre chaîne YouTube, TikTok, Instagram…</li> : null}
-            </ul>
-            <Link href="/tableau-de-bord/chaines?nouvelle=1" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/85">
-              <Plus className="size-4" /> Ajouter une chaîne
+    <div className="mx-auto w-full max-w-[782px] px-4 pt-10 pb-16 sm:pt-16">
+      <section className="flex flex-col items-center text-center">
+        <div className="grid h-[104px] w-[88px] place-items-center rounded-[24px] bg-[#09090b] sm:h-[120px] sm:w-[100px] sm:rounded-[26px]"><LogoIcone nu className="size-14" /></div>
+        <p className="mt-6 text-sm text-muted-foreground">Bonjour {prenom}</p>
+        <h1 className="affiche mt-1 text-[26px] leading-tight text-balance sm:text-[32px]">
+          {chaine.catalogue ? <>Que voulez-vous créer aujourd&apos;hui</> : <>Que voulez-vous créer sur {chaine.nom}</>}
+          <span aria-hidden className="text-vif">_</span>
+        </h1>
+
+        <form action="/tableau-de-bord/creer" className="mt-6 w-full max-w-[520px] rounded-2xl border border-[#cbcbcb] bg-white text-left focus-within:border-[#8f8f8f]">
+          <textarea name="idee" required rows={3} maxLength={500} value={idee} onChange={(e) => setIdee(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && idee.trim()) { e.preventDefault(); e.currentTarget.form?.requestSubmit() } }}
+            placeholder="Décrivez votre vidéo…" aria-label="Décrivez votre vidéo"
+            className="block w-full resize-none bg-transparent px-4 pt-3.5 text-[15px] leading-relaxed outline-none placeholder:text-muted-foreground" />
+          <div className="flex items-center justify-between p-2">
+            <Link href="/tableau-de-bord/creer" className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+              <Plus className="size-4" /> Format, style, voix
             </Link>
+            <button type="submit" disabled={!idee.trim()} aria-label="Continuer avec cette idée"
+              className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground transition-colors disabled:bg-muted disabled:text-muted-foreground">
+              <ArrowUp className="size-4" />
+            </button>
           </div>
-        ) : (
-        <div className="rounded-2xl bg-muted/70 p-5">
-          <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-xl text-lg font-bold text-white" style={{ background: degrade }}>{chaine.lettre}</span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{chaine.nom}</p>
-              <p className="truncate text-sm text-muted-foreground">{chaine.youtube}</p>
-            </div>
-            <Link href="/tableau-de-bord/chaines" className="shrink-0 text-sm font-medium underline-offset-4 hover:underline">Mes chaînes</Link>
-          </div>
-          <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
-            {[[formats.length, "catégories"], [total, "vidéos"], [enCours, "en cours"]].map(([n, l]) => (
-              <div key={l as string} className="rounded-xl bg-background p-3">
-                <dd className="text-2xl font-semibold tracking-[-0.04em] tabular-nums">{n}</dd>
-                <dt className="text-xs text-muted-foreground">{l}</dt>
-              </div>
-            ))}
-          </dl>
+        </form>
+      </section>
+
+      <div className="mt-10 max-w-full overflow-x-auto [scrollbar-width:none]">
+        <div role="tablist" aria-label="Contenu de l'accueil" className="flex h-10 w-max items-center gap-0.5 rounded-full bg-muted p-1">
+          {onglets.map(({ id, label, Icone }) => (
+            <button key={id} type="button" role="tab" aria-selected={onglet === id} onClick={() => setOnglet(id)}
+              className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[14px] whitespace-nowrap transition-colors", onglet === id ? "bg-white font-medium text-foreground" : "text-muted-foreground hover:text-foreground")}>
+              <Icone className="size-4" strokeWidth={1.8} /> {label}
+              {id === "reprendre" ? <span className="text-xs tabular-nums opacity-70">{enCours}</span> : null}
+            </button>
+          ))}
         </div>
-        )}
-      </section>
+      </div>
 
-      {/* Parcours */}
-      <section aria-label="Comment ça marche" className="grid min-w-0 grid-cols-1 gap-4 rounded-3xl border bg-background p-5 sm:grid-cols-2 sm:p-8 xl:grid-cols-4">
-        {ETAPES.map(({ Icone, titre, texte }, i) => (
-          <div key={titre} className="flex gap-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Icone className="size-5" /></span>
-            <div>
-              <p className="font-semibold tracking-[-0.02em]"><span className="mr-1.5 font-mono text-brand">{i + 1}.</span>{titre}</p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{texte}</p>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      {/* À reprendre */}
-      {aReprendre.length ? (
-        <section className="rounded-3xl border bg-background p-6 sm:p-8">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="text-2xl font-semibold tracking-[-0.04em]">À reprendre</h2>
-            <Link href="/tableau-de-bord/creations" className="text-sm font-medium underline-offset-4 hover:underline">Toutes mes créations</Link>
-          </div>
-          <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-2">
-            {aReprendre.map((c) => {
-              const pct = c.etapes.length ? Math.round((100 * c.faites) / c.etapes.length) : 0
-              return (
-                <Link key={c.id} href={c.format ? `/tableau-de-bord/creer?format=${c.format.slug}` : "/tableau-de-bord/creations"} className="group flex items-center gap-4 rounded-2xl border p-3 hover:bg-muted/60">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {c.format?.image ? <img src={c.rendu?.image ?? c.format.image} alt="" width={120} height={80} loading="lazy" className="h-16 w-24 shrink-0 rounded-xl object-cover" /> : null}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{c.titre}</p>
-                    <p className="truncate text-xs text-muted-foreground">{c.format ? `${c.format.nom} · ${c.suivante ? `prochaine étape : ${c.suivante}` : "terminée"}` : "Format à choisir"}</p>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full" style={{ width: `${pct}%`, background: c.format?.couleur ?? "var(--brand)" }} /></div>
-                  </div>
-                  <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" />
-                </Link>
-              )
-            })}
+      {onglet === "categories" ? (
+        <section id="categories" aria-label={`Les catégories de ${chaine.nom}`} className="mt-4 scroll-mt-20">
+          <p className="mb-3 text-[13px] text-muted-foreground">
+            {formats.length} catégories{total ? ` · ${total} vidéo${total > 1 ? "s" : ""} terminée${total > 1 ? "s" : ""}` : ""}. Chacune a ses propres règles.
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {formats.map((f) => (
+              <Link key={f.slug} href={`/tableau-de-bord/creer?format=${f.slug}`} className={CARTE}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {f.image ? <img src={f.image} alt={`Exemple du format ${f.nom}`} width={108} height={108} loading="lazy" className="size-[54px] shrink-0 rounded-lg object-cover" />
+                  : <span className="grid size-[54px] shrink-0 place-items-center rounded-lg text-lg font-bold text-white" style={{ background: f.couleur ?? "#151515" }}>{f.nom.slice(0, 1)}</span>}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] leading-5 font-semibold">{f.nom}</span>
+                  <span className="mt-0.5 line-clamp-2 text-[12px] leading-[15px] tracking-normal text-muted-foreground">{f.court ?? f.accroche}</span>
+                  <span className="mt-2 block text-[11px] leading-4 tracking-normal text-muted-foreground">
+                    {[orientation(f), plage(f.durees)].filter(Boolean).join(" · ")}
+                    {f.nbVideos || f.nbEnCours ? <span className="block text-foreground">{[f.nbVideos && `${f.nbVideos} vidéo${f.nbVideos > 1 ? "s" : ""}`, f.nbEnCours && `${f.nbEnCours} en cours`].filter(Boolean).join(" · ")}</span> : null}
+                  </span>
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
       ) : null}
 
-      {/* Catégories */}
-      <section id="categories" className="scroll-mt-20 rounded-3xl border bg-background p-6 sm:p-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-[clamp(1.8rem,3vw,2.6rem)] leading-none font-semibold tracking-[-0.05em]">Les catégories de {chaine.nom}</h2>
-            <p className="mt-2 text-muted-foreground">Chaque catégorie a ses propres règles. On ne les mélange jamais.</p>
-          </div>
-        </div>
-
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
-          {formats.map((f, i) => {
-            const o = orientation(f)
-            return (
-              <article key={f.slug} className="group flex flex-col overflow-hidden rounded-2xl border bg-card">
-                <Link href={`/tableau-de-bord/creer?format=${f.slug}`} className="relative block aspect-video overflow-hidden bg-muted" aria-label={`Créer une vidéo ${f.nom}`}>
+      {onglet === "reprendre" ? (
+        <section aria-label="À reprendre" className="mt-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {aReprendre.map((c) => {
+              const pct = c.etapes.length ? Math.round((100 * c.faites) / c.etapes.length) : 0
+              const image = c.rendu?.image ?? c.format?.image
+              return (
+                <Link key={c.id} href={c.format ? `/tableau-de-bord/creer?format=${c.format.slug}` : "/tableau-de-bord/creations"} className={CARTE}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {f.image ? <img src={f.image} alt={`Exemple du format ${f.nom}`} width={640} height={360} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /> : null}
-                  <span className="absolute top-3 left-3 grid size-8 place-items-center rounded-lg bg-black/60 font-mono text-sm font-semibold text-white backdrop-blur">{i + 1}</span>
-                  <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-black/60 px-2 py-1 text-xs font-medium text-white backdrop-blur"><o.Icone className="size-3.5" /> {o.label}</span>
-                  {f.nbVideos || f.nbEnCours ? (
-                    <span className="absolute bottom-3 left-3 rounded-lg bg-white/95 px-2 py-1 text-xs font-medium shadow">
-                      {f.nbVideos} vidéo{f.nbVideos > 1 ? "s" : ""}{f.nbEnCours ? ` · ${f.nbEnCours} en cours` : ""}
-                    </span>
-                  ) : null}
+                  {image ? <img src={image} alt="" width={108} height={108} loading="lazy" className="size-[54px] shrink-0 rounded-lg object-cover" /> : null}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] leading-5 font-semibold">{c.titre}</span>
+                    <span className="block truncate text-[12px] tracking-normal text-muted-foreground">{c.format ? `${c.format.nom} · ${c.suivante ? `prochaine étape : ${c.suivante}` : "terminée"}` : "Format à choisir"}</span>
+                    <span className="mt-2 block h-1 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></span>
+                  </span>
                 </Link>
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-start gap-3">
-                    <span className="mt-1.5 size-3 shrink-0 rounded-full" style={{ background: f.couleur ?? "#151515" }} />
-                    <div className="min-w-0">
-                      <h3 className="text-xl font-semibold tracking-[-0.035em]">{f.nom}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{f.court ?? f.accroche}</p>
-                    </div>
-                  </div>
-                  <dl className="mt-4 grid gap-2 rounded-xl bg-muted/60 p-3 text-sm">
-                    <div className="flex items-center gap-2"><Clock className="size-4 shrink-0 text-muted-foreground" /><dt className="sr-only">Durée</dt><dd>{plage(f.durees) || "—"}</dd></div>
-                    {f.styles[0] ? <div className="flex items-center gap-2"><LayoutGrid className="size-4 shrink-0 text-muted-foreground" /><dt className="sr-only">Style</dt><dd className="truncate">{f.styles[0]}</dd></div> : null}
-                    {f.voix[0] ? <div className="flex items-center gap-2"><Mic className="size-4 shrink-0 text-muted-foreground" /><dt className="sr-only">Voix</dt><dd className="truncate">{f.voix.slice(0, 2).join(" · ")}</dd></div> : null}
-                  </dl>
-                  {f.reperes.length ? (
-                    <div className="mt-3 flex flex-wrap gap-1.5">{f.reperes.slice(0, 4).map((r) => <span key={r} className="rounded-md border px-2 py-0.5 text-xs text-foreground/75">{r}</span>)}</div>
-                  ) : null}
-                  <div className="mt-auto flex gap-2 pt-5">
-                    <Link href={`/tableau-de-bord/creer?format=${f.slug}`} className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/85">
-                      Créer une vidéo <ArrowRight className="size-4" />
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            )
-          })}
-        </div>
-      </section>
+              )
+            })}
+          </div>
+          <Link href="/tableau-de-bord/creations" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">Toutes mes créations <ArrowRight className="size-4" /></Link>
+        </section>
+      ) : null}
 
-      <Link href="/tableau-de-bord/agents" className="group flex items-center gap-5 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10"><Radio className="size-6 text-brand" /></span>
-        <div className="min-w-0">
-          <p className="text-xl font-semibold tracking-[-0.03em]">Branchez votre agent IA</p>
-          <p className="text-sm text-white/65">Claude Code, ChatGPT, Kimi, Cursor… : il produit vos vidéos pour vous.</p>
-        </div>
-        <ArrowRight className="ml-auto size-5 shrink-0 transition-transform group-hover:translate-x-1" />
+      {onglet === "chaines" ? (
+        <section aria-label="Mes chaînes" className="mt-4">
+          {mesChaines.length ? null : <p className="mb-3 text-[13px] text-muted-foreground">Vous n&apos;avez pas encore de chaîne. Ajoutez votre chaîne YouTube, TikTok, Instagram…</p>}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {mesChaines.map((c) => (
+              <button key={c.slug} type="button" onClick={() => demarrer(() => choisirChaine(c.slug))} disabled={attente} className={cn(CARTE, "items-center")}>
+                <span className="grid size-[54px] shrink-0 place-items-center rounded-lg text-lg font-bold text-white" style={{ background: degrade(c.couleurs) }}>{c.lettre}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold">{c.nom}</span>
+                  <span className="block truncate text-[12px] tracking-normal text-muted-foreground">{c.reseaux.map((r) => plateforme(r).nom).join(" · ") || "Aucun réseau ajouté"}</span>
+                </span>
+              </button>
+            ))}
+            <Link href="/tableau-de-bord/chaines?nouvelle=1" className={cn(CARTE, "items-center")}>
+              <span className="grid size-[54px] shrink-0 place-items-center rounded-lg bg-muted"><Plus className="size-5" /></span>
+              <span className="text-[14px] font-semibold">Ajouter une chaîne</span>
+            </Link>
+          </div>
+          {mesChaines.length ? <Link href="/tableau-de-bord/chaines" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">Gérer mes chaînes <ArrowRight className="size-4" /></Link> : null}
+        </section>
+      ) : null}
+
+      {onglet === "aide" ? (
+        <ol className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {ETAPES.map(({ Icone, titre, texte }, i) => (
+            <li key={titre} className="flex items-start gap-3 rounded-2xl border bg-card p-3">
+              <span className="grid size-[54px] shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"><Icone className="size-5" strokeWidth={1.7} /></span>
+              <span className="min-w-0">
+                <span className="block text-[14px] leading-5 font-semibold">{i + 1}. {titre}</span>
+                <span className="mt-0.5 block text-[12px] leading-4 tracking-normal text-muted-foreground">{texte}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+
+      {/* Sur ordinateur, cette invitation est dans la barre latérale. */}
+      <Link href="/tableau-de-bord/agents" className="mt-8 flex items-center gap-3 rounded-2xl bg-[#4a2318] p-4 text-[#f5e9e4] lg:hidden">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold">Branchez votre agent IA</span>
+          <span className="block text-[13px] text-[#f5e9e4]/75">Claude, ChatGPT, Kimi, Cursor… : il produit vos vidéos pour vous.</span>
+        </span>
+        <ArrowRight className="size-5 shrink-0" />
       </Link>
     </div>
   )

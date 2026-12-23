@@ -206,9 +206,9 @@ export function Agents({ urlPublique, urlMcp, autorises = [] }: {
   }
 
   return (
-    <div className="mx-auto max-w-[1680px] p-4">
-      <div className="overflow-hidden rounded-3xl border bg-background">
-        <nav aria-label="Agents" className="flex justify-center gap-1 overflow-x-auto border-b px-4">
+    <div className="mx-auto w-full max-w-[1400px] p-4 sm:p-6">
+      <div className="overflow-hidden rounded-2xl border bg-card">
+        <nav aria-label="Agents" className="flex gap-1 overflow-x-auto border-b px-4 [scrollbar-width:none] xl:justify-center">
           {AGENTS.map(({ id: k, nom, icone: I }) => (
             <button key={k} onClick={() => setId(k)} aria-current={k === id ? "page" : undefined}
               className={cn("inline-flex items-center gap-2 border-b-2 px-4 py-4 text-[15px] font-medium whitespace-nowrap transition", k === id ? "border-foreground text-foreground" : "border-transparent text-foreground/50 hover:text-foreground")}>
@@ -217,30 +217,30 @@ export function Agents({ urlPublique, urlMcp, autorises = [] }: {
           ))}
         </nav>
 
-        <section className="relative isolate overflow-hidden px-6 py-20 text-center sm:py-28">
+        <section className="relative isolate overflow-hidden px-6 py-14 text-center sm:py-20">
           <p aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden font-mono text-[13px] leading-7 tracking-[0.4em] break-all text-foreground/[0.06] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]">{MOTIF}</p>
           {/* Titre fixe : il ne change plus d'un onglet à l'autre, donc il ne saute plus. */}
-          <h1 className="mx-auto max-w-4xl text-[clamp(2.4rem,5.6vw,5.2rem)] leading-[0.98] font-semibold tracking-[-0.06em] text-balance">
+          <h1 className="affiche mx-auto max-w-4xl text-[28px] leading-tight text-balance sm:text-[40px]">
             Créez vos <span className="text-brand">vidéos sans visage</span> avec l&apos;IA
           </h1>
-          <p className="mx-auto mt-6 max-w-xl text-[17px] text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-xl text-[15px] text-muted-foreground">
             Une seule adresse à coller dans votre agent. Il vous demandera lui-même l&apos;autorisation.
             Rien à installer, aucune clé, aucun mot de passe.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <button type="button" onClick={copier}
-              className="inline-flex h-14 items-center gap-2.5 rounded-2xl bg-brand px-6 text-[17px] font-semibold text-white shadow-[0_4px_0_0_oklch(0.5_0.2_33)] active:translate-y-0.5">
+              className="inline-flex h-10 items-center gap-2.5 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/85">
               {copie ? <Check className="size-5" /> : <Link2 className="size-5" />}
               {copie ? "Adresse copiée" : "Copier l'adresse MCP"}
             </button>
-            <a href="#connexion" className="inline-flex h-14 items-center rounded-2xl bg-primary px-6 text-[17px] font-semibold text-primary-foreground">Comment la brancher ?</a>
+            <a href="#connexion" className="inline-flex h-10 items-center rounded-xl border bg-white px-6 text-sm font-semibold hover:bg-muted">Comment la brancher ?</a>
           </div>
           <div className="mx-auto mt-8 max-w-2xl"><Code code={urlPublique} /></div>
         </section>
 
         <section id="connexion" className="grid scroll-mt-20 gap-8 border-t px-6 py-12 sm:px-12 lg:grid-cols-[1fr_1.2fr]">
           <div>
-            <h2 className="text-3xl font-semibold tracking-[-0.045em]">Brancher {a.nom}</h2>
+            <h2 className="text-[17px] leading-6">Brancher {a.nom}</h2>
             <ol className="mt-6 grid gap-4">
               {a.etapes.map((e, i) => (
                 <li key={i} className="flex gap-4">
@@ -292,7 +292,7 @@ export function Agents({ urlPublique, urlMcp, autorises = [] }: {
 
         {/* La vieille URL à jeton : encore utile, mais clairement reléguée. */}
         <section className="border-t px-6 py-12 sm:px-12">
-          <h2 className="text-3xl font-semibold tracking-[-0.045em]">
+          <h2 className="text-[17px] leading-6">
             Pour les outils qui ne savent pas s&apos;authentifier
           </h2>
           <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
@@ -332,7 +332,7 @@ export function Agents({ urlPublique, urlMcp, autorises = [] }: {
 
         {/* Ce qui manquait : ce qui se passe réellement une fois l'URL collée. */}
         <section className="border-t px-6 py-12 sm:px-12">
-          <h2 className="text-3xl font-semibold tracking-[-0.045em]">À quoi ressemble une séance</h2>
+          <h2 className="text-[17px] leading-6">À quoi ressemble une séance</h2>
           <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
             Une vraie production, du début à la fin. À gauche ce que vous écrivez, à droite ce que
             l&apos;agent fait de son côté.
@@ -374,7 +374,7 @@ export function Agents({ urlPublique, urlMcp, autorises = [] }: {
         </section>
 
         <section className="border-t px-6 py-12 sm:px-12">
-          <h2 className="text-3xl font-semibold tracking-[-0.045em]">Les {FAMILLES.reduce((n, g) => n + g.outils.length, 0)} outils</h2>
+          <h2 className="text-[17px] leading-6">Les {FAMILLES.reduce((n, g) => n + g.outils.length, 0)} outils</h2>
           <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
             Vous n&apos;avez jamais à les appeler vous-même. Ils sont là pour que vous sachiez ce que votre
             agent peut toucher — et ce qu&apos;il ne peut pas.

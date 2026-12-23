@@ -24,10 +24,10 @@ async function Contenu() {
   await connection()
   const [us, attente] = await Promise.all([utilisateurs(), comptesEnAttente()])
   return (
-    <main className="grid grid-cols-1 gap-10 p-6 sm:p-10">
+    <main className="grid grid-cols-1 gap-10 p-4 sm:p-6">
       {/* Les inscriptions sont fermées par défaut : rien ne s'ouvre sans une décision ici. */}
       <section>
-        <h1 className="text-[clamp(1.8rem,3vw,2.6rem)] leading-none font-semibold tracking-[-0.05em]">
+        <h1 className="text-[20px] leading-7">
           Inscriptions en attente <span className="text-muted-foreground">· {attente.length}</span>
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
@@ -39,7 +39,7 @@ async function Contenu() {
             Aucune demande en attente.
           </p>
         ) : (
-          <div className="mt-6 overflow-x-auto rounded-2xl border">
+          <div className="relative mt-6 overflow-x-auto rounded-2xl border bg-card">
             <table className="w-full min-w-[620px] text-sm">
               <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
                 <tr>
@@ -77,13 +77,13 @@ async function Contenu() {
       </section>
 
       <section>
-        <h2 className="text-[clamp(1.8rem,3vw,2.6rem)] leading-none font-semibold tracking-[-0.05em]">Utilisateurs <span className="text-muted-foreground">· {us.length}</span></h2>
+        <h2 className="text-[17px] leading-6">Utilisateurs <span className="text-muted-foreground">· {us.length}</span></h2>
         {/*
           Six colonnes, pas dix : au-delà, le tableau débordait et obligeait à faire défiler
           horizontalement pour lire la fin d'une ligne. Les trois états (compte, agent, partage)
           sont regroupés en pastilles, et les deux compteurs en une seule cellule.
         */}
-        <div className="mt-6 overflow-x-auto rounded-2xl border">
+        <div className="relative mt-6 overflow-x-auto rounded-2xl border bg-card">
           <table className="w-full min-w-[860px] text-sm">
             <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
               <tr>

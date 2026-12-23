@@ -10,8 +10,8 @@ export const metadata = { title: "Autoriser un agent · Faceless One" }
 /** Erreur affichée en clair quand on ne peut PAS renvoyer l'agent (adresse non fiable). */
 function Probleme({ titre, detail }: { titre: string; detail: string }) {
   return (
-    <main className="grid min-h-svh place-items-center bg-[#f4f4f2] p-6">
-      <div className="grid w-full max-w-md gap-3 rounded-3xl border bg-background p-8 text-center">
+    <main className="grid min-h-svh place-items-center bg-[#ebebeb] p-6">
+      <div className="grid w-full max-w-md gap-3 rounded-3xl bg-white p-8 text-center">
         <h1 className="text-xl font-semibold">{titre}</h1>
         <p className="text-sm text-muted-foreground">{detail}</p>
       </div>
@@ -69,8 +69,8 @@ async function Contenu({ searchParams }: { searchParams: Promise<Params> }) {
   if (!demandees.length) erreurVers("invalid_scope", "Aucune portée connue demandée.")
 
   return (
-    <main className="grid min-h-svh place-items-center bg-[#f4f4f2] p-4 sm:p-6">
-      <div className="w-full max-w-lg rounded-3xl border bg-background p-6 sm:p-8">
+    <main className="grid min-h-svh place-items-center bg-[#ebebeb] p-4 sm:p-6">
+      <div className="w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8">
         <Ecran
           client={{ nom: client.nom, siteUri: client.siteUri }}
           portees={demandees.map((cle) => ({ cle, ...PORTEES_LIBELLES[cle] }))}
@@ -88,7 +88,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<Params> }) {
 export default function PageAutoriser({ searchParams }: { searchParams: Promise<Params> }) {
   return (
     <Suspense fallback={
-      <main className="grid min-h-svh place-items-center bg-[#f4f4f2] p-6">
+      <main className="grid min-h-svh place-items-center bg-[#ebebeb] p-6">
         <p className="text-sm text-muted-foreground">Vérification de la demande…</p>
       </main>
     }>

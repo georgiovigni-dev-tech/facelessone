@@ -34,8 +34,8 @@ export function Ecran({ client, portees, params, compte }: {
 
       <div className="grid gap-1 text-center">
         <p className="text-sm text-muted-foreground">Demande d&apos;accès à votre atelier</p>
-        <h1 className="text-[clamp(1.6rem,3.4vw,2.4rem)] leading-tight font-semibold tracking-[-0.045em]">
-          Autoriser <span className="text-brand">{client.nom}</span> ?
+        <h1 className="text-[24px] leading-8 text-balance">
+          Autoriser {client.nom} ?
         </h1>
         {client.siteUri ? <p className="truncate text-xs text-muted-foreground">{client.siteUri}</p> : null}
       </div>
@@ -53,7 +53,7 @@ export function Ecran({ client, portees, params, compte }: {
             <label key={p.cle}
               className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${actif ? "border-foreground/30 bg-background" : "border-dashed opacity-60"}`}>
               <input type="checkbox" name={`portee_${p.cle}`} checked={actif} onChange={() => basculer(p.cle)}
-                className="mt-0.5 size-4 accent-[oklch(0.58_0.22_33)]" />
+                className="mt-0.5 size-4 accent-[#212121]" />
               <span className="min-w-0">
                 <span className="block text-[15px] font-medium">{p.titre}</span>
                 <span className="block text-sm leading-relaxed text-muted-foreground">{p.detail}</span>
@@ -87,11 +87,11 @@ function Boutons({ envoi, choisir }: { envoi: "" | "accepter" | "refuser"; chois
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <button type="submit" name="decision" value="accepter" disabled={pending} onClick={() => choisir("accepter")}
-        className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand px-5 font-semibold text-white shadow-[0_3px_0_0_oklch(0.5_0.2_33)] active:translate-y-0.5 disabled:opacity-60">
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#212121] px-5 text-sm font-medium text-white hover:bg-[#3a3a3a] disabled:opacity-60">
         {pending && envoi === "accepter" ? <Loader2 className="size-5 animate-spin" /> : <Check className="size-5" />} Autoriser
       </button>
       <button type="submit" name="decision" value="refuser" disabled={pending} onClick={() => choisir("refuser")}
-        className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border px-5 font-semibold hover:bg-muted disabled:opacity-60">
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-5 text-sm font-medium hover:bg-muted disabled:opacity-60">
         {pending && envoi === "refuser" ? <Loader2 className="size-5 animate-spin" /> : <X className="size-5" />} Refuser
       </button>
     </div>

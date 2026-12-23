@@ -28,7 +28,7 @@ function CarteLot({ lot: l, copie, audioEnvoi, audioFait, onCopier, onImporterAu
         )) : <span className="col-span-4 grid place-items-center text-muted-foreground"><Film className="size-7" /></span>}
       </div>
       <div className="p-4">
-        <p className="font-semibold tracking-[-0.02em]">{l.nom}</p>
+        <p className="font-semibold">{l.nom}</p>
         <p className="mt-0.5 text-xs text-muted-foreground">{l.fichiers.length} fichier{l.fichiers.length > 1 ? "s" : ""} · {new Date(l.cree).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}</p>
         {l.demande ? <p className="mt-2 line-clamp-2 text-sm text-foreground/75">{l.demande}</p> : null}
         {audios.length > 0 && (
@@ -150,10 +150,10 @@ export function References({ chaine, lots }: { chaine: string; lots: Lot[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-[1680px] p-4">
-      <div className="rounded-3xl border bg-background p-6 sm:p-10">
+    <div className="mx-auto w-full max-w-[1400px] p-4 sm:p-6">
+      <div>
         <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{chaine}</p>
-        <h1 className="mt-2 text-[clamp(2.2rem,4vw,3.6rem)] leading-[1] font-semibold tracking-[-0.055em]">Envoyez des <span className="text-brand">références</span></h1>
+        <h1 className="text-[20px] leading-7">Envoyez des <span className="text-brand">références</span></h1>
         <p className="mt-3 max-w-2xl text-muted-foreground">Captures, vidéos d&apos;autres chaînes : déposez-les d&apos;un coup, dites à votre agent quoi en tirer. Un fichier déjà envoyé n&apos;est jamais gardé deux fois.</p>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
@@ -162,7 +162,7 @@ export function References({ chaine, lots }: { chaine: string; lots: Lot[] }) {
             onClick={() => entree.current?.click()} onKeyDown={(e) => e.key === "Enter" && entree.current?.click()}
             onDragOver={(e) => { e.preventDefault(); setSurvol(true) }} onDragLeave={() => setSurvol(false)}
             onDrop={(e) => { e.preventDefault(); setSurvol(false); ajouter(e.dataTransfer.files) }}
-            className={cn("min-h-80 cursor-pointer rounded-2xl border-2 border-dashed p-5 transition", survol ? "border-brand bg-brand/5" : "hover:bg-muted/50")}
+            className={cn("min-h-80 cursor-pointer rounded-2xl border-2 border-dashed p-5 transition", survol ? "border-brand bg-brand/5" : "bg-card hover:bg-white")}
           >
             {fichiers.length ? (
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5">
@@ -207,7 +207,7 @@ export function References({ chaine, lots }: { chaine: string; lots: Lot[] }) {
                 className="min-h-36 flex-1 resize-none rounded-xl border bg-card p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
             </label>
             <button onClick={envoyer} disabled={!fichiers.length || !!envoi}
-              className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand text-[16px] font-semibold text-white shadow-[0_4px_0_0_oklch(0.5_0.2_33)] active:translate-y-0.5 disabled:opacity-45">
+              className="flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-45 hover:bg-primary/85">
               {envoi ? <><Loader2 className="size-5 animate-spin" /> Envoi {envoi.fait}/{envoi.total}…</> : <><Send className="size-5" /> Envoyer {fichiers.length || ""} fichier{fichiers.length > 1 ? "s" : ""}</>}
             </button>
             {fini ? (
@@ -234,7 +234,7 @@ export function References({ chaine, lots }: { chaine: string; lots: Lot[] }) {
           </div>
         </div>
 
-        <h2 className="mt-14 text-2xl font-semibold tracking-[-0.04em]">Lots déjà envoyés <span className="text-muted-foreground">· {lots.length}</span></h2>
+        <h2 className="text-[17px] leading-6 mt-14">Lots déjà envoyés <span className="text-muted-foreground">· {lots.length}</span></h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {lots.map((l) => (
             <CarteLot key={l.id} lot={l} copie={copie} audioEnvoi={audioEnvoi} audioFait={audioFait} onCopier={copier} onImporterAudio={importerAudio} />

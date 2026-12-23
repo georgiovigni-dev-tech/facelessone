@@ -24,8 +24,8 @@ export function MonCompte({ compte, nbProjets, nbVideos, credits }: {
 
   return (
     <div className="mx-auto grid max-w-3xl gap-4 p-4">
-      <section className="rounded-3xl border bg-background p-6 sm:p-8">
-        <h1 className="text-[clamp(2rem,3.4vw,3rem)] leading-none font-semibold tracking-[-0.055em]">Mon compte</h1>
+      <section className="rounded-2xl border bg-card p-6 sm:p-8">
+        <h1 className="text-[20px] leading-7">Mon compte</h1>
         <dl className="mt-6 grid gap-3 text-[15px] sm:grid-cols-2">
           <div className="rounded-2xl bg-muted/70 p-4"><dt className="text-xs text-muted-foreground">Nom</dt><dd className="mt-1 font-medium">{compte.nom}</dd></div>
           <div className="rounded-2xl bg-muted/70 p-4"><dt className="text-xs text-muted-foreground">Adresse e-mail</dt><dd className="mt-1 truncate font-medium">{compte.email}</dd></div>
@@ -35,8 +35,8 @@ export function MonCompte({ compte, nbProjets, nbVideos, credits }: {
       </section>
 
       {credits ? (
-      <section className="grid grid-cols-1 gap-4 rounded-3xl border bg-background p-6 sm:p-8">
-        <h2 className="flex items-center gap-2 text-xl font-semibold tracking-[-0.03em]">
+      <section className="grid grid-cols-1 gap-4 rounded-2xl border bg-card p-6 sm:p-8">
+        <h2 className="text-[17px] leading-6 flex items-center gap-2">
           {credits.illimite ? <Illimite className="size-5 text-brand" /> : <Coins className="size-5 text-brand" />} Crédits
         </h2>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -72,7 +72,7 @@ export function MonCompte({ compte, nbProjets, nbVideos, credits }: {
         ) : null}
 
         {credits.mouvements.length ? (
-          <div className="overflow-x-auto rounded-2xl border">
+          <div className="relative overflow-x-auto rounded-2xl border">
             <table className="w-full min-w-[480px] text-sm">
               <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
                 <tr>
@@ -105,8 +105,8 @@ export function MonCompte({ compte, nbProjets, nbVideos, credits }: {
       </section>
       ) : null}
 
-      <section className="grid grid-cols-1 gap-4 rounded-3xl border bg-background p-6 sm:p-8">
-        <h2 className="text-xl font-semibold tracking-[-0.03em]">Réglages</h2>
+      <section className="grid grid-cols-1 gap-4 rounded-2xl border bg-card p-6 sm:p-8">
+        <h2 className="text-[17px] leading-6">Réglages</h2>
         <div className="flex items-center gap-3 rounded-2xl border p-4">
           <KeyRound className="size-5 shrink-0 text-muted-foreground" />
           <p className="min-w-0 flex-1 text-sm">
@@ -117,8 +117,8 @@ export function MonCompte({ compte, nbProjets, nbVideos, credits }: {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-destructive/30 bg-background p-6 sm:p-8">
-        <h2 className="flex items-center gap-2 text-xl font-semibold tracking-[-0.03em] text-destructive"><AlertTriangle className="size-5" /> Supprimer mon compte</h2>
+      <section className="rounded-2xl border border-destructive/30 bg-card p-6 sm:p-8">
+        <h2 className="text-[17px] leading-6 flex items-center gap-2 text-destructive"><AlertTriangle className="size-5" /> Supprimer mon compte</h2>
         {compte.superAdmin ? (
           <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" /> Le compte super administrateur (créateur de la plateforme) ne peut pas être supprimé.</p>
         ) : (

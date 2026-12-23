@@ -34,28 +34,28 @@ export function Questionnaire() {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-3 text-sm text-[#676b75]">
+      <div className="flex items-center justify-between gap-3 text-sm text-[#5f5f5f]">
         <span>Étape {i + 1} sur {ETAPES.length}</span>
         {i > 0 ? (
-          <button type="button" onClick={() => setI(i - 1)} disabled={enCours} className="inline-flex items-center gap-1 hover:text-[#242424]">
+          <button type="button" onClick={() => setI(i - 1)} disabled={enCours} className="inline-flex items-center gap-1 hover:text-[#212121]">
             <ArrowLeft className="size-4" /> Retour
           </button>
         ) : null}
       </div>
       <div className="mt-3 grid grid-cols-5 gap-1.5" aria-hidden>
-        {ETAPES.map((x, k) => <span key={x.id} className={cn("h-1 rounded-full", k <= i ? "bg-[#242424]" : "bg-[#e5e7eb]")} />)}
+        {ETAPES.map((x, k) => <span key={x.id} className={cn("h-1 rounded-full", k <= i ? "bg-[#212121]" : "bg-[#d0d0d0]")} />)}
       </div>
 
-      <h1 className="mt-8 text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.04em]">{e.question}</h1>
-      <p className="mt-2 text-[15px] text-[#676b75]">{e.aide}</p>
+      <h1 className="mt-6 text-[24px] leading-8 text-balance">{e.question}</h1>
+      <p className="mt-2 text-[15px] text-[#5f5f5f]">{e.aide}</p>
 
       <div role={e.plusieurs ? "group" : "radiogroup"} aria-label={e.question} className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {e.choix.map((c) => {
           const actif = choisis.includes(c)
           return (
             <button key={c} type="button" role={e.plusieurs ? "checkbox" : "radio"} aria-checked={actif} onClick={() => basculer(c)}
-              className={cn("flex min-h-11 items-center justify-between gap-2 rounded-[12px] border px-4 py-2.5 text-left text-[15px] transition",
-                actif ? "border-[#242424] bg-[#f3f4f6] font-medium" : "bg-white hover:border-[#9ca3af]")}>
+              className={cn("flex min-h-10 items-center justify-between gap-2 rounded-[4px] border px-4 py-2.5 text-left text-[15px] transition",
+                actif ? "border-[#212121] bg-[#f5f5f5] font-medium" : "bg-white hover:border-[#9ca3af]")}>
               <span className="min-w-0">{c}</span>
               {actif ? <Check className="size-4 shrink-0" /> : null}
             </button>
@@ -64,11 +64,11 @@ export function Questionnaire() {
       </div>
 
       <div className="mt-8 flex items-center justify-between gap-3">
-        <button type="button" onClick={() => suivant(false)} disabled={enCours} className="h-11 rounded-[12px] px-3 text-[15px] font-medium text-[#676b75] hover:text-[#242424]">
+        <button type="button" onClick={() => suivant(false)} disabled={enCours} className="h-10 rounded-[4px] px-3 text-[15px] font-medium text-[#5f5f5f] hover:text-[#212121]">
           Passer
         </button>
         <button type="button" onClick={() => suivant(true)} disabled={enCours || choisis.length === 0}
-          className="inline-flex h-11 items-center gap-2 rounded-[12px] bg-[#242424] px-5 text-[15px] font-medium text-white hover:bg-[#3a3a3a] disabled:opacity-40">
+          className="inline-flex h-10 items-center gap-2 rounded-[4px] bg-[#212121] px-5 text-[15px] font-medium text-white hover:bg-[#3a3a3a] disabled:opacity-40">
           {enCours ? <Loader2 className="size-4 animate-spin" /> : null}
           {derniere ? "Terminer" : "Continuer"}
         </button>

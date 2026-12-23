@@ -38,7 +38,7 @@ async function Contenu() {
 
 export default function PageAccueil() {
   return (
-    <Suspense fallback={<div className="grid h-[calc(100svh-4rem)] place-items-center text-sm text-muted-foreground">Ouverture du studio…</div>}>
+    <Suspense fallback={<div className="grid h-[60svh] place-items-center text-sm text-muted-foreground">Ouverture du studio…</div>}>
       <Contenu />
     </Suspense>
   )

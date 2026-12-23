@@ -15,9 +15,9 @@ async function Contenu() {
     id: o.id, nom: o.nom, mensuel: o.mensuel ?? 0, xof: o.mensuelXof ?? 0, credits: o.credits ?? 0, periode: o.periode ?? "mois",
   }))
   return (
-    <main className="grid grid-cols-1 gap-6 p-6 sm:p-10">
+    <main className="grid grid-cols-1 gap-6 p-4 sm:p-6">
       <div>
-        <h1 className="text-[clamp(1.8rem,3vw,2.6rem)] leading-none font-semibold tracking-[-0.05em]">Offres</h1>
+        <h1 className="text-[20px] leading-7">Offres</h1>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
           Le prix, la réserve de crédits et son rythme de recharge pour chaque offre. Au début de chaque période,
           le solde d&apos;un compte remonte jusqu&apos;à la réserve : il ne s&apos;y ajoute pas, et les crédits que vous

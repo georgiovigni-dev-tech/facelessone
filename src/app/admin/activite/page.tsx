@@ -9,9 +9,9 @@ async function Contenu() {
   await connection()
   const lignes = await activite(300)
   return (
-    <main className="p-6 sm:p-10">
+    <main className="p-4 sm:p-6">
       <section>
-        <h1 className="text-[clamp(1.8rem,3vw,2.6rem)] leading-none font-semibold tracking-[-0.05em]">Journal d&apos;activité</h1>
+        <h1 className="text-[20px] leading-7">Journal d&apos;activité</h1>
         <p className="mt-2 text-muted-foreground">Chaque action de création, depuis le studio ou par un agent IA. C&apos;est la matière première des entraînements.</p>
         <ol className="mt-6 divide-y rounded-2xl border">
           {lignes.map((a) => {

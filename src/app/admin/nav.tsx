@@ -1,9 +1,8 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Activity, ArrowLeft, BrainCircuit, Clapperboard, Home, KeyRound, Search, Tag, Users } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Activity, BrainCircuit, Clapperboard, Home, KeyRound, Search, Tag, Users } from "lucide-react"
+import { LienLateral } from "@/components/espace/lateral"
 import { BarreBas, type Lien } from "@/components/espace/barre-bas"
 
 export const ONGLETS_ADMIN = [
@@ -18,22 +17,12 @@ export const ONGLETS_ADMIN = [
 
 const actif = (chemin: string, href: string) => (href === "/admin" ? chemin === href : chemin.startsWith(href))
 
-/** Navigation latérale de la console (modèle : tableau de bord type Chariow). */
+/** Navigation latérale de la console, la même que celle du studio. */
 export function NavAdmin() {
   const chemin = usePathname()
   return (
-    <nav aria-label="Console" className="grid gap-1">
-      {ONGLETS_ADMIN.map(({ href, label, Icone }) => (
-        <Link key={href} href={href} aria-current={actif(chemin, href) ? "page" : undefined}
-          className={cn("flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors",
-            actif(chemin, href) ? "bg-background text-foreground shadow-sm" : "text-foreground/65 hover:bg-background/60 hover:text-foreground")}>
-          <Icone className={cn("size-[18px]", actif(chemin, href) && "text-brand")} strokeWidth={1.8} /> {label}
-        </Link>
-      ))}
-      <div className="my-2 border-t" />
-      <Link href="/tableau-de-bord" className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-foreground/65 hover:bg-background/60 hover:text-foreground">
-        <ArrowLeft className="size-[18px]" strokeWidth={1.8} /> Retour au studio
-      </Link>
+    <nav aria-label="Console" className="grid shrink-0 gap-1">
+      {ONGLETS_ADMIN.map((o) => <LienLateral key={o.href} {...o} actif={actif(chemin, o.href)} />)}
     </nav>
   )
 }
@@ -44,12 +33,11 @@ export function TitreAdmin() {
   const o = ONGLETS_ADMIN.find((x) => actif(chemin, x.href))
   return (
     <div className="flex min-w-0 flex-1 items-center gap-3">
-      <Link href="/admin" aria-label="Accueil de la console" className="grid size-10 shrink-0 place-items-center rounded-full bg-muted hover:bg-muted/70"><ArrowLeft className="size-4" /></Link>
-      <p className="shrink-0 text-[17px] font-semibold tracking-[-0.02em]">{o?.label ?? "Console"}</p>
-      <form action="/admin/realisations" className="relative ml-2 hidden w-full max-w-xl md:block">
-        <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input name="q" placeholder="Chercher une réalisation, un compte, une catégorie…" aria-label="Chercher"
-          className="h-11 w-full rounded-full bg-muted pr-4 pl-11 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
+      <p className="shrink-0 text-[18px] font-semibold">{o?.label ?? "Console"}</p>
+      <form action="/admin/realisations" className="relative ml-auto hidden w-full max-w-sm md:block">
+        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input name="q" placeholder="Chercher une réalisation, un compte…" aria-label="Chercher"
+          className="h-9 w-full rounded-lg bg-white pr-3 pl-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
       </form>
     </div>
   )

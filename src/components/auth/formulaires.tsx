@@ -57,14 +57,14 @@ function Reseaux({ lancer, occupe }: { lancer: (s: "oauth_google" | "oauth_faceb
     <>
       {/* Côte à côte : « Google » et « Facebook » seuls, « Continuer avec » ne tiendrait pas sur deux colonnes. */}
       <div className="grid grid-cols-2 gap-3">
-        <Button type="button" variant="outline" disabled={occupe} onClick={() => partir("oauth_google")} aria-label="Continuer avec Google" className="h-11 min-w-0 gap-2.5 rounded-xl text-[15px] font-medium">
+        <Button type="button" variant="outline" disabled={occupe} onClick={() => partir("oauth_google")} aria-label="Continuer avec Google" className="h-10 min-w-0 gap-2.5 rounded-[4px] border-[#d9d9d9] bg-[#e4e4e4] text-[14px] font-medium text-[#212121] shadow-none hover:bg-[#dadada]">
           {enCours("oauth_google") ? <Loader2 className="size-[18px] animate-spin" /> : <LogoGoogle />} Google
         </Button>
-        <Button type="button" variant="outline" disabled={occupe} onClick={() => partir("oauth_facebook")} aria-label="Continuer avec Facebook" className="h-11 min-w-0 gap-2.5 rounded-xl text-[15px] font-medium">
+        <Button type="button" variant="outline" disabled={occupe} onClick={() => partir("oauth_facebook")} aria-label="Continuer avec Facebook" className="h-10 min-w-0 gap-2.5 rounded-[4px] border-[#d9d9d9] bg-[#e4e4e4] text-[14px] font-medium text-[#212121] shadow-none hover:bg-[#dadada]">
           {enCours("oauth_facebook") ? <Loader2 className="size-[18px] animate-spin" /> : <LogoFacebook />} Facebook
         </Button>
       </div>
-      <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+      <div className="my-5 flex items-center gap-3 text-[13px] text-[#5f5f5f]">
         <span className="h-px flex-1 bg-border" /> ou <span className="h-px flex-1 bg-border" />
       </div>
     </>
@@ -94,8 +94,8 @@ function ClerkInscription({ pret }: { pret: (m: MoteurInscription) => void }) {
   return null
 }
 
-const CHAMP = "h-11 rounded-xl"
-const BOUTON = "h-11 w-full rounded-xl text-[15px] font-semibold"
+const CHAMP = "h-10 rounded-[4px] border-transparent bg-white px-3.5 text-[14px] shadow-none"
+const BOUTON = "h-10 w-full rounded-[4px] bg-[#212121] text-[14px] font-medium text-white hover:bg-[#3a3a3a]"
 
 /** Lance Google/Facebook avec l'API classique ; jamais de bouton bloqué en silence. */
 async function redirigerSocial(
@@ -303,16 +303,16 @@ export function FormulaireInscription({ verification = false }: { verification?:
  * la zone n'est jamais blanche, même quand la page met du temps à arriver.
  */
 export function SilhouetteFormulaire({ champs = 2 }: { champs?: number }) {
-  const bloc = "rounded-xl bg-[#f3f4f6]"
+  const bloc = "rounded-[4px] bg-[#dcdcdc]"
   return (
     <div aria-hidden className="animate-pulse">
-      <div className="grid grid-cols-2 gap-3"><div className={`h-11 ${bloc}`} /><div className={`h-11 ${bloc}`} /></div>
+      <div className="grid grid-cols-2 gap-3"><div className={`h-10 ${bloc}`} /><div className={`h-10 ${bloc}`} /></div>
       <div className="my-6 h-px bg-border" />
       <div className="grid gap-4">
         {Array.from({ length: champs }, (_, i) => (
-          <div key={i} className="grid gap-2"><div className="h-4 w-24 rounded bg-[#f3f4f6]" /><div className={`h-11 ${bloc}`} /></div>
+          <div key={i} className="grid gap-2"><div className="h-4 w-24 rounded bg-[#dcdcdc]" /><div className={`h-10 ${bloc}`} /></div>
         ))}
-        <div className={`h-11 ${bloc}`} />
+        <div className={`h-10 ${bloc}`} />
       </div>
     </div>
   )

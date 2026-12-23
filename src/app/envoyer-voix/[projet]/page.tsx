@@ -19,17 +19,17 @@ async function Contenu({ params, searchParams }: { params: Promise<{ projet: str
   const [p] = valide ? await db.select({ titre: projets.titre }).from(projets).where(eq(projets.id, projet)) : []
   return (
     <>
-      <span className="grid size-12 place-items-center rounded-2xl bg-[#f3f4f6]"><Mic className="size-6 text-[#242424]" /></span>
+      <span className="grid size-12 place-items-center rounded-lg bg-white"><Mic className="size-6 text-[#212121]" /></span>
       {p ? (
         <>
-          <h1 className="mt-6 text-[2rem] leading-[1.12] font-semibold tracking-[-0.04em]">Envoyer la voix</h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#676b75]">Pour la vidéo « {p.titre} ».</p>
+          <h1 className="mt-6 text-[24px] leading-8 text-balance">Envoyer la voix</h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#5f5f5f]">Pour la vidéo « {p.titre} ».</p>
           <EnvoiVoix action={`/api/voix-agent/${projet}?exp=${encodeURIComponent(q.exp ?? "")}&sig=${encodeURIComponent(q.sig ?? "")}`} />
         </>
       ) : (
         <>
-          <h1 className="mt-6 text-[2rem] leading-[1.12] font-semibold tracking-[-0.04em]">Lien expiré</h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#676b75]">Ce lien n&apos;est plus valable. Demandez-en un nouveau à votre agent IA.</p>
+          <h1 className="mt-6 text-[24px] leading-8 text-balance">Lien expiré</h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#5f5f5f]">Ce lien n&apos;est plus valable. Demandez-en un nouveau à votre agent IA.</p>
         </>
       )}
     </>

@@ -38,9 +38,9 @@ function FormulaireChaine({ chaine, toutesCategories, onFini }: { chaine?: Chain
   const categories = toutesCategories.filter((f, i, l) => l.findIndex((x) => x.slug === f.slug) === i)
 
   return (
-    <form action={action} className="grid min-w-0 grid-cols-1 gap-5 rounded-3xl border bg-background p-4 sm:p-8">
+    <form action={action} className="grid min-w-0 grid-cols-1 gap-5 rounded-2xl border bg-card p-4 sm:p-8">
       <div className="flex items-start justify-between gap-4">
-        <h2 className="min-w-0 text-2xl font-semibold tracking-[-0.04em] break-words">{chaine ? `Modifier « ${chaine.nom} »` : "Nouvelle chaîne"}</h2>
+        <h2 className="text-[17px] leading-6 min-w-0 break-words">{chaine ? `Modifier « ${chaine.nom} »` : "Nouvelle chaîne"}</h2>
         <button type="button" onClick={onFini} aria-label="Fermer" className="grid size-9 place-items-center rounded-full hover:bg-muted"><X className="size-4" /></button>
       </div>
       {chaine ? <input type="hidden" name="id" value={chaine.id} /> : null}
@@ -50,7 +50,7 @@ function FormulaireChaine({ chaine, toutesCategories, onFini }: { chaine?: Chain
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
         <label className="grid min-w-0 gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">Nom de la chaîne</span>
-          <input name="nom" required defaultValue={chaine?.nom} placeholder="Ex. : Les secrets de l'argent" className="h-11 w-full min-w-0 rounded-xl border bg-card px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
+          <input name="nom" required defaultValue={chaine?.nom} placeholder="Ex. : Les secrets de l'argent" className="h-11 w-full min-w-0 rounded-xl border bg-white px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
         </label>
         <div className="grid gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">Couleur</span>
@@ -66,7 +66,7 @@ function FormulaireChaine({ chaine, toutesCategories, onFini }: { chaine?: Chain
       </div>
       <label className="grid gap-1.5">
         <span className="text-xs font-medium text-muted-foreground">Thème de la chaîne</span>
-        <textarea name="accroche" rows={2} defaultValue={chaine?.accroche ?? ""} placeholder="Ce que raconte la chaîne, à qui elle parle…" className="w-full min-w-0 resize-none rounded-xl border bg-card p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
+        <textarea name="accroche" rows={2} defaultValue={chaine?.accroche ?? ""} placeholder="Ce que raconte la chaîne, à qui elle parle…" className="w-full min-w-0 resize-none rounded-xl border bg-white p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
       </label>
 
       <fieldset className="grid min-w-0 grid-cols-1 gap-2">
@@ -103,7 +103,7 @@ function FormulaireChaine({ chaine, toutesCategories, onFini }: { chaine?: Chain
 
       {etat.erreur ? <p role="alert" className="text-sm text-destructive">{etat.erreur}</p> : null}
       {etat.ok ? <p role="status" className="flex items-center gap-2 text-sm text-emerald-700"><Check className="size-4" /> {etat.ok}</p> : null}
-      <button type="submit" disabled={enCours} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand font-semibold text-white shadow-[0_4px_0_0_oklch(0.5_0.2_33)] active:translate-y-0.5 disabled:opacity-50">
+      <button type="submit" disabled={enCours} className="flex h-10 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-50 hover:bg-primary/85">
         {enCours ? <><Loader2 className="size-5 animate-spin" /> Enregistrement…</> : chaine ? "Enregistrer" : <><Plus className="size-5" /> Créer la chaîne</>}
       </button>
     </form>
@@ -117,13 +117,13 @@ export function MesChaines({ chaines, active, categories, ouvrirNouvelle }: { ch
   const toutes = categories
 
   return (
-    <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-4 p-3 sm:p-4">
-      <section className="flex flex-wrap items-end justify-between gap-4 rounded-3xl border bg-background p-5 sm:p-8">
+    <div className="mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-4 p-4 sm:p-6">
+      <section className="flex flex-wrap items-end justify-between gap-4 pb-2">
         <div className="min-w-0">
-          <h1 className="text-[clamp(2rem,3.6vw,3.2rem)] leading-none font-semibold tracking-[-0.055em]">Mes <span className="text-brand">chaînes</span></h1>
+          <h1 className="text-[20px] leading-7">Mes <span className="text-brand">chaînes</span></h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">Une chaîne = un thème et ses comptes sur YouTube, TikTok, Instagram… Chaque chaîne a ses catégories, ses projets et ses performances.</p>
         </div>
-        <button onClick={() => setEdition("nouvelle")} className="inline-flex h-12 w-full items-center justify-center gap-2 sm:w-auto rounded-2xl bg-brand px-5 font-semibold text-white shadow-[0_4px_0_0_oklch(0.5_0.2_33)]">
+        <button onClick={() => setEdition("nouvelle")} className="inline-flex h-10 w-full items-center justify-center gap-2 sm:w-auto rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85">
           <Plus className="size-5" /> Ajouter une chaîne
         </button>
       </section>
@@ -136,11 +136,11 @@ export function MesChaines({ chaines, active, categories, ouvrirNouvelle }: { ch
         {chaines.map((c) => edition === c.id ? (
           <FormulaireChaine key={c.id} chaine={c} toutesCategories={toutes} onFini={() => setEdition(null)} />
         ) : (
-          <article key={c.id} className={cn("flex min-w-0 flex-col rounded-3xl border bg-background p-5 sm:p-6", c.id === active && "ring-2 ring-brand")}>
+          <article key={c.id} className={cn("flex min-w-0 flex-col rounded-2xl border bg-card p-5 sm:p-6", c.id === active && "ring-2 ring-brand")}>
             <div className="flex items-start gap-4">
               <span className="grid size-14 shrink-0 place-items-center rounded-2xl text-2xl font-bold text-white" style={{ background: degrade(c.couleurs) }}>{c.lettre}</span>
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-semibold tracking-[-0.03em] break-words">{c.nom}</h2>
+                <h2 className="text-[17px] leading-6 break-words">{c.nom}</h2>
                 <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.accroche ?? "Pas encore de thème."}</p>
               </div>
               {c.id === active ? <span className="shrink-0 rounded-lg bg-brand/10 px-2 py-1 text-xs font-medium text-brand">Active</span> : null}

@@ -71,9 +71,9 @@ export function StylesLemo({ styles, familles }: {
   }, [styles, recherche, famille])
 
   return (
-    <div className="mx-auto max-w-[1680px] p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-[1400px] p-4 sm:p-6">
       <header>
-        <h1 className="text-[clamp(1.9rem,4vw,2.6rem)] leading-tight font-semibold tracking-[-0.045em]">
+        <h1 className="text-[20px] leading-7">
           Les {styles.length} styles
         </h1>
         <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
@@ -89,7 +89,7 @@ export function StylesLemo({ styles, familles }: {
           <input
             type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)}
             placeholder="Chercher un style, une famille…" aria-label="Chercher un style"
-            className="h-11 w-full rounded-xl border bg-card pr-3 pl-9 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="h-11 w-full rounded-xl border bg-card pr-3 pl-9 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
         <p className="text-sm text-muted-foreground tabular-nums">
@@ -98,7 +98,7 @@ export function StylesLemo({ styles, familles }: {
       </div>
 
       {/* Les familles défilent horizontalement sur mobile, sans déborder de la page. */}
-      <div className="mt-4 -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div className="mt-4 -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
         <div className="flex w-max gap-2 pb-1">
           <button type="button" onClick={() => setFamille(null)}
             className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap",

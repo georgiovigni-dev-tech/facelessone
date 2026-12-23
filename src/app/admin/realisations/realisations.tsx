@@ -44,10 +44,10 @@ export function Realisations({ lignes, recherche }: { lignes: Ligne[]; recherche
   }))
 
   return (
-    <main className="p-6 sm:p-10">
+    <main className="p-4 sm:p-6">
       <section>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="text-[clamp(1.8rem,3vw,2.6rem)] leading-none font-semibold tracking-[-0.05em]">Réalisations <span className="text-muted-foreground">· {liste.length}</span></h1>
+          <h1 className="text-[20px] leading-7">Réalisations <span className="text-muted-foreground">· {liste.length}</span></h1>
           <label className="relative w-full max-w-sm">
             <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher un titre, un compte, une catégorie…" aria-label="Chercher"

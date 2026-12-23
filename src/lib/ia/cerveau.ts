@@ -27,13 +27,12 @@ export async function cerveauxDisponibles(): Promise<Cerveau[]> {
 
   const prets = FOURNISSEURS
     .filter((f) => s[f.cle])
-    .map((f) => ({
-      fournisseur: f,
-      cle: s[f.cle]!,
+    .flatMap((f) => {
       // Le modèle choisi dans la console ne vaut que pour le fournisseur choisi : un nom de
       // modèle Claude n'a aucun sens chez Gemini.
-      modele: f.id === prefereId && modelePrefere ? modelePrefere : f.modeleDefaut,
-    }))
+      const premier = f.id === prefereId && modelePrefere ? modelePrefere : f.modeleDefaut
+      return [premier, ...(f.secours ?? []).filter((m) => m !== premier)].map((modele) => ({ fournisseur: f, cle: s[f.cle]!, modele }))
+    })
 
   // Le préféré passe devant. Tri stable : les autres gardent l'ordre du catalogue.
   return prets.sort((a, b) =>
@@ -94,6 +93,11 @@ export async function discuterAvecReprise(
       } catch (e) {
         derniere = e
         if (!(e instanceof ErreurIA && e.reessayable)) break
+        // Un autre modèle du même fournisseur attend : on le prend tout de suite, sans insister sur celui-ci.
+        if (cerveaux[index + 1]?.fournisseur.id === c.fournisseur.id) {
+          await dire?.(`${c.modele} est occupé.`)
+          break
+        }
         // Quota atteint (429) ou délai dépassé : attendre ne sert à rien, on passe au suivant tout de suite.
         if (e.statut === 429 || /timeout|aborted|délai/i.test(e.message)) {
           await dire?.(e.statut === 429 ? `${c.fournisseur.nom} : limite atteinte.` : `${c.fournisseur.nom} ne répond pas à temps.`)

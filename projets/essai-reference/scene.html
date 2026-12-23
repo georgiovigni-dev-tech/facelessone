@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Essai référence</title>
+<style>@font-face{font-family:Poppins;font-weight:800;src:url(/assets/fonts/poppins-800.woff2)}@font-face{font-family:Poppins;font-weight:900;src:url(/assets/fonts/poppins-900.woff2)}html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><canvas id="c" width="1080" height="1920"></canvas><script type="module">
+import { THREE, V, B, M, clamp, lerp, lisse, ressort, habitant, maison, crepi, bardage, bitume, opus, fenetre, guirlande, herbe, buisson, lampadaire, pancarte, peindreCiel, ombre, alea } from './monde.js';
+window.READY = false; window.SIZE = [1080, 1920]; window.DUR = 7.2; window.CUTS = [2.4, 4.8]; window.TEST_TIMES = [1.2, 3.8, 6.2];
+await Promise.all([800, 900].map(p => document.fonts.load(`${p} 40px Poppins`)));
+const L = 1080, H = 1920, E = window.ECHELLE_3D || 1, X = document.getElementById('c').getContext('2d');
+const R = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(E); R.setSize(L, H); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping; R.setClearColor(0, 0);
+const LOIN = 1;
+function monde(soleil, cible, portee) {
+  const s = new THREE.Scene(), h = new THREE.HemisphereLight('#b9d0ff', '#e0b48a', 1.75), d = new THREE.DirectionalLight('#fff1d8', 3.1), c = new THREE.DirectionalLight('#8fb4ff', .35);
+  d.position.copy(soleil).add(cible); d.target.position.copy(cible); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); d.shadow.radius = 3; d.shadow.normalBias = .04; Object.assign(d.shadow.camera, { left: -portee, right: portee, top: portee, bottom: -portee, near: 1, far: 140 }); c.position.set(20, 8, 14);
+  for (const l of [h, d, c]) l.layers.enableAll(); s.add(h, d, d.target, c); return s;
+}
+const met = (s, o, x, y, z, ry = 0, loin) => { const g = o.g || o; g.position.set(x, y, z); g.rotation.y = ry; if (loin) g.traverse(k => k.layers.set(LOIN)); s.add(g); return o; };
+const sol = (l, p, m, y = 0) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(l, p), m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.receiveShadow = true; o.userData.sans = 1; return o; };
+
+function mairie() {
+  const g = new THREE.Group(), c = crepi('#fbe9c2', 3, 2, 1), b = M('#fff6df'); g.add(B(20, 9, 5, c, 0, 4.5, 0));
+  const p = new THREE.Shape(); p.moveTo(-6, 0); p.lineTo(0, 3.4); p.lineTo(6, 0); const f = new THREE.Mesh(new THREE.ExtrudeGeometry(p, { depth: 1.2, bevelEnabled: false }), c); f.position.set(0, 9, 1.9); g.add(f, B(21, .5, 6, b, 0, 9, 0), B(20.6, .4, 5.5, b, 0, 4.7, 0));
+  for (const x of [-7.6, -4.4, 4.4, 7.6]) for (const y of [2.6, 6.8]) { const w = fenetre(1.2, 2, '#1f8a4a'); w.position.set(x, y, 2.55); g.add(w); }
+  g.add(B(2.6, 3.6, .4, M('#6a3a20'), 0, 1.8, 2.6)); for (const x of [-2.4, 2.4]) g.add(B(.7, 4.6, .7, b, x, 2.3, 3.2));
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .3, 32), M('#fff')); h.rotation.x = Math.PI / 2; h.position.set(0, 10.4, 3.2); const t = new THREE.Mesh(new THREE.TorusGeometry(1, .16, 10, 36), M('#d9a62e')); t.position.copy(h.position); g.add(h, t, B(.12, .7, .1, M('#111'), 0, 10.7, 3.4), B(.5, .12, .1, M('#111'), .25, 10.4, 3.4)); return ombre(g);
+}
+function eglise() { const g = new THREE.Group(), c = crepi('#f3e3c4', 6); g.add(B(4, 13, 4, c, 0, 6.5, 0)); const f = new THREE.Mesh(new THREE.ConeGeometry(3.2, 10, 4), M('#5b6f94')); f.rotation.y = Math.PI / 4; f.position.y = 18; g.add(f, B(.18, 2, .18, M('#333'), 0, 24, 0), B(1, .18, .18, M('#333'), 0, 24.2, 0), B(1.4, 2.4, .3, M('#33415e'), 0, 10.4, 2)); return ombre(g); }
+const colline = (i, cs) => new THREE.Mesh(new THREE.SphereGeometry(24, 32, 16), M(cs[i % cs.length]));
+
+// ---------- plan 1 : la rue en fête
+const A = monde(V(-22, 34, 26), V(0, 0, -6), 24); {
+  A.add(sol(13, 160, bitume())); const tr = crepi('#d9d2c6', 9, 3, 40);
+  for (const s of [-1, 1]) { A.add(B(5, .35, 160, tr, s * 9, .1, 0)); const h = sol(120, 160, M('#5fb83c'), -.05); h.position.x = s * 70; h.layers.set(LOIN); A.add(h); }
+  for (let z = 10; z > -50; z -= 5) { const b = sol(.42, 2.4, M('#fff'), .02); b.position.z = z; A.add(b); }
+  const C = [['#fdf3dc', '#ff6a1c'], ['#ffe3e0', '#e8442e'], ['#eef4ff', '#ff7f27'], ['#fff0c8', '#d9402b']];
+  C.forEach((_, i) => { for (const s of [-1, 1]) { const [c, t] = C[s > 0 ? 3 - i : i], m = maison(9, 6.4, 8, { c, toit: t }); for (const x of [-2.4, 2.4]) { const w = fenetre(1.4, 1.8, ['#1f8a4a', '#2a62c9', '#c8352e', '#1f8a4a'][i], 1); w.position.set(x, 3.6, 4.05); m.add(w); } met(A, m, s * 15.6, 0, -9 - i * 11, -s * Math.PI / 2, 1); } });
+  const m = mairie(); m.scale.setScalar(1.25); met(A, m, 0, 0, -62, 0, 1); met(A, eglise(), -17, 0, -74, 0, 1);
+  for (let i = 0; i < 7; i++) { const c = colline(i, ['#58ab46', '#6cbd55', '#4b9a4a']); c.scale.set(1.7, .42, .6); met(A, c, -90 + i * 30, -2, -110 - (i % 2) * 14, 0, 1); }
+  for (const [x, z] of [[-13, -56], [13, -56], [-9, -57], [9.5, -57]]) met(A, buisson(1.5, x + 40), x, 0, z, 0, 1);
+  for (const s of [-1, 1]) for (const z of [-7, -20, -33]) met(A, lampadaire(), s * 7.2, .2, z, 0, z < -10);
+}
+const Gs = [[-4, 12.4, 1.5, 0], [-12, 12.2, 1.6, 0], [-20, 12.2, 1.6, 1], [-32, 12.8, 1.7, 1]].map(([z, y, c, l]) => met(A, guirlande([-9.5, y, 0], [9.5, y + .3, 0], 15, c), 0, 0, z, 0, l));
+const FA = [
+  [{ haut: '#1f78e8', motif: 'carreaux', haut2: '#cfeaff', bas: '#1d3fae', chauss: '#fff', peau: '#a5622f', coiffure: 'court', poil: '#1c120c', chapeau: 'beret', chapC: '#22a347', yeux: 'rieurs', bouche: 'rire', graine: 2 }, -2.5, 1.6, .12],
+  [{ haut: '#2a3347', motif: 'etoile', haut2: '#fff', bas: '#1d3a94', peau: '#ffdcb8', coiffure: 'mamie', poil: '#cfd6e2', yeux: 'rieurs', bouche: 'rire', graine: 3 }, 2.6, .4, -.14],
+  [{ haut: '#ff6a10', motif: 'fleurs', haut2: '#fff', bas: '#39405a', peau: '#ffdcb8', coiffure: 'chauve', poil: '#c9793a', graine: 4 }, .1, -5.2, 0],
+  [{ haut: '#e02a35', motif: 'carreaux', haut2: '#ffd9d9', bas: '#22335e', peau: '#7a4526', coiffure: 'afro', poil: '#2a1a14', graine: 5 }, -2.9, -8.2, .1],
+  [{ haut: '#ffb21e', bas: '#5a3a86', peau: '#e8b184', coiffure: 'chignon', poil: '#17110f', graine: 6 }, 2.7, -8.8, -.1],
+  [{ haut: '#16a08a', motif: 'rayures', haut2: '#eafff9', bas: '#2a3a5a', peau: '#ffd9b0', coiffure: 'long', poil: '#f0b93a', bouche: 'rire', graine: 7 }, -5.4, -4.4, .22],
+  [{ haut: '#1fa046', motif: 'salopette', haut2: '#2d5fc4', bas: '#2d5fc4', peau: '#f2c69a', chapeau: 'casquette', chapC: '#2f86ff', coiffure: 'court', poil: '#8a3f1c', graine: 8 }, 5.5, -4.8, -.22],
+  [{ haut: '#c22a86', bas: '#2a3a5a', peau: '#8f5530', coiffure: 'epis', poil: '#15100d', graine: 9 }, -5.6, -11, .1],
+  [{ haut: '#f5f0e6', motif: 'rayures', haut2: '#2257c9', bas: '#8a2f22', peau: '#ffdcb8', chapeau: 'paille', coiffure: 'court', poil: '#7a3d1c', graine: 10 }, 5.4, -11.4, -.1],
+].map(([o, x, z, r], i) => ({ ...met(A, habitant(o), x, 0, z, r), z, i }));
+
+// ---------- plan 2 : le maire au balcon
+const Bm = monde(V(-16, 26, 24), V(0, 8, 0), 16); {
+  const mur = crepi('#ffeec9', 12, 2, 2), b = crepi('#fff6e2', 13), or = M('#e5ab24', { roughness: .35, metalness: .35 }), noir = M('#111');
+  Bm.add(B(26, 13.4, 3, mur, 0, 6.7, -3)); const p = new THREE.Shape(); p.moveTo(-10.4, 0); p.lineTo(0, 6.2); p.lineTo(10.4, 0); const f = new THREE.Mesh(new THREE.ExtrudeGeometry(p, { depth: 2.4, bevelEnabled: false }), M('#ffeec9')); f.position.set(0, 13.4, -3.6); f.castShadow = f.receiveShadow = true; Bm.add(f, B(22, .6, 4.2, b, 0, 13.4, -2.6));
+  for (const s of [-1, 1]) { const r = B(12.6, .5, 3.6, b, s * 5.35, 16.75, -2.5); r.rotation.z = -s * .538; Bm.add(r); }
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, .3, 48), M('#fff')); h.rotation.x = Math.PI / 2; h.position.set(0, 15.9, -1.1); const t = new THREE.Mesh(new THREE.TorusGeometry(1.5, .2, 14, 48), or); t.position.copy(h.position); t.castShadow = true; Bm.add(h, t);
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, k = B(.1, .3, .06, noir, Math.sin(a) * 1.18, 15.9 + Math.cos(a) * 1.18, -.92, .01); k.rotation.z = -a; Bm.add(k); }
+  const a1 = B(.13, .85, .06, noir, .18, 16.25, -.9, .02), a2 = B(.1, 1.1, .06, noir, -.42, 16.1, -.88, .02); a1.rotation.z = -.45; a2.rotation.z = 1.2; Bm.add(a1, a2);
+  met(Bm, pancarte(5.4, 1, [['MAIRIE', 150, '#fff']], { fond: '#1f49c8', bord: '#1f49c8' }), 0, 5.1, 2.1);
+  Bm.add(B(4.2, 6, .3, M('#5aa9ea'), 0, 9.4, -1.5), B(.16, 6, .4, M('#fff'), 0, 9.4, -1.45), B(4.8, .4, .6, b, 0, 12.5, -1.3), B(.4, 6.2, .5, b, -2.3, 9.4, -1.4), B(.4, 6.2, .5, b, 2.3, 9.4, -1.4));
+  for (const x of [-6.6, 6.6]) { const w = fenetre(2, 3.6, '#1f8a4a', 1); w.position.set(x, 9.4, -1.5); Bm.add(ombre(w)); }
+  Bm.add(B(10.6, .8, 3.6, b, 0, 6.1, .2)); for (const x of [-4.6, 4.6]) Bm.add(B(1, 5.8, 1, b, x, 2.9, 1.1), B(1.4, .5, 1.4, b, x, 5.5, 1.1)); Bm.add(B(4.2, 5, .4, M('#6a3a20'), 0, 2.5, -1.4), B(.12, 5, .5, M('#3a1d10'), 0, 2.5, -1.4));
+  Bm.add(B(10.4, .22, .26, or, 0, 8.3, 1.8), B(10.4, .16, .2, or, 0, 6.8, 1.8)); for (let i = 0; i < 18; i++) Bm.add(B(.13, 1.6, .13, or, -5 + i * .588, 7.5, 1.8, .05));
+}
+const Gb = met(Bm, guirlande([-12, 19.4, 0], [12, 19, 0], 17, 1.2), 0, 0, .6);
+const maire = met(Bm, habitant({ haut: '#1c2a5e', motif: 'echarpe', bas: '#1a2650', chauss: '#111', peau: '#ffdcb8', coiffure: 'chauve', poil: '#d5dbe6', moustache: 1, sourcils: 1, bouche: 'rire', graine: 11 }), 0, 6.5, .1);
+const LOI = [['INTERDIT', 185, '#dc2430'], ['DE MOURIR', 148, '#17110f']];
+const affiche = pancarte(3.5, 2.5, LOI); Bm.add(affiche);
+
+// ---------- plan 3 : le papi et le policier dans le jardin
+const Cj = monde(V(-20, 30, 22), V(0, 0, -2), 17); {
+  Cj.add(sol(120, 120, M('#4ba52f'), -.02)); const al = sol(14, 6.4, opus(2.4), .03); al.position.z = 5.4; Cj.add(al);
+  const hb = herbe(26, 12, 15000, .95, 5); hb.position.set(0, 0, -4.3); Cj.add(hb);
+  const m = maison(13, 7, 8, { c: '#e6f1ff', mur: bardage('#e9f2ff'), toit: '#1577ea', ht: 5.2 }); m.add(B(2.6, 4.6, .3, M('#ff6a1c'), -.4, 2.6, 4.05), B(3.2, .4, .7, M('#1577ea'), -.4, 5.2, 4.3)); for (const x of [-4.4, 3.8]) { const w = fenetre(1.9, 2.2, '#1577ea', 1); w.position.set(x, 4, 4.05); m.add(w); } met(Cj, ombre(m), -1.6, 0, -17, .28, 1);
+  const m2 = maison(11, 6, 8, { c: '#ffe6df', toit: '#ff7a1f', ht: 4.4 }); for (const x of [-3, 3]) { const w = fenetre(1.7, 2, '#1f8a4a', 1); w.position.set(x, 3.6, 4.05); m2.add(w); } met(Cj, ombre(m2), 15, 0, -27, -.35, 1);
+  for (let i = 0; i < 5; i++) { const c = colline(i, ['#58ab46', '#6cbd55']); c.scale.set(1.8, .4, .6); met(Cj, c, -60 + i * 32, -2, -75 - (i % 2) * 10, 0, 1); }
+  for (const [x, z, s] of [[-7.6, -7.5, 1.5], [8, -8.4, 1.7], [3.8, -10, 1.3], [-3, -10.2, 1.2]]) met(Cj, buisson(s, x + 30), x, 0, z);
+  const r = alea(8); for (let i = 0; i < 26; i++) { const g = new THREE.Group(), c = M(['#ff4d5e', '#ffd34d', '#fff', '#8f6bff'][i % 4]); g.add(B(.06, 1.1, .06, M('#2f8a2e'), 0, .55, 0, .02)); for (let k = 0; k < 5; k++) { const o = new THREE.Mesh(new THREE.SphereGeometry(.15, 12, 8), c); o.scale.set(1, 1, .45); o.position.set(Math.cos(k * 1.257) * .17, 1.15 + Math.sin(k * 1.257) * .17, 0); g.add(o); } const o = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 8), M('#f2a21e')); o.position.set(0, 1.15, .06); g.add(o); met(Cj, ombre(g), (r() - .5) * 15, 0, -.2 - r() * 7, (r() - .5) * .8); }
+  const bl = M('#fff', { roughness: .6 }); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const x = s * (3.5 + i * .95), p = new THREE.Mesh(new THREE.ConeGeometry(.24, .34, 4), bl); Cj.add(B(.34, 2, .18, bl, x, 1, 2.3)); p.rotation.y = Math.PI / 4; p.position.set(x, 2.15, 2.3); p.castShadow = true; Cj.add(p); if (i < 4) Cj.add(B(.95, .22, .1, bl, x + s * .47, 1.45, 2.2), B(.95, .22, .1, bl, x + s * .47, .65, 2.2)); }
+}
+const papi = met(Cj, habitant({ haut: '#8a5a34', motif: 'carreaux', haut2: '#f2d9a8', bas: '#4a5878', peau: '#ffd9b8', coiffure: 'chauve', poil: '#e6eaf2', moustache: 1, rides: 1, graine: 13 }), 1.75, 0, 3.6, -.62);
+const flic = met(Cj, habitant({ haut: '#2456c4', motif: 'police', bas: '#16234e', chauss: '#111', peau: '#b06c3c', chapeau: 'kepi', coiffure: 'court', poil: '#17110f', sourcils: 1, moustache: 1, bouche: 'droite', graine: 14 }), -1.95, 0, 3.1, .6);
+const pv = pancarte(2.7, 1.9, LOI, { manche: 2 }); pv.position.set(0, -3.4, .3); // tenue dans la main droite du policier
+flic.bd.add(pv);
+{ const canne = new THREE.Group(), b = M('#7a4322', { roughness: .5 }), p = new THREE.Mesh(new THREE.TorusGeometry(.26, .085, 10, 20, Math.PI), b); canne.add(B(.16, 2.6, .16, b, 0, -1.3, 0, .07)); p.position.set(0, 0, .26); p.rotation.y = -Math.PI / 2; canne.add(p); papi.bd.add(ombre(canne)); canne.position.set(0, -1.75, .5); canne.rotation.x = .45; }
+
+const cam = new THREE.PerspectiveCamera(34, L / H, .1, 400);
+const ciels = [peindreCiel(L, H, 700, 4, 1), peindreCiel(L, H, 900, 7, 1.1), peindreCiel(L, H, 640, 9, 1.05)];
+const marche = (p, t, v, a) => { const s = Math.sin(t * v); p.jg.rotation.x = s * a; p.jd.rotation.x = -s * a; p.bg.rotation.x = -s * a * 1.1; p.bd.rotation.x = s * a * 1.1; p.g.position.y = Math.abs(Math.cos(t * v)) * .1; };
+function dessine(scene, ciel, flou, dx = 0) {
+  X.filter = 'none'; X.drawImage(ciel, dx - 20, 0, L + 40, H);
+  if (flou) { cam.layers.set(LOIN); R.render(scene, cam); X.filter = `blur(${flou}px)`; X.drawImage(R.domElement, 0, 0, L, H); X.filter = 'none'; }
+  cam.layers.set(0); R.render(scene, cam); X.drawImage(R.domElement, 0, 0, L, H);
+}
+const tmp = document.createElement('canvas'); tmp.width = L; tmp.height = H; const Y = tmp.getContext('2d');
+function finition() { Y.filter = 'saturate(1.16) contrast(1.06)'; Y.drawImage(X.canvas, 0, 0); X.drawImage(tmp, 0, 0); const v = X.createRadialGradient(L / 2, H * .47, H * .36, L / 2, H * .5, H * .68); v.addColorStop(0, 'rgba(0,10,50,0)'); v.addColorStop(1, 'rgba(0,10,50,.30)'); X.fillStyle = v; X.fillRect(0, 0, L, H); }
+const S = [[0, 'Dans'], [.25, 'ce'], [.45, 'village'], [1, 'tout'], [1.25, 'le'], [1.45, 'monde'], [1.8, 'est'], [2, 'heureux'], [2.45, 'mais'], [2.75, 'le'], [2.95, 'maire'], [3.35, 'a'], [3.6, 'interdit'], [4.1, 'de'], [4.3, 'mourir'], [4.9, 'même'], [5.3, 'à'], [5.45, 'Papi'], [6, 'Marcel']];
+function sousTitre(t) { const m = S.filter(s => s[0] <= t).pop(); if (!m) return; const k = .82 + .18 * ressort(t, m[0], .2); X.save(); X.translate(L / 2, 1290); X.scale(k, k); X.font = '800 88px Poppins'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.shadowColor = 'rgba(0,0,0,.55)'; X.shadowBlur = 18; X.shadowOffsetY = 6; X.strokeStyle = '#0c0c10'; X.lineWidth = 20; X.strokeText(m[1], 0, 0); X.shadowColor = 'transparent'; X.fillStyle = '#fff'; X.fillText(m[1], 0, 0); X.restore(); }
+window.rendre = window.render = t => {
+  t = Math.min(t, window.DUR - .001);
+  if (t < 2.4) {
+    for (const p of FA) {
+      const b = Math.max(0, Math.sin(t * 6 + p.i * 1.3)); marche(p, t + p.i * .37, 6, .2); p.g.position.z = p.z + t * .55; p.tete.rotation.set(b * .12, Math.sin(t * 1.6 + p.i) * .12, Math.sin(t * 3 + p.i * 2) * .07);
+      if ([3, 4, 7].includes(p.i)) { const k = lisse(t, .4 + p.i * .1, .9 + p.i * .1); p.bd.rotation.x = lerp(p.bd.rotation.x, -2.9, k); p.bd.rotation.z = .07 + Math.sin(t * 11) * .22 * k; }
+    }
+    Gs.forEach((g, j) => g.userData.f.forEach((o, i) => { o.rotation.x = Math.sin(t * 3 + i * .7 + j) * .16; }));
+    cam.fov = 50; cam.position.set(lerp(-.5, .5, t / 2.4), lerp(6.6, 6.2, t / 2.4), lerp(16.4, 14.6, lisse(t, 0, 2.6))); cam.lookAt(0, 5.1, -4); cam.updateProjectionMatrix(); dessine(A, ciels[0], 5, t * 6 - 8);
+  } else if (t < 4.8) {
+    const u = t - 2.4, k = ressort(u, .55, .5); maire.g.position.y = 6.5 + Math.abs(Math.sin(u * 7)) * .06; maire.tete.rotation.set(-.05 + Math.sin(u * 9) * .05, Math.sin(u * 2.2) * .22, 0); maire.humeur('ouverts', Math.sin(u * 15) > -.2 ? 'rire' : 'droite', 1);
+    maire.bg.rotation.set(-2.9 * k, 0, .1); maire.bd.rotation.set(-2.9 * k, 0, -.1); affiche.position.set(0, lerp(9.4, 13.45, k), 1.3); affiche.rotation.set(.1, 0, Math.sin(u * 5) * .025 * k); affiche.visible = u > .5;
+    Gb.userData.f.forEach((o, i) => { o.rotation.x = Math.sin(t * 3 + i * .7) * .16; }); cam.fov = 44; cam.position.set(lerp(-3, -1.8, u / 2.4), 3.6, lerp(20.5, 18, lisse(u, 0, 2.4))); cam.lookAt(0, 11.2, 0); cam.updateProjectionMatrix(); dessine(Bm, ciels[1], 0, u * 5);
+  } else {
+    const u = t - 4.8, k = ressort(u, .35, .45); flic.bd.rotation.set(-2.95 * k, 0, -.12 * k); flic.tete.rotation.set(.02, .12, Math.sin(u * 8) * .03); flic.bg.rotation.set(-.2, 0, -.4 * k); pv.visible = u > .4; pv.rotation.set(-2.95, -.5, Math.sin(u * 9) * .03);
+    const s = ressort(u, .7, .35), chp = u > .7; papi.g.position.y = Math.sin(clamp((u - .7) / .35) * Math.PI) * .45; papi.humeur(chp ? 'surpris' : 'ouverts', chp ? 'o' : 'sourire', chp ? -1 : 0); papi.tete.rotation.set(-.12 * s, -.12, 0); papi.bg.rotation.set(-.5 * s, 0, -.2 * s + Math.sin(u * 22) * .05 * s); papi.bd.rotation.set(-.35, 0, .12);
+    cam.fov = 44; cam.position.set(lerp(.9, .3, u / 2.4), 5, lerp(18.6, 17.2, lisse(u, 0, 2.4))); cam.lookAt(.35, 4.75, 0); cam.updateProjectionMatrix(); dessine(Cj, ciels[2], 5, u * 5);
+  }
+  finition(); sousTitre(t);
+};
+window.rendre(0); window.READY = true;
+</script></body></html>

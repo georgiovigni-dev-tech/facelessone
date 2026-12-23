@@ -11,7 +11,7 @@ export function RenduServeur({ id, ouvert }: { id: string; ouvert: boolean }) {
     <form action={action}>
       <input type="hidden" name="id" value={id} />
       <button type="submit" disabled={enCours} title={etat.erreur ?? (ouvert ? "Fermer le rendu automatique" : "Ouvrir le rendu automatique")}
-        className={`inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium disabled:opacity-60 ${ouvert ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground hover:bg-muted/70"}`}>
+        className={`inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 ${ouvert ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground hover:bg-muted/70"}`}>
         {enCours ? <Loader2 className="size-3 animate-spin" /> : <Server className="size-3" />} {ouvert ? "Rendu auto" : "Rendu auto fermé"}
       </button>
     </form>
@@ -68,7 +68,7 @@ export function Credits({ id, solde, illimite }: { id: string; solde: number; il
         <form action={ajuster} className="flex items-center gap-1">
           <input type="hidden" name="id" value={id} />
           <input name="montant" type="number" step="10" placeholder="+100" aria-label="Crédits à ajouter ou retirer"
-            className="h-8 w-20 rounded-lg border bg-background px-2 text-right text-xs tabular-nums" />
+            className="h-8 w-20 rounded-lg border bg-white px-2 text-right text-xs tabular-nums" />
           <button type="submit" disabled={ajustEnCours} className="h-8 rounded-lg border px-2 text-xs font-medium hover:bg-muted disabled:opacity-60">
             {ajustEnCours ? <Loader2 className="size-3.5 animate-spin" /> : "OK"}
           </button>

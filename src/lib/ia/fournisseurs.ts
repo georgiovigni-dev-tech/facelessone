@@ -25,6 +25,8 @@ export type Fournisseur = {
   modeleDefaut: string
   /** Quelques modèles connus, pour la liste déroulante de la console. */
   modeles: string[]
+  /** Même clé, autres modèles : essayés dans cet ordre quand le premier est saturé ou à sa limite. */
+  secours?: string[]
   /** Où la personne va chercher sa clé. */
   obtenir: string
   /** Sait-il appeler des outils ? Sans ça, il ne peut pas monter une vidéo. */
@@ -57,6 +59,7 @@ export const FOURNISSEURS: Fournisseur[] = [
       "gemini-3.1-pro-preview", "gemini-pro-latest", "gemini-flash-latest",
       "gemini-4-neon", "gemini-4-argon", "gemini-2.5-flash",
     ],
+    secours: ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-2.5-flash"],
     obtenir: "https://aistudio.google.com/apikey", outils: true,
   },
   {

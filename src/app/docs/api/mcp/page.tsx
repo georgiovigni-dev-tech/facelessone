@@ -4,6 +4,7 @@ import { headers } from "next/headers"
 import { connection } from "next/server"
 import { ArrowRight } from "lucide-react"
 import { Entete, Pied } from "@/components/landing/cadre"
+import { ThemePublic } from "@/components/nuit"
 import { PORTEES_LIBELLES } from "@/lib/oauth"
 import { COUTS, CREDITS_PAR_MINUTE } from "@/lib/credits"
 import { ETAPES } from "@/lib/rendus"
@@ -95,8 +96,8 @@ const EXEMPLE_CURL = (url: string) => `curl -X POST ${url.replace(/\/api\/mcp$/,
 
 function Code({ children, titre }: { children: string; titre?: string }) {
   return (
-    <div className="mt-4 overflow-hidden rounded-[12px] border bg-[#f9fafb]">
-      {titre ? <p className="border-b bg-muted/60 px-4 py-2 font-mono text-xs text-muted-foreground">{titre}</p> : null}
+    <div className="mt-4 overflow-hidden rounded-[8px] bg-muted">
+      {titre ? <p className="border-b px-4 py-2 font-mono text-xs text-muted-foreground">{titre}</p> : null}
       <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-6">{children}</pre>
     </div>
   )
@@ -105,7 +106,7 @@ function Code({ children, titre }: { children: string; titre?: string }) {
 function Section({ id, titre, children }: { id: string; titre: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-28 border-t pt-10 pb-12 first:border-t-0 first:pt-0">
-      <h2 className="text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-bold tracking-[-0.045em]">{titre}</h2>
+      <h2 className="text-[28px] leading-[1.12] sm:text-[36px]">{titre}</h2>
       <div className="mt-4 text-[15.5px] leading-relaxed text-muted-foreground [&_strong]:text-foreground">{children}</div>
     </section>
   )
@@ -132,7 +133,7 @@ async function Corps() {
 
       <Section id="authentification" titre="Authentification">
         <p><strong>OAuth 2.1, automatique.</strong> Au premier appel, le serveur répond 401 et indique où s&apos;autoriser. Votre agent ouvre la page d&apos;autorisation dans le navigateur. Vous vous connectez, vous choisissez ce que vous lui laissez faire, et il revient avec un jeton qui lui est propre. Aucune clé à copier.</p>
-        <p className="mt-3"><strong>URL personnelle, en secours.</strong> Pour les outils qui ne savent pas s&apos;authentifier (curl, scripts), utilisez votre URL personnelle <code className="font-mono text-foreground">/api/mcp/&lt;votre-jeton&gt;</code>. Vous la trouvez dans <Link href="/tableau-de-bord/agents" className="text-brand underline-offset-4 hover:underline">Agents IA</Link>, où vous pouvez aussi la renouveler. Gardez-la secrète : elle donne accès à votre compte.</p>
+        <p className="mt-3"><strong>URL personnelle, en secours.</strong> Pour les outils qui ne savent pas s&apos;authentifier (curl, scripts), utilisez votre URL personnelle <code className="font-mono text-foreground">/api/mcp/&lt;votre-jeton&gt;</code>. Vous la trouvez dans <Link href="/tableau-de-bord/agents" className="text-foreground underline underline-offset-4">Agents IA</Link>, où vous pouvez aussi la renouveler. Gardez-la secrète : elle donne accès à votre compte.</p>
       </Section>
 
       <Section id="clients" titre="Brancher votre agent">
@@ -154,8 +155,8 @@ async function Corps() {
         <p>À l&apos;autorisation, vous choisissez ce que l&apos;agent peut faire. Chaque outil demande une de ces trois permissions.</p>
         <div className="mt-5 grid gap-2 sm:grid-cols-3">
           {(Object.keys(PORTEES_LIBELLES) as (keyof typeof PORTEES_LIBELLES)[]).map((p) => (
-            <div key={p} className="rounded-[18px] bg-muted p-5">
-              <p className="font-mono text-xs text-brand">{p}</p>
+            <div key={p} className="rounded-[8px] bg-muted p-6">
+              <p className="font-mono text-xs text-muted-foreground">{p}</p>
               <p className="mt-2 font-semibold text-foreground">{PORTEES_LIBELLES[p].titre}</p>
               <p className="mt-1 text-[14.5px]">{PORTEES_LIBELLES[p].detail}</p>
             </div>
@@ -172,7 +173,7 @@ async function Corps() {
                 <div key={o.nom} className="border-b py-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <code className="font-mono text-[14px] font-semibold text-foreground">{o.nom}</code>
-                    <span className="rounded-[6px] bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">{ETIQUETTE[o.portee]}</span>
+                    <span className="rounded-[2px] bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">{ETIQUETTE[o.portee]}</span>
                   </div>
                   <p className="mt-1.5">{o.role}</p>
                   {o.params ? (
@@ -206,7 +207,7 @@ async function Corps() {
             "etat_rendu jusqu'à la fin, puis l'agent vous remet la vidéo : dans le dossier ouvert sur votre ordinateur (il vous demande lequel s'il le faut), ou par un lien valable 24 h. Faceless One ne la garde pas : Mes créations n'en garde que la fiche.",
           ].map((t, i) => (
             <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-3 border-b py-3">
-              <span className="font-mono text-sm text-brand">0{i + 1}</span><span>{t}</span>
+              <span className="font-mono text-sm text-foreground">0{i + 1}</span><span>{t}</span>
             </li>
           ))}
         </ol>
@@ -216,7 +217,7 @@ async function Corps() {
 
       <Section id="credits" titre="Crédits et limites">
         <p>Une vidéo produite par votre agent est facturée <strong>{CREDITS_PAR_MINUTE} crédits par minute</strong> de vidéo (1 crédit par tranche de 12 secondes). <code className="font-mono text-foreground">demarrer_rendu</code> prend une avance selon la durée prévue, puis l&apos;avance est ajustée à la durée réelle de la vidéo livrée. Une vidéo montée par nos serveurs depuis le studio coûte {COUTS.worker} crédits. Un rendu échoué est remboursé.</p>
-        <p className="mt-3">Les outils de lecture sont gratuits. Les crédits se rechargent depuis les <Link href="/tarifs" className="text-brand underline-offset-4 hover:underline">tarifs</Link>.</p>
+        <p className="mt-3">Les outils de lecture sont gratuits. Les crédits se rechargent depuis les <Link href="/tarifs" className="text-foreground underline underline-offset-4">tarifs</Link>.</p>
       </Section>
 
       <Section id="erreurs" titre="Erreurs">
@@ -239,20 +240,21 @@ async function Corps() {
 
 export default function DocMcp() {
   return (
-    <div className="flex min-h-svh flex-col bg-background">
+    <div className="theme-public flex min-h-svh flex-col bg-background text-foreground">
+      <ThemePublic />
       <Entete />
-      <main className="mx-auto grid w-full max-w-[1320px] flex-1 grid-cols-1 px-4 pt-8 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12 lg:px-8 lg:pt-14">
+      <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 px-6 pt-10 pb-24 sm:px-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16 lg:pt-24 lg:pb-32">
         <SommaireLateral sommaire={SOMMAIRE} />
         <article className="w-full max-w-[720px] min-w-0">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">Documentation · API</p>
             <SommaireMobile sommaire={SOMMAIRE} />
           </div>
-          <h1 className="mt-2 text-[clamp(2.4rem,4.6vw,3.6rem)] leading-none font-bold tracking-[-0.055em]">Serveur MCP</h1>
+          <h1 className="mt-3 text-[44px] leading-[1.056] sm:text-[64px]">Serveur MCP</h1>
           <p className="mt-4 text-[17px] text-muted-foreground">Pilotez Faceless One depuis votre agent IA, en une phrase.</p>
           <div className="mt-6 flex flex-wrap gap-2">
-            <Link href="/tableau-de-bord/agents" className="inline-flex h-11 items-center gap-1.5 rounded-[12px] bg-[#242424] px-5 text-[15px] font-medium text-white hover:bg-[#3a3a3a]">Brancher mon agent <ArrowRight className="size-4" /></Link>
-            <a href="#outils" className="inline-flex h-11 items-center rounded-[12px] border px-5 text-[15px] font-medium hover:bg-muted">Voir les outils</a>
+            <Link href="/tableau-de-bord/agents" className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-primary px-4 text-[14px] font-medium text-primary-foreground hover:bg-primary/85">Brancher mon agent <ArrowRight className="size-4" /></Link>
+            <a href="#outils" className="inline-flex h-10 items-center rounded-[2px] border border-foreground/35 px-4 text-[14px] font-medium hover:bg-muted">Voir les outils</a>
           </div>
           <div className="mt-14">
             <Suspense fallback={null}><Corps /></Suspense>

@@ -18,11 +18,10 @@ Lire d'abord `formats/faceless.md`. Analyse détaillée : `faceless/ANALYSE_VIDE
 Phrases très courtes, humour à froid, un refrain qui revient.
 
 ## Image
-- Personnages `perso()` de `faceless/kit/bloc.js` : boîtes arrondies, **visage dessiné dont l'expression change à chaque phrase** (`expression()`), accessoires qui disent le métier.
-- Décors construits pour l'histoire, palette vive, ombres douces, flou d'arrière-plan sur les gros plans.
+- Moteur : `faceless/kit/moteur-village.js` (plan de montage, aucun code à écrire). Il suit la référence `13224c07` (« interdit de dire non ») : cubes simples, yeux noirs, grand ciel bleu, soleil chaud, couleurs franches, lointain flou.
+- **L'expression change à chaque phrase** ; tenue, coiffure et chapeau disent le métier. Palette vive, décor rempli, foule vivante.
 - **Un plan toutes les 2 à 3 s** : plans larges, plans moyens, beaucoup de gros plans visage, vues à la place du personnage. La caméra bouge doucement dans chaque plan. L'action tombe sur le mot.
 - Habillage : sous-titres mot par mot (blancs, contour noir, mots importants en jaune), étiquette de chapitre en haut à gauche, carton nom + métier, chronomètre, calendrier, tampon, onomatopées, Z Z Z, notes de musique.
-- Modèle : `projets/test-bloc/scene.html`.
 
 ### Série participative (ajoutée le 2026-12-15, lot 20261215-1605 : « Silow City » `109f7e44`, `10f9ca52`, `aeb264b1`)
 Variante à proposer pour fidéliser : **un même décor et un même personnage fixe d'un épisode à l'autre**

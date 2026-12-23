@@ -183,8 +183,8 @@ export function RendusDirect({ initiaux = [], onEtat }: {
       {aConfirmer ? (
         <div role="alertdialog" aria-modal="true" aria-labelledby="titre-annuler" onClick={() => setAConfirmer(null)}
           className="fixed inset-0 z-[60] grid place-items-center bg-black/40 p-4 backdrop-blur-sm">
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-3xl bg-background p-6 shadow-2xl">
-            <p id="titre-annuler" className="text-[19px] font-semibold tracking-[-0.02em]">Annuler cette vidéo ?</p>
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-2xl bg-card p-6 shadow-2xl">
+            <p id="titre-annuler" className="text-[19px] font-semibold">Annuler cette vidéo ?</p>
             <p className="mt-1.5 text-[15px] text-muted-foreground">Vos crédits seront remboursés.</p>
             <div className="mt-6 grid grid-cols-2 gap-2">
               <button type="button" autoFocus onClick={() => setAConfirmer(null)}

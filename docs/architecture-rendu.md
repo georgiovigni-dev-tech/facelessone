@@ -467,7 +467,7 @@ agent ── demarrer_rendu (crédits) ── envoyer_scene(html, durée, dimens
 
 ## 14. Plan de montage, bibliothèque partagée, reprise (2026-12-15)
 
-- **Plan de montage** (`src/lib/plan-montage.ts`, moteur `faceless/kit/moteur-blocs.js`) : pour un format qui a un
+- **Plan de montage** (`src/lib/plan-montage.ts`, moteur `faceless/kit/moteur-village.js` ; l'ancien, `moteur-blocs.js`, reste pour revenir en arrière) : pour un format qui a un
   moteur (`MOTEURS`, pour l'instant `histoire-blocs`), l'agent n'écrit plus de code. `ecrire_plan` (personnages +
   une ligne par plan), puis `rendre_plan` : le serveur fabrique la page, les sous-titres (transcription, sinon
   champ `dit` réparti sur les blocs de parole) et lance le rendu comme `envoyer_scene`.

@@ -1,176 +1,161 @@
 import Link from "next/link"
-import { LogoIcone } from "@/components/logo"
-import { ArrowRight, AudioLines, BarChart3, Check, ChevronDown, Clapperboard, Code2, LayoutGrid, MonitorSmartphone, Radio } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { Pied } from "@/components/landing/cadre"
-import { EnteteCal } from "@/components/landing/entete-cal"
+import { Entete } from "@/components/landing/entete"
+import { AppelFinal } from "@/components/landing/appel-final"
 import { MessageSuppression } from "@/components/landing/message-suppression"
 import { VideoVitrine } from "@/components/landing/video-vitrine"
 import { LogoMarque, MARQUES, type Marque } from "@/components/landing/marques"
-import { DefileCreations, AccordeonPhrase, DemandeQuiSEcrit, OngletsAgents, OngletsConnexion, SuiviAnime, type CreationCal } from "@/components/landing/accueil-cal"
-import { polices } from "@/components/landing/polices"
+import { Connexion, Pixels, Questions, Realisations, Seances, type Creation } from "@/components/landing/accueil"
+import { BoutonContour, BoutonPlein, LienFleche, TitrePoint } from "@/components/landing/boutons"
+import { DessinAnime, Reseau } from "@/components/landing/dessins"
+import { ThemePublic } from "@/components/nuit"
+import { cn } from "@/lib/utils"
 
-/* Mise en page de référence : cal.com/fr (police Cal Sans, encre #242424, gris #f3f4f6, grands arrondis). */
+/* Mise en page de référence : hedra.com (relevée le 2026-12-23). Textes, photos, vidéos et dessins sont les nôtres. */
 
-const R2 = "https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/faceless-one"
-const LARGEUR = "mx-auto w-full max-w-[1340px] px-[22px] sm:px-6"
+const LARGEUR = "mx-auto w-full max-w-[1440px] px-6 sm:px-12"
 
-/* ---------------- Boutons et titres ---------------- */
+/* ---------------- 1. Héros ---------------- */
 
-const OMBRE = "shadow-[0_0_0_1px_rgba(15,35,75,0.06),0_1px_2px_rgba(15,35,75,0.04)]"
+/** Unsplash, servie directement (règle images) : un plateau de tournage bleu, des silhouettes sans visage. */
+const PHOTO_HEROS = "https://images.unsplash.com/photo-1602261320832-b087fc36979a?ixlib=rb-4.1.0&fm=webp&q=80"
 
-function BoutonNoir({ href, children, grand = false }: { href: string; children: React.ReactNode; grand?: boolean }) {
+/** Thème clair : la photo seule, sans voile ni formes. Le texte reste blanc, posé sur la photo. */
+const SOMBRE_SEUL = "[[data-public=clair]_&]:hidden"
+
+/** Nos quatre formes (le logo) percent un voile sombre : la photo reste vive à travers elles. */
+const rond = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
+const VOILE = `M-2000 -2000H3600V2900H-2000Z${rond(632, 262, 152)}${rond(968, 262, 152)}M548 446H716A68 68 0 0 1 784 514V682A68 68 0 0 1 716 750H548A68 68 0 0 1 480 682V514A68 68 0 0 1 548 446Z${rond(968, 598, 152)}`
+
+function Heros() {
   return (
-    <Link href={href} className={`inline-flex items-center justify-center gap-1.5 bg-[#242424] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition hover:bg-[#3a3a3a] ${grand ? "h-14 rounded-[14px] px-7 text-[18px] sm:h-16 sm:text-[20px]" : "h-9 rounded-[12px] px-3.5 text-[14px]"}`}>
-      {children}
-    </Link>
-  )
-}
-
-function BoutonBlanc({ href, children, grand = false }: { href: string; children: React.ReactNode; grand?: boolean }) {
-  return (
-    <Link href={href} className={`inline-flex items-center justify-center gap-1.5 bg-white font-medium text-[#242424] transition hover:bg-[#f9fafb] ${OMBRE} ${grand ? "h-14 rounded-[14px] px-7 text-[18px] sm:h-16 sm:text-[20px]" : "h-9 rounded-[12px] px-3.5 text-[14px]"}`}>
-      {children}
-    </Link>
-  )
-}
-
-function Etiquette({ children }: { children: React.ReactNode }) {
-  return <span className={`inline-flex h-7 items-center rounded-[8px] bg-white px-2.5 text-[13px] font-medium text-[#242424] ${OMBRE}`}>{children}</span>
-}
-
-/** En-tête de section façon cal.com : étiquette + grand titre à gauche, texte gris et boutons à droite. */
-function TeteSection({ etiquette, titre, texte, boutons }: { etiquette?: string; titre: React.ReactNode; texte?: string; boutons?: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-end">
-      <div>
-        {etiquette ? <Etiquette>{etiquette}</Etiquette> : null}
-        <h2 className="cal-titre mt-5 max-w-[13ch] text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">{titre}</h2>
-      </div>
-      {texte || boutons ? (
+    <section className="dark relative -mt-16 flex min-h-[calc(100svh+8px)] flex-col justify-end overflow-hidden text-foreground sm:-mt-[79px] sm:min-h-[calc(100svh+16px)]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`${PHOTO_HEROS}&w=1920`} srcSet={[960, 1440, 1920, 2560].map((l) => `${PHOTO_HEROS}&w=${l} ${l}w`).join(", ")} sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
+        alt="Plateau de tournage baigné de lumière bleue : deux personnes en silhouette, l'une au micro, l'autre aux projecteurs" width={1920} height={1280} fetchPriority="high"
+        className="absolute inset-0 size-full object-cover object-[59%_50%]" />
+      <div aria-hidden className={cn(SOMBRE_SEUL, "absolute inset-0 bg-[linear-gradient(115deg,#ff6a45,transparent_38%,transparent_62%,#2fb3a6)] mix-blend-soft-light motion-safe:animate-[teinte_9s_ease-in-out_infinite]")} />
+      <svg aria-hidden viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className={cn(SOMBRE_SEUL, "absolute inset-0 size-full")}>
+        <path d={VOILE} fillRule="evenodd" fill="#0b2236" fillOpacity="0.5" />
+        <circle cx="968" cy="598" r="152" fill="#ff6a45" fillOpacity="0.34" />
+      </svg>
+      <div aria-hidden className={cn(SOMBRE_SEUL, "absolute inset-0 bg-[linear-gradient(to_top,var(--background)_4%,color-mix(in_srgb,var(--background)_78%,transparent)_26%,color-mix(in_srgb,var(--background)_10%,transparent)_62%,color-mix(in_srgb,var(--background)_35%,transparent))]")} />
+      <Pixels />
+      <div className="relative mx-auto grid w-full max-w-[1440px] gap-8 px-6 pt-40 pb-8 sm:px-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end lg:gap-12">
+        <h1 className="max-w-[13em] text-[44px] leading-[1.056] text-balance sm:text-[clamp(3rem,5vw,4.5rem)]">Des vidéos sans visage, prêtes en quelques minutes.</h1>
         <div>
-          {texte ? <p className="max-w-xl text-[17px] sm:text-[clamp(1.1rem,1.7vw,1.5rem)] leading-snug text-[#858993]">{texte}</p> : null}
-          {boutons ? <div className="mt-6 flex flex-wrap gap-2">{boutons}</div> : null}
+          <p className="text-[18px] leading-[26px] font-medium text-foreground/80 sm:text-[21px] sm:leading-[29px]">Donnez votre idée. Faceless One s&apos;occupe du reste : script, voix, images et montage.</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <BoutonPlein href="/inscription">Commencer</BoutonPlein>
+            <BoutonContour href="#studio">Voir le studio</BoutonContour>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------------- 2. Trois promesses, chacune avec sa scène animée ---------------- */
+
+function Promesse({ titre, texte, lien, dessin, fond = false, children }: {
+  titre: string; texte: string; lien: [string, string]; dessin: "bobine" | "calques" | "relief"; fond?: boolean; children?: React.ReactNode
+}) {
+  return (
+    <div className="relative overflow-hidden">
+      {fond ? (
+        <div className="relative h-[380px] lg:absolute lg:inset-0 lg:h-auto">
+          <DessinAnime nom={dessin} />
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,var(--background),transparent_30%,transparent_75%,var(--background))] lg:bg-[linear-gradient(90deg,var(--background)_24%,color-mix(in_srgb,var(--background)_50%,transparent)_52%,transparent_75%),linear-gradient(to_top,var(--background),transparent_22%,transparent_78%,var(--background))]" />
         </div>
       ) : null}
+      <div className={cn(LARGEUR, "relative grid items-center gap-4 pb-12 lg:grid-cols-2 lg:gap-12 lg:py-6", fond && "lg:min-h-[560px]")}>
+        <div className="order-2 lg:order-1">
+          <h2 className="max-w-[11.5em] text-[40px] leading-none text-balance lg:text-[57px]">{titre}</h2>
+          <p className="mt-6 max-w-[560px] text-[18px] leading-[28px] font-light tracking-[-0.02em] text-muted-foreground lg:text-[20px] lg:leading-[30px]">{texte}</p>
+          {children}
+          <BoutonPlein href={lien[0]} className="mt-8">{lien[1]}</BoutonPlein>
+        </div>
+        {fond ? null : <div className="order-1 h-[320px] lg:order-2 lg:h-[460px]"><DessinAnime nom={dessin} /></div>}
+      </div>
     </div>
   )
 }
 
-/* ---------------- 1. Héros ---------------- */
+const RESEAUX: Marque[] = ["youtube", "tiktok", "instagram", "facebook", "x"]
+const AGENTS: Marque[] = ["claude", "openai", "googlegemini", "kimi", "n8n"]
 
-function Heros() {
+function Promesses() {
   return (
-    <section className={`${LARGEUR} pt-16 text-center sm:pt-24`}>
-      <Link href="/docs/api/mcp" className="group inline-flex h-10 max-w-full items-center gap-2 rounded-full bg-[#242424] pr-3 pl-1.5 text-[13px] font-semibold whitespace-nowrap sm:h-11 sm:gap-3 sm:pr-4 sm:text-[15px] text-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] transition hover:bg-[#3a3a3a]">
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12px] font-bold tracking-wide text-[#242424]">
-          <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-75 motion-reduce:animate-none" /><span className="relative inline-flex size-2 rounded-full bg-emerald-500" /></span>
-          NOUVEAU
-        </span>
-        <span className="min-w-0 truncate">Serveur MCP pour vos agents IA</span> <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-      </Link>
-      <h1 className="cal-titre mx-auto mt-8 max-w-[15ch] text-[clamp(2.6rem,6.2vw,5rem)] leading-[1.08] tracking-[-0.01em] text-[#242424]">
-        Des vidéos sans visage, prêtes en quelques minutes
-      </h1>
-      <p className="mx-auto mt-6 max-w-xl text-[17px] text-[#6a6e78] sm:text-[20px]">Votre agent IA écrit, votre voix raconte, Faceless One monte.</p>
-      <div className="mx-auto mt-8 grid max-w-[346px] gap-3 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center">
-        <BoutonNoir href="/inscription" grand>Commencer gratuitement</BoutonNoir>
-        <BoutonBlanc href="#studio" grand>Voir le studio</BoutonBlanc>
-      </div>
-      <p className="mt-5 text-[14px] text-[#676b75]">Aucune carte bancaire requise. Pour les agents : lisez <Link href="/docs/api/mcp" className="underline underline-offset-2">la doc MCP</Link>.</p>
-      <div className="mt-5 flex justify-center gap-4" aria-label="Agents compatibles">
-        {(["claude", "openai", "googlegemini", "n8n"] as Marque[]).map((m) => <LogoMarque key={m} m={m} couleur="#9ca3af" className="size-4" />)}
-      </div>
-
-      {/* Grande image : vraie photo + le studio dans une fenêtre. */}
-      <div className="relative mt-14 overflow-hidden rounded-[16px] bg-[#f3f4f6]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${R2}/accueil-heros.webp`} alt="Une créatrice travaille sur son ordinateur dans un bureau lumineux" width={1600} height={900} className="h-[420px] w-full object-cover sm:h-[560px] lg:h-[700px]" />
-        <div className="absolute inset-x-4 top-10 mx-auto max-w-[940px] overflow-hidden rounded-[10px] bg-white text-left shadow-[0_0_0_0.5px_rgba(0,0,0,0.16),0_1px_2px_rgba(0,0,0,0.06),0_24px_48px_-12px_rgba(0,0,0,0.25)] sm:top-16">
-          <div className="flex items-center gap-2 border-b bg-[#f9fafb] px-3 py-2">
-            <span className="size-2.5 rounded-full bg-[#e5e7eb]" /><span className="size-2.5 rounded-full bg-[#e5e7eb]" /><span className="size-2.5 rounded-full bg-[#e5e7eb]" />
-            <span className="mx-auto rounded-[6px] bg-white px-3 py-0.5 text-[11.5px] text-[#6a6e78] shadow-[0_0_0_1px_rgba(15,35,75,0.06)]">faceless.one/tableau-de-bord/creer</span>
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="https://pub-1769225831764c9a887f2247bef0ce2b.r2.dev/vitrine/studio.webp?v=2" alt="Le studio Faceless One : panneau de création à gauche, vidéos en cours à droite" width={1440} height={860} className="w-full object-cover" />
-        </div>
-      </div>
-
-      <p className="mt-12 text-[14px] text-[#676b75]">Publiez là où votre public regarde déjà</p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
-        {(["youtube", "tiktok", "instagram", "facebook", "x"] as Marque[]).map((m) => (
-          <span key={m} className="flex items-center gap-2 text-[17px] font-semibold text-[#6a6e78]"><LogoMarque m={m} couleur="#6a6e78" className="size-5" />{MARQUES[m].nom}</span>
-        ))}
-      </div>
+    <section>
+      <Promesse titre="D'une phrase à la vidéo publiée." dessin="bobine" lien={["/inscription", "Créer ma première vidéo"]}
+        texte="Script, voix off, visuels, sous-titres et montage sont produits selon les codes du format choisi. Aucun logiciel, aucune compétence technique." />
+      <Promesse titre="Pilotez votre production depuis votre agent IA." dessin="calques" lien={["/tableau-de-bord/agents", "Brancher mon agent"]}
+        texte="Claude, Claude Code, ChatGPT ou Gemini : votre agent lit vos formats, écrit le script, lance le rendu et dépose la vidéo dans votre bibliothèque." />
+      <Promesse titre="Connecté à vos réseaux et à vos agents IA." dessin="relief" fond lien={["/docs/api/mcp", "Voir la doc"]}
+        texte="Publiez là où votre audience regarde déjà, et pilotez la production depuis l'agent IA de votre choix.">
+        <ul className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4" aria-label="Réseaux et agents compatibles">
+          {[...RESEAUX, ...AGENTS].map((m) => <li key={m} title={MARQUES[m].nom}><LogoMarque m={m} couleur="currentColor" className="size-5" /></li>)}
+        </ul>
+      </Promesse>
     </section>
   )
 }
 
-/* ---------------- 2. Une semaine → une phrase ---------------- */
+/* ---------------- 3. Produit avec Faceless One ---------------- */
 
-const PHRASE = [
-  { t: "Toute la production, automatisée", d: "Script, voix off, visuels, sous-titres et montage sont produits selon les codes du format choisi. Aucun logiciel, aucune compétence technique." },
-  { t: "Une idée, un format : c'est lancé", d: "Un titre ou une idée suffit. Le format fixe la structure, le rythme et la durée qui retiennent l'attention." },
-  { t: "Prête à publier, au bon format", d: "Suivez la production étape par étape, puis récupérez une vidéo finalisée, calibrée pour chaque réseau." },
+const CREATIONS: Creation[] = [
+  { video: "coree-large", titre: "Un documentaire raconté en 3D", format: "Documentaire 3D", infos: "10 min · 8 chapitres · 16:9", avec: "Documentaire 3D, voix off, sous-titres mot par mot." },
+  { video: "enigme", titre: "Une énigme au format vertical", format: "Énigme", infos: "2 min · 9:16", avec: "Format Énigme, structure de rétention.", vertical: true },
+  { video: "venise-large", titre: "Une vue en coupe animée", format: "Vue en coupe", infos: "3D · 16:9", avec: "Vue en coupe, caméra animée." },
+  { video: "blocs", titre: "Une histoire en blocs", format: "Histoire en blocs", infos: "60 s · 9:16", avec: "Histoire en blocs, personnages 3D.", vertical: true },
 ]
 
-const RENDUS = [
-  ["Énigme", "9:16 · 2 min", "Terminé"],
-  ["Short 3D", "9:16 · 60 s", "Terminé"],
-  ["Documentaire 3D", "16:9 · 10 min", "Montage"],
-  ["Motivation", "9:16 · 45 s", "Voix"],
+/* ---------------- 4. Le studio : grille à filets, un petit carré blanc à chaque croisement ---------------- */
+
+type Case = { titre: string; texte: string; href: string; dessin?: "formats" | "voix" | "etapes" | "cadrages" | "courbe" }
+
+const STUDIO: Case[] = [
+  { titre: "Des formats éprouvés", texte: "Énigmes, Shorts 3D, documentaires, histoires : chaque format applique les codes qui retiennent l'attention.", href: "/tableau-de-bord/modeles", dessin: "formats" },
+  { titre: "Voix off synchronisée", texte: "Une voix calée mot par mot, des sous-titres parfaitement synchronisés.", href: "/inscription", dessin: "voix" },
+  { titre: "Production suivie en direct", texte: "Chaque étape est visible en temps réel, jusqu'à la livraison.", href: "/tableau-de-bord/creations", dessin: "etapes" },
+  { titre: "Tous les cadrages", texte: "Vertical, horizontal ou carré : le bon format pour chaque réseau, en un clic.", href: "/tableau-de-bord/creer", dessin: "cadrages" },
+  { titre: "Pilotable par vos agents IA", texte: "Un serveur MCP standard : votre agent travaille directement dans votre studio.", href: "/docs/api/mcp" },
+  { titre: "Analyse des performances", texte: "Vos statistiques analysées, avec des recommandations concrètes pour la prochaine vidéo.", href: "/tableau-de-bord/performances", dessin: "courbe" },
 ]
 
-function UnePhrase() {
+/** Les quatre petits carrés posés sur les coins d'une case. */
+function Coins({ encre }: { encre: string }) {
+  return <>{["-top-1 -left-1", "-top-1 -right-1", "-bottom-1 -left-1", "-right-1 -bottom-1"].map((p) => <span key={p} aria-hidden className={cn("absolute z-10 size-[7px]", p, encre)} />)}</>
+}
+
+function Studio() {
   return (
-    <section className={`${LARGEUR} grid grid-cols-1 gap-10 py-[72px] sm:py-28 lg:grid-cols-2 lg:items-center`}>
-      <div>
-        <h2 className="cal-titre max-w-[14ch] text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">D&apos;une phrase à la vidéo publiée.</h2>
-        <AccordeonPhrase items={PHRASE} />
-        <p className="mt-6 max-w-md text-[14px] text-[#374151]"><span className="font-semibold">Faceless One</span> applique les codes des formats qui performent. Vous choisissez le sujet et l&apos;angle ; script, voix, images et montage sont produits pour vous.</p>
-      </div>
-      <div className="relative overflow-hidden rounded-[18px] bg-[#f3f4f6]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${R2}/accueil-phrase.webp`} alt="Un créateur regarde son téléphone, détendu" width={800} height={1000} loading="lazy" className="h-[560px] w-full object-cover sm:h-[680px]" />
-        <div className="absolute inset-x-4 bottom-4 rounded-[14px] bg-white p-3 shadow-[0_0_0_0.5px_rgba(0,0,0,0.16),0_12px_32px_-8px_rgba(0,0,0,0.25)] sm:inset-x-8 sm:bottom-8">
-          <div className="flex items-center justify-between px-2 pt-1 pb-2">
-            <p className="text-[14px] font-semibold text-[#242424]">Rendus</p>
-            <p className="text-[12px] text-[#6a6e78]">4 cette semaine</p>
-          </div>
-          {RENDUS.map(([t, f, e]) => (
-            <div key={t} className="flex items-center gap-3 border-t px-2 py-2.5">
-              <span className="grid size-8 place-items-center rounded-full bg-[#f3f4f6]"><Clapperboard className="size-4 text-[#242424]" /></span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13.5px] font-medium text-[#242424]">{t}</p>
-                <p className="truncate text-[12px] text-[#6a6e78]">{f}</p>
+    <section id="studio" className="scroll-mt-20 bg-panneau py-20 lg:py-28">
+      <div className={LARGEUR}>
+        <TitrePoint className="max-w-[17em]">Un studio complet, du script à la publication</TitrePoint>
+        <div className="mt-12 grid grid-cols-1 border-t border-l border-foreground/[0.14] sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
+          {STUDIO.map((x) => (
+            <Link key={x.titre} href={x.href} className="group relative flex flex-col border-r border-b border-foreground/[0.14] transition-colors hover:bg-foreground/[0.03]">
+              <Coins encre="bg-foreground" />
+              <div className="flex h-[280px] items-center justify-center lg:h-[320px]">{x.dessin ? <DessinAnime nom={x.dessin} /> : <Reseau marques={["claude", "openai", "googlegemini", "kimi", "n8n", "elevenlabs"]} className="h-[230px]" />}</div>
+              <div className="px-6 pb-8 lg:px-7">
+                <h3 className="flex items-center gap-3 text-[22px] leading-7 font-semibold tracking-[-0.02em]">{x.titre}<ArrowRight className="size-4 shrink-0 text-foreground/60 transition group-hover:translate-x-1 group-hover:text-foreground" /></h3>
+                <p className="mt-2 text-[16px] leading-6 text-muted-foreground">{x.texte}</p>
               </div>
-              <span className={`text-[12px] ${e === "Terminé" ? "text-[#242424]" : "text-[#6a6e78]"}`}>{e}</span>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
+      <Bande />
     </section>
   )
 }
-
-/* ---------------- 3. Ton agent, où que tu travailles ---------------- */
-
-function OuQueTuTravailles() {
-  return (
-    <section className={`${LARGEUR} py-[72px] sm:py-28`}>
-      <TeteSection etiquette="Agents IA" titre="Pilotez votre production depuis votre agent IA."
-        texte="Claude, Claude Code, ChatGPT ou Gemini : votre agent lit vos formats, écrit le script, lance le rendu et dépose la vidéo dans votre bibliothèque."
-        boutons={<><BoutonNoir href="/tableau-de-bord/agents">Brancher mon agent <ArrowRight className="size-3.5" /></BoutonNoir><BoutonBlanc href="/docs/api/mcp">Lire la doc MCP <ArrowRight className="size-3.5" /></BoutonBlanc></>} />
-      <OngletsAgents />
-    </section>
-  )
-}
-
-/* ---------------- 4. Un studio pour toutes tes vidéos (grille) ---------------- */
 
 /**
- * La bande des formats : une vidéo, puis une tuile noire, en alternance — jamais deux noires de suite.
- * Les vidéos sont de vrais extraits (vitrine/) ; les formats sans vidéo d'exemple passent en noir,
- * avec un mot fort plutôt qu'une photo hors sujet.
+ * La bande des formats : une vidéo, puis une tuile sans vidéo, en alternance — jamais deux de suite.
+ * Les vidéos sont de vrais extraits (vitrine/) ; les formats sans exemple montrent un mot fort
+ * plutôt qu'une photo hors sujet.
  */
 const VIDEOS_BANDE: [video: string, nom: string][] = [
   ["enigme", "Énigme"], ["short", "Short 3D"], ["blocs", "Histoire en blocs"], ["calcul", "Démonstration"],
@@ -180,7 +165,7 @@ const VIDEOS_BANDE: [video: string, nom: string][] = [
 const NOIRES_BANDE: [nom: string, gros: string, phrase: string][] = [
   ["Tableau blanc", "Main", "Une main dessine l'idée au tableau"],
   ["Faux SMS", "SMS", "Une conversation qui s'écrit bulle après bulle"],
-  ["Studio 99 styles", "99 styles", "Aquarelle, croquis, 3D, gravure… au choix"],
+  ["Studio 99 styles", "Styles", "Aquarelle, croquis, 3D, gravure… au choix"],
   ["Classement", "Top 10", "Du 10e au 1er, la tension monte"],
   ["Illustration plate", "Argent", "Une leçon d'argent en illustration plate"],
   ["Quiz", "Quiz", "Une question, un compte à rebours, la réponse"],
@@ -201,301 +186,95 @@ const BANDE: TuileBande[] = NOIRES_BANDE.flatMap(([nom, gros, phrase], i) => {
   return [{ nom: nomVideo, video }, { nom, gros, phrase }]
 })
 
-function Carte({ titre, texte, large = false, children }: { titre: string; texte: string; large?: boolean; children: React.ReactNode }) {
+function Bande() {
   return (
-    <div className={`flex min-w-0 flex-col rounded-[18px] bg-[#f3f4f6] p-2 ${large ? "lg:col-span-2" : ""}`}>
-      {/* Le visuel prend toute la carte ; seul le titre reste, en gras. `texte` sert aux lecteurs d'écran. */}
-      <div className="relative flex h-[300px] flex-1 items-center justify-center overflow-hidden rounded-[14px]">{children}</div>
-      <h3 className="cal-titre px-4 pt-2 pb-3 text-center text-[17px] text-[#242424]">{titre}<span className="sr-only"> : {texte}</span></h3>
-    </div>
-  )
-}
-
-const Fenetre = ({ className = "", children }: { className?: string; children: React.ReactNode }) => (
-  <div className={`rounded-[12px] bg-white ${OMBRE} ${className}`}>{children}</div>
-)
-
-function Studio() {
-  return (
-    <section id="studio" className={`${LARGEUR} scroll-mt-24 py-[72px] sm:py-28`}>
-      <TeteSection titre="Un studio complet, du script à la publication." />
-      <div className="mt-12 grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <Carte large titre="Des formats éprouvés" texte="Énigmes, Shorts 3D, documentaires, histoires : chaque format applique les codes qui retiennent l'attention.">
-          <div className="group/defile relative h-full w-full overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-            <div className="flex h-full w-max animate-defile items-center gap-3 px-1.5 group-hover/defile:[animation-play-state:paused] motion-reduce:animate-none">
-              {[...BANDE, ...BANDE].map((t, i) => (
-                <Fenetre key={i} className="w-[112px] shrink-0 overflow-hidden p-1.5 sm:w-[140px]">
-                  <div aria-hidden={i >= BANDE.length || undefined} className="relative aspect-[9/16] overflow-hidden rounded-[8px] bg-[#242424]">
-                    {t.video
-                      ? <VideoVitrine nom={t.video} alt={`Exemple du format ${t.nom}`} />
-                      : (
-                        <div className="flex size-full flex-col justify-between p-3 text-left">
-                          <span className="cal-titre text-[22px] leading-[1.05] text-white">{t.gros}</span>
-                          <span className="text-[11px] leading-snug text-white/65">{t.phrase}</span>
-                        </div>
-                      )}
-                  </div>
-                  <p className="truncate px-0.5 pt-1.5 text-[11.5px] font-medium tracking-tight text-[#242424]">{t.nom}</p>
-                </Fenetre>
-              ))}
+    <div className="group/defile mt-16 overflow-hidden lg:mt-20" aria-label="Quelques formats du studio">
+      <div className="flex w-max animate-defile gap-3 px-1.5 group-hover/defile:[animation-play-state:paused] motion-reduce:animate-none">
+        {[...BANDE, ...BANDE].map((t, i) => (
+          <figure key={i} aria-hidden={i >= BANDE.length || undefined} className="w-[150px] shrink-0 sm:w-[176px]">
+            <div className="relative aspect-[9/16] overflow-hidden rounded-[8px] bg-background">
+              {t.video ? <VideoVitrine nom={t.video} alt={`Exemple du format ${t.nom}`} /> : (
+                <div className="flex size-full flex-col justify-between border border-foreground/[0.14] p-4">
+                  <span className="titre text-[25px] leading-none">{t.gros}</span>
+                  <span className="text-[13px] leading-[19px] text-muted-foreground">{t.phrase}</span>
+                </div>
+              )}
             </div>
-          </div>
-        </Carte>
-        <Carte titre="Voix off synchronisée" texte="Une voix calée mot par mot, des sous-titres parfaitement synchronisés.">
-          <Fenetre className="w-[92%] p-5">
-            <div className="flex h-24 items-end justify-between gap-[3px]">
-              {[30, 60, 45, 80, 55, 90, 40, 70, 50, 85, 35, 65, 45, 75, 30, 55, 70, 40, 60, 35, 80, 50, 65, 45, 75, 40].map((h, i) => <span key={i} className="w-[6px] rounded-full bg-[#242424]" style={{ height: `${h}%`, opacity: i < 13 ? 1 : 0.25 }} />)}
-            </div>
-            <p className="mt-5 text-center text-[17px] font-semibold text-[#242424]">Votre voix, calée sur <span className="rounded-[4px] bg-[#242424] px-1 text-white">chaque</span> mot</p>
-          </Fenetre>
-        </Carte>
-        <Carte titre="Production suivie en direct" texte="Chaque étape est visible en temps réel, jusqu'à la livraison.">
-          <Fenetre className="w-[92%] px-5 py-4">
-            <SuiviAnime etapes={["Script", "Voix", "Storyboard", "Montage", "Rendu"]} />
-          </Fenetre>
-        </Carte>
-        <Carte large titre="Tous les cadrages" texte="Vertical, horizontal ou carré : le bon format pour chaque réseau, en un clic.">
-          <div className="flex w-full items-end justify-center gap-2 px-2 sm:w-auto sm:gap-4 sm:px-0">
-            {[["9:16", "w-[22%] sm:w-[130px]", "Shorts, TikTok, Reels", "gavi", "aspect-[9/16]"], ["16:9", "w-[46%] sm:w-[340px]", "YouTube", "coree-large", "aspect-video"], ["1:1", "w-[26%] sm:w-[190px]", "Fil Instagram", "coupe", "aspect-square"]].map(([r, c, l, v, a]) => (
-              <div key={r} className={`${c} shrink-0 text-center`}>
-                <Fenetre className={`${a} relative w-full overflow-hidden p-1`}>
-                  <div className="relative size-full overflow-hidden rounded-[8px] bg-black"><VideoVitrine nom={v} alt={`Vidéo au format ${r}`} /></div>
-                  <span className="cal-titre absolute top-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] text-white">{r}</span>
-                </Fenetre>
-                <p className="mt-2 text-[11px] leading-tight text-[#6a6e78] sm:text-[11.5px]">{l}</p>
-              </div>
-            ))}
-          </div>
-        </Carte>
-        <Carte large titre="Pilotable par vos agents IA" texte="Un serveur MCP standard : votre agent travaille directement dans votre studio.">
-          <Fenetre className="w-[94%] overflow-hidden">
-            <p className="border-b bg-[#f9fafb] px-4 py-2 font-mono text-[11.5px] text-[#6a6e78]">terminal</p>
-            <pre className="p-4 font-mono text-[11.5px] leading-6 sm:p-5 sm:text-[13.5px] sm:leading-7 break-all whitespace-pre-wrap text-[#242424]">{`$ claude mcp add --transport http \\
-    faceless-one https://faceless.one/api/mcp
-✓ faceless-one connecté · 20 outils`}</pre>
-          </Fenetre>
-        </Carte>
-        <Carte titre="Analyse des performances" texte="Vos statistiques analysées, avec des recommandations concrètes pour la prochaine vidéo.">
-          <Fenetre className="w-[92%] p-5">
-            <p className="text-[12px] text-[#6a6e78]">Rétention par vidéo</p>
-            <div className="mt-3 flex h-44 items-end gap-2">
-              {[40, 55, 48, 70, 62, 85].map((h, i) => <span key={i} className="flex-1 rounded-t-[4px] bg-[#242424]" style={{ height: `${h}%`, opacity: 0.35 + i * 0.13 }} />)}
-            </div>
-          </Fenetre>
-        </Carte>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------- 5. Intégrations (schéma central) ---------------- */
-
-const GAUCHE: Marque[] = ["youtube", "tiktok", "instagram", "facebook", "x"]
-const DROITE: Marque[] = ["claude", "openai", "googlegemini", "kimi", "n8n"]
-
-const INTEGRATIONS: { m: Marque; d: string }[] = [
-  { m: "youtube", d: "Shorts et vidéos longues, au bon cadrage pour chaque chaîne." },
-  { m: "tiktok", d: "Vidéos verticales en 9:16, prêtes à publier." },
-  { m: "instagram", d: "Reels en 9:16 et posts carrés en 1:1." },
-  { m: "facebook", d: "Les mêmes vidéos, cochées par réseau à la création." },
-  { m: "x", d: "Le format « post commenté » pour les sujets d'actualité." },
-  { m: "claude", d: "Claude crée vos vidéos par le serveur MCP de Faceless One." },
-  { m: "openai", d: "ChatGPT crée vos vidéos par le serveur MCP de Faceless One." },
-  { m: "googlegemini", d: "Gemini crée vos vidéos par le serveur MCP de Faceless One." },
-  { m: "n8n", d: "Automatisez vos publications avec vos propres scénarios." },
-]
-
-function Schema() {
-  // Même pas vertical des deux côtés : la colonne la plus longue fixe la hauteur, l'autre est centrée.
-  const PAS = 90, H = 80 + (Math.max(GAUCHE.length, DROITE.length) - 1) * PAS
-  const ys = (n: number) => Array.from({ length: n }, (_, i) => (H - (n - 1) * PAS) / 2 + i * PAS)
-  const yg = ys(GAUCHE.length), yd = ys(DROITE.length)
-  return (
-    <div className="relative mx-auto max-w-[1100px]" style={{ height: H }}>
-      <svg viewBox={`0 0 1100 ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
-        {yg.map((y, i) => <path key={`g${i}`} d={`M 110 ${y} C 380 ${y}, 380 ${H / 2 - 20 + i * 10}, 550 ${H / 2 - 20 + i * 10}`} fill="none" stroke="#c9cbcf" strokeWidth="1.5" />)}
-        {yd.map((y, i) => <path key={`d${i}`} d={`M 550 ${H / 2 - 25 + i * 10} C 720 ${H / 2 - 25 + i * 10}, 720 ${y}, 990 ${y}`} fill="none" stroke="#c9cbcf" strokeWidth="1.5" />)}
-      </svg>
-      {yg.map((y, i) => <Pastille key={GAUCHE[i]} m={GAUCHE[i]} style={{ left: "3%", top: y - 36 }} />)}
-      {yd.map((y, i) => <Pastille key={DROITE[i]} m={DROITE[i]} style={{ right: "3%", top: y - 36 }} />)}
-      <div className="absolute top-1/2 left-1/2 grid size-[144px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[28px] bg-[#242424] shadow-[0_0_0_1px_rgba(0,0,0,0.1)]">
-        <span aria-label="Faceless One" className="grid size-14 grid-cols-2 gap-[6px]">
-          <span className="rounded-full bg-white" /><span className="rounded-full bg-white" /><span className="rounded-[6px] bg-white" /><span className="rounded-full bg-[#f0522a]" />
-        </span>
+            <figcaption className="truncate pt-2.5 text-[13px] text-muted-foreground">{t.nom}</figcaption>
+          </figure>
+        ))}
       </div>
     </div>
   )
 }
 
-function Pastille({ m, style }: { m: Marque; style: React.CSSProperties }) {
-  return (
-    <span style={style} className={`absolute grid size-[72px] place-items-center rounded-[18px] bg-white ${OMBRE}`}>
-      <LogoMarque m={m} className="size-9" />
-    </span>
-  )
-}
+/* ---------------- 5. Modèles : grandes lignes ---------------- */
 
-function Integrations() {
-  return (
-    <section className={`${LARGEUR} py-[72px] sm:py-28`}>
-      <TeteSection etiquette="Intégrations" titre="Connecté à vos réseaux et à vos agents IA."
-        texte="Publiez là où votre audience regarde déjà, et pilotez la production depuis l'agent IA de votre choix."
-        boutons={<><BoutonNoir href="/inscription">Commencer <ArrowRight className="size-3.5" /></BoutonNoir><BoutonBlanc href="/docs/api/mcp">Voir la doc <ArrowRight className="size-3.5" /></BoutonBlanc></>} />
-      <div className="mt-12 rounded-[28px] bg-[#0f234b]/[0.045] p-4 sm:p-10">
-        <div className="hidden md:block"><Schema /></div>
-        <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-          {INTEGRATIONS.map(({ m, d }) => (
-            <div key={m} className="flex gap-3">
-              <LogoMarque m={m} className="mt-0.5 size-5 shrink-0" />
-              <div>
-                <p className="text-[14.5px] font-semibold text-[#242424]">{MARQUES[m].nom}</p>
-                <p className="mt-0.5 text-[13.5px] text-[#6a6e78]">{d}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------- 6. Donne à tes agents un studio vidéo ---------------- */
-
-function PourTesAgents() {
-  return (
-    <section id="agents" className={`${LARGEUR} grid grid-cols-1 scroll-mt-24 gap-10 py-[72px] sm:py-28 lg:grid-cols-2 lg:items-center`}>
-      <div>
-        <h2 className="cal-titre max-w-[13ch] text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">Donnez à vos agents un studio vidéo.</h2>
-        <p className="mt-5 max-w-xl text-[17px] sm:text-[clamp(1.1rem,1.7vw,1.5rem)] leading-snug text-[#858993]">Claude, Claude Code, ChatGPT, Gemini ou votre propre agent : connectez-le au serveur MCP et il produit vos vidéos de bout en bout.</p>
-        <OngletsConnexion />
-        <div className="mt-6 flex flex-wrap gap-2">
-          <BoutonNoir href="/docs/api/mcp">Lire la doc MCP <ArrowRight className="size-3.5" /></BoutonNoir>
-          <BoutonBlanc href="/tarifs">Voir les tarifs <ArrowRight className="size-3.5" /></BoutonBlanc>
-        </div>
-      </div>
-      <div className="rounded-[28px] bg-[#f3f4f6] p-4 sm:p-8">
-        <div className="flex justify-center gap-2">
-          {(["claude", "openai", "googlegemini", "n8n"] as Marque[]).map((m) => (
-            <span key={m} className={`grid size-10 place-items-center rounded-[12px] bg-white ${OMBRE}`}><LogoMarque m={m} className="size-5" /></span>
-          ))}
-        </div>
-        <div className={`mt-6 rounded-[18px] bg-white p-5 ${OMBRE}`}>
-          <p className="flex items-center gap-2 text-[12.5px] text-[#6a6e78]"><LogoMarque m="openai" className="size-3.5" /> ChatGPT · Faceless One connecté</p>
-          <p className="mt-4 ml-auto w-fit max-w-[85%] rounded-[18px] bg-[#f3f4f6] px-4 py-2.5 text-[14px] text-[#0d0d0d]">Créez une énigme de 2 minutes au format vertical.</p>
-          <div className="mt-4 grid gap-1.5 text-[12.5px] text-[#6a6e78]">
-            {["lire_format enigme", "creer_projet", "demarrer_rendu", "avancer_rendu · script, voix, montage"].map((t) => <p key={t} className="flex items-center gap-2"><Check className="size-3.5" /> {t}</p>)}
-          </div>
-          <div className="mt-4 flex items-center gap-3 rounded-[12px] border p-3">
-            <span className="grid size-9 place-items-center rounded-[10px] bg-[#242424] text-white"><Clapperboard className="size-4" /></span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[13.5px] font-medium text-[#242424]">ma-video.mp4</p>
-              <p className="text-[12px] text-[#6a6e78]">Énigme · 9:16 · déposée dans votre bibliothèque</p>
-            </div>
-            <span className="rounded-[8px] bg-[#f3f4f6] px-2 py-1 text-[12px] text-[#242424]">Terminé</span>
-          </div>
-        </div>
-        <div className={`mt-3 rounded-[18px] bg-white p-4 ${OMBRE}`}>
-          <p className="text-[12px] text-[#6a6e78]">À venir</p>
-          {[["Lun.", "Short 3D · 9:16"], ["Mer.", "Motivation · 9:16"]].map(([j, t]) => (
-            <p key={j} className="mt-2 flex items-center gap-3 text-[13.5px] text-[#242424]"><span className="w-9 text-[12px] text-[#6a6e78]">{j}</span>{t}</p>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------- 7. Créé avec Faceless One ---------------- */
-
-const CREATIONS: CreationCal[] = [
-  { video: "coree-large", titre: "Un documentaire raconté en 3D", format: "Documentaire 3D", puces: ["10 min", "8 chapitres", "16:9"], avec: "Documentaire 3D, voix off, sous-titres mot par mot" },
-  { video: "enigme", titre: "Une énigme au format vertical", format: "Énigme", puces: ["2 min", "9:16"], avec: "Format Énigme, structure de rétention", vertical: true },
-  { video: "venise-large", titre: "Une vue en coupe animée", format: "Vue en coupe", puces: ["16:9", "3D"], avec: "Vue en coupe, caméra animée" },
-  { video: "blocs", titre: "Une histoire en blocs", format: "Histoire en blocs", puces: ["60 s", "9:16"], avec: "Histoire en blocs, personnages 3D", vertical: true },
-]
-
-function Creations() {
-  return (
-    <section className={`${LARGEUR} py-[72px] sm:py-28`}>
-      <TeteSection titre="Produit avec Faceless One."
-        texte="Documentaires, énigmes, vues en coupe, récits : des vidéos réelles, produites de bout en bout par le studio."
-        boutons={<BoutonBlanc href="/tableau-de-bord/modeles">Voir les modèles <ArrowRight className="size-3.5" /></BoutonBlanc>} />
-      <DefileCreations items={CREATIONS} />
-    </section>
-  )
-}
-
-/* ---------------- 8. Écris-la en une phrase ---------------- */
-
-const DEMANDES = [
-  { avant: "Crée un Short de 60 secondes ", cle: "sur mon sujet", apres: ", avec voix off et sous-titres." },
-  { avant: "Prépare une énigme ", cle: "au format vertical", apres: ", prête pour TikTok et YouTube Shorts." },
-  { avant: "Raconte en 3D ", cle: "une histoire vraie", apres: ", en dix minutes et huit chapitres." },
-]
-
-function UnePhraseSuffit() {
-  return (
-    <section className={`${LARGEUR} py-[72px] sm:py-28`}>
-      <TeteSection etiquette="Studio" titre="Décrivez votre vidéo. Nous la produisons."
-        texte="Formulez votre idée comme vous la présenteriez à un monteur. Structure, script, voix et montage s'enchaînent automatiquement."
-        boutons={<BoutonNoir href="/inscription">Créer ma première vidéo <ArrowRight className="size-3.5" /></BoutonNoir>} />
-      <div className="mt-12 grid grid-cols-1 gap-2 rounded-[28px] border border-[#d1d5db] bg-white p-2 shadow-[0_8px_24px_-12px_rgba(15,35,75,0.18)] lg:grid-cols-2">
-        <div className="p-6 sm:p-8">
-          <p className="flex items-center gap-2 text-[14px] font-semibold text-[#242424]"><LogoIcone className="size-6" />Faceless One <span className="rounded-[6px] bg-[#f3f4f6] px-1.5 text-[11px] text-[#6a6e78]">Studio</span></p>
-          <div className="mt-8"><DemandeQuiSEcrit phrases={DEMANDES} /></div>
-        </div>
-        <div className="flex items-center justify-center rounded-[18px] bg-[#f3f4f6] p-6">
-          <div className="relative aspect-[9/16] w-full max-w-[230px] overflow-hidden rounded-[14px] bg-black shadow-[0_12px_32px_-8px_rgba(0,0,0,0.3)]">
-            <VideoVitrine nom="short" alt="Exemple de Short 3D produit à partir d'une phrase" />
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------- 9. Galerie de modèles ---------------- */
-
-const MODELES_VITRINE = [
-  { image: "faux-sms", nom: "Faux SMS", cat: "Réseaux sociaux", d: "Une conversation qui s'affiche message par message, avec un retournement final." },
-  { image: "tu-preferes", nom: "Tu préfères", cat: "Quiz et dilemmes", d: "Deux choix, des pourcentages, et une boucle qui pousse à commenter." },
-  { image: "histoire-reddit", nom: "Histoire façon Reddit", cat: "Histoires", d: "Un récit lu à voix haute, carte du post en ouverture." },
+const MODELES = [
+  { nom: "Faux SMS", d: "Une conversation qui s'affiche message par message, avec un retournement final." },
+  { nom: "Tu préfères", d: "Deux choix, des pourcentages, et une boucle qui pousse à commenter." },
+  { nom: "Histoire façon Reddit", d: "Un récit lu à voix haute, carte du post en ouverture." },
+  { nom: "Tous les modèles", d: "Quiz, classements, histoires, documentaires : prêts à personnaliser en un clic." },
 ]
 
 function Modeles() {
   return (
-    <section className={`${LARGEUR} py-[72px] sm:py-28`}>
-      <TeteSection etiquette="Modèles" titre="Plus de vingt modèles pour démarrer."
-        texte="Faux SMS, quiz, classements, histoires, documentaires : des formats éprouvés, prêts à personnaliser en un clic."
-        boutons={<><BoutonNoir href="/tableau-de-bord/modeles">Voir les modèles <ArrowRight className="size-3.5" /></BoutonNoir><BoutonBlanc href="/inscription">Commencer <ArrowRight className="size-3.5" /></BoutonBlanc></>} />
-      <div className="mt-12 rounded-[28px] bg-[#f3f4f6] p-3 sm:p-8">
-        <div className="mx-auto max-w-[1040px] rounded-[28px] bg-white p-5 sm:p-8">
-          <p className="cal-titre text-center text-[clamp(1.6rem,2.6vw,2.25rem)] text-[#242424]">Modèles pour votre chaîne</p>
-          <div className="mx-auto mt-5 flex max-w-[620px] flex-wrap items-center justify-center gap-2 rounded-[14px] p-1.5 text-[13.5px] text-[#242424] shadow-[0_0_0_1px_rgba(15,35,75,0.08)]">
-            <span className="flex items-center gap-1.5 px-2 text-[#6a6e78]"><LayoutGrid className="size-4" /> Vidéo verticale de 60 secondes</span>
-            <span className="rounded-[10px] bg-[#f3f4f6] px-2.5 py-1">Réseaux sociaux</span>
-            <span className="rounded-[10px] bg-[#f3f4f6] px-2.5 py-1">9:16</span>
-          </div>
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {MODELES_VITRINE.map((m) => (
-              <Link key={m.image} href="/tableau-de-bord/modeles" className="group">
-                <div className="overflow-hidden rounded-[16px] bg-[#f3f4f6]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${R2}/formats-${m.image}.webp`} alt={`Photo d'illustration du modèle ${m.nom}`} width={640} height={420} loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
-                </div>
-                <p className="cal-titre mt-3 text-[15px] text-[#242424]">{m.nom}</p>
-                <p className="text-[13px] text-[#6a6e78]">{m.cat}</p>
-                <p className="mt-1 text-[13.5px] text-[#6a6e78]">{m.d}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
+    <section className={cn(LARGEUR, "py-20 lg:py-28")}>
+      <TitrePoint>Modèles</TitrePoint>
+      <div className="mt-10 border-t border-foreground/[0.14] lg:mt-14">
+        {MODELES.map((m) => (
+          <Link key={m.nom} href="/tableau-de-bord/modeles" className="group flex items-stretch border-b border-foreground/[0.14] transition-colors hover:bg-panneau">
+            <span className="grid min-w-0 flex-1 gap-1 py-6 pr-4 transition-[padding] sm:px-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-center lg:py-8">
+              <span className="text-[22px] leading-7 font-semibold tracking-[-0.02em]">{m.nom}</span>
+              <span className="text-[16px] leading-6 text-muted-foreground">{m.d}</span>
+            </span>
+            <span className="grid w-14 shrink-0 place-items-center border-l border-foreground/[0.14] sm:w-[88px]"><ArrowRight className="size-5 transition-transform group-hover:translate-x-1" strokeWidth={1.6} /></span>
+          </Link>
+        ))}
       </div>
     </section>
   )
 }
 
-/* ---------------- 10. Questions fréquentes ---------------- */
+/* ---------------- 6. Agents : deux cartes et le studio, puis la démonstration ---------------- */
+
+const CARTES_AGENTS: { titre: string; texte: string; href: string; lien: string; dessin?: "echange" | "studio" }[] = [
+  { titre: "Claude et ChatGPT", texte: "Une phrase dans la conversation, et la production démarre.", href: "/tableau-de-bord/agents", lien: "Brancher mon agent", dessin: "echange" },
+  { titre: "Votre propre agent", texte: "Tout client compatible MCP se connecte, n8n compris, et automatise vos vidéos.", href: "/docs/api/mcp", lien: "Lire la doc MCP" },
+  { titre: "Sans agent, dans le studio", texte: "Écrivez votre idée sur le site : l'histoire, la voix et le montage se font tout seuls.", href: "/tableau-de-bord/creer", lien: "Ouvrir le studio", dessin: "studio" },
+]
+
+function Agents() {
+  return (
+    <section id="agents" className={cn(LARGEUR, "scroll-mt-20 pb-20 lg:pb-32")}>
+      <TitrePoint className="max-w-[15em]">Donnez à vos agents un studio vidéo</TitrePoint>
+      <div className="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-3 lg:gap-6">
+        {CARTES_AGENTS.map((x) => (
+          <article key={x.titre} className="flex gap-5 lg:block lg:border lg:border-foreground/30">
+            <div className="flex size-[96px] shrink-0 items-center justify-center bg-panneau lg:h-[240px] lg:w-full lg:border-b lg:border-foreground/30">
+              {x.dessin ? <DessinAnime nom={x.dessin} /> : <Reseau marques={["n8n", "kimi", "claude", "openai", "googlegemini", "x", "youtube", "tiktok"]} className="h-[88px] lg:h-[208px]" />}
+            </div>
+            <div className="min-w-0 lg:p-6">
+              <h3 className="text-[22px] leading-7 font-semibold tracking-[-0.02em]">{x.titre}</h3>
+              <p className="mt-2 mb-5 text-[15px] leading-[22px] text-muted-foreground">{x.texte}</p>
+              <LienFleche href={x.href}>{x.lien}</LienFleche>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[7fr_5fr]"><Seances /><Connexion /></div>
+    </section>
+  )
+}
+
+/* ---------------- 7. Partie claire : la méthode et les questions ---------------- */
+
+const METHODE = [
+  { dessin: "pierre", titre: "Donnez votre idée", texte: "Un titre ou une phrase suffit. Le format fixe la structure, le rythme et la durée qui retiennent l'attention.", href: "/inscription", lien: "Commencer" },
+  { dessin: "nappes", titre: "Le script et la voix s'enchaînent", texte: "Le texte est écrit selon les codes du format, puis lu par la voix choisie et calé mot par mot.", href: "/tableau-de-bord/creer", lien: "Ouvrir le studio" },
+  { dessin: "assemblage", titre: "Les images se montent", texte: "Personnages, décors, sous-titres et mouvements suivent la voix. Vous regardez chaque étape avancer.", href: "/tableau-de-bord/modeles", lien: "Voir les modèles" },
+  { dessin: "touche", titre: "La vidéo est prête", texte: "Vous récupérez une vidéo finalisée, au bon cadrage pour YouTube, TikTok, Instagram ou Facebook.", href: "#creations", lien: "Voir les réalisations" },
+] as const
 
 const FAQ = [
   { q: "Faut-il montrer son visage ou sa voix ?", r: "Non. Faceless One est fait pour les créateurs sans visage. La voix off est générée et calée sur les images, ou vous laissez le format sans voix." },
@@ -505,48 +284,32 @@ const FAQ = [
   { q: "Puis-je publier sur plusieurs réseaux ?", r: "Oui. Vous choisissez le format d'image (9:16, 16:9 ou 1:1) et vous cochez YouTube, TikTok, Instagram ou Facebook." },
 ]
 
-function Faq() {
+function Clair() {
   return (
-    <section id="faq" className={`${LARGEUR} grid grid-cols-1 scroll-mt-24 gap-10 py-[72px] sm:py-28 lg:grid-cols-2`}>
-      <div>
-        <h2 className="cal-titre text-[34px] sm:text-[clamp(2.3rem,4.2vw,3.5rem)] leading-[1.05] tracking-[-0.01em] text-[#242424]">Questions fréquentes.</h2>
-        <p className="mt-5 max-w-md text-[17px] sm:text-[clamp(1.1rem,1.7vw,1.5rem)] leading-snug text-[#858993]">Les réponses courtes sont ici. Pour le reste, écrivez-nous.</p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <BoutonNoir href="/inscription">Commencer <ArrowRight className="size-3.5" /></BoutonNoir>
-          <BoutonBlanc href="/tarifs">Voir les tarifs <ArrowRight className="size-3.5" /></BoutonBlanc>
+    <div className="bg-[#f2f1ed] text-[#0a0a0a]">
+      <section id="methode" className="scroll-mt-20">
+        <div className="papier"><div className={cn(LARGEUR, "py-20 lg:py-[120px]")}><h2 className="max-w-[11em] text-[40px] leading-[1.09] lg:text-[78px]">Décrivez votre vidéo. Nous la produisons.</h2></div></div>
+        <div className={cn(LARGEUR, "pt-14 pb-20 lg:pt-20 lg:pb-28")}>
+          <div className="grid grid-cols-1 border-t border-l border-black/15 md:grid-cols-2">
+            {METHODE.map((x) => (
+              <Link key={x.titre} href={x.href} className="group relative flex flex-col border-r border-b border-black/15 transition-colors hover:bg-[#e8e5de]">
+                <Coins encre="bg-[#0a0a0a]" />
+                <div className="h-[260px] lg:h-[380px]"><DessinAnime nom={x.dessin} /></div>
+                <div className="flex flex-1 flex-col px-6 pb-8 lg:px-10 lg:pb-10">
+                  <h3 className="text-[28px] leading-[1.12] font-medium tracking-[-0.035em] lg:text-[32px]">{x.titre}</h3>
+                  <p className="mt-3 mb-6 max-w-[440px] text-[15px] leading-[22px] text-[#525252]">{x.texte}</p>
+                  <span className="mt-auto flex items-center gap-3 text-[14px] font-medium tracking-[-0.03em]">{x.lien}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
-      <div className="grid gap-2">
-        {FAQ.map((f) => (
-          <details key={f.q} className="group rounded-[22px] bg-[#f3f4f6] px-6 py-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
-              <h3 className="cal-titre text-[16px] text-[#242424]">{f.q}</h3>
-              <span className={`grid size-7 shrink-0 place-items-center rounded-full bg-white ${OMBRE}`}><ChevronDown className="size-4 transition group-open:rotate-180" /></span>
-            </summary>
-            <p className="mt-3 text-[15px] leading-relaxed text-[#6a6e78]">{f.r}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-/* ---------------- 11. Appel final ---------------- */
-
-function Final() {
-  return (
-    <section className={`${LARGEUR} py-[72px] sm:py-28 text-center`}>
-      <h2 className="cal-titre mx-auto max-w-[12ch] text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.95] tracking-[-0.01em] text-[#242424]">Votre chaîne, sans jamais apparaître.</h2>
-      <p className="mx-auto mt-6 max-w-xl text-[18px] text-[#676b75]">Choisissez un format, décrivez votre idée et recevez une vidéo prête à publier. Sans carte bancaire.</p>
-      <Link href="/inscription" className="mt-8 inline-flex h-[72px] items-center rounded-[20px] bg-[#242424] px-10 text-[clamp(1.3rem,2.2vw,2rem)] font-bold text-white transition hover:bg-[#3a3a3a]">Commencer gratuitement</Link>
-      <p className="mt-4"><Link href="/connexion" className="text-[15px] font-medium text-[#242424] underline-offset-4 hover:underline">ou se connecter</Link></p>
-      <div className="mt-10 flex flex-wrap justify-center gap-6 text-[14px] text-[#6a6e78]">
-        {[[AudioLines, "Voix off calée"], [MonitorSmartphone, "9:16 · 16:9 · 1:1"], [Code2, "Serveur MCP"], [BarChart3, "Analyse des stats"], [Radio, "Suivi en direct"]].map(([I, t]) => {
-          const Icone = I as typeof AudioLines
-          return <span key={t as string} className="flex items-center gap-1.5"><Icone className="size-4" />{t as string}</span>
-        })}
-      </div>
-    </section>
+      </section>
+      <section id="faq" className={cn(LARGEUR, "grid scroll-mt-20 grid-cols-1 gap-10 pb-24 lg:grid-cols-[5fr_7fr] lg:pb-32")}>
+        <h2 className="text-[32px] leading-[1.09] sm:text-[43px]">Questions fréquentes<span className="text-vif">.</span></h2>
+        <Questions items={FAQ} />
+      </section>
+    </div>
   )
 }
 
@@ -554,21 +317,22 @@ function Final() {
 
 export default function Accueil() {
   return (
-    <div className={`${polices} cal flex min-h-svh flex-col overflow-x-clip bg-white text-[#242424]`}>
+    <div className="theme-public flex min-h-svh flex-col overflow-x-clip bg-background text-foreground">
+      <ThemePublic />
       <MessageSuppression />
-      <EnteteCal />
+      <Entete />
       <main className="flex-1">
         <Heros />
-        <UnePhrase />
-        <OuQueTuTravailles />
+        <Promesses />
+        <section id="creations" className={cn(LARGEUR, "scroll-mt-20 py-20 lg:py-28")}>
+          <TitrePoint>Produit avec Faceless One</TitrePoint>
+          <Realisations items={CREATIONS} />
+        </section>
         <Studio />
-        <Integrations />
-        <PourTesAgents />
-        <Creations />
-        <UnePhraseSuffit />
         <Modeles />
-        <Faq />
-        <Final />
+        <Agents />
+        <Clair />
+        <AppelFinal titre="Votre chaîne, sans jamais apparaître." />
       </main>
       <Pied />
     </div>

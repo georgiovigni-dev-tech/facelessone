@@ -32,8 +32,8 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ categorie?: s
   const liste = MODELES.filter((m) => !active || m.categorie === active)
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-3xl font-semibold tracking-[-0.04em]">Modèles</h1>
+    <div className="mx-auto w-full max-w-[1400px] p-4 sm:p-6">
+      <h1 className="text-[20px] leading-7">Modèles</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">
         Des vidéos prêtes à lancer. Choisissez un modèle, changez le titre, et votre agent IA écrit, monte et rend la vidéo.
       </p>
@@ -51,7 +51,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ categorie?: s
                     className="group flex items-center gap-4 rounded-2xl border bg-card p-4 transition hover:-translate-y-0.5 hover:shadow-md">
                     <span className={cn("grid size-12 shrink-0 place-items-center rounded-xl", teinte)}><Icone className="size-5" /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2 font-semibold tracking-[-0.02em]">{m.nom}
+                      <span className="flex items-center gap-2 font-semibold">{m.nom}
                         <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[11px] font-semibold text-brand">Nouveau</span></span>
                       <span className="mt-0.5 block truncate text-sm text-muted-foreground">{m.description}</span>
                     </span>
@@ -90,7 +90,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ categorie?: s
                 <span className="absolute top-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs text-white backdrop-blur">{m.categorie}</span>
               </div>
               <div className="flex flex-1 flex-col p-4">
-                <p className="font-semibold tracking-[-0.02em]">{m.nom}</p>
+                <p className="font-semibold">{m.nom}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{m.description}</p>
                 <p className="mt-3 text-xs text-foreground/60">
                   {f?.nom ?? m.format}{st ? ` · ${st.nom}` : ""}{m.duree ? ` · ${m.duree}` : ""}

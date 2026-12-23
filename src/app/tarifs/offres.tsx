@@ -10,11 +10,11 @@ const prix = (m: number) => (Number.isInteger(m) ? `${m}` : m.toFixed(2).replace
 
 function Bascule({ annuel, setAnnuel }: { annuel: boolean; setAnnuel: (v: boolean) => void }) {
   return (
-    <div role="radiogroup" aria-label="Période de facturation" className="inline-flex rounded-full border bg-card p-1 text-sm">
+    <div role="radiogroup" aria-label="Période de facturation" className="inline-flex rounded-[6px] bg-muted p-1 text-[14px] tracking-[-0.03em]">
       {([[false, "Mensuel"], [true, "Annuel"]] as const).map(([v, l]) => (
         <button key={l} type="button" role="radio" aria-checked={annuel === v} onClick={() => setAnnuel(v)}
-          className={cn("flex items-center gap-2 rounded-full px-4 py-1.5 font-medium transition", annuel === v ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground")}>
-          {l}{v ? <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", annuel ? "bg-brand text-white" : "bg-brand/15 text-brand")}>2 mois offerts</span> : null}
+          className={cn("flex h-9 items-center gap-2 rounded-[2px] px-4 font-medium transition", annuel === v ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground")}>
+          {l}{v ? <span className={cn("text-[12px] font-medium", annuel ? "text-background/75" : "text-muted-foreground")}>2 mois offerts</span> : null}
         </button>
       ))}
     </div>
@@ -27,15 +27,15 @@ const passeParPaiement = (o: Offre) => Boolean(o.mensuel && o.credits) || o.id =
 function Carte({ o, annuel }: { o: Offre; annuel: boolean }) {
   const lien = `/inscription?offre=${o.id}${annuel && o.mensuel ? "&periode=annuel" : ""}`
   return (
-    <article className={cn("relative flex flex-col rounded-[28px] border bg-card p-7 text-left", o.populaire && "border-2 border-brand shadow-[0_24px_60px_-30px_oklch(0.63_0.22_33/0.6)]")}>
+    <article className={cn("relative flex flex-col rounded-[14px] p-7 text-left sm:p-8", o.populaire ? "dark bg-[#0a0a0a] text-white" : "bg-muted text-foreground")}>
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-[2.4rem] leading-none font-bold tracking-[-0.055em]">{o.nom}</h2>
-        {o.populaire ? <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">Le plus choisi</span> : null}
+        <h2 className="text-[32px] leading-9">{o.nom}</h2>
+        {o.populaire ? <span className="flex shrink-0 items-center gap-2 pt-2 text-[13px]"><span className="size-2 bg-vif" />Le plus choisi</span> : null}
       </div>
-      <p className="mt-5 flex items-baseline gap-1.5">
-        {o.mensuel === null ? <span className="text-2xl font-semibold tracking-[-0.03em]">Sur devis</span> : (
+      <p className="mt-8 flex items-baseline gap-1.5">
+        {o.mensuel === null ? <span className="titre text-[28px]">Sur devis</span> : (
           <>
-            <span className="text-[2rem] font-semibold tracking-[-0.04em] tabular-nums">{prix(annuel ? annuelParMois(o.mensuel) : o.mensuel)} $</span>
+            <span className="titre text-[36px] tabular-nums">{prix(annuel ? annuelParMois(o.mensuel) : o.mensuel)} $</span>
             <span className="text-muted-foreground">/ mois</span>
           </>
         )}
@@ -54,14 +54,14 @@ function Carte({ o, annuel }: { o: Offre; annuel: boolean }) {
         <form method="post" action="/api/paiements" className="mt-6">
           <input type="hidden" name="offre" value={o.id} />
           <input type="hidden" name="periode" value={annuel ? "annuel" : "mensuel"} />
-          <button type="submit" className={cn("flex h-11 w-full items-center justify-center rounded-xl text-[15px] font-semibold transition",
-            o.populaire ? "bg-brand text-white hover:brightness-105" : "bg-muted hover:bg-muted/70")}>
+          <button type="submit" className={cn("flex h-10 w-full items-center justify-center rounded-[2px] text-[14px] font-medium tracking-[-0.03em] transition",
+            "bg-primary text-primary-foreground hover:bg-primary/85")}>
             {o.bouton}
           </button>
         </form>
       ) : (
-        <Link href={lien} className={cn("mt-6 flex h-11 items-center justify-center rounded-xl text-[15px] font-semibold transition",
-          o.populaire ? "bg-brand text-white hover:brightness-105" : "bg-muted hover:bg-muted/70")}>
+        <Link href={lien} className={cn("mt-6 flex h-10 items-center justify-center rounded-[2px] text-[14px] font-medium tracking-[-0.03em] transition",
+          "bg-primary text-primary-foreground hover:bg-primary/85")}>
           {o.bouton}
         </Link>
       )}
@@ -69,7 +69,7 @@ function Carte({ o, annuel }: { o: Offre; annuel: boolean }) {
         <p className="text-sm font-semibold">{o.titreListe}</p>
         {o.reprend ? <p className="mt-1 text-sm text-muted-foreground">{o.reprend}</p> : null}
         <ul className="mt-4 grid gap-2.5 text-[14.5px]">
-          {o.points.map((p) => <li key={p} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-brand" />{p}</li>)}
+          {o.points.map((p) => <li key={p} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0" />{p}</li>)}
         </ul>
       </div>
     </article>
@@ -77,7 +77,7 @@ function Carte({ o, annuel }: { o: Offre; annuel: boolean }) {
 }
 
 function Valeur({ v }: { v: string | boolean }) {
-  if (v === true) return <span className="mx-auto grid size-6 place-items-center rounded-full bg-brand text-white"><Check className="size-3.5" strokeWidth={3} /><span className="sr-only">Inclus</span></span>
+  if (v === true) return <span className="mx-auto grid size-6 place-items-center"><Check className="size-[18px]" /><span className="sr-only">Inclus</span></span>
   if (v === false) return <span className="mx-auto grid size-6 place-items-center text-foreground/30"><Minus className="size-4" /><span className="sr-only">Non inclus</span></span>
   return <span>{v}</span>
 }
@@ -89,13 +89,13 @@ export function Offres({ offres: OFFRES, comparatif: COMPARATIF }: { offres: Off
   const [annuel, setAnnuel] = useState(false)
   return (
     <>
-      <div className="mt-10 flex justify-center"><Bascule annuel={annuel} setAnnuel={setAnnuel} /></div>
-      <div className="mx-auto mt-10 grid max-w-[1320px] gap-4 px-4 sm:px-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-10 flex"><Bascule annuel={annuel} setAnnuel={setAnnuel} /></div>
+      <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
         {OFFRES.map((o) => <Carte key={o.id} o={o} annuel={annuel} />)}
       </div>
 
-      <section id="comparatif" className="mx-auto mt-32 hidden max-w-[1320px] scroll-mt-28 px-4 text-left sm:px-6 md:block">
-        <h2 className="text-center text-[clamp(2.2rem,4.4vw,3.8rem)] leading-none font-bold tracking-[-0.055em]">Comparez les offres</h2>
+      <section id="comparatif" className="mt-32 hidden scroll-mt-28 md:block">
+        <h2 className="text-[43px] leading-[1.09]">Comparez les offres<span className="text-vif">.</span></h2>
         {/* Le tableau glisse sur le côté quand l'écran est étroit : c'est voulu, et c'est
             pour ça que l'en-tête ne colle qu'à partir de lg. Un thead « sticky » dans un
             conteneur défilant s'échappe du conteneur et fait glisser la page entière. */}
@@ -104,11 +104,11 @@ export function Offres({ offres: OFFRES, comparatif: COMPARATIF }: { offres: Off
           <table className="w-full min-w-[820px] border-separate border-spacing-0 text-[15px]">
             <thead className="z-10 lg:sticky lg:top-24">
               <tr>
-                <th className="w-[34%] bg-background" />
+                <th className="w-[34%] border-b border-foreground/60 bg-background" />
                 {OFFRES.map((o) => (
-                  <th key={o.id} scope="col" className={cn("bg-background px-3 pb-5 text-center align-bottom", o.populaire && "rounded-t-[20px] border-x-2 border-t-2 border-brand")}>
-                    {o.populaire ? <span className="mb-2 inline-block rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand">Le plus choisi</span> : null}
-                    <span className="block text-2xl font-bold tracking-[-0.045em]">{o.nom}</span>
+                  <th key={o.id} scope="col" className={cn("border-b border-foreground/60 bg-background px-3 pt-5 pb-5 text-center align-bottom", o.populaire && "bg-muted")}>
+                    {o.populaire ? <span className="mb-2 inline-flex items-center gap-2 text-[12px] font-normal"><span className="size-1.5 bg-vif" />Le plus choisi</span> : null}
+                    <span className="titre block text-[22px]">{o.nom}</span>
                     <span className="mt-1 block text-sm font-normal text-muted-foreground">{o.mensuel === null ? "Sur devis" : `${prix(annuel ? annuelParMois(o.mensuel) : o.mensuel)} $ / mois`}</span>
                   </th>
                 ))}
@@ -119,13 +119,13 @@ export function Offres({ offres: OFFRES, comparatif: COMPARATIF }: { offres: Off
                 <Fragment key={r.rubrique}>
                   <tr>
                     <th scope="colgroup" className="border-b px-3 pt-10 pb-3 text-left text-base font-semibold">{r.rubrique}</th>
-                    {OFFRES.map((o) => <td key={o.id} className={cn("border-b", o.populaire && "border-x-2 border-x-brand bg-brand/[0.04]")} />)}
+                    {OFFRES.map((o) => <td key={o.id} className={cn("border-b", o.populaire && "bg-muted")} />)}
                   </tr>
-                  {r.lignes.map((l, k) => (
-                    <tr key={l.nom} className={k % 2 ? "" : "bg-muted/45"}>
-                      <th scope="row" className="rounded-l-lg px-3 py-3 text-left font-normal text-foreground/85">{l.nom}</th>
+                  {r.lignes.map((l) => (
+                    <tr key={l.nom}>
+                      <th scope="row" className="border-b px-3 py-3.5 text-left font-normal text-foreground/85">{l.nom}</th>
                       {l.valeurs.map((v, j) => (
-                        <td key={j} className={cn("px-3 py-3 text-center", OFFRES[j].populaire && "border-x-2 border-brand bg-brand/[0.04]")}><Valeur v={v} /></td>
+                        <td key={j} className={cn("border-b px-3 py-3.5 text-center", OFFRES[j].populaire && "bg-muted")}><Valeur v={v} /></td>
                       ))}
                     </tr>
                   ))}
@@ -134,18 +134,18 @@ export function Offres({ offres: OFFRES, comparatif: COMPARATIF }: { offres: Off
               <tr>
                 <td />
                 {OFFRES.map((o) => (
-                  <td key={o.id} className={cn("px-3 pt-6 pb-5 text-center", o.populaire && "rounded-b-[20px] border-x-2 border-b-2 border-brand")}>
+                  <td key={o.id} className={cn("px-3 pt-6 pb-5 text-center", o.populaire && "bg-muted")}>
                     {passeParPaiement(o) ? (
                       <form method="post" action="/api/paiements">
                         <input type="hidden" name="offre" value={o.id} />
                         <input type="hidden" name="periode" value={annuel ? "annuel" : "mensuel"} />
-                        <button type="submit" className={cn("inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold", o.populaire ? "bg-brand text-white" : "bg-muted hover:bg-muted/70")}>
+                        <button type="submit" className={cn("inline-flex h-10 items-center rounded-[2px] bg-primary px-4 text-[14px] font-medium tracking-[-0.03em] text-primary-foreground hover:bg-primary/85")}>
                           {o.bouton}
                         </button>
                       </form>
                     ) : (
                       <Link href={`/inscription?offre=${o.id}`}
-                        className={cn("inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold", o.populaire ? "bg-brand text-white" : "bg-muted hover:bg-muted/70")}>
+                        className={cn("inline-flex h-10 items-center rounded-[2px] bg-primary px-4 text-[14px] font-medium tracking-[-0.03em] text-primary-foreground hover:bg-primary/85")}>
                         {o.bouton}
                       </Link>
                     )}

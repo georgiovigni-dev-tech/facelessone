@@ -40,7 +40,7 @@ function Liens({ sommaire, active, onClic }: { sommaire: readonly Entree[]; acti
           aria-current={active === id ? "location" : undefined}
           className={cn(
             "-ml-px border-l py-1.5 pl-3 text-[14.5px] transition-colors",
-            active === id ? "border-[#242424] font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+            active === id ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
           )}
         >
           {l}
@@ -55,7 +55,7 @@ export function SommaireLateral({ sommaire }: { sommaire: readonly Entree[] }) {
   const active = useSectionActive(sommaire)
   return (
     <aside className="hidden lg:sticky lg:top-28 lg:block lg:self-start">
-      <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">Documentation</p>
+      <p className="text-[14px] font-medium text-foreground">Documentation</p>
       <p className="mt-3 mb-2 text-sm font-semibold">API</p>
       <Liens sommaire={sommaire} active={active} />
     </aside>
@@ -72,13 +72,13 @@ export function SommaireMobile({ sommaire }: { sommaire: readonly Entree[] }) {
         type="button"
         onClick={() => setOuvert(true)}
         aria-label="Sur cette page"
-        className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border bg-white text-[#242424] hover:bg-muted lg:hidden"
+        className="flex size-9 shrink-0 items-center justify-center rounded-[2px] border bg-background text-foreground hover:bg-muted lg:hidden"
       >
         <ListTree className="size-4" />
       </button>
       <Sheet open={ouvert} onOpenChange={setOuvert}>
         <SheetContent side="left" className="w-[min(85vw,320px)] overflow-y-auto p-6">
-          <SheetTitle className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">Sur cette page</SheetTitle>
+          <SheetTitle className="text-[14px] font-medium text-foreground">Sur cette page</SheetTitle>
           <p className="mt-4 mb-2 text-sm font-semibold">Serveur MCP</p>
           <Liens sommaire={sommaire} active={active} onClic={() => setOuvert(false)} />
         </SheetContent>

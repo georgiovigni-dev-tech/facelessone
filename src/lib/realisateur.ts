@@ -1,0 +1,382 @@
+import { type MontageFormat, scenesDuFormat } from "@/lib/montage-format"
+import { CATALOGUE_BLOCS as C, type Personnage, type Plan } from "@/lib/plan-montage"
+import { noms3d } from "@/lib/plan-3d"
+import { type SceneMotion, sceneMotionSchema, SCENES_MOTION, type TypeScene, verifierScenes } from "@/lib/plan-motion"
+
+/**
+ * LE RÉALISATEUR : la même qualité quelle que soit l'IA branchée.
+ *
+ * L'IA (Claude, Gemini, ChatGPT, un petit modèle gratuit…) ne donne que l'HISTOIRE : une liste de
+ * « moments », une phrase de la voix chacun, avec au plus qui, où et ce qui se passe. Tout le reste est
+ * décidé ici, en suivant la grammaire des références : cadrages, rythme, réactions, couleurs, calage sur
+ * la voix. Un champ faux, oublié ou inventé est corrigé ou ignoré : il n'arrive jamais à l'image.
+ */
+
+export type Moment = { dit?: unknown } & Record<string, unknown>
+export type Recit = { moments: Moment[]; personnages?: unknown; musique?: unknown }
+type VoixLue = { duree: number | null; mots?: [string, number, number][]; blocs?: { d: number; f: number }[] } | null
+
+const nu = (x: unknown) => String(x ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ").replace(/[^a-z0-9%]+/g, " ").trim()
+const net = (x: unknown, max: number) => (typeof x === "string" || typeof x === "number" ? String(x).replace(/\s+/g, " ").trim().slice(0, max) : "")
+const r2 = (n: number) => Math.round(n * 100) / 100
+
+/* ---------- Le script : les moments mis bout à bout ---------- */
+
+export const phraseDe = (m: Moment) => {
+  const t = net(m.dit, 4000).replace(/\*/g, "")
+  return t && !/[.!?…»"]$/.test(t) ? `${t}.` : t
+}
+export const scriptDuRecit = (r: Recit) => r.moments.map(phraseDe).filter(Boolean).join(" ")
+export const compterMots = (t: string) => t.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length
+/** Débit mesuré des voix du site : sert à viser la durée choisie. */
+export const MOTS_PAR_SECONDE = 190 / 60
+
+/** Ce qui oblige à demander une correction à l'IA (tout le reste est réparé ici). Vide = on tourne. */
+export function verifierRecit(r: Recit, o: { duree: number | null; sansVoix?: boolean }): string[] {
+  if (!r.moments.length) return ["« moments » est vide : une ligne par phrase de la voix"]
+  if (o.sansVoix) return []
+  const mots = compterMots(scriptDuRecit(r))
+  if (!mots) return ["aucun « dit » : chaque moment porte la phrase exacte lue par la voix"]
+  if (!o.duree) return []
+  const vise = Math.round(o.duree * MOTS_PAR_SECONDE), ecart = mots / vise
+  if (ecart >= .86 && ecart <= 1.14) return []
+  return [`le script fait ${mots} mots pour ${Math.round(o.duree)} s, il en faut environ ${vise} : ${ecart < 1 ? `ajoute ${vise - mots} mots (de nouveaux moments, pas des phrases rallongées)` : `enlève ${mots - vise} mots`}`]
+}
+
+/* ---------- Le calage sur la voix ---------- */
+
+/** Début de chaque phrase dans la voix. Les mots sont cherchés près de leur place attendue : une transcription approximative suffit. */
+export function debutsDansLaVoix(phrases: string[], voix: VoixLue, duree: number): number[] {
+  const jetons = phrases.map((p) => nu(p).split(" ").filter(Boolean)), mots = (voix?.mots ?? []).flatMap(([m, d]) => nu(m).split(" ").filter(Boolean).map((x) => [x, d] as const))
+  const total = Math.max(1, jetons.reduce((n, j) => n + j.length, 0))
+  let vus = 0, prec = -1
+  return jetons.map((j, k) => {
+    const part = vus / total; vus += j.length
+    if (k === 0) return 0
+    if (!mots.length) return r2(part * duree)
+    const attendu = Math.round(part * mots.length)
+    let mieux = Math.min(mots.length - 1, Math.max(prec + 1, attendu)), note = 0
+    for (let i = Math.max(prec + 1, attendu - 9); i <= Math.min(mots.length - 1, attendu + 9); i++) {
+      const n = [0, 1, 2, 3].reduce((s, q) => s + (j[q] && mots[i + q]?.[0] === j[q] ? 1 : 0), 0) - Math.abs(i - attendu) * .06
+      if (n > note) { note = n; mieux = i }
+    }
+    prec = mieux
+    return r2(Math.max(0, mots[mieux][1] - .06))
+  })
+}
+
+/* ---------- Histoire en blocs : personnages ---------- */
+
+const NOMS_COULEURS: [RegExp, string][] = [
+  [/bleu (nuit|marine|fonce)|navy/, "#1d3a94"], [/bleu|blue/, "#1f78e8"], [/rouge|red/, "#e02a35"], [/vert|green/, "#1fa046"], [/jaune|yellow|dore|or\b|gold/, "#ffb21e"], [/orange/, "#ff6a10"],
+  [/violet|mauve|purple/, "#8a3fd0"], [/rose|pink/, "#e94f8a"], [/turquoise|cyan/, "#16a08a"], [/marron|brun|brown/, "#6a3a22"], [/noir|black/, "#1b1b22"], [/blanc|white|creme/, "#f5f0e6"], [/gris|gray|grey/, "#8b93a5"],
+]
+const couleur = (x: unknown) => (typeof x === "string" && /^#[0-9a-f]{6}$/i.test(x) ? x : NOMS_COULEURS.find(([re]) => re.test(nu(x)))?.[1])
+const VIVES = ["#e02a35", "#1f78e8", "#ffb21e", "#1fa046", "#8a3fd0", "#ff6a10", "#16a08a", "#e94f8a"]
+
+/** Ce que le nom ou le métier dit de l'apparence : vaut pour tout ce que l'IA n'a pas précisé. */
+const METIERS: [RegExp, Partial<Personnage>][] = [
+  [/policier|gendarme|police|garde\b|agent\b/, { tenue: "police", chapeau: "kepi", haut: "#22408f" }],
+  [/boulang|cuisin|chef\b|patissi/, { tenue: "tablier", chapeau: "toque", haut: "#e02a35" }],
+  [/marchand|vendeu|epici|commerc|coiffeu/, { tenue: "tablier", haut: "#1fa046" }],
+  [/\bmaire\b|president|ministre/, { tenue: "costume", chapeau: "haut-de-forme", haut: "#2a3347", cravate: "#e02a35", moustache: true }],
+  [/patron|banqui|directeur|avocat|juge|riche|homme d affaire/, { tenue: "costume", haut: "#39405a", cravate: "#ffd21f" }],
+  [/maitre|professeur|prof\b|instit|savant|scientifi/, { tenue: "costume", haut: "#8a3fd0", cravate: "#ffd21f", lunettes: true }],
+  [/\broi\b|reine|prince/, { tenue: "costume", chapeau: "couronne", haut: "#8a3fd0" }],
+  [/papi|grand pere|vieux|vieil homme|ancien/, { coiffure: "chauve", cheveux: "#cfd6e2", moustache: true, lunettes: true, tenue: "carreaux", haut: "#1fa046" }],
+  [/mamie|grand mere|vieille/, { coiffure: "mamie", cheveux: "#cfd6e2", lunettes: true, tenue: "fleurs", haut: "#e94f8a" }],
+  [/paysan|fermier|agricult|jardin|pecheu/, { chapeau: "paille", tenue: "salopette", haut: "#ff6a10" }],
+  [/facteur|livreu/, { chapeau: "casquette", tenue: "veste", haut: "#1f78e8" }],
+  [/enfant|petite?\b|gamin|fille(tte)?\b|garcon|eleve|bebe/, { taille: .84, tenue: "salopette", coiffure: "epis" }],
+]
+const PRENOMS_F = /\b(femme|dame|mere|maman|soeur|fille|boulangere|marchande|vendeuse|reine|lea|awa|emma|julie|marie|fatou|aminata|sarah|lina|nina|jade|louise|alice|chloe|ines|aicha|mariam|rose|zoe)\b/
+
+const dans = <T extends string>(x: unknown, l: readonly T[]) => l.find((y) => nu(y) === nu(x))
+
+export function habiller(brut: unknown): Record<string, Personnage> {
+  const liste: [string, Record<string, unknown>][] = Array.isArray(brut)
+    ? brut.map((p, i) => [String((p as Record<string, unknown>)?.id ?? (p as Record<string, unknown>)?.nom ?? `p${i + 1}`), (p ?? {}) as Record<string, unknown>])
+    : Object.entries((brut ?? {}) as Record<string, unknown>).map(([k, v]) => [k, (typeof v === "string" ? { nom: k, metier: v } : v ?? {}) as Record<string, unknown>])
+  const sortie: Record<string, Personnage> = {}, prises = new Set<string>()
+  for (const [cle, p] of liste.slice(0, 8)) {
+    const id = nu(cle).replace(/ /g, "_").slice(0, 24); if (!id || sortie[id]) continue
+    const nom = net(p.nom, 40) || net(cle, 40), dit = nu(`${cle} ${nom} ${net(p.metier, 60)} ${net(p.role, 60)}`)
+    const d = Object.assign({}, ...METIERS.filter(([re]) => re.test(dit)).map(([, x]) => x)) as Partial<Personnage>
+    if (PRENOMS_F.test(dit) && (!d.coiffure || d.coiffure === "epis")) d.coiffure = d.taille ? "couettes" : "chignon"
+    if (PRENOMS_F.test(dit)) { delete d.moustache }
+    let haut = couleur(p.haut) ?? d.haut
+    // Deux personnages ne portent jamais la même couleur : on les reconnaît au premier coup d'œil.
+    if (!haut || prises.has(haut)) haut = VIVES.find((x) => !prises.has(x)) ?? VIVES[Object.keys(sortie).length % VIVES.length]
+    prises.add(haut)
+    const n = Number(p.taille), garde = (k: "lunettes" | "barbe" | "moustache") => (typeof p[k] === "boolean" ? { [k]: p[k] as boolean } : {})
+    sortie[id] = {
+      ...d, nom, haut,
+      ...(couleur(p.peau) ? { peau: couleur(p.peau) } : {}), ...(couleur(p.cheveux) ? { cheveux: couleur(p.cheveux) } : {}), ...(couleur(p.bas) ? { bas: couleur(p.bas) } : {}),
+      ...(dans(p.coiffure, C.coiffures) ? { coiffure: dans(p.coiffure, C.coiffures) } : {}), ...(dans(p.tenue, C.tenues) ? { tenue: dans(p.tenue, C.tenues) } : {}),
+      ...(dans(p.chapeau, C.chapeaux) ? { chapeau: dans(p.chapeau, C.chapeaux) } : {}), ...garde("lunettes"), ...garde("barbe"), ...garde("moustache"),
+      ...(n >= .6 && n <= 1.3 ? { taille: n } : {}),
+    }
+  }
+  return Object.keys(sortie).length ? sortie : { heros: { nom: "Héros", haut: "#2f6fdd" } }
+}
+
+/* ---------- Histoire en blocs : ce que dit la phrase ---------- */
+
+type Regles<T> = [RegExp, T][]
+const lit = <T,>(t: string, l: Regles<T>): T | undefined => l.find(([re]) => re.test(t))?.[1]
+
+const LIEUX: Regles<Plan["decor"]> = [
+  [/\becole|classe|maitre|eleve|lecon/, "classe"], [/boulanger|magasin|boutique|marche\b|pain\b|achete|vend\b|client|epicerie/, "boutique"],
+  [/bureau|signe|dossier|patron|banque/, "bureau"], [/discours|vote|elu\b|election|micro|estrade|ceremonie|couronn/, "estrade"], [/\bmaire|mairie|\bloi\b|reglement/, "mairie"],
+  [/\blit\b|reveill|chambre|salon|table|repas|diner|anniversaire|cuisine|chez (moi|lui|elle)/, "interieur"], [/maison|porte\b|voisin/, "maison"],
+  [/parc|jardin|arbre|banc\b|jou(e|ent)\b/, "parc"], [/arrive dans|entree|bienvenue|quitte|part du village/, "entree"], [/place|foule|tout le (monde|village)|rassembl|applaudi/, "place"], [/rue|court\b|marche\b|route/, "rue"],
+]
+const FAIRE: Regles<Plan["action"] & string> = [
+  [/\bcour(t|ent|ir|s)\b|fuit|s enfui|depech/, "court"], [/dor(t|ment|mir)|endor|sommeil/, "dort"], [/\brit\b|rient|rigol|eclate de rire|rire/, "rire"], [/dans(e|ent|er)\b/, "danse"], [/saut(e|ent|er)\b/, "saute"],
+  [/applaudi/, "applaudit"], [/tombe|glisse|s effondr/, "tombe"], [/tremble|\bpeur\b|terrifi/, "tremble"], [/reflechi|se demande|\bpense|idee|calcul/, "reflechit"], [/montre|regarde[zr]?\b|pointe|voici/, "montre"],
+  [/gagn|victoire|bravo|fete|reussi/, "bras_leves"], [/supplie|a genoux|implore/, "a_genoux"], [/faim|ventre/, "ventre"], [/bonjour|salut|au revoir|bienvenue/, "salut"], [/refuse|interdit|\bnon\b|colere|fache/, "croise"],
+  [/porte |apporte|tient|tend\b|donne/, "porte"], [/march(e|ent|er)\b|avance|arrive|entre\b/, "marche"], [/assis|s assoit/, "assis"], [/\bdi(t|s|sent)\b|parle|demande|crie|explique|raconte/, "parle"],
+]
+const SENTIR: Regles<Plan["expression"] & string> = [
+  [/dor(t|ment|mir)|endor/, "dort"], [/pleur|larme/, "pleure"], [/triste|seul\b|perdu|mort|malheur|manque/, "triste"], [/peur|terrifi|panique|danger/, "peur"], [/colere|fache|furieu|crie|hurle/, "colere"],
+  [/\brit\b|rient|rigol|rire|drole/, "rire"], [/aime|amour|coeur/, "amour"], [/soudain|tout a coup|incroyable|quoi\b|surpris|choc|impossible|dix mille|million/, "surprise"], [/interdit|obligat|\bloi\b|regle|amende/, "serieux"],
+  [/honte|retard|desole|oups|gene/, "gene"], [/fier|gagn|malin|plan\b|idee|enfin|reussi/, "fier"], [/heureu|joie|content|bravo|fete|libre|gratuit/, "joie"], [/silence|ne (parle|dit|rit)|retien/, "retient"],
+]
+const FOULES: Regles<Plan["foule"] & string> = [
+  [/applaudi|bravo|acclam/, "applaudit"], [/(tout le (monde|village)|ils|gens) (rit|rient|rigol)/, "rit"], [/(tout le (monde|village)|les gens|ils|la foule).*(peur|trembl|fui)/, "peur"], [/place est vide|plus personne dans|personne ne vient/, "vide"],
+  [/(tout le (monde|village)|les gens|la foule|habitants).*(choqu|surpris|regarde|silence)/, "choquee"], [/(tout le (monde|village)|les gens|la foule|habitants).*(colere|crie|furieu)/, "colere"],
+  [/(tout le (monde|village)).*(pleur|triste)/, "triste"], [/tout le (monde|village)|les gens|les habitants|la foule/, "calme"],
+]
+const CHOSES: Regles<string> = [
+  [/pieces?\b|francs?\b|argent|euros?\b|payer|paie\b|amende/, "pieces"], [/billets?\b/, "billets"], [/lingot|\bl or\b/, "lingots"], [/gateau|anniversaire/, "gateau"], [/baguette|\bpain\b/, "baguette"], [/lettre|enveloppe|courrier/, "lettre"],
+  [/cadeau/, "cadeau"], [/telephone|appel\b/, "telephone"], [/horloge|heure\b|minuit|midi/, "horloge"], [/valise|voyage/, "valise"], [/trophee|coupe\b|medaille/, "trophee"], [/panneau|pancarte|affiche/, "panneau"], [/tirelire|economi/, "tirelire"], [/ballon/, "ballon"],
+]
+/** Les mots que les IA emploient à la place des nôtres. */
+const AUTREMENT: Record<string, string> = {
+  courir: "court", cours: "court", run: "court", running: "court", marcher: "marche", walk: "marche", danser: "danse", dance: "danse", sauter: "saute", jump: "saute", dormir: "dort", sleep: "dort", rigole: "rire", rit: "rire", laugh: "rire",
+  trembler: "tremble", parler: "parle", talk: "parle", crie: "parle", crier: "parle", applaudir: "applaudit", clap: "applaudit", reflechir: "reflechit", pense: "reflechit", think: "reflechit", tomber: "tombe", fall: "tombe", porter: "porte", tient: "porte",
+  montrer: "montre", pointe: "montre", saluer: "salut", wave: "salut", assise: "assis", sit: "assis", debout: "repos", "bras croises": "croise", "bras leves": "bras_leves", celebre: "bras_leves", "a genoux": "a_genoux",
+  heureux: "joie", heureuse: "joie", content: "joie", happy: "joie", sad: "triste", pleurer: "pleure", cry: "pleure", effraye: "peur", scared: "peur", inquiet: "peur", inquiete: "peur", surpris: "surprise", choque: "surprise", etonne: "surprise", surprised: "surprise",
+  fache: "colere", enerve: "colere", angry: "colere", amoureux: "amour", embarrasse: "gene", honteux: "gene", determine: "serieux", malin: "fier", endormi: "dort", souriant: "sourire", smile: "sourire",
+  ville: "rue", street: "rue", village: "place", marche_place: "place", magasin: "boutique", boulangerie: "boutique", ecole: "classe", chambre: "interieur", salon: "interieur", cuisine: "interieur", jardin: "parc", scene: "estrade", podium: "estrade",
+  argent: "pieces", piece: "pieces", or: "lingots", pancarte: "panneau", pain: "baguette", tableau: "ardoise", sac: "sacoche", rient: "rit", heureuse_foule: "applaudit",
+}
+const choisi = <T extends string>(x: unknown, l: readonly T[]): T | undefined => (x == null ? undefined : dans(x, l) ?? dans(AUTREMENT[nu(x)], l))
+
+const DEHORS = ["rue", "place", "parc", "maison", "entree", "mairie"], DEDANS = ["interieur", "bureau", "classe", "boutique"]
+const FORTES = ["surprise", "peur", "colere", "pleure", "amour", "retient", "rire"]
+
+/**
+ * Le cadrage : jamais demandé à l'IA. Chaque situation a ses cadres, ceux de la référence (vue d'ensemble pour
+ * ouvrir, face-à-face pour un dialogue, foule pour la réaction, visage pour l'émotion) ; on prend celui qui a
+ * servi il y a le plus longtemps, donc jamais deux fois le même à la suite.
+ */
+function cadrer(p: Partial<Plan>, o: { premier: boolean; dernier: boolean; foule: boolean; nom: boolean }, usage: Map<string, number>, i: number): Plan["cadre"] {
+  const a = p.action, l: Plan["cadre"][] = o.premier ? (p.incrust?.length ? ["large"] : ["decor", "large"])
+    : p.foule === "vide" ? ["decor", "large"] : o.nom ? ["gros"] : o.foule ? ["foule", "plongee", "groupe"] : o.dernier ? ["visage", "zoom"]
+    : (p.autres?.length ?? 0) > 1 ? ["large", "groupe", "moyen"] : p.autres?.length ? (p.incrust?.some((x) => x.style === "bulle") ? ["epaule", "duo"] : ["duo", "epaule", "large"])
+    : p.objet ? (a === "porte" ? ["moyen", "gros"] : ["objet", "moyen"]) : a === "court" || a === "marche" ? ["moyen", "contre_plongee", "large", "travelling"]
+    : a === "tombe" || a === "saute" || a === "danse" || a === "bras_leves" ? ["large", "moyen", "plongee"] : a === "dort" ? ["gros", "moyen"]
+    : FORTES.includes(p.expression ?? "") ? ["visage", "gros", "contre_plongee", "moyen"] : ["moyen", "gros", "travelling", "visage", "contre_plongee", "zoom"]
+  const permis = DEDANS.includes(p.decor ?? "") ? l.map((c) => (["foule", "groupe", "decor", "plongee", "travelling"].includes(c) ? "large" : c) as Plan["cadre"]) : l
+  const dernier = [...usage].find(([, k]) => k === i - 1)?.[0], libres = [...new Set([...permis, "moyen", "gros"] as Plan["cadre"][])].filter((c) => c !== dernier)
+  const dansListe = libres.filter((c) => permis.includes(c)), choix = (dansListe.length ? dansListe : libres).sort((x, y) => (usage.get(x) ?? -1) - (usage.get(y) ?? -1))[0]
+  usage.set(choix, i)
+  return choix
+}
+
+const court = (x: unknown, max: number) => { const t = net(x, 60); if (t.length <= max) return t; const m = t.split(" "); let s = ""; for (const w of m) { if (`${s} ${w}`.trim().length > max) break; s = `${s} ${w}`.trim() } return s }
+
+/** Les moments → le plan de montage complet, calé sur la voix. */
+export function mettreEnScene(r: Recit, voix: VoixLue, duree: number): { personnages: Record<string, Personnage>; plans: Plan[]; mots_jaunes: string[] } {
+  const personnages = habiller(r.personnages), ids = Object.keys(personnages), heros = ids[0]
+  const idDe = (x: unknown) => { const n = nu(x); return n ? ids.find((id) => id === n.replace(/ /g, "_")) ?? ids.find((id) => nu(personnages[id].nom) === n) ?? ids.find((id) => n.includes(id) || nu(personnages[id].nom).includes(n)) : undefined }
+  const cites = (t: string) => ids.filter((id) => { const n = nu(personnages[id].nom).replace(/^(le|la|l|les|un|une) /, ""); return n.length > 2 && t.includes(n) })
+  // Une phrase = un plan : un moment de plusieurs phrases est redécoupé ; la suite garde le lieu et les gens.
+  const lignes = r.moments.flatMap((m) => {
+    const ph = phraseDe(m).split(/(?<=[.!?…])\s+/).filter(Boolean)
+    return ph.map((dit, k): Moment => (k ? { dit, decor: m.decor, sujet: m.sujet, avec: m.avec } : { ...m, dit }))
+  })
+  const debuts = debutsDansLaVoix(lignes.map((l) => String(l.dit)), voix, duree)
+  const plans: Plan[] = [], usage = new Map<string, number>(); let suite = 0, objetVu = -9, presente = false
+  lignes.forEach((m, i) => {
+    const t = debuts[i], dit = String(m.dit), tx = nu(dit), prec = plans.at(-1)
+    if (t >= duree - .5) return
+    // Trop court pour un plan à part (moins d'une seconde) : la phrase reste dans le plan d'avant.
+    if (prec && t - prec.t < .95) { prec.dit = `${prec.dit ?? ""} ${dit}`.trim(); return }
+    const dernier = i === lignes.length - 1, moi = /\b(je|j|moi|mon|ma|mes)\b/.test(tx)
+    const nom = !presente && /\b(moi c est|je m appelle|je suis|voici|elle s appelle|il s appelle)\b/.test(tx) && i > 0
+
+    let decor = choisi(m.decor, C.decors) as string | undefined
+    const dit_lieu = lit(tx, LIEUX)
+    if (!decor || (suite >= 4 && DEHORS.includes(decor))) decor = dit_lieu && dit_lieu !== prec?.decor ? dit_lieu : decor ?? prec?.decor ?? "rue"
+    // Plus de trois plans dehors au même endroit : on change de coin du village, comme la référence.
+    if (decor === prec?.decor && suite >= 3 && DEHORS.includes(decor)) decor = DEHORS[(DEHORS.indexOf(decor) + 1) % 4]
+    suite = decor === prec?.decor ? suite + 1 : 1
+
+    const nommes = cites(tx), sujet = idDe(m.sujet) ?? (nom || moi ? heros : nommes[0] ?? prec?.sujet ?? heros)
+    let expression = choisi(m.expression, C.expressions) ?? lit(tx, SENTIR), action = choisi(m.action, C.actions) ?? lit(tx, FAIRE)
+    if (!expression) expression = (["sourire", "surprise", "fier", "gene", "joie", "serieux"] as const).filter((x) => x !== prec?.expression)[i % 5]
+    if (!action || (action === prec?.action && action === plans.at(-2)?.action)) action = ({ joie: "bras_leves", colere: "croise", peur: "tremble", rire: "rire", fier: "croise", gene: "reflechit", surprise: "parle" } as Record<string, Plan["action"]>)[expression] ?? "parle"
+    if (action === "dort") expression = "dort"
+    if (action === "applaudit" && lit(tx, FOULES) === "applaudit") action = "repos"
+
+    const autresBruts = (Array.isArray(m.avec) ? m.avec : m.avec ? [m.avec] : Array.isArray(m.autres) ? m.autres : []) as unknown[]
+    const autres = [...new Map([...autresBruts.map((x) => (typeof x === "object" && x ? x as Record<string, unknown> : { qui: x })), ...nommes.map((qui) => ({ qui }) as Record<string, unknown>)]
+      .map((x) => [idDe(x.qui ?? x.id ?? x.nom), x] as const).filter(([id]) => id && id !== sujet)).entries()].slice(0, 3)
+      .map(([qui, x]) => ({ qui: qui!, action: choisi(x.action, C.actions) ?? "repos", expression: choisi(x.expression, C.expressions) ?? (expression === "colere" ? "gene" : expression === "rire" ? "rire" : expression === "peur" ? "peur" : "surprise") } as NonNullable<Plan["autres"]>[number]))
+
+    let foule = (choisi(m.foule, C.foules) ?? lit(tx, FOULES)) as Plan["foule"]
+    if (foule && foule !== "vide" && DEDANS.includes(decor)) foule = undefined
+    const incrust: NonNullable<Plan["incrust"]> = []
+    const bulle = court(m.bulle, 22) || court(/«\s*([^»]{1,24})\s*»/.exec(dit)?.[1], 22)
+    if (nom) { incrust.push({ style: "nom", t: personnages[sujet].nom.slice(0, 24), ...(net(m.carton, 34) ? { sous: net(m.carton, 34) } : {}), a: .3 }); presente = true }
+    else if (bulle) incrust.push({ style: "bulle", t: bulle, a: .25, ...(idDe(m.bulle_de) ? { qui: idDe(m.bulle_de) } : {}) })
+    else if (net(m.tampon, 16)) incrust.push({ style: "tampon", t: court(m.tampon, 16).toUpperCase(), a: .35 })
+    else if (net(m.bruit, 14)) incrust.push({ style: "onomat", t: court(m.bruit, 14).toUpperCase(), a: .3 })
+
+    const ecrit = court(m.ecrit, 24), voulu = choisi(typeof m.objet === "object" && m.objet ? (m.objet as Record<string, unknown>).type : m.objet, C.objets) ?? (ecrit ? "panneau" : undefined)
+    // Un objet deviné par la phrase, mais pas à chaque plan : il doit rester un événement.
+    const chose = voulu ?? (!foule && !autres.length && !nom && i - objetVu > 3 ? lit(tx, CHOSES) : undefined)
+    const objet = chose ? { type: chose, ...(ecrit && ["panneau", "ardoise", "lettre", "pupitre"].includes(chose) ? { texte: ecrit } : {}) } : undefined
+    if (objet?.type === "panneau" && !objet.texte) objet.texte = court(dit.replace(/[.!?…]+$/, ""), 14).toUpperCase()
+    if (objet) { objetVu = i; if (voulu && action === "parle") action = ["panneau", "horloge", "pupitre"].includes(objet.type) ? "montre" : "porte" }
+
+    const reaction = !!foule && foule !== "vide" && !autres.length && !nom && (!m.sujet || !!m.foule)
+    const p: Plan = {
+      t: plans.length ? t : 0, decor, cadre: "moyen", sujet, action, expression, ...(moi && !foule ? { parle: true } : {}), ...(autres.length ? { autres } : {}), ...(foule ? { foule } : {}), ...(objet ? { objet } : {}),
+      ...(net(m.enseigne, 20) && ["boutique", "mairie", "estrade", "maison", "entree"].includes(decor) ? { enseigne: net(m.enseigne, 20).toUpperCase() } : {}),
+      ...(choisi(m.ambiance, C.ambiances) ? { ambiance: choisi(m.ambiance, C.ambiances) } : /\b(la nuit|ce soir la nuit|minuit)\b/.test(tx) ? { ambiance: "nuit" as const } : {}), ...(incrust.length ? { incrust } : {}), dit,
+    }
+    p.cadre = cadrer(p, { premier: !plans.length, dernier, foule: reaction, nom }, usage, plans.length)
+    // Une foule qui réagit sans personne au centre : le héros n'a rien à faire là.
+    if (p.foule === "vide") { delete p.sujet; delete p.parle; delete p.incrust }
+    plans.push(p)
+  })
+  if (!plans.length) plans.push({ t: 0, decor: "rue", cadre: "large", sujet: heros, action: "salut", expression: "sourire" })
+  const jaunes = [...new Set(r.moments.flatMap((m) => [...net(m.dit, 4000).matchAll(/\*([^*]{2,24})\*/g)].flatMap((x) => x[1].split(" "))))].slice(0, 40)
+  return { personnages, plans, mots_jaunes: jaunes }
+}
+
+/* ---------- Moteur commun : des scènes complètes, quoi que l'IA envoie ---------- */
+
+const PICTOS: Regles<string> = [
+  [/argent|franc|euro|paye|salaire|sou\b/, "wallet"], [/temps|heure|minute|jour|horloge/, "clock"], [/cerveau|pense|memoire|esprit/, "brain"], [/telephone|ecran|application/, "smartphone"], [/maison|loyer|chez/, "house"], [/coeur|aime|amour/, "heart"],
+  [/travail|metier|patron|bureau/, "briefcase"], [/livre|lire|lecture|appren/, "book-open"], [/sommeil|dor(t|mir)|nuit/, "moon"], [/manger|repas|cuisine|nourriture/, "utensils"], [/eau|boire/, "droplet"], [/voiture|taxi|route/, "car"], [/avion|voyage/, "plane"],
+  [/idee|solution|astuce/, "lightbulb"], [/danger|attention|piege|erreur/, "triangle-alert"], [/achat|achete|magasin|client/, "shopping-cart"], [/gagn|victoire|premier/, "trophy"], [/monde|pays|terre/, "globe"], [/gens|personnes|amis|equipe/, "users"], [/objectif|but\b/, "target"], [/progres|augment|monte|croissance/, "trending-up"],
+]
+const VIDES = new Set("le la les un une des de du d l et ou mais donc car ni que qui quoi dont a au aux en dans sur sous pour par avec sans ce cet cette ces se sa son ses ton ta tes mon ma mes tu te toi il elle on nous vous ils elles je j me moi est es sont suis etait c s n ne pas plus tres si alors puis y lui leur tout toute tous comme quand ca cela etre avoir as ont ai fait".split(" "))
+/** Les 2 à 5 mots qui portent la phrase, dans l'ordre où la voix les dit. */
+const motsForts = (t: string) => {
+  const l = t.replace(/[«»"“”*]/g, "").split(/\s+/).map((x) => x.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, "")).filter(Boolean)
+  const forts = l.filter((x) => !VIDES.has(nu(x)) && nu(x).length > 1)
+  return (forts.length >= 2 ? forts.slice(0, 5) : l.slice(0, 5)).join(" ").slice(0, 60)
+}
+/** Une scène juste, tirée de la phrase elle-même, quand celle de l'IA est inutilisable. */
+function sceneDeSecours(dit: string, i: number, fin: boolean): Omit<SceneMotion, "t"> {
+  const nombre = /(\d[\d\s]*(?:[.,]\d+)?)\s*(%|francs?|euros?|kg|km|ans|jours|heures|minutes)?/i.exec(dit), v = nombre ? Number(nombre[1].replace(/\s/g, "").replace(",", ".")) : NaN
+  if (fin) return { type: "fin", texte: dit.replace(/\s+/g, " ").slice(0, 90) }
+  if (Number.isFinite(v) && nombre) return { type: "chiffre", valeur: v, ...(nombre[2] ? { unite: nombre[2] } : {}), texte: motsForts(dit.replace(nombre[0], " ")) }
+  const icone = lit(nu(dit), PICTOS)
+  return icone ? { type: "dessin", dessins: [{ icone, fort: true }], texte: motsForts(dit) } : i % 2 ? { type: "titre", texte: motsForts(dit) } : { type: "mot", texte: motsForts(dit) }
+}
+
+/** Enlève les champs refusés un à un : une couleur mal écrite ne coûte pas toute la scène. */
+function lireScene(brut: Record<string, unknown>): SceneMotion | null {
+  let x: Record<string, unknown> = { ...brut }
+  for (let k = 0; k < 12; k++) {
+    const lu = sceneMotionSchema.safeParse(x)
+    if (lu.success) return lu.data
+    const e = lu.error.issues[0], champ = String(e.path[0] ?? "")
+    if (!champ || champ === "type" || champ === "t") return null
+    if (e.path.length > 1 && Array.isArray(x[champ])) x = { ...x, [champ]: (x[champ] as unknown[]).flatMap((y, n) => (n !== e.path[1] ? [y] : e.path.length > 2 && y && typeof y === "object" ? [Object.fromEntries(Object.entries(y).filter(([c]) => c !== String(e.path[2])))] : [])) }
+    else if (e.code === "too_big" && typeof x[champ] === "string") x = { ...x, [champ]: String(x[champ]).slice(0, Number(e.maximum)) }
+    else if (e.code === "too_big" && Array.isArray(x[champ])) x = { ...x, [champ]: (x[champ] as unknown[]).slice(0, Number(e.maximum)) }
+    else if (e.code === "invalid_type" && e.expected === "number" && Number.isFinite(Number(String(x[champ]).replace(/\s/g, "").replace(",", ".")))) x = { ...x, [champ]: Number(String(x[champ]).replace(/\s/g, "").replace(",", ".")) }
+    else x = Object.fromEntries(Object.entries(x).filter(([c]) => c !== champ))
+  }
+  return null
+}
+
+/**
+ * Les moments → les scènes du moteur commun, calées sur la voix. Un moment sans « type » prolonge la scène
+ * d'avant. Une scène fausse ou incomplète est remplacée par une scène juste tirée de sa propre phrase.
+ */
+export function scenesDuRecit(r: Recit, m: MontageFormat, voix: VoixLue, duree: number, refuses: { pictos?: string[] } = {}): SceneMotion[] {
+  const lignes = r.moments, phrases = lignes.map(phraseDe)
+  let debuts: number[]
+  if (m.sans_voix) {
+    const s = lignes.map((x) => (Number(x.s ?? x.duree) > 0 ? Number(x.s ?? x.duree) : 3)), total = s.reduce((a, b) => a + b, 0); let k = 0
+    debuts = s.map((x) => { const d = r2(k / total * duree); k += x; return d })
+  } else debuts = debutsDansLaVoix(phrases, voix, duree)
+  const absents = new Set(refuses.pictos ?? []), scenes: SceneMotion[] = [], dits: string[] = []
+  const seules = !!m.scenes?.length && m.scenes.length <= 2
+  lignes.forEach((l, i) => {
+    const { dit: _dit, s: _s, ...champs } = l, t = scenes.length ? debuts[i] : 0
+    void _dit; void _s
+    if (!champs.type) { if (scenes.length) { dits[dits.length - 1] += ` ${phrases[i]}`; return } champs.type = "" }
+    const type = nu(champs.type).replace(/ /g, "_") as TypeScene
+    if (absents.size && Array.isArray(champs.dessins)) champs.dessins = (champs.dessins as Record<string, unknown>[]).map((d) => (absents.has(String(d?.icone)) ? { ...d, icone: lit(nu(phrases[i]), PICTOS) ?? "sparkles" } : d))
+    const lue = type in SCENES_MOTION ? lireScene({ ...champs, type, t }) : null
+    const complete = lue && !verifierScenes([{ ...lue, t: 0 }], 5).length ? lue : null
+    // Une scène de moins d'une seconde ne se lit pas : elle rejoint la précédente.
+    if (scenes.length && t - scenes[scenes.length - 1].t < 1) { dits[dits.length - 1] += ` ${phrases[i]}`; return }
+    scenes.push(complete ?? { ...sceneDeSecours(phrases[i] || String(champs.texte ?? ""), i, i === lignes.length - 1), t }); dits.push(phrases[i])
+  })
+  if (seules) return scenes
+  // Une image qui reste trop longtemps : on ajoute une scène sur la phrase suivante, comme les références.
+  const pleines: SceneMotion[] = []
+  scenes.forEach((s, i) => {
+    pleines.push(s)
+    const fin = scenes[i + 1]?.t ?? duree
+    if (!verifierScenes([{ ...s, t: 0 }], fin - s.t).some((x) => /trop long/.test(x))) return
+    const suites = dits[i].split(/(?<=[.!?…])\s+/).filter(Boolean), n = Math.max(suites.length, Math.ceil((fin - s.t) / 7))
+    for (let k = 1; k < n; k++) { const t = r2(s.t + (fin - s.t) * k / n); if (t - pleines[pleines.length - 1].t >= 3 && fin - t >= 1.2) pleines.push({ ...sceneDeSecours(suites[k] ?? dits[i], pleines.length, false), t }) }
+  })
+  return pleines
+}
+
+/* ---------- Ce qu'on demande à l'IA ---------- */
+
+/** Dans les règles d'un format, seulement ce qui sert à écrire l'histoire : vaut pour tout format ajouté plus tard. */
+export function recetteDuFormat(regles: string | null | undefined, max = 1900): string {
+  const blocs = (regles ?? "").split(/^(?=## )/m).filter((b) => /^## +(le )?(script|histoire|squelette|principe|déroulé type)/i.test(b))
+  const t = blocs.sort((a, b) => Number(/principe/i.test(a.slice(0, 40))) - Number(/principe/i.test(b.slice(0, 40)))).join("\n").replace(/`[^`]*`/g, "").replace(/\*\*/g, "").replace(/\n{2,}/g, "\n").trim()
+  return t.length > max ? `${t.slice(0, t.lastIndexOf("\n", max) > 400 ? t.lastIndexOf("\n", max) : max)}` : t
+}
+
+const EXEMPLE_BLOCS = {
+  personnages: { lea: { nom: "Léa", metier: "petite fille" }, marcel: { nom: "Papi Marcel", metier: "grand-père" } },
+  moments: [
+    { dit: "Dans ce village, le dernier arrivé devient maire.", decor: "entree", sujet: "marcel", action: "court", expression: "peur" },
+    { dit: "Et personne ne veut être maire.", decor: "place", foule: "peur", bulle: "NON !" },
+    { dit: "Moi, c'est Léa. Et je suis toujours en retard.", decor: "maison", sujet: "lea", action: "salut", carton: "toujours en retard" },
+    { dit: "Le jour du vote, je me réveille à midi.", decor: "interieur", sujet: "lea", action: "saute", expression: "surprise", bruit: "Midi !" },
+  ],
+}
+
+/** Le guide complet, court exprès : le même pour l'agent (MCP) et pour l'IA du site. */
+export function guideRecit(o: { slug: string; nom: string; montage: MontageFormat; regles?: string | null; duree: number | null; style?: string }) {
+  const m = o.montage, blocs = m.moteur === "blocs", scenes = blocs ? [] : scenesDuFormat(m)
+  const vise = o.duree ? Math.round(o.duree * MOTS_PAR_SECONDE) : null
+  return {
+    format: o.nom,
+    ...(m.sans_voix ? { sans_voix: "Pas de voix : pas de « dit ». Donne s (durée en secondes) à chaque moment." }
+      : { script: `Les « dit » mis bout à bout = le texte lu par la voix, en français. ${vise ? `Environ ${vise} mots (${Math.max(3, Math.round(vise / 8))} moments).` : "Environ 190 mots par minute de vidéo."} Phrases de 5 à 9 mots, une idée par phrase, une accroche dès la première, une chute à la fin. Nombres en toutes lettres.` }),
+    recette: recetteDuFormat(o.regles) || undefined,
+    ...(m.deroule ? { deroule: m.deroule } : {}),
+    moments: blocs
+      ? "UN moment par phrase : dit (obligatoire), puis seulement ce que la scène montre : decor, sujet (id), avec [ids], action, expression, foule, objet, ecrit (texte du panneau), bulle (1 à 3 mots dits à l'image), tampon, bruit, carton (sous le nom du héros, une fois). "
+        + "Montre un gag, une réaction ou un geste à presque chaque moment, change souvent de décor. Ne parle jamais de caméra ni de cadrage : le serveur s'en charge."
+      : "UN moment par scène : dit (les phrases lues pendant cette scène), type, puis les champs de ce type. Sans type : la scène d'avant continue. Une scène dure 2 à 8 s (sauf sms, post, recit, quiz, choix, duel3d). Textes très courts, avec les mots de la voix ; *mot* = mis en valeur. Varie les types, sauf si le déroulé répète le même.",
+    ...(blocs ? {
+      decor: C.decors.join(", "), action: C.actions.join(", "), expression: C.expressions.join(", "), foule: C.foules.join(", "), objet: C.objets.join(", "),
+      personnages: `{ id: { nom, metier, haut?, tenue?, coiffure?, chapeau? } } : 2 à 5, le héros en premier. tenue : ${C.tenues.join(", ")}. coiffure : ${C.coiffures.join(", ")}. chapeau : ${C.chapeaux.join(", ")}.`,
+      exemple: EXEMPLE_BLOCS,
+    } : {
+      types: Object.fromEntries(scenes.map((x) => [x, SCENES_MOTION[x]])), ...(Object.keys(noms3d(scenes)).length ? { noms_permis: noms3d(scenes) } : {}),
+      ...(m.sans_voix ? {} : { exemple: { moments: [{ dit: "Soixante et onze pour cent de la Terre, c'est de l'eau.", type: "chiffre", valeur: 71, unite: "%", texte: "de la Terre, c'est de l'*eau*" }, { dit: "Mais presque toute cette eau est salée.", type: "comparaison", gauche: { titre: "Eau salée", valeur: "97 %" }, droite: { titre: "Eau douce", valeur: "3 %" } }] } }),
+    }),
+    verite: "Aucun fait, chiffre, source ou citation inventé : seulement ce dont tu es sûr. Une histoire imaginée ne nomme aucune vraie personne.",
+  }
+}

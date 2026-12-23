@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
       "./node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**",
       "./node_modules/ffmpeg-static/ffmpeg",
       "./node_modules/.pnpm/ffmpeg-static@*/node_modules/ffmpeg-static/ffmpeg",
+      // Lu au démarrage par playwright-core : absent, tout le rendu rapide échoue.
+      "./node_modules/playwright-core/browsers.json",
+      "./node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/browsers.json",
     ],
     "/api/projets/**": [
       "./node_modules/ffmpeg-static/ffmpeg",

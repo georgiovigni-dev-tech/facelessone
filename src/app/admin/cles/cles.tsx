@@ -65,7 +65,7 @@ function ChampCle({ cle, etat, libelle, aide }: {
             name="valeur" type="password" autoComplete="off" required
             placeholder={etat?.pose ? "Remplacer par une nouvelle clé…" : "Coller la clé ici…"}
             aria-label={`Valeur de ${cle}`}
-            className="h-10 min-w-0 flex-1 rounded-lg border bg-card px-3 font-mono text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="h-10 min-w-0 flex-1 rounded-lg border bg-white px-3 font-mono text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           />
           <button type="submit" disabled={posEnCours}
             className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-foreground px-3 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50">
@@ -295,7 +295,7 @@ export function ClesPlateforme({ fournisseurs, clesR2, etats, cerveaux, r2Pret, 
   return (
     <div className="grid grid-cols-1 gap-6 p-4 sm:p-6">
       <header>
-        <h1 className="text-[clamp(1.6rem,3.5vw,2.2rem)] leading-tight font-semibold tracking-[-0.04em]">
+        <h1 className="text-[20px] leading-7">
           Clés et modèles
         </h1>
         <p className="mt-2 max-w-3xl text-[15px] text-muted-foreground">

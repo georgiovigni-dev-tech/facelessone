@@ -54,7 +54,7 @@ export async function creerRendu(v: {
   projetId?: string | null
   formatId?: string | null
   demande?: string | null
-  canal?: "worker" | "connecte"
+  canal?: "worker" | "connecte" | "site"
 }) {
   const [r] = await db.insert(rendus).values({
     compteId: v.compteId,

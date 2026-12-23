@@ -1,0 +1,11 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Dans ce village, le dernier arrivé devient maire</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import { lancer } from '/faceless/kit/moteur-village.js';
+try {
+  const PLAN = await (await fetch('./plan.json')).json();
+  await lancer(PLAN);
+  window.TEST_TIMES = PLAN.essais || window.CUTS.map(t => t + .8);
+  if (window.ERREURS_PIECES.length) console.error('PIECES', window.ERREURS_PIECES.join(' | '));
+} catch (e) { console.error('MOTEUR', e.stack); throw e; }
+</script></body></html>

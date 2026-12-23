@@ -243,7 +243,7 @@ export const rendus = pgTable("rendus", {
   compteId: uuid("compte_id").notNull().references(() => comptes.id, { onDelete: "cascade" }),
   projetId: uuid("projet_id").references(() => projets.id, { onDelete: "set null" }),
   formatId: uuid("format_id").references(() => formats.id, { onDelete: "set null" }),
-  canal: text("canal").notNull().default("worker"), // worker | connecte
+  canal: text("canal").notNull().default("worker"), // site (nos serveurs, depuis le studio) | connecte (agent, par MCP) | worker (ancien)
   statut: text("statut").notNull().default("en-attente"), // en-attente | en-cours | reussi | echoue | annule
   demande: text("demande"), // ce que l'utilisateur a demandé, en clair
   etape: text("etape"), // sujet | script | voix | storyboard | montage | rendu | livraison

@@ -4,6 +4,8 @@ import { connection } from "next/server"
 import { compteConnecte } from "@/lib/session"
 import { chainesDuCompte, compterEnCours } from "@/lib/studio"
 import { depenseDe, plateformeGratuite } from "@/lib/credits"
+import { Lateral } from "@/components/espace/lateral"
+import { Atelier } from "@/components/nuit"
 import { Barre } from "./barre"
 
 export const metadata = { title: "Studio · Faceless One" }
@@ -35,11 +37,12 @@ async function BarreStudio() {
 
 export default function LayoutStudio({ children }: LayoutProps<"/tableau-de-bord">) {
   return (
-    <div className="flex min-h-svh flex-col overflow-x-clip bg-[#f4f4f2]">
-      <Suspense fallback={<div className="h-16 border-b bg-background" />}>
+    <div className="atelier flex min-h-svh flex-col bg-background text-foreground lg:flex-row">
+      <Atelier />
+      <Suspense fallback={<><div className="h-14 border-b bg-sidebar lg:hidden" /><Lateral /></>}>
         <BarreStudio />
       </Suspense>
-      <div className="min-w-0 flex-1 pb-20 xl:pb-0">{children}</div>
+      <div className="min-w-0 flex-1 overflow-x-clip pb-20 lg:pb-0">{children}</div>
     </div>
   )
 }

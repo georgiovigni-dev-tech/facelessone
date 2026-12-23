@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm"
+import { and, eq, inArray, isNull, lt, or, sql } from "drizzle-orm"
 import { db, projets, rendus, videos } from "@/db"
 import { avancerRendu, terminerRendu } from "@/lib/rendus"
 import { ajusterRendu, rembourserRendu } from "@/lib/credits"
@@ -38,7 +38,9 @@ export async function finaliser(renduId: string, v: { cle: string; url: string; 
   const s = r.scene
   const ligne = {
     compteId: r.compteId, projetId: r.projetId, fichier: s.fichier, titre: s.titre,
-    dureeS: v.duree, largeur: s.largeur, hauteur: s.hauteur, taille: v.taille, url: null, statut: "livree",
+    dureeS: v.duree, largeur: s.largeur, hauteur: s.hauteur, taille: v.taille,
+    // Faite sur le site : elle reste dans Mes créations. Remise à un agent : on n'en garde que la fiche.
+    ...(r.canal === "site" ? { url: v.url, statut: "montee" } : { url: null, statut: "livree" }),
   }
   const [video] = await db.insert(videos).values(ligne)
     .onConflictDoUpdate({ target: [videos.compteId, videos.fichier], set: ligne }).returning({ id: videos.id })
@@ -52,15 +54,18 @@ export async function finaliser(renduId: string, v: { cle: string; url: string; 
   const facture = await ajusterRendu(r.compteId, renduId, v.duree)
     .catch(async (e) => { await signaler(renduId, r.compteId, "facture du rendu", String(e?.message ?? e)); return null })
   const expire = new Date(Date.now() + LIVRAISON_HEURES * 3600_000).toISOString()
-  await db.update(rendus).set({ scene: { ...s, livraison: { cle: v.cle, url: v.url, expire, credits: facture?.du ?? null } } }).where(eq(rendus.id, renduId))
+  if (r.canal === "site") {
+    const r2 = await reglagesR2()
+    if (r2.ok) await effacerSurR2(r2.r2, `${s.dossier}/index.html`).catch(() => false)
+  } else await db.update(rendus).set({ scene: { ...s, livraison: { cle: v.cle, url: v.url, expire, credits: facture?.du ?? null } } }).where(eq(rendus.id, renduId))
   const min = Math.floor(v.duree / 60), sec = Math.round(v.duree % 60)
   const lisible = min ? `${min} min${sec ? ` ${String(sec).padStart(2, "0")} s` : ""}` : `${sec} s`
   await avancerRendu(r.compteId, renduId, {
     etape: "livraison",
-    lignes: [{ texte: `Vidéo prête : ${lisible}${facture ? ` · ${facture.du} crédits` : ""}. Elle est remise à votre agent, qui vous la donne ; Faceless One ne la garde pas.` }],
+    lignes: [{ texte: `Vidéo prête : ${lisible}${facture ? ` · ${facture.du} crédits` : ""}. ${r.canal === "site" ? "Elle est dans Mes créations." : "Elle est remise à votre agent, qui vous la donne ; Faceless One ne la garde pas."}` }],
   })
   const fin = await terminerRendu(r.compteId, renduId, { statut: "reussi", videoId: video.id })
-  await noter(r.compteId, "video.rendue", { fichier: s.fichier, titre: s.titre, duree_s: v.duree, livree: true, methode: r.methode }, { projetId: r.projetId, source: "agent" })
+  await noter(r.compteId, "video.rendue", { fichier: s.fichier, titre: s.titre, duree_s: v.duree, livree: r.canal !== "site", methode: r.methode }, { projetId: r.projetId, source: "agent" })
   return fin
 }
 
@@ -103,6 +108,8 @@ export async function echouer(renduId: string, message: string) {
 
 /** Un rendu d'agent sans nouvelle depuis ce délai (et sans scène envoyée) est fermé et remboursé. */
 export const ABANDON_AGENT_HEURES = 3
+/** Sur le site, l'histoire et la voix prennent moins de 5 minutes : au-delà, la fonction a été coupée. */
+const ABANDON_SITE_MINUTES = 12
 
 /**
  * Ferme les rendus lancés par un agent puis laissés en plan (limite de l'agent atteinte, connexion
@@ -110,12 +117,14 @@ export const ABANDON_AGENT_HEURES = 3
  * projet : la reprise (demarrer_rendu) le retrouve. Appelé au passage par les outils MCP.
  */
 export async function fermerRendusAbandonnes() {
-  const vieux = await db.select({ id: rendus.id, compteId: rendus.compteId }).from(rendus).where(and(
-    eq(rendus.canal, "connecte"), inArray(rendus.statut, ["en-attente", "en-cours"]), isNull(rendus.scene),
-    lt(rendus.majLe, new Date(Date.now() - ABANDON_AGENT_HEURES * 3600_000)),
+  const vieux = await db.select({ id: rendus.id, compteId: rendus.compteId, canal: rendus.canal }).from(rendus).where(and(
+    inArray(rendus.statut, ["en-attente", "en-cours"]), isNull(rendus.scene), or(
+      and(eq(rendus.canal, "connecte"), lt(rendus.majLe, new Date(Date.now() - ABANDON_AGENT_HEURES * 3600_000))),
+      and(eq(rendus.canal, "site"), lt(rendus.majLe, new Date(Date.now() - ABANDON_SITE_MINUTES * 60_000))),
+    ),
   )).limit(20)
   for (const v of vieux) {
-    const raison = `Abandonné : aucune nouvelle de l'agent depuis ${ABANDON_AGENT_HEURES} h. Crédits rendus ; le travail déjà fait est gardé pour la reprise.`
+    const raison = v.canal === "site" ? "La fabrication s'est arrêtée en route. Crédits rendus : relancez la vidéo." : `Abandonné : aucune nouvelle de l'agent depuis ${ABANDON_AGENT_HEURES} h. Crédits rendus ; le travail déjà fait est gardé pour la reprise.`
     const fin = await terminerRendu(v.compteId, v.id, { statut: "echoue", erreur: raison }).catch(() => null)
     if (fin) await rembourserRendu(v.compteId, v.id, raison.slice(0, 200)).catch(() => {})
   }

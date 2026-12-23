@@ -36,10 +36,10 @@ async function Contenu({ searchParams }: { searchParams: Promise<Record<string, 
   const nom = moi?.firstName || moi?.fullName || moi?.username || moi?.primaryEmailAddress?.emailAddress || compte?.nom || compte?.email || "Faceless One"
 
   return (
-    <main className="grid min-h-svh place-items-center bg-[#fafafa] px-6">
+    <main className="grid min-h-svh place-items-center bg-[#ebebeb] px-6">
       <div className="grid w-full max-w-md justify-items-center gap-6 text-center">
         <div className="flex items-center gap-4">
-          <span aria-hidden className="grid size-20 place-items-center rounded-full bg-[#242424]">
+          <span aria-hidden className="grid size-20 place-items-center rounded-full bg-[#212121]">
             <span className="grid size-8 grid-cols-2 gap-[4px]">
               <span className="rounded-full bg-white" /><span className="rounded-full bg-white" /><span className="rounded-[4px] bg-white" /><span className="rounded-full bg-[#f0522a]" />
             </span>
@@ -59,9 +59,9 @@ async function Contenu({ searchParams }: { searchParams: Promise<Record<string, 
           )}
         </div>
         <div className="grid gap-3">
-          <h1 className="cal-titre text-[clamp(2rem,6vw,2.75rem)] leading-[1.05] text-[#242424]">Agent connecté</h1>
-          <p className="text-[17px] leading-relaxed text-[#676b75]">
-            <span className="font-semibold text-[#242424]">{client.nom}</span> peut maintenant créer des vidéos dans votre studio Faceless One.
+          <h1 className="mt-6 text-[24px] leading-8 text-balance">Agent connecté</h1>
+          <p className="text-[17px] leading-relaxed text-[#5f5f5f]">
+            <span className="font-semibold text-[#212121]">{client.nom}</span> peut maintenant créer des vidéos dans votre studio Faceless One.
             Retournez à votre agent pour continuer. Vous pouvez fermer cet onglet.
           </p>
         </div>
@@ -73,7 +73,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<Record<string, 
 
 export default function PageAutorise({ searchParams }: PageProps<"/oauth/autorise">) {
   return (
-    <Suspense fallback={<main className="min-h-svh bg-[#fafafa]" />}>
+    <Suspense fallback={<main className="min-h-svh bg-[#ebebeb]" />}>
       <Contenu searchParams={searchParams as Promise<Record<string, string | string[] | undefined>>} />
     </Suspense>
   )

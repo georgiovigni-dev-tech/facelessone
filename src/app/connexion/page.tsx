@@ -30,10 +30,10 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ suite?: strin
   // on ne remontre pas le formulaire, Clerk répondrait « déjà connecté ».
   if ((await auth({ treatPendingAsSignedOut: false })).userId) {
     return (
-      <div className="rounded-[18px] bg-[#f3f4f6] p-6">
-        <p className="text-[15px] font-semibold text-[#242424]">Connexion impossible pour le moment</p>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#676b75]">Votre adresse e-mail n&apos;a pas pu être vérifiée. Déconnectez-vous puis réessayez, de préférence avec Google.</p>
-        <div className="mt-5"><BoutonDeconnexion className="h-10 rounded-[12px] border bg-white px-4 text-[14px] font-medium text-[#242424] hover:bg-[#f9fafb]" /></div>
+      <div className="rounded-[14px] bg-white p-6">
+        <p className="text-[15px] font-semibold text-[#212121]">Connexion impossible pour le moment</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-[#5f5f5f]">Votre adresse e-mail n&apos;a pas pu être vérifiée. Déconnectez-vous puis réessayez, de préférence avec Google.</p>
+        <div className="mt-5"><BoutonDeconnexion className="h-10 rounded-[4px] bg-[#212121] px-4 text-[14px] font-medium text-white hover:bg-[#3a3a3a]" /></div>
       </div>
     )
   }
@@ -44,15 +44,13 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ suite?: strin
 
 export default function PageConnexion({ searchParams }: PageProps<"/connexion">) {
   return (
-    <CadreAuth photo={PHOTOS_AUTH.connexion}>
-      <p className="text-sm text-muted-foreground">Bienvenue sur <span className="font-medium text-foreground">Faceless One</span></p>
-      <h1 className="mt-2 mb-8 text-[2rem] leading-[1.12] font-semibold tracking-[-0.04em]">Connectez-vous à votre atelier</h1>
+    <CadreAuth photo={PHOTOS_AUTH.connexion} titre="Connectez-vous à votre studio">
       <Suspense fallback={<SilhouetteFormulaire champs={2} />}>
         <Contenu searchParams={searchParams as Promise<{ suite?: string }>} />
       </Suspense>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-6 text-center text-[14px] text-[#5f5f5f]">
         Pas encore de compte ?{" "}
-        <Link href="/inscription" className="font-medium text-foreground underline-offset-4 hover:underline">Créer un compte</Link>
+        <Link href="/inscription" className="underline underline-offset-4 hover:text-[#212121]">Créer un compte</Link>
       </p>
     </CadreAuth>
   )

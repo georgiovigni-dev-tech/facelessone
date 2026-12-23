@@ -64,9 +64,9 @@ export function Entrainement({ stats, delai, file, historique }: { stats: Stats;
   const motifs = Object.entries(stats.motifs).sort((a, b) => b[1] - a[1])
 
   return (
-    <main className="grid grid-cols-1 gap-6 p-6 sm:p-10">
+    <main className="grid grid-cols-1 gap-6 p-4 sm:p-6">
       <section>
-        <h1 className="text-[clamp(1.8rem,3vw,2.6rem)] leading-none font-semibold tracking-[-0.05em]">Entraînement <span className="text-brand">filtré</span></h1>
+        <h1 className="text-[20px] leading-7">Entraînement <span className="text-brand">filtré</span></h1>
         <p className="mt-2 max-w-3xl text-muted-foreground">
           Les créations des utilisateurs n&apos;entraînent jamais le modèle directement. Comme chez les grands laboratoires d&apos;IA,
           elles passent par quatre étapes, et le réentraînement reste votre décision, à partir d&apos;une version précise du jeu.
@@ -82,7 +82,7 @@ export function Entrainement({ stats, delai, file, historique }: { stats: Stats;
         <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {[[stats.comptes, "comptes qui consentent"], [stats.aExaminer, "à examiner"], [stats.approuves, "approuvés"], [stats.rejetes, "rejetés"], [stats.exclus, "exclus par les filtres"]].map(([n, l]) => (
             <div key={l as string} className="rounded-2xl border p-4">
-              <dd className="text-3xl font-semibold tracking-[-0.05em] tabular-nums">{n}</dd>
+              <dd className="text-3xl font-semibold tabular-nums">{n}</dd>
               <dt className="text-xs text-muted-foreground">{l}</dt>
             </div>
           ))}
@@ -90,10 +90,10 @@ export function Entrainement({ stats, delai, file, historique }: { stats: Stats;
       </section>
 
       <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
-        <section className="rounded-3xl border bg-background p-6 sm:p-8">
+        <section className="rounded-2xl border bg-card p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-semibold tracking-[-0.04em]">File d&apos;examen</h2>
+              <h2 className="text-[17px] leading-6">File d&apos;examen</h2>
               <p className="mt-1 text-sm text-muted-foreground">Échantillons déjà nettoyés et filtrés, triés par qualité. Lisez, puis approuvez ou rejetez.</p>
             </div>
             <form action={collecter}>
@@ -110,37 +110,37 @@ export function Entrainement({ stats, delai, file, historique }: { stats: Stats;
         </section>
 
         <div className="grid content-start gap-4">
-          <section className="flex flex-col rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8">
-            <BrainCircuit className="size-7 text-brand" />
-            <h2 className="mt-4 text-2xl font-semibold tracking-[-0.04em]">Construire une version</h2>
+          <section className="flex flex-col rounded-2xl bg-primary p-6 text-primary-foreground sm:p-8">
+            <BrainCircuit className="size-7 text-vif" />
+            <h2 className="text-[17px] leading-6 mt-4">Construire une version</h2>
             <p className="mt-2 text-sm text-white/65">{stats.approuves} échantillon(s) approuvé(s). Produit train.jsonl, eval.jsonl et FICHE.md. Aucun réentraînement automatique.</p>
             <form action={lancer} className="mt-6 grid gap-3">
               <textarea name="notes" rows={2} placeholder="Note (facultatif) : ce que cette version doit améliorer…"
-                className="resize-none rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white outline-none placeholder:text-white/35 focus-visible:ring-3 focus-visible:ring-brand/40" />
+                className="resize-none rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white outline-none placeholder:text-white/35 focus-visible:ring-3 focus-visible:ring-ring/40" />
               <button type="submit" disabled={enJeu || !stats.approuves}
-                className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand font-semibold text-white shadow-[0_4px_0_0_oklch(0.5_0.2_33)] active:translate-y-0.5 disabled:opacity-50">
+                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-white font-semibold text-[#18181b] disabled:opacity-50">
                 {enJeu ? <><Loader2 className="size-5 animate-spin" /> Construction…</> : <><BrainCircuit className="size-5" /> Construire la version</>}
               </button>
             </form>
             <Retour etat={etatJeu} clair />
           </section>
 
-          <section className="rounded-3xl border bg-background p-6">
-            <h2 className="text-lg font-semibold tracking-[-0.03em]">Pourquoi des exclusions</h2>
+          <section className="rounded-2xl border bg-card p-6">
+            <h2 className="text-[17px] leading-6">Pourquoi des exclusions</h2>
             <ul className="mt-3 grid gap-2 text-sm">
               {motifs.map(([m, n]) => <li key={m} className="flex justify-between gap-3"><span className="truncate">{motif(m)}</span><span className="tabular-nums text-muted-foreground">{n}</span></li>)}
               {!motifs.length ? <li className="text-muted-foreground">Aucune exclusion pour l&apos;instant.</li> : null}
             </ul>
           </section>
 
-          <section className="flex flex-col rounded-3xl border bg-background p-6">
+          <section className="flex flex-col rounded-2xl border bg-card p-6">
             <Send className="size-6" />
-            <h2 className="mt-3 text-lg font-semibold tracking-[-0.03em]">Publier les règles à jour</h2>
+            <h2 className="text-[17px] leading-6 mt-3">Publier les règles à jour</h2>
             <p className="mt-1 text-sm text-muted-foreground">Copiez vos catégories (règles, étapes, options) vers tous les comptes. Leurs projets et vidéos ne sont jamais touchés.</p>
             <form action={publier} className="mt-4 grid gap-3">
               <textarea name="notes" rows={2} placeholder="Note (facultatif) : ce qui change…"
-                className="resize-none rounded-xl border bg-card p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
-              <button type="submit" disabled={enCat} className="flex h-11 items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground disabled:opacity-50">
+                className="resize-none rounded-xl border bg-white p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
+              <button type="submit" disabled={enCat} className="flex h-10 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-50 hover:bg-primary/85">
                 {enCat ? <><Loader2 className="size-5 animate-spin" /> Publication…</> : <><Send className="size-5" /> Publier à tous les comptes</>}
               </button>
             </form>
@@ -150,7 +150,7 @@ export function Entrainement({ stats, delai, file, historique }: { stats: Stats;
       </div>
 
       <section>
-        <h2 className="text-xl font-semibold tracking-[-0.03em]">Historique</h2>
+        <h2 className="text-[17px] leading-6">Historique</h2>
         <ol className="mt-4 divide-y">
           {historique.map((h) => (
             <li key={h.id} className="grid gap-1 py-3 text-sm sm:grid-cols-[130px_1fr_auto] sm:items-center sm:gap-4">

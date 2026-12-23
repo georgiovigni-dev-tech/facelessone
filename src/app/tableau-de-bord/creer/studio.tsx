@@ -31,7 +31,7 @@ function Fenetre({ titre, onFermer, children }: { titre: string; onFermer: () =>
   }, [onFermer])
   return (
     <div role="dialog" aria-modal="true" aria-label={titre} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm sm:p-10" onClick={onFermer}>
-      <div className="w-full max-w-6xl rounded-3xl bg-background p-6 shadow-2xl sm:p-8" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-6xl rounded-2xl bg-card p-6 shadow-2xl sm:p-8" onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
     </div>
@@ -49,7 +49,7 @@ function SelecteurFormat({ formats, actuel, onChoisir, onStyles, onFermer, nombr
     <>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-semibold tracking-[-0.045em]">Choisissez un format</h2>
+            <h2 className="text-[17px] leading-6">Choisissez un format</h2>
             <p className="mt-1 text-muted-foreground">Chaque format a son style, sa voix et ses règles. Ils ne se mélangent jamais.</p>
           </div>
           <button onClick={onFermer} aria-label="Fermer" className="grid size-10 place-items-center rounded-full hover:bg-muted"><X className="size-5" /></button>
@@ -68,7 +68,7 @@ function SelecteurFormat({ formats, actuel, onChoisir, onStyles, onFermer, nombr
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {formats.map((f) => (
             <button key={f.slug} onClick={() => onChoisir(f.slug)}
-              className={cn("group overflow-hidden rounded-2xl border bg-card text-left transition hover:-translate-y-0.5 hover:shadow-lg", f.slug === actuel && "ring-2 ring-brand ring-offset-2 ring-offset-background")}>
+              className={cn("group overflow-hidden rounded-2xl border bg-card text-left transition hover:border-[#c4c4c4] hover:bg-white", f.slug === actuel && "ring-2 ring-brand ring-offset-2 ring-offset-background")}>
               <div className="relative aspect-video overflow-hidden bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {f.image ? <img src={f.image} alt={`Exemple du format ${f.nom}`} width={480} height={270} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /> : null}
@@ -78,7 +78,7 @@ function SelecteurFormat({ formats, actuel, onChoisir, onStyles, onFermer, nombr
                 {f.slug === actuel ? <span className="absolute top-3 right-3 grid size-7 place-items-center rounded-full bg-brand text-white"><Check className="size-4" /></span> : null}
               </div>
               <div className="p-4">
-                <p className="font-semibold tracking-[-0.02em]">{f.nom}</p>
+                <p className="font-semibold">{f.nom}</p>
                 <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{f.court ?? f.accroche}</p>
                 <p className="mt-3 font-mono text-[11px] text-foreground/60">{f.technique}</p>
               </div>
@@ -142,7 +142,7 @@ function SelecteurStyle({ styles, familles, actuel, onChoisir, onRetirer, onReto
       <div className="flex items-start gap-3">
         <button onClick={onRetour} aria-label="Revenir aux formats" className="mt-1 grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted"><ArrowLeft className="size-5" /></button>
         <div className="min-w-0 flex-1">
-          <h2 className="text-3xl font-semibold tracking-[-0.045em]">Le style des images</h2>
+          <h2 className="text-[17px] leading-6">Le style des images</h2>
           <p className="mt-1 text-muted-foreground">
             {styles.length} styles{nomFormat ? ` du format « ${nomFormat} »` : ""}. Le style décide de l&apos;allure des
             images ; le format garde ses règles, sa durée et son montage.
@@ -161,12 +161,12 @@ function SelecteurStyle({ styles, familles, actuel, onChoisir, onRetirer, onReto
           <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)}
             placeholder="Chercher un style, une famille…" aria-label="Chercher un style"
-            className="h-11 w-full rounded-xl border bg-card pr-3 pl-9 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-brand" />
+            className="h-11 w-full rounded-xl border bg-card pr-3 pl-9 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring" />
         </div>
         <p className="text-sm text-muted-foreground tabular-nums">{visibles.length} style{visibles.length > 1 ? "s" : ""}</p>
       </div>
 
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto [scrollbar-width:none]">
         <div className="flex w-max gap-2 pb-1">
           <button type="button" onClick={() => setFamille(null)}
             className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap",
@@ -187,7 +187,7 @@ function SelecteurStyle({ styles, familles, actuel, onChoisir, onRetirer, onReto
             const actif = libelleStyle(s) === actuel
             return (
               <button key={s.slug} ref={actif ? carteActive : undefined} onClick={() => onChoisir(s)}
-                className={cn("group overflow-hidden rounded-2xl border bg-card text-left transition hover:-translate-y-0.5 hover:shadow-lg", actif && "ring-2 ring-brand ring-offset-2 ring-offset-background")}>
+                className={cn("group overflow-hidden rounded-2xl border bg-card text-left transition hover:border-[#c4c4c4] hover:bg-white", actif && "ring-2 ring-brand ring-offset-2 ring-offset-background")}>
                 <div className="relative aspect-video overflow-hidden bg-muted">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.apercu} alt={`Image du style ${s.nom}`} width={1280} height={720} loading="lazy" decoding="async"
@@ -214,10 +214,10 @@ function SelecteurStyle({ styles, familles, actuel, onChoisir, onRetirer, onReto
 
 function Segments({ options, valeur, onChange, nom }: { options: string[]; valeur: string; onChange: (v: string) => void; nom: string }) {
   return (
-    <div role="radiogroup" aria-label={nom} className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-1 rounded-xl bg-muted p-1">
+    <div role="radiogroup" aria-label={nom} className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-1.5">
       {options.map((o) => (
         <button key={o} type="button" role="radio" aria-checked={o === valeur} onClick={() => onChange(o)}
-          className={cn("min-w-0 truncate rounded-lg px-2 py-2 text-sm font-medium whitespace-nowrap transition", o === valeur ? "bg-card text-foreground shadow-sm" : "text-foreground/55 hover:text-foreground")}>
+          className={cn("h-8 min-w-0 truncate rounded-lg border px-2 text-[13px] font-medium whitespace-nowrap transition-colors", o === valeur ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background text-muted-foreground hover:text-foreground")}>
           {o}
         </button>
       ))}
@@ -435,7 +435,7 @@ LE STYLE DES IMAGES EST IMPOSÉ : ${fiche}
 
 /* ---------------- Studio ---------------- */
 
-export function Studio({ chaine, formats, creations: toutes, prompts, formatInitial, styleInitial, modele: modeleInitial, coutAuto = 40, rendusServeur = true, voixAuto = false, stylesLemo, famillesLemo }: {
+export function Studio({ chaine, formats, creations: toutes, prompts, formatInitial, styleInitial, ideeInitiale, modele: modeleInitial, coutAuto = 40, rendusServeur = true, voixAuto = false, stylesLemo, famillesLemo }: {
   coutAuto?: number
   /** Rendu par nos serveurs ouvert pour ce compte ? Sinon : l'agent IA de l'utilisateur, via le MCP. */
   rendusServeur?: boolean
@@ -444,6 +444,8 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
   chaine: Chaine; formats: FormatStudio[]; creations: Creation[]; prompts: Record<string, PromptFormat>; formatInitial?: string
   /** Slug d'un style de la bibliothèque : la vidéo part de ce style (lien « Créer dans ce style »). */
   styleInitial?: string
+  /** Texte écrit dans la case de l'accueil. */
+  ideeInitiale?: string
   modele?: ModeleStudio | null
   stylesLemo: StyleLemo[]; famillesLemo: { nom: string; nombre: number }[]
 }) {
@@ -465,7 +467,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
   })
   const [voix, setVoix] = useState(f?.voix[0] ?? "")
   const [texte, setTexte] = useState(f?.textes[0] ?? "")
-  const [titre, setTitre] = useState("")
+  const [titre, setTitre] = useState(ideeInitiale ?? "")
   const [fichierVoix, setFichierVoix] = useState<File | null>(null)
   const [reponse, setReponse] = useState("")
   const [envoi, setEnvoi] = useState<string | null>(null)
@@ -572,7 +574,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
   const exemple = f.exemple && /.mp4$/i.test(f.exemple) ? `/api/medias/videos/${f.exemple}` : creations.find((c) => c.video && c.format?.slug === f.slug)?.video ?? null
 
   return (
-    <div className="grid gap-4 p-4 lg:h-[calc(100svh-4rem)] lg:grid-cols-[440px_1fr] lg:overflow-hidden">
+    <div className="grid lg:h-svh lg:grid-cols-[380px_minmax(0,1fr)] lg:overflow-hidden xl:grid-cols-[460px_minmax(0,1fr)]">
       {lecture !== null ? <LecteurVideo liste={finies.map(versLecture)} index={lecture} onChange={setLecture} onFermer={() => setLecture(null)} /> : null}
       {choix ? (
         <Fenetre titre={choix === "formats" ? "Choisir un format" : choix === "style-seul" ? "Partir d'un style" : `Le style des images · format « ${f.nom} »`} onFermer={() => setChoix(null)}>
@@ -589,11 +591,12 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
       ) : null}
 
       {/* -------- Panneau Créer -------- */}
-      <section aria-label="Créer une vidéo" className="flex min-h-0 flex-col rounded-3xl border bg-background">
-        <div role="tablist" className="flex gap-6 px-6 pt-5">
+      <section aria-label="Créer une vidéo" className="flex min-h-0 flex-col border-b bg-card lg:border-r lg:border-b-0">
+        <h1 className="text-[20px] leading-7 px-4 pt-4 text-[18px]">Vidéo</h1>
+        <div role="tablist" className="flex gap-2 px-4 pt-3">
           {([["creer", "Créer une vidéo"], ["chatgpt", "Avec ChatGPT"]] as const).map(([id, l]) => (
             <button key={id} role="tab" aria-selected={onglet === id} onClick={() => setOnglet(id)}
-              className={cn("border-b-2 pb-3 text-[17px] font-semibold tracking-[-0.02em] transition", onglet === id ? "border-foreground text-foreground" : "border-transparent text-foreground/40 hover:text-foreground/70")}>
+              className={cn("h-10 rounded-xl border px-3.5 text-[14px] font-semibold transition-colors", onglet === id ? "border-transparent bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
               {l}
             </button>
           ))}
@@ -606,7 +609,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
           <input type="hidden" name="orientation" value={orientation} />
           <input type="hidden" name="plateformes" value={publier.join(",")} />
 
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-4">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-4 [scrollbar-width:thin]">
             {/* Carte du format. La grande image est TOUJOURS celle du format : c'est lui qui
                 décide du propos, de la durée et du montage. L'aperçu du style ne vient qu'en
                 vignette sur sa ligne — en grand il écrasait le format et son texte d'origine
@@ -632,7 +635,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
                 ) : null}
               </div>
               <div className="absolute inset-x-4 bottom-3.5 text-white">
-                <p className="text-[26px] leading-none font-semibold tracking-[-0.045em]" style={{ color: f.couleur ?? "#fff" }}>{f.nom}</p>
+                <p className="text-[20px] leading-tight font-semibold">{f.nom}</p>
                 {styleLemoActif ? (
                   <span className="mt-2 inline-flex max-w-full items-center gap-2 rounded-lg bg-black/55 py-1 pr-2.5 pl-1 backdrop-blur">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -660,7 +663,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
                     <input type="hidden" name="modele" value={modele.nom} />
                     <input type="hidden" name="structure" value={modele.structure} />
                     <div className="flex items-start justify-between gap-3">
-                      <p className="min-w-0 truncate font-semibold tracking-[-0.02em]">{modele.nom}</p>
+                      <p className="min-w-0 truncate font-semibold">{modele.nom}</p>
                       <button type="button" onClick={() => setModele(null)} aria-label="Retirer le modèle"
                         className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">
                         <X className="size-3.5" />
@@ -669,7 +672,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
                   </div>
                 ) : null}
 
-                <label className="block rounded-2xl border bg-card p-4 focus-within:ring-3 focus-within:ring-ring/30">
+                <label className="block rounded-2xl border border-input bg-white p-4 focus-within:border-ring">
                   <textarea name="titre" required aria-label="Titre de la vidéo" value={titre} onChange={(e) => setTitre(e.target.value)} rows={3}
                     placeholder={modele ? modele.titreExemple : "Décrivez votre vidéo"}
                     className="w-full resize-none bg-transparent text-[15px] leading-relaxed outline-none placeholder:text-foreground/30" />
@@ -757,13 +760,13 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
                     )}
                   </div>
                   <textarea name="notes" rows={2} placeholder="Notes pour l'agent" aria-label="Notes pour l'agent"
-                    className="w-full resize-none rounded-xl border bg-card p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
+                    className="w-full resize-none rounded-xl border bg-white p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
                 </div>
               </>
             )}
           </div>
 
-          <div className="border-t p-4">
+          <div className="p-4 pt-2">
             {etat.erreur ? <p role="alert" className="mb-2 text-sm text-destructive">{etat.erreur}</p> : null}
             {envoi ? <p role="status" className="mb-2 text-sm text-muted-foreground">{envoi}</p> : null}
             {onglet === "chatgpt" && prompt && !pret && !enCours ? (
@@ -779,11 +782,11 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
               </div>
             ) : null}
             <button type="submit" name="canal" value={onglet === "chatgpt" || !rendusServeur ? "connecte" : "worker"} disabled={enCours || !pret}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand text-[17px] font-semibold tracking-[-0.01em] text-white shadow-[0_4px_0_0_oklch(0.5_0.2_33)] transition active:translate-y-0.5 active:shadow-[0_2px_0_0_oklch(0.5_0.2_33)] disabled:opacity-45">
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85 disabled:bg-muted disabled:text-muted-foreground">
               {enCours ? <><Loader2 className="size-5 animate-spin" /> Création…</>
                 : onglet === "chatgpt" ? <>Créer le projet et préparer la demande <Sparkles className="size-5" /></>
                 : !rendusServeur ? <>Préparer la demande pour mon agent IA <Sparkles className="size-5" /></>
-                : <>Créer la vidéo <Sparkles className="size-5" /> <span className="font-mono text-[15px] opacity-90">{duree || "selon la voix"}{coutAuto ? ` · ${coutAuto} crédits` : ""}</span></>}
+                : <>Créer la vidéo <Sparkles className="size-5" /> <span className="text-[14px] font-normal opacity-75">{duree || "selon la voix"}{coutAuto ? ` · ${coutAuto} crédits` : ""}</span></>}
             </button>
             {onglet === "creer" && rendusServeur ? (
               <button type="submit" name="canal" value="connecte" disabled={enCours || !pret}
@@ -796,7 +799,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
       </section>
 
       {/* -------- Zone d'aperçu -------- */}
-      <section aria-label="Vos créations" className="relative flex min-h-[70svh] flex-col overflow-hidden rounded-3xl border bg-background">
+      <section aria-label="Vos créations" className="relative flex min-h-[70svh] flex-col overflow-hidden lg:min-h-0">
         <div className="flex items-center gap-2 p-4">
           <button onClick={() => setVue("historique")} className={cn("inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition", vue === "historique" ? "bg-muted text-foreground" : "text-foreground/55 hover:text-foreground")}>
             <FolderClock className="size-4" /> Historique <span className="rounded-md bg-background px-1.5 text-xs tabular-nums">{creations.length}</span>
@@ -812,7 +815,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
 
         {demande && vue === "historique" ? (
           <div className="mx-4 mb-2 flex items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-sm text-primary-foreground">
-            <Check className="size-4 shrink-0 text-brand" />
+            <Check className="size-4 shrink-0 text-vif" />
             <p className="min-w-0 flex-1">Vidéo créée. Demande copiée, collez-la à votre agent IA : <code className="font-mono text-white/80">{demande}</code></p>
             <button type="button" onClick={() => navigator.clipboard.writeText(demande)} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-xs hover:bg-white/20"><Copy className="size-3.5" /> Copier</button>
             <button type="button" onClick={() => setDemande(null)} aria-label="Fermer" className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-white/10"><X className="size-4" /></button>
@@ -839,11 +842,11 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
         ) : (
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex-1 overflow-y-auto px-6 pb-6 sm:px-12">
-              <h1 className="mt-6 max-w-[16ch] text-[clamp(2.6rem,5.2vw,4.8rem)] leading-[0.95] font-semibold tracking-[-0.06em] lg:mt-14">
-                Créez vos vidéos <span className="text-brand">en une phrase.</span>
-              </h1>
+              <h2 className="affiche mt-6 text-[26px] leading-tight sm:text-[32px] lg:mt-14">
+                Créez vos vidéos en une phrase<span aria-hidden className="text-vif">_</span>
+              </h2>
 
-              <div className="mt-10 grid gap-4 md:h-[300px] md:grid-cols-[1fr_1.2fr_1fr]">
+              <div className="mt-10 grid gap-4 md:h-[300px] md:grid-cols-[1fr_1.2fr_1fr] lg:grid-cols-1 lg:h-auto xl:h-[260px] xl:grid-cols-[1fr_1.2fr_1fr]">
                 <button type="button" onClick={() => entree.current?.click()} className="grid aspect-[4/3] min-h-0 place-items-center rounded-2xl border-2 border-dashed text-center hover:bg-muted/60 md:aspect-auto md:h-full">
                   <span>
                     <AudioLines className="mx-auto size-7" />
@@ -880,7 +883,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
                 ))}
               </div>
               <div className="min-w-0">
-                <p className="text-lg font-semibold tracking-[-0.03em]">Vous ne savez pas par où commencer ?</p>
+                <p className="text-lg font-semibold">Vous ne savez pas par où commencer ?</p>
               </div>
               <ArrowRight className="ml-auto size-5 shrink-0 transition-transform group-hover:translate-x-1" />
             </Link>

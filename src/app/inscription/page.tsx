@@ -18,15 +18,13 @@ async function Contenu() {
 
 export default function PageInscription() {
   return (
-    <CadreAuth photo={PHOTOS_AUTH.inscription}>
-      <p className="text-sm text-muted-foreground">Bienvenue sur <span className="font-medium text-foreground">Faceless One</span></p>
-      <h1 className="mt-2 mb-8 text-[2rem] leading-[1.12] font-semibold tracking-[-0.04em]">Créez votre atelier en une minute</h1>
+    <CadreAuth photo={PHOTOS_AUTH.inscription} titre="Créez votre compte">
       <Suspense fallback={<SilhouetteFormulaire champs={3} />}>
         <Contenu />
       </Suspense>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-6 text-center text-[14px] text-[#5f5f5f]">
         Déjà un compte ?{" "}
-        <Link href="/connexion" className="font-medium text-foreground underline-offset-4 hover:underline">Se connecter</Link>
+        <Link href="/connexion" className="underline underline-offset-4 hover:text-[#212121]">Se connecter</Link>
       </p>
     </CadreAuth>
   )

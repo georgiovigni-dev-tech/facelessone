@@ -47,11 +47,11 @@ export function Performances({ chaine, projets, envois }: { chaine: { nom: strin
   const copier = (t: string) => { navigator.clipboard.writeText(t); setCopie(t); setTimeout(() => setCopie(null), 1500) }
 
   return (
-    <div className="mx-auto grid max-w-[1680px] gap-4 p-4 xl:grid-cols-[460px_1fr]">
-      <section className="flex flex-col gap-4 rounded-3xl border bg-background p-6">
+    <div className="mx-auto grid w-full max-w-[1400px] gap-4 p-4 sm:p-6 xl:grid-cols-[460px_1fr]">
+      <section className="flex flex-col gap-4 rounded-2xl border bg-card p-6">
         <div>
           <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{chaine.nom}</p>
-          <h1 className="mt-2 text-[clamp(2rem,3vw,2.8rem)] leading-none font-semibold tracking-[-0.055em]">Mes <span className="text-brand">performances</span></h1>
+          <h1 className="text-[20px] leading-7">Mes <span className="text-brand">performances</span></h1>
           <p className="mt-2 text-sm text-muted-foreground">Envoyez les captures de vos statistiques (vues, rétention, abonnés, revenus…). Votre agent IA les analyse et vous dit quoi améliorer.</p>
         </div>
 
@@ -108,7 +108,7 @@ export function Performances({ chaine, projets, envois }: { chaine: { nom: strin
         </div>
 
         <button onClick={envoyer} disabled={!fichiers.length || !!envoi}
-          className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand font-semibold text-white shadow-[0_4px_0_0_oklch(0.5_0.2_33)] active:translate-y-0.5 disabled:opacity-45">
+          className="flex h-10 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-45 hover:bg-primary/85">
           {envoi ? <><Loader2 className="size-5 animate-spin" /> Envoi {envoi.fait}/{envoi.total}…</> : <><Send className="size-5" /> Envoyer pour analyse</>}
         </button>
         {fini ? (
@@ -120,8 +120,8 @@ export function Performances({ chaine, projets, envois }: { chaine: { nom: strin
         <p className="text-xs leading-relaxed text-muted-foreground">Si vous partagez vos créations, ces captures servent aussi à améliorer les modèles (réglable dans le menu de votre compte, en haut à droite).</p>
       </section>
 
-      <section className="rounded-3xl border bg-background p-6 sm:p-8">
-        <h2 className="text-2xl font-semibold tracking-[-0.04em]">Historique <span className="text-muted-foreground">· {envois.length}</span></h2>
+      <section className="rounded-2xl border bg-card p-6 sm:p-8">
+        <h2 className="text-[17px] leading-6">Historique <span className="text-muted-foreground">· {envois.length}</span></h2>
         <div className="mt-6 grid gap-4">
           {envois.map((e) => {
             const p = plateforme(e.plateforme)

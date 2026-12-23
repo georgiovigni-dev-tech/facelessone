@@ -10,16 +10,16 @@ export function PageLegale({ titre, chemin, children }: { titre: string; chemin:
     <div className="flex min-h-svh flex-col bg-background">
       <Entete />
       {/* Même mise en page que la documentation : colonne fixe sur ordinateur, panneau sur téléphone. */}
-      <main className="mx-auto grid w-full max-w-[1320px] flex-1 grid-cols-1 px-4 pt-8 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12 lg:px-8 lg:pt-14">
+      <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 px-6 pt-10 pb-24 sm:px-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16 lg:pt-24 lg:pb-32">
         <MenuLegalLateral pages={PAGES_LEGALES} chemin={chemin} />
         <article className="w-full max-w-[720px] min-w-0">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">Informations légales</p>
             <MenuLegalMobile pages={PAGES_LEGALES} chemin={chemin} />
           </div>
-          <h1 className="cal-titre mt-2 text-[34px] leading-tight sm:text-[44px]">{titre}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Dernière mise à jour : {MISE_A_JOUR}</p>
-          <div className="mt-8 space-y-4 text-[15.5px] leading-relaxed text-muted-foreground [&_h2]:mt-10 [&_h2]:text-[22px] [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-foreground [&_ul]:space-y-1">
+          <h1 className="mt-3 text-[40px] leading-[1.056] text-balance sm:text-[64px]">{titre}</h1>
+          <p className="mt-5 text-[14px] text-muted-foreground">Dernière mise à jour : {MISE_A_JOUR}</p>
+          <div className="mt-12 space-y-4 text-[16px] leading-relaxed text-muted-foreground [&_h2]:mt-14 [&_h2]:border-t [&_h2]:pt-8 [&_h2]:text-[26px] [&_h2]:leading-8 [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-foreground [&_ul]:space-y-1">
             {children}
           </div>
         </article>

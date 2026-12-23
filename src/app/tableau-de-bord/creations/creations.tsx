@@ -70,17 +70,17 @@ export function Creations({ chaine, creations, videos }: { chaine: string; creat
   const lisibles = lesVideos.filter((v): v is Video & { url: string } => !!v.url)
 
   return (
-    <div className="mx-auto max-w-[1680px] p-4">
-      <div className="rounded-3xl border bg-background p-6 sm:p-10">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+    <div className="mx-auto w-full max-w-[1400px] p-4 sm:p-6">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{chaine}</p>
-            <h1 className="mt-2 text-[clamp(2.2rem,4vw,3.6rem)] leading-[1] font-semibold tracking-[-0.055em]">Mes <span className="text-brand">créations</span></h1>
+            <h1 className="text-[20px] leading-7">Mes <span className="text-brand">créations</span></h1>
           </div>
-          <Link href="/tableau-de-bord/creer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white shadow-[0_3px_0_0_oklch(0.5_0.2_33)]"><Plus className="size-4" /> Nouvelle vidéo</Link>
+          <Link href="/tableau-de-bord/creer" className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85"><Plus className="size-4" /> Nouvelle vidéo</Link>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-2">
           <div className="flex gap-1 rounded-xl bg-muted p-1">
             {([["projets", `Projets · ${creations.filter((c) => !projetsEfface.includes(c.id)).length}`], ["videos", `Vidéos · ${videos.filter((v) => !effacees.includes(v.id)).length}`]] as const).map(([k, l]) => (
               <button key={k} onClick={() => setVue(k)} className={cn("rounded-lg px-4 py-2 text-sm font-medium transition", vue === k ? "bg-card shadow-sm" : "text-foreground/55 hover:text-foreground")}>{l}</button>
@@ -89,7 +89,7 @@ export function Creations({ chaine, creations, videos }: { chaine: string; creat
           {vue === "projets" ? (
             <div className="flex gap-1">
               {([["tout", "Tout"], ["cours", "En cours"], ["finies", "Terminées"]] as const).map(([k, l]) => (
-                <button key={k} onClick={() => setFiltre(k)} className={cn("rounded-full border px-3 py-1.5 text-xs font-medium", filtre === k ? "border-foreground bg-foreground text-background" : "hover:bg-muted")}>{l}</button>
+                <button key={k} onClick={() => setFiltre(k)} className={cn("rounded-full border px-3 py-1.5 text-xs font-medium", filtre === k ? "border-foreground bg-foreground text-background" : "bg-card hover:bg-white")}>{l}</button>
               ))}
             </div>
           ) : null}

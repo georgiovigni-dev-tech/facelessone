@@ -22,7 +22,7 @@ export default function Erreur({ error }: { error: Error & { digest?: string } }
 
   return (
     <main className="flex min-h-svh flex-1 flex-col items-center justify-center px-6 text-center">
-      <h1 className="text-[2rem] leading-[1.12] font-semibold tracking-[-0.04em]">
+      <h1 className="text-[28px] leading-tight text-balance">
         Quelque chose n&apos;a pas fonctionné
       </h1>
       <div className="mt-8 flex items-center gap-3">

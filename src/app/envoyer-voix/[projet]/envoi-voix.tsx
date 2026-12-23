@@ -26,9 +26,9 @@ export function EnvoiVoix({ action }: { action: string }) {
   }
 
   if (etat.e === "fini") return (
-    <div className="mt-8 rounded-[12px] border bg-white p-5">
-      <p className="flex items-center gap-2 text-[15px] font-medium text-[#242424]"><Check className="size-5" /> Voix reçue{etat.duree ? ` (${Math.round(etat.duree)} s)` : ""}</p>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#676b75]">Retournez dans la discussion avec votre agent et dites-lui « C&apos;est envoyé ».</p>
+    <div className="mt-8 rounded-[4px] border bg-white p-5">
+      <p className="flex items-center gap-2 text-[15px] font-medium text-[#212121]"><Check className="size-5" /> Voix reçue{etat.duree ? ` (${Math.round(etat.duree)} s)` : ""}</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-[#5f5f5f]">Retournez dans la discussion avec votre agent et dites-lui « C&apos;est envoyé ».</p>
     </div>
   )
 
@@ -37,7 +37,7 @@ export function EnvoiVoix({ action }: { action: string }) {
       <input ref={champ} type="file" accept="audio/*,.mp3,.m4a,.wav" className="hidden"
         onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ""; if (f) void envoyer(f) }} />
       <button type="button" disabled={etat.e === "envoi"} onClick={() => champ.current?.click()}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#242424] px-5 text-[15px] font-medium text-white hover:bg-[#3a3a3a] disabled:opacity-60">
+        className="flex h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-[#212121] px-5 text-[15px] font-medium text-white hover:bg-[#3a3a3a] disabled:opacity-60">
         {etat.e === "envoi" ? <><Loader2 className="size-5 animate-spin" /> Envoi en cours…</> : <><Upload className="size-5" /> Choisir le MP3</>}
       </button>
       {etat.e === "erreur" && <p className="mt-3 text-[14px] text-[#b42318]">{etat.message}</p>}

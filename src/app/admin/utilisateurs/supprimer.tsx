@@ -21,9 +21,9 @@ export function SupprimerCompte({ id, nom, email, projets, videos }: { id: strin
       </button>
       {ouvert ? (
         <div role="dialog" aria-modal="true" aria-label={`Supprimer ${nom}`} className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4 backdrop-blur-sm" onClick={fermer}>
-          <div className="w-full max-w-md rounded-3xl bg-background p-6 text-left shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md rounded-2xl bg-card p-6 text-left shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-xl font-semibold tracking-[-0.03em] text-destructive"><AlertTriangle className="size-5" /> Supprimer ce compte ?</h2>
+              <h2 className="text-[17px] leading-6 flex items-center gap-2 text-destructive"><AlertTriangle className="size-5" /> Supprimer ce compte ?</h2>
               <button onClick={fermer} aria-label="Fermer" className="grid size-9 place-items-center rounded-full hover:bg-muted"><X className="size-4" /></button>
             </div>
             {etat.message ? (

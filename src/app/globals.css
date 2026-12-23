@@ -1,10 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, :where(html:not([data-public="clair"])) .theme-public *, :where(html:not([data-public="clair"])).theme-public *));
 
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-geist);
   --font-mono: var(--font-geist-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -29,10 +29,18 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-brand: var(--brand);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-vif: var(--vif);
+  --color-panneau: var(--panneau);
+  --font-titre: var(--font-mona);
+  /* Rayons relevés sur hedra.com. Ils changent avec le thème : site public plus carré, atelier plus rond. */
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-2xl: var(--r-2xl);
+  --radius-3xl: var(--r-3xl);
+  --radius-4xl: var(--r-3xl);
   --animate-defile: defile 60s linear infinite;
   @keyframes defile {
     from { transform: translateX(0); }
@@ -40,50 +48,153 @@
   }
 }
 
+/*
+ * Design de référence : hedra.com (relevé le 2026-12-23).
+ * Clair (:root) = pages secondaires : fond blanc, panneaux beiges #f2f1ed, encre #0a0a0a.
+ * Nuit (.dark)  = en-tête et pied de page : fond #0a0a0a, panneaux #141414, gris #a8a6a0.
+ * .theme-public = accueil et documentation : nuit par défaut, clair si le visiteur le choisit (data-public="clair" sur <html>).
+ * Atelier (.atelier) = studio et console, comme hedra.com/app : fond #ededed, barre #e3e3e3, cartes #f5f5f5.
+ * Accent unique : l'orange --vif (point des titres, barre de progression), avec parcimonie.
+ */
 :root {
-  /* Palette de cal.com (référence de tout le site depuis le 2026-12-14) */
-  --radius: 0.75rem;
   --background: #ffffff;
-  --foreground: #242424;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --card-foreground: #242424;
+  --card-foreground: #0a0a0a;
   --popover: #ffffff;
-  --popover-foreground: #242424;
-  --primary: #242424;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
   --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #242424;
-  --muted: #f3f4f6;
-  --muted-foreground: #676b75;
-  --accent: #f3f4f6;
-  --accent-foreground: #242424;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #9ca3af;
-  --sidebar: #f9fafb;
-  --sidebar-foreground: #242424;
-  --sidebar-border: #e5e7eb;
-  --sidebar-accent: #f3f4f6;
-  --brand: #242424;
+  --secondary: #f2f1ed;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f2f1ed;
+  --muted-foreground: #5c5b57;
+  --accent: #f2f1ed;
+  --accent-foreground: #0a0a0a;
+  --destructive: #c8321f;
+  --border: rgba(10, 10, 10, 0.12);
+  --input: rgba(10, 10, 10, 0.16);
+  --ring: #8a8882;
+  --sidebar: #f2f1ed;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-border: rgba(10, 10, 10, 0.12);
+  --sidebar-accent: #e8e6df;
+  --brand: #0a0a0a;
+  --brand-foreground: #ffffff;
+  --vif: #ff6a45;
+  --panneau: #f2f1ed;
+  --radius: 4px;
+  --r-sm: 2px;
+  --r-md: 2px;
+  --r-lg: 4px;
+  --r-xl: 4px;
+  --r-2xl: 8px;
+  --r-3xl: 14px;
+}
+
+.atelier {
+  color-scheme: light;
+  --background: #ededed;
+  --foreground: #212121;
+  --card: #f5f5f5;
+  --card-foreground: #212121;
+  --popover: #f5f5f5;
+  --popover-foreground: #212121;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: #e3e3e3;
+  --secondary-foreground: #212121;
+  --muted: #e3e3e3;
+  --muted-foreground: #626262;
+  --accent: #e3e3e3;
+  --accent-foreground: #212121;
+  --border: #d9d9d9;
+  --input: #cbcbcb;
+  --ring: #8f8f8f;
+  --sidebar: #e3e3e3;
+  --sidebar-foreground: #18181b;
+  --sidebar-border: #d9d9d9;
+  --sidebar-accent: #d7d7d7;
+  --brand: #18181b;
+  --brand-foreground: #fafafa;
+  --vif: #ff503b;
+  --r-sm: 4px;
+  --r-md: 4px;
+  --r-lg: 8px;
+  --r-xl: 10px;
+  --r-2xl: 12px;
+  --r-3xl: 14px;
+}
+
+.dark, html:not([data-public="clair"]) .theme-public, html:not([data-public="clair"]).theme-public {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --card: #141414;
+  --card-foreground: #ffffff;
+  --popover: #1a1a1a;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #141414;
+  --secondary: #222222;
+  --secondary-foreground: #ffffff;
+  --muted: #1f1f1f;
+  --muted-foreground: #a8a6a0;
+  --accent: #262626;
+  --accent-foreground: #ffffff;
+  --destructive: #ff6b57;
+  --border: rgba(255, 255, 255, 0.13);
+  --input: rgba(255, 255, 255, 0.18);
+  --ring: #a8a6a0;
+  --sidebar: #0a0a0a;
+  --sidebar-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.13);
+  --sidebar-accent: #1f1f1f;
+  --brand: #ffffff;
+  --brand-foreground: #141414;
+  --panneau: #141414;
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground; }
-  /* Titres en Cal Sans (une seule graisse : pas de gras simulé). */
-  h1, h2, h3 { font-family: var(--font-cal), var(--font-inter), system-ui, sans-serif; font-weight: 400; font-synthesis: none; }
+  body { @apply bg-background text-foreground; letter-spacing: -0.02em; }
   /* Filet anti-débordement : une grille sans colonnes précisées prend UNE colonne qui ne dépasse
      jamais son parent (minmax(0,1fr)), au lieu de s'élargir au contenu le plus large (texte non coupé,
      ligne qui défile…). Les classes grid-cols-* (couche utilities) passent toujours devant. */
   .grid { grid-template-columns: minmax(0, 1fr); }
   /* …et ses cases peuvent rétrécir : sans ça, une case garde la largeur de son texte le plus long. */
   .grid > * { min-width: 0; }
+  code, pre, .font-mono { letter-spacing: 0; }
 }
 
-/* Page d'accueil (inspiration icoben.es) : angles droits, filets fins, aucune ombre. */
-.panneau { border: 1px solid var(--border); background: var(--background); }
+/* Hors couche exprès : les titres gardent leur police et leur graisse, quelles que soient les classes. */
+h1, h2, .titre {
+  font-family: var(--font-mona), var(--font-geist), system-ui, sans-serif;
+  font-stretch: 125%;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
 
-/* Page d'accueil façon cal.com : Inter pour le texte, Cal Sans pour les titres et les boutons. */
-.cal { font-family: var(--font-inter), system-ui, sans-serif; }
-.cal .cal-titre, .cal h1, .cal h2, .cal h3, .cal a[class*="rounded-[1"], .cal header nav { font-family: var(--font-cal), var(--font-inter), system-ui, sans-serif; font-weight: 400; }
+/* Dans l'atelier, les titres de page restent sobres (Geist) ; .affiche garde la police large des grands messages. */
+.atelier :is(h1, h2):not(.affiche) {
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-stretch: 100%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Papier millimétré de la partie claire (hedra.com) : filets fins de 24 px, forts de 96 px, cercles aux croisements. */
+.papier {
+  background-color: #f2f1ed;
+  background-image:
+    radial-gradient(circle at 48px 48px, transparent 10px, rgba(10, 10, 10, 0.09) 10.4px, rgba(10, 10, 10, 0.09) 11px, transparent 11.4px),
+    linear-gradient(rgba(10, 10, 10, 0.075) 1px, transparent 1px), linear-gradient(90deg, rgba(10, 10, 10, 0.075) 1px, transparent 1px),
+    linear-gradient(rgba(10, 10, 10, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(10, 10, 10, 0.035) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  background-position: 0 0, 0 48px, 48px 0, 0 0, 0 0;
+}
+
+@keyframes avance { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes teinte { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.6; } }
+
+/* Fin des styles communs. */
