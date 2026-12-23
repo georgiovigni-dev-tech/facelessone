@@ -4,7 +4,8 @@
 //   ciel: false → intérieur (pas de ciel) · chaud → lumière et vignette chaudes
 //   vues: { cadre: {de, a, vise, fov} } → cadrages propres au décor
 //   autres / foule: places des seconds rôles et des habitants · public: la foule fait face à la scène
-import { THREE, V, B, M, AMB, vert, clamp, alea, toile, tex, ombre, maison, crepi, bardage, bitume, opus, planches, briques, pierre, terre, papierPeint, store, piece, tirelire, arbre, fenetre, guirlande, herbe, buisson, lampadaire, pancarte } from './village.js';
+import { THREE, V, B, M, AMB, UNI, vert, clamp, alea, toile, tex, ombre, maison, crepi, bardage, bitume, opus, planches, briques, pierre, terre, papierPeint, store, piece, tirelire, arbre, fenetre, guirlande, herbe, buisson, lampadaire, pancarte } from './village.js';
+import { solRoute } from './village-univers.js';
 
 export const LOIN = 1;   // calque des éléments lointains, dessinés flous
 const cyl = (a, b, h, m, x = 0, y = 0, z = 0, n = 28) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, n), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
@@ -12,7 +13,7 @@ const bille = (r, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const o =
 
 function monde({ soleil = [-20, 32, 24], cible = [0, 2, -3], portee = 22, chaud = false } = {}) {
   const s = new THREE.Scene(), c = V(...cible);
-  const [hc, hs, hi, dc, di] = chaud ? ['#fff1da', '#dcb08a', AMB.nuit ? 1.4 : 1.75, '#ffeccb', 2.3] : AMB.nuit ? ['#6f8be0', '#27315c', 1.15, '#a9c0ff', 1.15] : AMB.soir ? ['#c9b0ee', '#e8a884', 1.45, '#ffb273', 2.7] : AMB.neige ? ['#cfe0ff', '#dfe8f8', 1.7, '#fff1d8', 2.4] : ['#b9d0ff', '#e0b48a', 1.75, '#fff1d8', 3.1];
+  const [hc, hs, hi, dc, di] = (!chaud && UNI.lum?.[AMB.nom]) || (chaud ? ['#fff1da', '#dcb08a', AMB.nuit ? 1.4 : 1.75, '#ffeccb', 2.3] : AMB.nuit ? ['#6f8be0', '#27315c', 1.15, '#a9c0ff', 1.15] : AMB.soir ? ['#c9b0ee', '#e8a884', 1.45, '#ffb273', 2.7] : AMB.neige ? ['#cfe0ff', '#dfe8f8', 1.7, '#fff1d8', 2.4] : ['#b9d0ff', '#e0b48a', 1.75, '#fff1d8', 3.1]);
   const h = new THREE.HemisphereLight(hc, hs, hi), d = new THREE.DirectionalLight(dc, di), r = new THREE.DirectionalLight(chaud ? '#ffd7a0' : '#8fb4ff', .35);
   d.position.set(...soleil).add(c); d.target.position.copy(c); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); d.shadow.radius = 3; d.shadow.normalBias = .04;
   Object.assign(d.shadow.camera, { left: -portee, right: portee, top: portee, bottom: -portee, near: 1, far: 140 }); r.position.set(20, 8, 14);
@@ -21,13 +22,17 @@ function monde({ soleil = [-20, 32, 24], cible = [0, 2, -3], portee = 22, chaud 
 }
 const met = (s, o, x = 0, y = 0, z = 0, ry = 0, loin) => { o.position.set(x, y, z); o.rotation.y = ry; if (loin) o.traverse(k => k.layers.set(LOIN)); s.add(o); return o; };
 const sol = (l, p, m, y = 0, z = 0, loin) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(l, p), m); o.rotation.x = -Math.PI / 2; o.position.set(0, y, z); o.receiveShadow = true; o.userData.sans = 1; if (loin) o.layers.set(LOIN); return o; };
+/** Le sol au loin : pavé en ville, herbe, sable ou neige ailleurs. */
+const horsVille = () => (UNI.ville && UNI.bordure ? M(UNI.bordure, { roughness: .95 }) : pre());
+const dalle = rep => (UNI.pave || opus)(rep);
 const pre = () => M(vert('#5fb83c'));
 const collines = (s, z, n = 9) => {
+  if (UNI.fond) return UNI.fond(s, z + 34);
   for (let i = 0; i < 7; i++) { const c = bille(24, M(AMB.neige ? '#dfe9f6' : ['#86bfa0', '#94c9a6'][i % 2])); c.scale.set(2.2, .62, .6); met(s, c, (i - 3) * 44, -3, z - 46, 0, 1); }
   for (let i = 0; i < n; i++) { const c = bille(24, M(vert(['#58ab46', '#6cbd55', '#4b9a4a'][i % 3]))); c.scale.set(1.7, .34, .6); met(s, c, (i - (n - 1) / 2) * 30, -2, z - (i % 2) * 14, 0, 1); }
 };
 const TOITS = ['#ff6a1c', '#1577ea', '#e8442e', '#e0267a', '#ff7f27', '#3f4f6e'], MURS = ['#fdf3dc', '#eef4ff', '#ffe3e0', '#fff0c8', '#f3ecff', '#fdf3dc'], VOL = ['#1f8a4a', '#2a62c9', '#c8352e'];
-export const chez = (i, l = 9, o = {}) => { const k = i % 6, m = maison(l, 6.2, 8, { c: o.mur || MURS[k], toit: o.toit || TOITS[k] }); m.add(B(1.8, 3.6, .3, M(['#ff6a1c', '#1f8a4a', '#c8352e'][i % 3]), 0, 1.9, 4.05)); for (const x of [-2.8, 2.8]) { const w = fenetre(1.4, 1.8, VOL[i % 3], 1); w.position.set(x, 3.5, 4.05); m.add(w); } return ombre(m); };
+export const chez = (i, l = 9, o = {}) => { if (UNI.chez) return UNI.chez(Math.abs(Math.round(i)), l); const k = i % 6, m = maison(l, 6.2, 8, { c: o.mur || MURS[k], toit: o.toit || TOITS[k] }); m.add(B(1.8, 3.6, .3, M(['#ff6a1c', '#1f8a4a', '#c8352e'][i % 3]), 0, 1.9, 4.05)); for (const x of [-2.8, 2.8]) { const w = fenetre(1.4, 1.8, VOL[i % 3], 1); w.position.set(x, 3.5, 4.05); m.add(w); } return ombre(m); };
 function petiteMairie() {
   const g = new THREE.Group(), c = crepi('#fbe9c2', 3, 2, 1), b = M('#fff6df'); g.add(B(20, 9, 5, c, 0, 4.5, 0));
   const p = new THREE.Shape(); p.moveTo(-6, 0); p.lineTo(0, 3.4); p.lineTo(6, 0); const f = new THREE.Mesh(new THREE.ExtrudeGeometry(p, { depth: 1.2, bevelEnabled: false }), M('#fbe9c2')); f.position.set(0, 9, 1.9); g.add(f, B(21, .5, 6, b, 0, 9, 0), B(20.6, .4, 5.5, b, 0, 4.7, 0));
@@ -36,8 +41,8 @@ function petiteMairie() {
   const h = cyl(1, 1, .3, M('#fff'), 0, 10.4, 3.2); h.rotation.x = Math.PI / 2; const t = new THREE.Mesh(new THREE.TorusGeometry(1, .16, 10, 36), M('#d9a62e')); t.position.copy(h.position); g.add(h, t, B(.12, .7, .1, M('#111'), 0, 10.7, 3.4), B(.5, .12, .1, M('#111'), .25, 10.4, 3.4)); return ombre(g);
 }
 function eglise() { const g = new THREE.Group(); g.add(B(4, 13, 4, crepi('#f3e3c4', 6), 0, 6.5, 0)); const f = new THREE.Mesh(new THREE.ConeGeometry(3.2, 10, 4), M('#5b6f94')); f.rotation.y = Math.PI / 4; f.position.y = 18; g.add(f, B(1.4, 2.4, .3, M('#33415e'), 0, 10.4, 2), B(5, 6, 9, crepi('#f3e3c4', 6), 0, 3, -5)); return ombre(g); }
-const rangees = (s, z0, n = 4, x = 15.6) => { for (let i = 0; i < n; i++) for (const c of [-1, 1]) met(s, chez(i * 2 + (c > 0)), c * x, 0, z0 - i * 11, -c * Math.PI / 2, 1); };
-const village = (s, z) => { met(s, eglise(), -17, 0, z - 12, 0, 1); const m = petiteMairie(); m.scale.setScalar(1.25); met(s, m, 0, 0, z, 0, 1); for (const x of [-22, 22, -34, 34]) met(s, chez(Math.abs(x) % 5, 10), x, 0, z - 4, 0, 1); for (let i = 0; i < 8; i++) met(s, arbre(1.5, i + 2), -38 + i * 11, 0, z + 5 - (i % 2) * 3, 0, 1); collines(s, z - 48); };
+const rangees = (s, z0, n = 4, x = 15.6) => { const e = UNI.pas || 11; if (UNI.pas) { n = Math.ceil(n * 11 / e) + 1; z0 += 5; x += UNI.recul || 0; } for (let i = 0; i < n; i++) for (const c of [-1, 1]) met(s, chez(i * 2 + (c > 0), UNI.pas ? 9 : undefined), c * x, 0, z0 - i * e, -c * Math.PI / 2, 1); };
+const village = (s, z) => { if (UNI.fond) return UNI.fond(s, z); met(s, eglise(), -17, 0, z - 12, 0, 1); const m = petiteMairie(); m.scale.setScalar(1.25); met(s, m, 0, 0, z, 0, 1); for (const x of [-22, 22, -34, 34]) met(s, chez(Math.abs(x) % 5, 10), x, 0, z - 4, 0, 1); for (let i = 0; i < 8; i++) met(s, arbre(1.5, i + 2), -38 + i * 11, 0, z + 5 - (i % 2) * 3, 0, 1); collines(s, z - 48); };
 function banc() { const g = new THREE.Group(), b = planches('#b5692f', 1, 1, 3), n = M('#1a1c26'); g.add(B(4.4, .22, 1.3, b, 0, 1.5, 0), B(4.4, 1.2, .2, b, 0, 2.5, -.6)); for (const x of [-1.8, 1.8]) g.add(B(.2, 1.5, 1.2, n, x, .75, 0), B(.2, 1.6, .2, n, x, 2.2, -.7)); return ombre(g); }
 function fleurs(s, n, l, z0, p, g = 8) { const r = alea(g), pet = new THREE.SphereGeometry(.15, 10, 7); for (let i = 0; i < n; i++) { const g = new THREE.Group(), c = M(['#ff4d5e', '#ffd34d', '#fff', '#8f6bff'][i % 4]); g.add(B(.06, 1.1, .06, M('#2f8a2e'), 0, .55, 0, .02)); for (let k = 0; k < 5; k++) { const o = new THREE.Mesh(pet, c); o.scale.set(1, 1, .45); o.position.set(Math.cos(k * 1.257) * .17, 1.15 + Math.sin(k * 1.257) * .17, 0); g.add(o); } g.add(bille(.11, M('#f2a21e'), 0, 1.15, .06)); met(s, ombre(g), (r() - .5) * l, 0, z0 - r() * p, (r() - .5) * .8); } }
 function cloture(s, x0, x1, z) { const bl = M('#fff', { roughness: .6 }); for (let x = x0; x <= x1; x += .95) { s.add(B(.34, 2, .18, bl, x, 1, z)); const p = new THREE.Mesh(new THREE.ConeGeometry(.24, .34, 4), bl); p.rotation.y = Math.PI / 4; p.position.set(x, 2.15, z); p.castShadow = true; s.add(p); } const m = (x0 + x1) / 2, l = x1 - x0; s.add(B(l, .22, .1, bl, m, 1.45, z - .1), B(l, .22, .1, bl, m, .65, z - .1)); }
@@ -47,18 +52,30 @@ const cadran = (R = 1.5) => { const g = new THREE.Group(), n = M('#111'), h = cy
 
 /** La grande façade de la mairie, vue de près. */
 function facade(s, z, o) {
-  const mur = crepi('#ffeec9', 12, 2, 2), b = crepi('#fff6e2', 13), or = M('#e5ab24', { roughness: .35, metalness: .35 }), g = new THREE.Group();
-  g.add(B(26, 13.4, 3, mur, 0, 6.7, 0)); const p = new THREE.Shape(); p.moveTo(-10.4, 0); p.lineTo(0, 6.2); p.lineTo(10.4, 0); const f = new THREE.Mesh(new THREE.ExtrudeGeometry(p, { depth: 2.4, bevelEnabled: false }), M('#ffeec9')); f.position.set(0, 13.4, -.6); g.add(f, B(22, .6, 4.2, b, 0, 13.4, .4));
+  const F = UNI.facade || {}, mur = crepi(F.mur || '#ffeec9', 12, 2, 2), b = crepi(F.pierre || '#fff6e2', 13), or = M('#e5ab24', { roughness: .35, metalness: .35 }), g = new THREE.Group();
+  g.add(B(26, 13.4, 3, mur, 0, 6.7, 0)); const p = new THREE.Shape(); p.moveTo(-10.4, 0); p.lineTo(0, 6.2); p.lineTo(10.4, 0); const f = new THREE.Mesh(new THREE.ExtrudeGeometry(p, { depth: 2.4, bevelEnabled: false }), M(F.mur || '#ffeec9')); f.position.set(0, 13.4, -.6); g.add(f, B(22, .6, 4.2, b, 0, 13.4, .4));
   for (const k of [-1, 1]) { const r = B(12.6, .5, 3.6, b, k * 5.35, 16.75, .5); r.rotation.z = -k * .538; g.add(r); }
   const h = cadran(1.5); h.position.set(0, 15.9, 1.95); g.add(h); s.userData.aiguilles = h.userData.aiguilles;
   g.add(B(4.2, 6, .3, AMB.nuit ? M('#ffd98a', { emissive: '#ffb23e', emissiveIntensity: .9 }) : M('#5aa9ea'), 0, 9.4, 1.5), B(.16, 6, .4, M('#fff'), 0, 9.4, 1.55), B(4.8, .4, .6, b, 0, 12.5, 1.7));
-  for (const x of [-6.6, 6.6, -11, 11]) for (const y of [9.4, 3.4]) { const w = fenetre(2, 3.4, '#1f8a4a', y > 5); w.position.set(x, y, 1.5); g.add(w); }
+  for (const x of [-6.6, 6.6, -11, 11]) for (const y of [9.4, 3.4]) { const w = fenetre(2, 3.4, F.volets || '#1f8a4a', y > 5); w.position.set(x, y, 1.5); g.add(w); }
   g.add(B(10.6, .7, 2.6, b, 0, 6.1, 2.6), B(10.4, .2, .24, or, 0, 8, 3.8)); for (let i = 0; i < 18; i++) g.add(B(.13, 1.5, .13, or, -5 + i * .588, 7.2, 3.8, .05)); g.add(B(4.2, 5, .4, planches('#6a3a20', 1, 1), 0, 2.6, 1.6));
   met(s, ombre(g), 0, o.y || 0, z);
 }
 const etal = o => /pain|boulang|patiss|pâtiss/i.test(o.enseigne || '') ? 'pain' : /fruit|légume|legume|march|épic|epic|prim/i.test(o.enseigne || '') ? 'fruits' : 'boites';
 export function baguettePain() { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.CapsuleGeometry(.2, 2.3, 8, 16), M('#d98a35', { roughness: .7 })), c = M('#f1bd6c'); g.add(b); for (let i = 0; i < 5; i++) { const e = B(.26, .07, .12, c, 0, -.9 + i * .45, .16, .03); e.rotation.z = .6; g.add(e); } return ombre(g); }
-const interieurBase = (o, mur, plancher = '#c9742e') => { const s = monde({ soleil: [-7, 17, 13], cible: [0, 2, 0], portee: 13, chaud: true }); s.add(sol(28, 24, planches(plancher, 3, 3), 0, 3), B(28, 13.6, .4, mur, 0, 6.8, -7), B(28, .8, .6, M('#8a4a22'), 0, .4, -6.7), B(28, .3, .5, M('#8a4a22'), 0, 12.9, -6.7)); for (const k of [-1, 1]) s.add(B(.4, 13.6, 24, mur, k * 9.6, 6.8, 3)); return s; };
+/** Ce qu'on voit par la fenêtre du salon : le même temps et le même coin de pays que dehors. */
+const vueDehors = () => {
+  const nuit = AMB.nuit, gris = UNI.meteo === 'pluie', neige = AMB.neige, chaud = UNI.chaud;
+  return tex(toile(512, 420, (x, L, H) => {
+    const g = x.createLinearGradient(0, 0, 0, H); (nuit ? ['#0c1a4a', '#3a549c'] : AMB.soir ? ['#8a5aa8', '#ffb27a'] : gris ? ['#77859c', '#b9c4d4'] : ['#2f8ff0', '#c4e6ff']).forEach((k, i) => g.addColorStop(i, k)); x.fillStyle = g; x.fillRect(0, 0, L, H);
+    x.fillStyle = nuit ? 'rgba(150,170,220,.35)' : gris ? '#97a3b6' : '#fff'; for (const [X, Y, R] of [[90, 90, 34], [130, 76, 44], [176, 94, 32], [360, 130, 28], [398, 116, 38], [438, 134, 26]]) { x.beginPath(); x.arc(X, Y, R, 0, 7); x.fill(); }
+    const sol1 = neige ? '#e8f0fa' : chaud ? '#d99a55' : UNI.vert || '#4fae3a', sol2 = neige ? '#ffffff' : chaud ? '#c8743a' : nuit || gris ? sol1 : '#3f9a2e';
+    x.fillStyle = sol1; x.beginPath(); x.ellipse(130, H, 330, 170, 0, 0, 7); x.fill(); x.fillStyle = sol2; x.beginPath(); x.ellipse(430, H + 10, 300, 130, 0, 0, 7); x.fill();
+    const m = UNI.teintesVue || (chaud ? ['#f7e2ba', '#e8715a', '#ffc93a'] : gris ? ['#c84f8a', '#d9c04a', '#4f8fc8'] : ['#ffd34d', '#4fc0b0', '#f2795a']);
+    m.forEach((k, i) => { const X = 60 + i * 150, Y = 250 + (i % 2) * 24, h = UNI.ville && !chaud && !neige ? 150 : 86; x.fillStyle = k; x.fillRect(X, Y + 86 - h, 104, h); x.fillStyle = neige ? '#fff' : '#a8402c'; x.beginPath(); x.moveTo(X - 12, Y + 88 - h); x.lineTo(X + 52, Y + 36 - h); x.lineTo(X + 116, Y + 88 - h); x.fill(); x.fillStyle = nuit ? '#ffd98a' : '#dff2ff'; for (let y = Y + 100 - h; y < Y + 70; y += 40) for (const d of [16, 62]) x.fillRect(X + d, y, 26, 26); });
+  }), 1, 1);
+};
+const interieurBase = (o, mur, plancher = '#c9742e') => { if (UNI.mur) mur = UNI.mur(); const s = monde({ soleil: [-7, 17, 13], cible: [0, 2, 0], portee: 13, chaud: true }); s.add(sol(28, 24, UNI.plancher ? UNI.plancher() : planches(plancher, 3, 3), 0, 3), ...(UNI.soubassement ? [B(28, 3, .5, M(UNI.soubassement), 0, 1.5, -6.9)] : []), B(28, 13.6, .4, mur, 0, 6.8, -7), B(28, .8, .6, M('#8a4a22'), 0, .4, -6.7), B(28, .3, .5, M('#8a4a22'), 0, 12.9, -6.7)); for (const k of [-1, 1]) s.add(B(.4, 13.6, 24, mur, k * 9.6, 6.8, 3)); return s; };
 const lampe = (s, x, y, z) => { const am = bille(.42, M('#fff6c8', { emissive: '#ffd76a', emissiveIntensity: 1 }), x, y, z); am.castShadow = false; s.add(cyl(.03, .03, 5, M('#222'), x, y + 2.8, z, 8), am); };
 const cadreMur = (s, x, y, l, h, c, z = -6.7) => s.add(B(l + .4, h + .4, .2, M('#8a4a22'), x, y, z), B(l, h, .3, M(c), x, y, z + .05));
 
@@ -67,9 +84,9 @@ const LARGE_FOULE = [[-4.3, -4.8], [4.4, -5.2], [.3, -7.4], [-7.7, -6.6], [7.9, 
 export const DECORS = {
   /** La route du village, maisons des deux côtés. */
   rue() {
-    const s = monde({ cible: [0, 0, -6], portee: 24, soleil: [-22, 34, 26] }); s.add(sol(13, 100, bitume(), 0, -8)); const tr = crepi(vert('#d9d2c6'), 9, 3, 40);
+    const s = monde({ cible: [0, 0, -6], portee: 24, soleil: [-22, 34, 26] }); if (UNI.fond) s.add(sol(400, 160, horsVille(), -.1, -90, 1)); const rte = UNI.route ? solRoute() : UNI.pave ? UNI.pave(8) : bitume(); if (UNI.pave && !UNI.route) rte.map.repeat.set(1.6, 12.3); s.add(sol(13, 100, rte, 0, -8)); const tr = crepi(UNI.trottoir || vert('#d9d2c6'), 9, 3, 40);
     for (const k of [-1, 1]) { s.add(B(5, .35, 100, tr, k * 9, .1, -8)); const h = sol(120, 160, pre(), -.05, 0, 1); h.position.x = k * 70; s.add(h); }
-    for (let z = 10; z > -50; z -= 5) s.add(sol(.42, 2.4, M('#fff'), .02, z));
+    if (UNI.ligne !== null && !(UNI.pave && !UNI.route)) for (let z = 10; z > -50; z -= 5) s.add(sol(.42, 2.4, M(UNI.ligne || '#fff'), .02, z)); UNI.rue?.(s);
     rangees(s, -9); village(s, -62); for (const [x, z] of [[-13, -56], [13, -56], [-9, -57], [9.5, -57]]) met(s, buisson(1.5, x + 40), x, 0, z, 0, 1);
     for (const k of [-1, 1]) for (const z of [-7, -20, -33]) met(s, lampadaire(), k * 7.2, .2, z, 0, z < -10);
     for (const [z, y] of [[-14, 11.4], [-25, 12], [-36, 12.6]]) met(s, guirlande([-9.5, y, 0], [9.5, y + .3, 0], 15, 1.6), 0, 0, z, 0, 1);
@@ -78,7 +95,7 @@ export const DECORS = {
 
   /** La place pavée, avec sa fontaine ; mairie et maisons au fond. */
   place(o) {
-    const s = monde(); s.add(sol(90, 62, opus(11), 0, 4)); s.add(sol(260, 90, pre(), -.05, -66, 1));
+    const s = monde(); s.add(sol(90, 62, dalle(11), 0, 4)); UNI.place?.(s); s.add(sol(260, 90, UNI.ville ? horsVille() : pre(), -.05, -66, 1));
     for (let i = 0; i < 6; i++) { if (i === 2 || i === 3) continue; met(s, chez(i + 1, 10), -35 + i * 14, 0, -31, 0, 1); } village(s, -44);
     const f = new THREE.Group(), p = M('#d5cdbf', { roughness: .9 }), e = M('#5fc0f2', { roughness: .1, emissive: '#1f7fc0', emissiveIntensity: .25 }); f.add(cyl(3.4, 3.7, 1.3, p, 0, .65), cyl(3, 3, .1, e, 0, 1.3), cyl(.5, .7, 3.4, p, 0, 1.9), cyl(1.6, .6, .5, p, 0, 3.6), cyl(1.4, 1.4, .1, e, 0, 3.86), bille(.42, p, 0, 4.3)); met(s, ombre(f), -9.5, 0, -11);
     for (const [x, z] of [[-6.4, -5], [6.6, -5]]) met(s, lampadaire(), x * 1.6, 0, z); met(s, arbre(1.5, 3), 12.5, 0, -10); met(s, banc(), 9.6, 0, -5.4, -.5); met(s, arbre(1.3, 6), -16, 0, -8);
@@ -89,18 +106,18 @@ export const DECORS = {
 
   /** Devant la grande façade de la mairie. */
   mairie(o) {
-    const s = monde({ soleil: [-16, 27, 25], cible: [0, 6, -4], portee: 21 }); s.add(sol(90, 60, opus(11), 0, 6)); facade(s, -10, {});
-    met(s, enseigne(8.4, 1.7, o.enseigne || 'MAIRIE'), 0, 9.9, -5.9); met(s, guirlande([-13, 0, 0], [13, 0, 0], 19, 1.4), 0, 14.4, -5);
-    for (const k of [-1, 1]) { met(s, chez(k > 0 ? 1 : 4), k * 24, 0, -12, 0, 1); met(s, arbre(1.5, k + 3), k * 15.6, 0, -8); met(s, buisson(1.1, k + 9), k * 9, 0, -7.4); met(s, lampadaire(), k * 6.6, 0, -4.5); } s.add(sol(220, 60, pre(), -.05, -50, 1)); collines(s, -80);
+    const s = monde({ soleil: [-16, 27, 25], cible: [0, 6, -4], portee: 21 }); s.add(sol(90, 60, dalle(11), 0, 6)); facade(s, -10, {});
+    met(s, enseigne(8.4, 1.7, o.enseigne || 'MAIRIE', { fond: UNI.facade?.panneau, encre: UNI.facade?.panneau && '#fff6d8' }), 0, 9.9, -5.9); met(s, guirlande([-13, 0, 0], [13, 0, 0], 19, 1.4), 0, 14.4, -5);
+    for (const k of [-1, 1]) { met(s, chez(k > 0 ? 1 : 4), k * 24, 0, -12, 0, 1); met(s, arbre(1.5, k + 3), k * 15.6, 0, -8); met(s, buisson(1.1, k + 9), k * 9, 0, -7.4); met(s, lampadaire(), k * 6.6, 0, -4.5); } s.add(sol(220, 60, UNI.ville ? horsVille() : pre(), -.05, -50, 1)); collines(s, -80);
     return { s, foule: [[-4.4, -3.6], [4.5, -3.8], [-7.8, -2.6], [8, -2.8], [-11, -4], [11.2, -4.2]], vues: { decor: { de: [-3, 9, 38], a: [0, 8, 30], vise: [0, 8, -8], fov: 44 } } };
   },
 
   /** Une boutique et son comptoir : le premier « autre » est derrière le comptoir. */
   boutique(o) {
-    const s = monde({ soleil: [-18, 30, 24], cible: [0, 3, -2], portee: 17 }), g = new THREE.Group(), type = etal(o), bois = planches('#8a3b1e', 1, 1, 5), rayures = o.rayures || (type === 'fruits' ? '#1f8a4a' : '#e3202c'), t0 = o.enseigne || 'BOUTIQUE';
-    s.add(sol(80, 46, opus(9), 0, 4), sol(220, 80, pre(), -.05, -56, 1));
-    g.add(B(17, 10.6, 4, crepi(o.couleur || '#ffd9cf', 15, 2, 1.4), 0, 5.3, -6)); const t = B(18.4, .5, 6.6, M(AMB.neige ? '#eef3fa' : '#e8442e'), 0, 11.9, -5.4, .1); t.rotation.x = .5; g.add(t, B(1.4, 3, 1.4, M('#c4492f'), 5, 13.4, -7));
-    g.add(B(8, 1.7, .5, bois, 0, 9, -3.9)); const en = enseigne(7.2, 1.3, t0, { fond: '#7a2f1c', encre: '#ffe9b0' }); en.position.set(0, 9, -3.55); g.add(en);
+    const s = monde({ soleil: [-18, 30, 24], cible: [0, 3, -2], portee: 17 }), g = new THREE.Group(), type = etal(o), bois = planches('#8a3b1e', 1, 1, 5), rayures = o.rayures || UNI.raye || (type === 'fruits' ? '#1f8a4a' : '#e3202c'), t0 = o.enseigne || 'BOUTIQUE';
+    s.add(sol(80, 46, dalle(9), 0, 4), sol(220, 80, UNI.ville ? horsVille() : pre(), -.05, -56, 1));
+    g.add(B(17, 10.6, 4, crepi(o.couleur || UNI.boutique || '#ffd9cf', 15, 2, 1.4), 0, 5.3, -6)); const t = B(18.4, .5, 6.6, M(AMB.neige ? '#eef3fa' : UNI.toits?.[0] || (UNI.ville ? '#4a5470' : '#e8442e')), 0, 11.9, -5.4, .1); t.rotation.x = .5; g.add(t); if (!UNI.ville) g.add(B(1.4, 3, 1.4, M('#c4492f'), 5, 13.4, -7));
+    g.add(B(8, 1.7, .5, bois, 0, 9, -3.9)); const en = enseigne(7.2, 1.3, t0, { fond: UNI.facade?.panneau || '#7a2f1c', encre: '#ffe9b0' }); en.position.set(0, 9, -3.55); g.add(en);
     if (o.rideau) { const m = M('#a9b0ba', { roughness: .5 }); g.add(B(8.4, 5, .3, m, -2.4, 3.4, -3.8)); for (let i = 0; i < 12; i++) g.add(B(8.4, .08, .12, M('#7d8590'), -2.4, 1.2 + i * .4, -3.62, .02)); }
     else {
       const a = new THREE.Mesh(new THREE.BoxGeometry(12.4, .14, 3.4), store(rayures, 13)); a.position.set(-.6, 7.55, -2.5); a.rotation.x = .38; g.add(a, B(7.4, 3.5, .3, M('#ffe7a8', { emissive: '#ffb347', emissiveIntensity: .35 }), -2.6, 3.2, -3.9), B(7.8, .3, .6, bois, -2.6, 1.4, -3.8));
@@ -128,30 +145,33 @@ export const DECORS = {
 
   /** La maison d'un personnage, vue du jardin. */
   maison(o) {
-    const s = monde({ soleil: [-20, 30, 22], cible: [0, 0, -4], portee: 19 }), c = o.couleur || '#e0267a'; s.add(sol(140, 70, M(vert('#4ba52f')), -.02, -4), sol(260, 80, pre(), -.06, -78, 1)); const al = sol(18, 8, opus(2.8), .03, 2.2); s.add(al, sol(3.4, 12, opus(1.4), .025, -6));
-    for (const k of [-1, 1]) { const hb = herbe(11, 9.5, 6500, .9, 5 + k); hb.position.set(k * 7.6, 0, -6.6); s.add(hb); }
-    const m = maison(13, 7, 8, { c: '#ffe3ee', mur: bardage('#fff1f5'), toit: c, ht: 5.2 }); m.add(B(2.6, 4.6, .3, M('#ff6a1c'), 0, 2.6, 4.05), bille(.14, M('#ffd21f'), .9, 2.5, 4.3), B(3.2, .4, .7, M(c), 0, 5.2, 4.3)); for (const x of [-4.2, 4.2]) { const w = fenetre(1.9, 2.2, c, 1); w.position.set(x, 4, 4.05); m.add(w); } met(s, ombre(m), 0, 0, -17); met(s, chez(1, 11), 21, 0, -30, -.35, 1); met(s, chez(4, 11), -22, 0, -32, .35, 1); collines(s, -84);
-    met(s, arbre(1.5, 4), 11.5, 0, -12); met(s, arbre(1.2, 7), -11.5, 0, -12); fleurs(s, 24, 17, -2.6, 7.6); cloture(s, -10.4, -2.4, -2.2); cloture(s, 2.4, 10.4, -2.2);
+    const s = monde({ soleil: [-20, 30, 22], cible: [0, 0, -4], portee: 19 }), c = o.couleur || '#e0267a'; s.add(sol(140, 70, M(vert('#4ba52f')), -.02, -4), sol(260, 80, pre(), -.06, -78, 1)); const al = sol(18, 8, dalle(2.8), .03, 2.2); if (UNI.ville) s.add(sol(70, 40, dalle(9), .01, -4)); s.add(al, sol(3.4, 12, dalle(1.4), .025, -6));
+    if (!UNI.ville) for (const k of [-1, 1]) { const hb = herbe(11, 9.5, 6500, .9, 5 + k); hb.position.set(k * 7.6, 0, -6.6); s.add(hb); }
+    let m; if (UNI.chez) { m = UNI.chez(2, 9); m.scale.setScalar(1.35); } else {
+      m = maison(13, 7, 8, { c: '#ffe3ee', mur: bardage('#fff1f5'), toit: c, ht: 5.2 }); m.add(B(2.6, 4.6, .3, M('#ff6a1c'), 0, 2.6, 4.05), bille(.14, M('#ffd21f'), .9, 2.5, 4.3), B(3.2, .4, .7, M(c), 0, 5.2, 4.3)); for (const x of [-4.2, 4.2]) { const w = fenetre(1.9, 2.2, c, 1); w.position.set(x, 4, 4.05); m.add(w); }
+    }
+    met(s, ombre(m), 0, 0, -17); met(s, chez(1, 11), 21, 0, -30, -.35, 1); met(s, chez(4, 11), -22, 0, -32, .35, 1); collines(s, -84);
+    met(s, arbre(1.5, 4), 11.5, 0, -12); met(s, arbre(1.2, 7), -11.5, 0, -12); if (!UNI.ville) { fleurs(s, 24, 17, -2.6, 7.6); cloture(s, -10.4, -2.4, -2.2); cloture(s, 2.4, 10.4, -2.2); }
     const bl = new THREE.Group(); bl.add(B(.2, 2.6, .2, M('#8a4a22'), 0, 1.3, 0), B(1, .8, 1.4, M('#1f49c8'), 0, 2.9, 0, .12), B(.1, .5, .3, M('#e3202c'), .55, 3.3, .3)); met(s, ombre(bl), 5.6, 0, -1.4); if (o.enseigne) { const p = enseigne(4, 1.7, o.enseigne, { fond: '#fffdf5', encre: '#dc2430', bord: '#dc2430' }); p.add(B(.24, 3, .24, M('#8a4a22'), 0, -2, -.12)); met(s, ombre(p), -5.6, 3.6, -1.2, .12); }
     return { s, foule: [[-4.6, -.6], [4.7, -.8], [-7.6, .2], [7.8, 0]] };
   },
 
   /** L'estrade devant la mairie ; la foule est en bas, tournée vers la scène. */
   estrade(o) {
-    const s = monde({ soleil: [-16, 27, 25], cible: [0, 6, -1], portee: 20 }), Y = -1.1; s.add(sol(90, 70, opus(11), Y, 6)); facade(s, -6.6, { y: Y });
+    const s = monde({ soleil: [-16, 27, 25], cible: [0, 6, -1], portee: 20 }), Y = -1.1; s.add(sol(90, 70, dalle(11), Y, 6)); facade(s, -6.6, { y: Y });
     for (const k of [-1, 1]) { met(s, chez(k > 0 ? 1 : 4), k * 24, Y, -11, 0, 1); met(s, arbre(1.5, k + 3), k * 16, Y, -6); s.add(B(.35, 10.6, .35, M('#8a4a22'), k * 4.35, 4.2, -1.9)); } s.add(sol(220, 60, pre(), Y - .05, -50, 1)); collines(s, -80);
-    met(s, enseigne(8.4, 1.7, o.enseigne || 'GRANDE ASSEMBLÉE'), 0, 8.8, -1.7); met(s, guirlande([-12, 0, 0], [12, 0, 0], 19, 1.4), 0, 13.5, -1.2); s.add(B(14, 1.1, 6.4, planches('#c9742e', 2, 2), 0, Y / 2, 0)); met(s, guirlande([-6.8, 0, 0], [6.8, 0, 0], 17, .5), 0, -.1, 3.3);
+    met(s, enseigne(8.4, 1.7, o.enseigne || 'GRANDE ASSEMBLÉE', { fond: UNI.facade?.panneau, encre: UNI.facade?.panneau && '#fff6d8' }), 0, 8.8, -1.7); met(s, guirlande([-12, 0, 0], [12, 0, 0], 19, 1.4), 0, 13.5, -1.2); s.add(B(14, 1.1, 6.4, planches('#c9742e', 2, 2), 0, Y / 2, 0)); met(s, guirlande([-6.8, 0, 0], [6.8, 0, 0], 17, .5), 0, -.1, 3.3);
     const P = []; for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) P.push([(i - 2) * 3.4 + (j % 2 ? 1.1 : -.5), 7.2 + j * 3.6]);
     return { s, foule: P, public: true, solFoule: Y, vues: { decor: { de: [-3, 13, 33], a: [0, 11.5, 28], vise: [0, 3.6, 0], fov: 44 }, large: { de: [-2, 9.5, 25], a: [0, 8.8, 21.5], vise: [0, 3.6, 0], fov: 42 }, groupe: { de: [0, 5.6, 17], a: [0, 5.4, 15.4], vise: [0, 4.4, 0], fov: 42 } } };
   },
 
   /** Le salon ou la cuisine. */
   interieur(o) {
-    const c = o.couleur || '#2f8f52', s = interieurBase(o, papierPeint('#fff3d0', o.couleur || '#86cfa0', 9)); const w = fenetre(3, 3.4, c, 1); w.position.set(5, 7.2, -6.7); s.add(ombre(w)); cadreMur(s, -5.4, 7.6, 2.8, 2.2, '#7cc4f2'); cadreMur(s, -1.6, 8.2, 1.7, 2.2, '#ffb3c8');
-    const t = new THREE.Group(), b = planches('#b0602a', 1, 1, 4); t.add(B(5, .3, 2.6, b, 0, 2.7, 0)); for (const x of [-2.1, 2.1]) for (const z of [-.9, .9]) t.add(B(.3, 2.6, .3, M('#8a4a22'), x, 1.3, z)); t.add(cyl(.62, .42, .5, M('#fff'), -1, 3.1, 0), cyl(.55, .55, .06, M('#e8632a'), -1, 3.36, 0), cyl(.3, .26, .7, M('#2f86e8'), .7, 3.2, .3)); met(s, ombre(t), -5.2, 0, -3.6);
-    const ca = new THREE.Group(), r = M('#e0267a', { roughness: .95 }); ca.add(B(5.6, 1.2, 2.4, r, 0, .9, 0, .2), B(5.6, 2.4, .8, r, 0, 2, -1, .25), B(.8, 1.9, 2.4, r, -2.8, 1.2, 0, .25), B(.8, 1.9, 2.4, r, 2.8, 1.2, 0, .25), B(1.3, 1.1, .4, M('#ffd21f'), -1.6, 2, -.4, .16)); met(s, ombre(ca), 5.2, 0, -4.6);
-    const ta = cyl(4.6, 4.6, .06, M('#2f6fe8'), 0, .03, .4, 48), tb = cyl(3.9, 3.9, .07, M('#f5ead0'), 0, .035, .4, 48), tc = cyl(3.3, 3.3, .08, M('#2f6fe8'), 0, .04, .4, 48); s.add(ta, tb, tc); lampe(s, 0, 10.6, -1); if (o.enseigne) met(s, enseigne(5, 1.4, o.enseigne, { fond: '#fffdf5', encre: '#dc2430', bord: '#dc2430' }), 1.2, 11.2, -6.6);
-    return { s, ciel: false, chaud: true, foule: [[-4.2, -1.4], [4.3, -1.6], [-7, .6], [7.1, .4]], vues: { decor: { de: [-1.4, 9.5, 21], a: [0, 8.6, 18], vise: [0, 4.4, -3], fov: 46 }, large: { de: [-.6, 7, 17.5], a: [.4, 6.6, 15.5], vise: [0, 4.6, -2], fov: 46 } } };
+    const c = o.couleur || UNI.volets || '#2f8f52', s = interieurBase(o, papierPeint('#fff3d0', o.couleur || '#86cfa0', 9)); const w = fenetre(4.5, 3.8, UNI.rideaux ? null : c, 1); const mi = UNI.miroir ? -1 : 1; w.position.set(3.4 * mi, 7.4, -6.7); s.add(ombre(w)); { const q = new THREE.MeshBasicMaterial({ map: vueDehors() }); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const v = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.75), q), uv = v.geometry.attributes.uv; for (let k = 0; k < 4; k++) uv.setXY(k, (uv.getX(k) + (i > 0 ? 1 : 0)) / 2, (uv.getY(k) + (j > 0 ? 1 : 0)) / 2); v.position.set(3.4 * mi + i * 1.13, 7.4 + j * .95, -6.48); s.add(v); } } cadreMur(s, -5.9 * mi, 7.6, 2.8, 2.2, UNI.miroir ? '#ffd34d' : '#7cc4f2'); cadreMur(s, -2.6 * mi, 8.2, 1.7, 2.2, UNI.miroir ? '#9fd8b0' : '#ffb3c8'); if (UNI.rideaux) for (const k of [-1, 1]) s.add(B(1.3, 5.6, .5, M(UNI.rideaux, { roughness: .95 }), 3.4 * mi + k * 3, 6.9, -6.3, .2));
+    const t = new THREE.Group(), b = planches('#b0602a', 1, 1, 4); t.add(B(5, .3, 2.6, b, 0, 2.7, 0)); for (const x of [-2.1, 2.1]) for (const z of [-.9, .9]) t.add(B(.3, 2.6, .3, M('#8a4a22'), x, 1.3, z)); t.add(cyl(.62, .42, .5, M('#fff'), -1, 3.1, 0), cyl(.55, .55, .06, M('#e8632a'), -1, 3.36, 0), cyl(.3, .26, .7, M('#2f86e8'), .7, 3.2, .3)); met(s, ombre(t), -5.2 * mi, 0, -3.6);
+    const ca = new THREE.Group(), r = M(UNI.canape || '#e0267a', { roughness: .95 }); ca.add(B(5.6, 1.2, 2.4, r, 0, .9, 0, .2), B(5.6, 2.4, .8, r, 0, 2, -1, .25), B(.8, 1.9, 2.4, r, -2.8, 1.2, 0, .25), B(.8, 1.9, 2.4, r, 2.8, 1.2, 0, .25), B(1.3, 1.1, .4, M('#ffd21f'), -1.6, 2, -.4, .16)); met(s, ombre(ca), 5.2 * mi, 0, -4.6);
+    const [t1, t2] = UNI.tapis || ['#2f6fe8', '#f5ead0'], ta = cyl(4.6, 4.6, .06, M(t1), 0, .03, .4, 48), tb = cyl(3.9, 3.9, .07, M(t2), 0, .035, .4, 48), tc = cyl(3.3, 3.3, .08, M(t1), 0, .04, .4, 48); s.add(ta, tb, tc); lampe(s, 0, 10.6, -1); if (o.enseigne) met(s, enseigne(5, 1.4, o.enseigne, { fond: '#fffdf5', encre: '#dc2430', bord: '#dc2430' }), 1.2, 11.2, -6.6);
+    s.userData.salon = 1; return { s, ciel: false, chaud: true, foule: [[-4.2, -1.4], [4.3, -1.6], [-7, .6], [7.1, .4]], vues: { decor: { de: [-1.4, 9.5, 21], a: [0, 8.6, 18], vise: [0, 4.4, -3], fov: 46 }, large: { de: [-.6, 7, 17.5], a: [.4, 6.6, 15.5], vise: [0, 4.6, -2], fov: 46 } } };
   },
 
   /** Le bureau d'un patron, d'un maire, d'un directeur : le sujet est derrière son bureau. */

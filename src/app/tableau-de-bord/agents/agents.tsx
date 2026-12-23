@@ -71,7 +71,7 @@ const FAMILLES: { titre: string; aide: string; outils: [string, string][] }[] = 
     outils: [
       ["lister_chaines", "Vos chaînes YouTube et les formats de chacune"],
       ["lister_formats", "Les formats de vidéo disponibles"],
-      ["lire_format", "Les règles complètes d'un format : durée, voix, montage, étapes"],
+      ["lister_styles", "Les styles d'images que chaque format accepte"],
       ["lire_prompts_chatgpt", "Les prompts ChatGPT d'un format, comme l'onglet « Avec ChatGPT »"],
     ],
   },
@@ -79,22 +79,17 @@ const FAMILLES: { titre: string; aide: string; outils: [string, string][] }[] = 
     titre: "Travailler sur un projet",
     aide: "Un projet, c'est une vidéo en préparation : son titre, ses réglages, ses étapes.",
     outils: [
-      ["creer_projet", "Ouvrir un nouveau projet dans une chaîne et un format"],
       ["lister_projets", "Retrouver les projets en cours, montés ou publiés"],
       ["lire_projet", "Rouvrir un projet : ses réglages, ses notes, où il en est"],
-      ["lire_voix", "Lire ce que dit votre voix off, et quand, pour caler le montage"],
-      ["cocher_etapes", "Marquer une étape comme faite"],
     ],
   },
   {
     titre: "Produire la vidéo",
     aide: "C'est là que vous voyez la carte bouger en direct dans Créer. Chaque minute de vidéo coûte 5 crédits.",
     outils: [
-      ["demarrer_rendu", "Annoncer qu'il commence. C'est ce qui fait apparaître la carte"],
-      ["avancer_rendu", "Dire où il en est, étape par étape"],
-      ["envoyer_scene", "Envoyer la vidéo qu'il a écrite : nos serveurs fabriquent le mp4"],
+      ["creer_video", "Fabriquer une vidéo : il écrit l'histoire, nos serveurs font la voix, les images et le montage"],
       ["etat_rendu", "Suivre la fabrication jusqu'au mp4 prêt"],
-    ["video_recue", "Dire que la vidéo est enregistrée chez vous, pour qu'elle soit effacée chez nous"],
+      ["video_recue", "Dire que la vidéo est enregistrée chez vous, pour qu'elle soit effacée chez nous"],
       ["lister_rendus", "Reprendre un travail interrompu"],
       ["solde_credits", "Combien de crédits il vous reste"],
     ],
@@ -120,18 +115,18 @@ const SEANCE: { toi: string; agent: string; outils: string[] }[] = [
   },
   {
     toi: "« Fais-moi un Short pour Docs Et Faits sur les villes sans voitures. »",
-    agent: "Il lit les règles du format avant d'écrire la moindre ligne, puis ouvre le projet.",
-    outils: ["lire_format", "creer_projet"],
+    agent: "Il choisit le format avec vous, ouvre le projet et reçoit un guide court pour écrire l'histoire.",
+    outils: ["lister_formats", "creer_video"],
   },
   {
     toi: "(vous ne dites rien, vous regardez)",
-    agent: "Il annonce le rendu, puis raconte chaque étape. La carte bouge dans Créer → Rendus.",
-    outils: ["demarrer_rendu", "avancer_rendu"],
+    agent: "Il envoie l'histoire. Nos serveurs font la voix, les images, la musique et le montage. La carte bouge dans Créer → Rendus.",
+    outils: ["creer_video"],
   },
   {
     toi: "(la vidéo est prête)",
-    agent: "Il envoie la vidéo qu'il a écrite. Nos serveurs fabriquent le mp4 et le lui remettent : il l'enregistre dans votre dossier ou vous donne un lien valable 24 h. Faceless One ne garde pas la vidéo.",
-    outils: ["envoyer_scene", "etat_rendu", "video_recue"],
+    agent: "Nos serveurs lui remettent le mp4 : il l'enregistre dans votre dossier ou vous donne un lien valable 24 h. Faceless One ne garde pas la vidéo.",
+    outils: ["etat_rendu", "video_recue"],
   },
 ]
 

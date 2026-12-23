@@ -471,6 +471,23 @@ agent ── demarrer_rendu (crédits) ── envoyer_scene(html, durée, dimens
   moteur (`MOTEURS`, pour l'instant `histoire-blocs`), l'agent n'écrit plus de code. `ecrire_plan` (personnages +
   une ligne par plan), puis `rendre_plan` : le serveur fabrique la page, les sous-titres (transcription, sinon
   champ `dit` réparti sur les blocs de parole) et lance le rendu comme `envoyer_scene`.
+- **Mondes et trames** (`src/lib/mondes.ts`, `faceless/kit/village-univers.js`) : pour que deux vidéos « Histoire en
+  blocs » ne se ressemblent pas, le serveur tire un monde (village, ville sous la pluie, Paris la nuit, ville des tours,
+  grande ville, quartier, quartier africain, montagne, désert), une trame d'histoire et des prénoms, en évitant ceux des
+  dernières vidéos du compte. Ordre : style choisi, puis mots du sujet, puis le moins utilisé. Rangé dans
+  `projets.reglages.monde` (`"univers|trame|noms"`). L'IA ne choisit jamais. Ajouter un monde : une entrée dans chacun des
+  deux fichiers, plus son nom dans les styles de `formats/formats.json`.
+- **L'IA n'écrit que l'histoire** (`src/lib/realisateur.ts`, `src/lib/production.ts`) : un récit (personnages, moments) ;
+  le serveur fait la voix, le cadrage, les plans et le rendu. Essai local : `scripts/recit-local.ts`.
+- **Un seul outil MCP pour fabriquer** (`creer_video`, `src/lib/mcp/creer-video.ts`, 2026-12-23) : 1er appel avec le
+  sujet → projet créé + guide court ; 2e appel avec `dossier` et `histoire` → vérification, crédits, `lancerProduction`.
+  Les 15 anciens outils (`creer_projet`, `ecrire_plan`, `envoyer_scene`…) sont cachés par la liste `ANCIENS` de
+  `serveur.ts` : leur code reste tant que l'essai en ligne n'est pas concluant. La liste des outils passe d'environ
+  9 600 à 3 800 jetons.
+- **Studio sans agent** (`POST /api/rendus`, canal `site`, 2026-12-23) : « Créer la vidéo » passe par la même chaîne ;
+  l'IA du site écrit l'histoire (ou garde le script collé depuis ChatGPT). La vidéo reste dans Mes créations. Refusé
+  avant paiement : plus de 3 minutes, et les formats qui partent de vraies vidéos. Tant que la page est ouverte,
+  `surveillerCompte` relance un rendu muet.
 - **Bibliothèque partagée** (table `pieces`, code sur R2 `kit/pieces/<slug>.js`, `src/lib/pieces.ts`) :
   `chercher_pieces` liste nos kits + les pièces des agents ; `ajouter_piece` range SEULEMENT la pièce qui manque
   (module `export default function (outils, o)`, sans import ni réseau). Tous les comptes la réutilisent.

@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "formats/formats.json": {
-    "mtime": 1797965022.4872978,
-    "seen": 1797967299.696655,
-    "ast_hash": "ff97ed26e732fde987dd50a1636d8c01",
+    "mtime": 1798024054.4715736,
+    "seen": 1798027619.3181417,
+    "ast_hash": "f549c8d7799896c133dae374a4dda620",
     "semantic_hash": ""
   },
   "formats/lemo-styles.json": {
@@ -774,15 +774,15 @@
     "semantic_hash": ""
   },
   "src/app/api/rendus/flux/route.ts": {
-    "mtime": 1796648516.904082,
-    "seen": 1797243632.0077102,
-    "ast_hash": "099e98212399887a3ddd830699f0f095",
+    "mtime": 1798027227.9850698,
+    "seen": 1798027619.3715603,
+    "ast_hash": "8583218c39f0bb6197609fe4f14ae7df",
     "semantic_hash": ""
   },
   "src/app/api/rendus/route.ts": {
-    "mtime": 1797271154.4633486,
-    "seen": 1797271427.447488,
-    "ast_hash": "6950c47af7270d6c0a46bb2eb5cc031d",
+    "mtime": 1798027259.720073,
+    "seen": 1798027619.3715694,
+    "ast_hash": "b45a5a8d2110f6d3a3dbf0e3f6c9f524",
     "semantic_hash": ""
   },
   "src/app/api/vitrine/[nom]/route.ts": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "src/app/docs/api/mcp/page.tsx": {
-    "mtime": 1798009623.9370599,
-    "seen": 1798009857.6663306,
-    "ast_hash": "359fc61f0bb79bf259af68c80c89f823",
+    "mtime": 1798026859.9436705,
+    "seen": 1798027619.3782153,
+    "ast_hash": "9e336e678eb72be4184906022f1a97c6",
     "semantic_hash": ""
   },
   "src/app/error.tsx": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/agents/agents.tsx": {
-    "mtime": 1798008908.2900643,
-    "seen": 1798009001.9988256,
-    "ast_hash": "4e2782030db8c762fd9fee5de5baa5e7",
+    "mtime": 1798026837.3824668,
+    "seen": 1798027619.3881204,
+    "ast_hash": "5a74f1079e300b65dae15c12b086a787",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/agents/page.tsx": {
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/creer/page.tsx": {
-    "mtime": 1798008567.2609763,
-    "seen": 1798009002.0010102,
-    "ast_hash": "4c271e72a729cc568ea775bb9acb3d62",
+    "mtime": 1798027259.720073,
+    "seen": 1798027619.393697,
+    "ast_hash": "7d62dd0bf07a273896f19cad0fda0e2a",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/creer/rendus-direct.tsx": {
@@ -984,9 +984,9 @@
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/creer/studio.tsx": {
-    "mtime": 1798008908.2927482,
-    "seen": 1798009002.0010204,
-    "ast_hash": "e866a7a2de3ee6edce8d09817689497d",
+    "mtime": 1798027291.6692915,
+    "seen": 1798027619.3941689,
+    "ast_hash": "c6811ccc23a6745efbe22cad9036b3cc",
     "semantic_hash": ""
   },
   "src/app/tableau-de-bord/explorer/page.tsx": {
@@ -1326,9 +1326,9 @@
     "semantic_hash": ""
   },
   "src/lib/ia/cerveau.ts": {
-    "mtime": 1798014702.9295402,
-    "seen": 1798015281.6305716,
-    "ast_hash": "b2457f2fc1241948a0ff9b3432517e0d",
+    "mtime": 1798024275.6798294,
+    "seen": 1798027619.4283915,
+    "ast_hash": "99d7f168640e3b97f0c736275f77b69d",
     "semantic_hash": ""
   },
   "src/lib/ia/client.ts": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "src/lib/ia/fournisseurs.ts": {
-    "mtime": 1798014702.9287832,
-    "seen": 1798015281.6308265,
-    "ast_hash": "02f66d52220250e3bc8531da30e257be",
+    "mtime": 1798022586.640292,
+    "seen": 1798027619.4288774,
+    "ast_hash": "e95c43a78bd97d8a800c43fc1d4fe794",
     "semantic_hash": ""
   },
   "src/lib/images.ts": {
@@ -1362,9 +1362,9 @@
     "semantic_hash": ""
   },
   "src/lib/mcp/serveur.ts": {
-    "mtime": 1798005800.0738673,
-    "seen": 1798009002.0185113,
-    "ast_hash": "92eb84590a373b31e0844ba57827e22c",
+    "mtime": 1798026197.395267,
+    "seen": 1798027619.4321368,
+    "ast_hash": "485e25c1c4d1e5602c1442b656374ca9",
     "semantic_hash": ""
   },
   "src/lib/modeles.ts": {
@@ -2442,9 +2442,9 @@
     "semantic_hash": ""
   },
   "docs/architecture-rendu.md": {
-    "mtime": 1798005800.0788841,
-    "seen": 1798009002.0808067,
-    "ast_hash": "fb4f11b14dfb142d9b7ef0166692a341",
+    "mtime": 1798027580.6195803,
+    "seen": 1798027619.5318909,
+    "ast_hash": "b705e3508442bedf1019d4e68df382f6",
     "semantic_hash": ""
   },
   "docs/lettre-licence-lemo.md": {
@@ -2610,9 +2610,9 @@
     "semantic_hash": ""
   },
   "formats/histoire-blocs.md": {
-    "mtime": 1798005851.6278353,
-    "seen": 1798009002.0904343,
-    "ast_hash": "afba3f8ea8dc5e3dcde7783b60dbc994",
+    "mtime": 1798024036.5745099,
+    "seen": 1798027619.545616,
+    "ast_hash": "c5baf6e6049f335a7f3ac573a31ccba8",
     "semantic_hash": ""
   },
   "formats/histoire-reddit.md": {
@@ -2970,9 +2970,9 @@
     "semantic_hash": ""
   },
   "src/lib/mcp/styles.ts": {
-    "mtime": 1797960980.7445545,
-    "seen": 1797962272.1339424,
-    "ast_hash": "8484a6281cf6286116a80b5a5a80c7a2",
+    "mtime": 1798026148.7865179,
+    "seen": 1798027619.4321473,
+    "ast_hash": "27c998d49565545e0c45544be8056881",
     "semantic_hash": ""
   },
   "src/app/compte-en-attente/page.tsx": {
@@ -3234,9 +3234,9 @@
     "semantic_hash": ""
   },
   "src/lib/rendu-serveur/surveiller.ts": {
-    "mtime": 1797319315.8633182,
-    "seen": 1797319927.240718,
-    "ast_hash": "7f321653cd34991f9fbfe96800f7898c",
+    "mtime": 1798027227.9805262,
+    "seen": 1798027619.4417825,
+    "ast_hash": "d26a4c29387a7b22d2867fde487ffaef",
     "semantic_hash": ""
   },
   "src/lib/voix.ts": {
@@ -3324,9 +3324,9 @@
     "semantic_hash": ""
   },
   "src/lib/plan-montage.ts": {
-    "mtime": 1798006161.469406,
-    "seen": 1798009002.023947,
-    "ast_hash": "cdf5b2872416bd8f657a1f6108e4185c",
+    "mtime": 1798024863.0074499,
+    "seen": 1798027619.4375284,
+    "ast_hash": "2c7662086940ea7f98695f5154d6d6f9",
     "semantic_hash": ""
   },
   "faceless/ANALYSE_LOT_20261215-1605.md": {
@@ -3744,21 +3744,21 @@
     "semantic_hash": ""
   },
   "faceless/kit/moteur-village.js": {
-    "mtime": 1798006230.7023015,
-    "seen": 1798009001.961474,
-    "ast_hash": "af5d488f3aeeae04e84a94575dbe3293",
+    "mtime": 1798026001.9018998,
+    "seen": 1798027619.3155005,
+    "ast_hash": "bacfa64130312e41e72800d43af96b2c",
     "semantic_hash": ""
   },
   "faceless/kit/village-decors.js": {
-    "mtime": 1798006230.6997871,
-    "seen": 1798009001.9622605,
-    "ast_hash": "70d4a4474eef57970c05ec8fc8d16a1b",
+    "mtime": 1798026724.7033112,
+    "seen": 1798027619.3175023,
+    "ast_hash": "8ffb5f8e78eaae916b6cf95cc8bdfa96",
     "semantic_hash": ""
   },
   "faceless/kit/village.js": {
-    "mtime": 1798005657.8224308,
-    "seen": 1798009001.962265,
-    "ast_hash": "fdafd7fb09980cf707235b283ea0f965",
+    "mtime": 1798023739.7953455,
+    "seen": 1798027619.3175156,
+    "ast_hash": "41b248ed5f7c5ed9fb3bfa95ad8c6702",
     "semantic_hash": ""
   },
   "projets/dernier-arrive-maire/mots.json": {
@@ -3822,9 +3822,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/accueil.tsx": {
-    "mtime": 1798009623.9333594,
-    "seen": 1798009857.682486,
-    "ast_hash": "7fa63dc91742a4be25cb4ecf242a3082",
+    "mtime": 1798026837.3948464,
+    "seen": 1798027619.403979,
+    "ast_hash": "9dfa2535aba3487777d7785fde6d13cd",
     "semantic_hash": ""
   },
   "src/components/landing/appel-final.tsx": {
@@ -3852,9 +3852,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/toile.tsx": {
-    "mtime": 1798009623.9370599,
-    "seen": 1798009857.6858609,
-    "ast_hash": "42da50144757e7d89caf2ecfd5e9de31",
+    "mtime": 1798015295.2075486,
+    "seen": 1798027619.4112358,
+    "ast_hash": "d67440a2c1653515ea6a6650088cc39a",
     "semantic_hash": ""
   },
   "src/components/nuit.tsx": {
@@ -3912,15 +3912,195 @@
     "semantic_hash": ""
   },
   "src/lib/production.ts": {
-    "mtime": 1798014702.9306061,
-    "seen": 1798015281.6366436,
-    "ast_hash": "21929a2f99017ae65ee83fe4928a0eb9",
+    "mtime": 1798024479.4704719,
+    "seen": 1798027619.438043,
+    "ast_hash": "d8c6a85845f82788a9dd2f76126c18f9",
     "semantic_hash": ""
   },
   "src/lib/realisateur.ts": {
-    "mtime": 1798014224.2488506,
-    "seen": 1798015281.6371963,
-    "ast_hash": "34e26a11fe4797e42f7f7534164769f4",
+    "mtime": 1798026724.6998003,
+    "seen": 1798027619.4394956,
+    "ast_hash": "50a13eb36cf43e81eacaec07c5e312bc",
+    "semantic_hash": ""
+  },
+  "faceless/kit/village-univers.js": {
+    "mtime": 1798024801.7405162,
+    "seen": 1798027619.3175097,
+    "ast_hash": "1ddce90b0c547cd9ccc6a7ae79e2d4bd",
+    "semantic_hash": ""
+  },
+  "projets/dernier-souvenir-papi/mots.json": {
+    "mtime": 1798024897.111786,
+    "seen": 1798027619.3308208,
+    "ast_hash": "8e28b3e41b243ad49ab45e91b1329e76",
+    "semantic_hash": ""
+  },
+  "projets/dernier-souvenir-papi/plan.json": {
+    "mtime": 1798026051.8670757,
+    "seen": 1798027619.330831,
+    "ast_hash": "e61f6fde8f38d2669da5ffb001edb2ff",
+    "semantic_hash": ""
+  },
+  "projets/dernier-souvenir-papi/projet.json": {
+    "mtime": 1798027041.3982604,
+    "seen": 1798027619.3308392,
+    "ast_hash": "de7bfbcd92bbae93471501719c3a9df4",
+    "semantic_hash": ""
+  },
+  "projets/dernier-souvenir-papi/recit.json": {
+    "mtime": 1798024650.5880945,
+    "seen": 1798027619.3308733,
+    "ast_hash": "ca656bab5065d6fc14d2c9aa5e7bbe66",
+    "semantic_hash": ""
+  },
+  "projets/dernier-souvenir-papi/voix.json": {
+    "mtime": 1798024576.3191085,
+    "seen": 1798027619.3308778,
+    "ast_hash": "7803dac8d7c2db4af5e2ddc91a9d8f75",
+    "semantic_hash": ""
+  },
+  "projets/sourire-coute-cher/plan.json": {
+    "mtime": 1798022869.7249599,
+    "seen": 1798027619.3408859,
+    "ast_hash": "aa4f9d3dc1d9113d35b1ad660abc77a0",
+    "semantic_hash": ""
+  },
+  "projets/sourire-coute-cher/recit.json": {
+    "mtime": 1798022608.6170795,
+    "seen": 1798027619.3408966,
+    "ast_hash": "32c705a7922446b513d87d37abc0565a",
+    "semantic_hash": ""
+  },
+  "projets/sourire-coute-cher/voix.json": {
+    "mtime": 1798022657.7550333,
+    "seen": 1798027619.3409038,
+    "ast_hash": "657b4531a3be1e5b108949313a0baf30",
+    "semantic_hash": ""
+  },
+  "projets/tontine-dernier-servi/mots.json": {
+    "mtime": 1798025263.4711833,
+    "seen": 1798027619.3428254,
+    "ast_hash": "792ec4740e055ce3b629893135befb12",
+    "semantic_hash": ""
+  },
+  "projets/tontine-dernier-servi/plan.json": {
+    "mtime": 1798026061.9457343,
+    "seen": 1798027619.3428347,
+    "ast_hash": "01d7c5d49d4dc9c4ceee9c16f7d5310f",
+    "semantic_hash": ""
+  },
+  "projets/tontine-dernier-servi/projet.json": {
+    "mtime": 1798027359.3332798,
+    "seen": 1798027619.3428416,
+    "ast_hash": "93f3c41658172e995fb1193b72cf3126",
+    "semantic_hash": ""
+  },
+  "projets/tontine-dernier-servi/recit.json": {
+    "mtime": 1798024802.4999766,
+    "seen": 1798027619.342849,
+    "ast_hash": "1fae979669fe58f2b6041fdc4fca95d3",
+    "semantic_hash": ""
+  },
+  "projets/tontine-dernier-servi/voix.json": {
+    "mtime": 1798024586.5241663,
+    "seen": 1798027619.3428562,
+    "ast_hash": "e6604b17fea7084be3df1892e336e399",
+    "semantic_hash": ""
+  },
+  "projets/verite-interdite-paris/mots.json": {
+    "mtime": 1798026145.0826967,
+    "seen": 1798027619.3473732,
+    "ast_hash": "826d68983f5cb8336fd215a07042d686",
+    "semantic_hash": ""
+  },
+  "projets/verite-interdite-paris/plan.json": {
+    "mtime": 1798026891.974266,
+    "seen": 1798027619.3473809,
+    "ast_hash": "5c77e740b78d0c7fb3a174303337bb47",
+    "semantic_hash": ""
+  },
+  "projets/verite-interdite-paris/projet.json": {
+    "mtime": 1798026803.618231,
+    "seen": 1798027619.3473868,
+    "ast_hash": "923d576761ea89145294e3420379bb58",
+    "semantic_hash": ""
+  },
+  "projets/verite-interdite-paris/recit.json": {
+    "mtime": 1798025609.3982675,
+    "seen": 1798027619.3473918,
+    "ast_hash": "42df7d152b97d335d43770ec81135eab",
+    "semantic_hash": ""
+  },
+  "projets/verite-interdite-paris/voix.json": {
+    "mtime": 1798025707.9697356,
+    "seen": 1798027619.3473964,
+    "ast_hash": "95cb83af16be0e4455378c2a8027a927",
+    "semantic_hash": ""
+  },
+  "scripts/recit-local.ts": {
+    "mtime": 1798023826.5006173,
+    "seen": 1798027619.3507435,
+    "ast_hash": "ac48df2342556f09588f390cb393a45d",
+    "semantic_hash": ""
+  },
+  "src/lib/mcp/creer-video.ts": {
+    "mtime": 1798026118.1674821,
+    "seen": 1798027619.4316835,
+    "ast_hash": "9480de1de021bb195c9b53d34287edde",
+    "semantic_hash": ""
+  },
+  "src/lib/mondes.ts": {
+    "mtime": 1798024129.8030207,
+    "seen": 1798027619.4330268,
+    "ast_hash": "827c974767c0828c671f6ee094c7ff17",
+    "semantic_hash": ""
+  },
+  "projets/dernier-souvenir-papi/SCRIPT.md": {
+    "mtime": 1798024479.6450639,
+    "seen": 1798027619.559753,
+    "ast_hash": "443cdc008103780584005346009c98f5",
+    "semantic_hash": ""
+  },
+  "projets/dernier-souvenir-papi/scene.html": {
+    "mtime": 1798026051.8670757,
+    "seen": 1798027619.5597646,
+    "ast_hash": "3689de1c4f0144ba4dd114994a6a75e2",
+    "semantic_hash": ""
+  },
+  "projets/sourire-coute-cher/SCRIPT.md": {
+    "mtime": 1798022608.6170795,
+    "seen": 1798027619.5693505,
+    "ast_hash": "a8794b301296577db06689bd001e674e",
+    "semantic_hash": ""
+  },
+  "projets/sourire-coute-cher/scene.html": {
+    "mtime": 1798022869.7270927,
+    "seen": 1798027619.5693572,
+    "ast_hash": "929f4a3ef0dd0c922ccf0a1d98cd3533",
+    "semantic_hash": ""
+  },
+  "projets/tontine-dernier-servi/SCRIPT.md": {
+    "mtime": 1798024479.6524515,
+    "seen": 1798027619.571099,
+    "ast_hash": "5551ae3379c0ae8ffaa63fa1163848aa",
+    "semantic_hash": ""
+  },
+  "projets/tontine-dernier-servi/scene.html": {
+    "mtime": 1798026061.9457343,
+    "seen": 1798027619.5711102,
+    "ast_hash": "a09ae6449a57517fed37447ffa0552a7",
+    "semantic_hash": ""
+  },
+  "projets/verite-interdite-paris/SCRIPT.md": {
+    "mtime": 1798025609.4042733,
+    "seen": 1798027619.5743957,
+    "ast_hash": "ac285e255dd49bb1c38b9d70e69906ce",
+    "semantic_hash": ""
+  },
+  "projets/verite-interdite-paris/scene.html": {
+    "mtime": 1798026891.974266,
+    "seen": 1798027619.5744374,
+    "ast_hash": "ce9f4ed62f756677297e7cf283c5d35c",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

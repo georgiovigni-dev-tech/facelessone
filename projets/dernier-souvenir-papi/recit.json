@@ -1,0 +1,156 @@
+{
+ "moments": [
+  {
+   "dit": "Dans notre quartier, chaque adulte reçoit une boîte magique.",
+   "decor": "rue",
+   "sujet": "marcel",
+   "action": "montre",
+   "expression": "sourire",
+   "objet": "cadeau"
+  },
+  {
+   "dit": "La plupart la vident pour une bêtise.",
+   "decor": "boutique",
+   "sujet": "lea",
+   "action": "rit",
+   "expression": "joie",
+   "objet": "gateau"
+  },
+  {
+   "dit": "Mais mon papi n'a jamais ouvert la sienne.",
+   "decor": "maison",
+   "sujet": "marcel",
+   "action": "repos",
+   "expression": "serieux"
+  },
+  {
+   "dit": "Et je ne savais pas pourquoi.",
+   "decor": "maison",
+   "sujet": "lea",
+   "action": "reflechit",
+   "expression": "gene"
+  },
+  {
+   "dit": "Un jour, j'ai cassé mon vélo neuf.",
+   "decor": "parc",
+   "sujet": "lea",
+   "action": "tombe",
+   "expression": "pleure"
+  },
+  {
+   "dit": "Le lendemain, il était réparé par magie.",
+   "decor": "interieur",
+   "sujet": "marcel",
+   "action": "montre",
+   "expression": "sourire",
+   "objet": "trophee"
+  },
+  {
+   "dit": "Les années passent vite.",
+   "decor": "rue",
+   "sujet": "marcel",
+   "action": "marche",
+   "expression": "neutre"
+  },
+  {
+   "dit": "Papi fatigue et pose la même question.",
+   "decor": "interieur",
+   "sujet": "marcel",
+   "action": "parlante",
+   "expression": "fatigue",
+   "bulle": "C'est qui ?"
+  },
+  {
+   "dit": "Un soir, une mauvaise nouvelle tombe.",
+   "decor": "interieur",
+   "sujet": "lea",
+   "action": "tremble",
+   "expression": "triste"
+  },
+  {
+   "dit": "Il n'a plus qu'un seul souvenir.",
+   "decor": "interieur",
+   "sujet": "marcel",
+   "action": "assis",
+   "expression": "douceur"
+  },
+  {
+   "dit": "Je prends sa boîte magique.",
+   "decor": "interieur",
+   "sujet": "lea",
+   "action": "court",
+   "expression": "peur",
+   "objet": "cadeau",
+   "carton": "Le choix du coeur"
+  },
+  {
+   "dit": "Je ne veux pas d'un vieux trésor.",
+   "decor": "interieur",
+   "sujet": "lea",
+   "action": "reflechit",
+   "expression": "serieux"
+  },
+  {
+   "dit": "J'y mets notre journée au jardin.",
+   "decor": "parc",
+   "sujet": "lea",
+   "action": "danse",
+   "expression": "rire"
+  },
+  {
+   "dit": "On mange des fraises en riant.",
+   "decor": "parc",
+   "sujet": "marcel",
+   "action": "assis",
+   "expression": "joie"
+  },
+  {
+   "dit": "On regarde les nuages.",
+   "decor": "parc",
+   "sujet": "marcel",
+   "action": "montre",
+   "expression": "amour"
+  },
+  {
+   "dit": "Papi me regarde.",
+   "decor": "interieur",
+   "sujet": "marcel",
+   "action": "parle",
+   "expression": "amour"
+  },
+  {
+   "dit": "Il me demande pourquoi.",
+   "decor": "interieur",
+   "sujet": "marcel",
+   "action": "assis",
+   "expression": "surprise",
+   "bulle": "Pourquoi ?"
+  },
+  {
+   "dit": "C'est pour qu'il n'oublie jamais.",
+   "decor": "interieur",
+   "sujet": "lea",
+   "action": "salut",
+   "expression": "sourire",
+   "bulle": "Pour toi"
+  }
+ ],
+ "personnages": {
+  "lea": {
+   "nom": "Élise",
+   "metier": "petite fille",
+   "haut": "fleurs",
+   "tenue": "salopette",
+   "coiffure": "couettes"
+  },
+  "marcel": {
+   "nom": "Papi Simon",
+   "metier": "grand-père",
+   "haut": "carreaux",
+   "tenue": "gilet",
+   "coiffure": "chauve"
+  }
+ },
+ "musique": "douce",
+ "univers": "quartier"
+}

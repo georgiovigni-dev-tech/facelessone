@@ -1,0 +1,173 @@
+{
+ "moments": [
+  {
+   "dit": "À Paris, la loi interdit de dire la vérité après minuit.",
+   "decor": "rue",
+   "sujet": "agent",
+   "action": "montre",
+   "expression": "serieux",
+   "objet": "panneau",
+   "ecrit": "MINUIT : VERITE INTERDITE"
+  },
+  {
+   "dit": "Si tu dis ton nom, tu paies cent euros.",
+   "decor": "place",
+   "sujet": "agent",
+   "action": "parle",
+   "expression": "colere",
+   "objet": "billets",
+   "bulle": "CENT EUROS !"
+  },
+  {
+   "dit": "Si tu avoues ta fatigue, tu vas en prison.",
+   "decor": "maison",
+   "sujet": "octave",
+   "action": "dort",
+   "expression": "peur",
+   "bruit": "BAM"
+  },
+  {
+   "dit": "Et si tu aimes quelqu'un, l'amende double !",
+   "decor": "boutique",
+   "sujet": "octave",
+   "action": "reflechit",
+   "expression": "triste"
+  },
+  {
+   "dit": "Moi c'est Octave, et je dois parler à Leïla ce soir.",
+   "decor": "interieur",
+   "sujet": "octave",
+   "action": "marche",
+   "expression": "amoureux",
+   "carton": "Octave le timide"
+  },
+  {
+   "dit": "Le problème, c'est qu'il est déjà minuit passé.",
+   "decor": "rue",
+   "sujet": "octave",
+   "action": "montre",
+   "expression": "surprise",
+   "objet": "horloge",
+   "bulle": "Minuit dix !"
+  },
+  {
+   "dit": "Je croise Leïla devant sa boulangerie fermée.",
+   "decor": "boutique",
+   "sujet": "leila",
+   "action": "repos",
+   "expression": "neutre"
+  },
+  {
+   "dit": "Je veux lui dire : je t'aime de tout mon cœur.",
+   "decor": "parr",
+   "sujet": "octave",
+   "action": "parle",
+   "expression": "amour"
+  },
+  {
+   "dit": "Mais un agent surgit de l'ombre en sifflant.",
+   "decor": "rue",
+   "sujet": "agent",
+   "action": "court",
+   "expression": "colere",
+   "bruit": "Sifflet !"
+  },
+  {
+   "dit": "Alors je crie : déteste-moi de toutes tes forces !",
+   "decor": "rue",
+   "sujet": "octave",
+   "action": "bras_leves",
+   "expression": "peur"
+  },
+  {
+   "dit": "L'agent s'arrête net, totalement perdu.",
+   "decor": "rue",
+   "sujet": "agent",
+   "action": "reflechit",
+   "expression": "surprise",
+   "bulle": "Hein ?"
+  },
+  {
+   "dit": "Comme c'est un mensonge, la règle ne marche pas.",
+   "decor": "bureau",
+   "sujet": "agent",
+   "action": "tremble",
+   "expression": "gene",
+   "objet": "ardoise"
+  },
+  {
+   "dit": "Leïla comprend le piège et se met à rire.",
+   "decor": "boutique",
+   "sujet": "leila",
+   "action": "rire",
+   "expression": "joie"
+  },
+  {
+   "dit": "Elle s'approche et me prend la main.",
+   "decor": "boutique",
+   "sujet": "leila",
+   "action": "marche",
+   "expression": "amour",
+   "objet": "baguette"
+  },
+  {
+   "dit": "Je chuchote alors : je ne t'aime pas du tout.",
+   "decor": "interieur",
+   "sujet": "octave",
+   "action": "parle",
+   "expression": "sourire",
+   "bulle": "Mensonge !"
+  },
+  {
+   "dit": "L'agent s'enfuit en courant en arrachant son carnet.",
+   "decor": "rue",
+   "sujet": "agent",
+   "action": "court",
+   "expression": "peur"
+  },
+  {
+   "dit": "Il reste deux minutes avant l'heure légale.",
+   "decor": "place",
+   "sujet": "octave",
+   "action": "montre",
+   "expression": "serieuz",
+   "objet": "horloge"
+  },
+  {
+   "dit": "Et c'est ainsi qu'on dit la vérité en mentant à Paris.",
+   "decor": "parc",
+   "sujet": "octave",
+   "action": "saute",
+   "expression": "joie",
+   "foule": "approudit",
+   "bulle": "Bravo !"
+  }
+ ],
+ "personnages": {
+  "octave": {
+   "nom": "Octave",
+   "metier": "libraire",
+   "haut": "costume",
+   "tenue": "carreaux",
+   "coiffure": "court",
+   "chapeau": "beret"
+  },
+  "leila": {
+   "nom": "Leïla",
+   "metier": "boulanger",
+   "haut": "tablier",
+   "tenue": "uni",
+   "coiffure": "chignon"
+  },
+  "agent": {
+   "nom": "Gaston",
+   "metier": "policier",
+   "haut": "police",
+   "tenue": "uni",
+   "coiffure": "chauve",
+   "chapeau": "kepi"
+  }
+ },
+ "musique": "espoir",
+ "univers": "paris_nuit"
+}

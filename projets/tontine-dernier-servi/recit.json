@@ -1,0 +1,171 @@
+{
+ "univers": "afrique",
+ "musique": "tension",
+ "personnages": {
+  "akissi": {
+   "nom": "Akissi",
+   "metier": "petite fille",
+   "haut": "jaune",
+   "coiffure": "couettes"
+  },
+  "baba": {
+   "nom": "Baba",
+   "metier": "chef de la tontine",
+   "haut": "blanc",
+   "chapeau": "paille"
+  },
+  "moussa": {
+   "nom": "Moussa",
+   "metier": "vendeur",
+   "haut": "vert",
+   "tenue": "tablier"
+  },
+  "mariam": {
+   "nom": "Mariam",
+   "metier": "couturière",
+   "haut": "violet",
+   "tenue": "fleurs",
+   "coiffure": "chignon"
+  }
+ },
+ "moments": [
+  {
+   "dit": "Dans notre rue, le dernier servi de la tontine disparaît.",
+   "decor": "rue",
+   "sujet": "mariam",
+   "action": "court",
+   "expression": "peur"
+  },
+  {
+   "dit": "Chaque mois, dix voisins mettent mille francs dans la caisse.",
+   "decor": "marche",
+   "sujet": "moussa",
+   "action": "donne",
+   "objet": "billets",
+   "expression": "sourire"
+  },
+  {
+   "dit": "Et chaque mois, un seul repart avec tout.",
+   "decor": "place",
+   "sujet": "mariam",
+   "action": "bras_leves",
+   "expression": "joie",
+   "foule": "applaudit"
+  },
+  {
+   "dit": "Sauf le dixième. Lui, on ne le revoit plus pendant trois jours.",
+   "decor": "maison",
+   "sujet": "akissi",
+   "action": "reflechit",
+   "expression": "peur"
+  },
+  {
+   "dit": "Moi, c'est Akissi. Et le mois prochain, le dixième, c'est maman.",
+   "decor": "interieur",
+   "sujet": "akissi",
+   "avec": [
+    "mariam"
+   ],
+   "action": "salut",
+   "expression": "triste",
+   "carton": "dix ans"
+  },
+  {
+   "dit": "J'ai demandé à Moussa.",
+   "decor": "boutique",
+   "sujet": "akissi",
+   "avec": [
+    "moussa"
+   ],
+   "action": "parle",
+   "bulle": "Il est où ?"
+  },
+  {
+   "dit": "Il a fermé sa boutique d'un coup.",
+   "decor": "boutique",
+   "sujet": "moussa",
+   "action": "croise",
+   "expression": "gene",
+   "bruit": "Clac !"
+  },
+  {
+   "dit": "Alors j'ai suivi Baba, le chef de la tontine.",
+   "decor": "rue",
+   "sujet": "akissi",
+   "avec": [
+    "baba"
+   ],
+   "action": "marche",
+   "expression": "serieux"
+  },
+  {
+   "dit": "La nuit, il portait une grosse valise vers le fleuve.",
+   "decor": "rue",
+   "sujet": "baba",
+   "action": "porte",
+   "objet": "valise",
+   "expression": "serieux"
+  },
+  {
+   "dit": "J'étais sûre : c'était lui, le voleur.",
+   "decor": "parc",
+   "sujet": "akissi",
+   "action": "montre",
+   "expression": "colere",
+   "tampon": "VOLEUR ?"
+  },
+  {
+   "dit": "J'ai ouvert la valise.",
+   "decor": "parc",
+   "sujet": "akissi",
+   "action": "ramasse",
+   "objet": "valise",
+   "expression": "surprise"
+  },
+  {
+   "dit": "Dedans, il y avait un maillot de bain et des lunettes de soleil.",
+   "decor": "parc",
+   "sujet": "akissi",
+   "action": "parle",
+   "expression": "choc"
+  },
+  {
+   "dit": "Baba a éclaté de rire.",
+   "decor": "parc",
+   "sujet": "baba",
+   "action": "rit",
+   "expression": "rire"
+  },
+  {
+   "dit": "Le dernier attend dix mois sans jamais se plaindre. Alors toute la rue lui paie trois jours à la mer.",
+   "decor": "place",
+   "sujet": "baba",
+   "action": "parle",
+   "expression": "sourire",
+   "foule": "calme"
+  },
+  {
+   "dit": "Personne ne le dit, sinon tout le monde voudrait être dernier.",
+   "decor": "place",
+   "sujet": "baba",
+   "action": "chut",
+   "expression": "sourire",
+   "foule": "rire"
+  },
+  {
+   "dit": "Maman est partie hier, avec sa valise.",
+   "decor": "rue",
+   "sujet": "mariam",
+   "action": "salut",
+   "objet": "valise",
+   "expression": "joie"
+  },
+  {
+   "dit": "Et moi, à la prochaine tontine, je veux être la dernière.",
+   "decor": "interieur",
+   "sujet": "akissi",
+   "action": "chut",
+   "expression": "sourire"
+  }
+ ]
+}

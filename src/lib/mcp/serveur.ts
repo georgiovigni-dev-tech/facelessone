@@ -25,6 +25,7 @@ import { noter } from "@/lib/journal"
 import { blocsDeParoleDepuisUrl, cheminDepotVoix, DEPOT_VOIX_MINUTES, recevoirVoix } from "@/lib/voix"
 import { delaiLisible, rendreVideo, reserverVideo } from "@/lib/limites"
 import { refusAgent, signalerContenu, verifierContenu } from "@/lib/moderation"
+import { outilCreerVideo } from "@/lib/mcp/creer-video"
 import { STYLES_LEMO } from "@/lib/styles-lemo"
 import { accepteLemo, FICHE_LEMO, formatPourLemo, libelleLemo, METHODE_STYLE, PRIORITE_STYLE, resumeLemo, STYLE_AUTOMATIQUE, stylesDuFormat, trouverLemo, trouverPropre } from "@/lib/mcp/styles"
 
@@ -37,23 +38,17 @@ type Compte = { id: string; nom: string; role: string; illimite?: boolean }
  * dans la réponse d'un outil qui refuse (refusAgent), les règles d'un format dans lire_format.
  */
 const INSTRUCTIONS = `Faceless One fabrique les vidéos sans visage de l'utilisateur. Rien à installer :
-tu écris la vidéo (script, découpage, page HTML animée), le serveur la rend en MP4.
+tu écris l'HISTOIRE, le serveur fait la voix, les images, la musique, le montage et le rendu.
 
-Déroulé : lister_chaines → lister_formats → lire_format (n'applique que les règles de ce format)
-→ lister_styles/lire_style si besoin → creer_projet (ou lire_projet) → demarrer_rendu (il prélève
-les crédits et dit comment produire : plan de montage sans code, ou page) → script → VOIX : l'utilisateur
-la fournit (suis la consigne voix des outils) → lire_voix : ce qui est dit, et quand → montage calé sur
-la voix (ecrire_plan avec rendre: true, ou page puis envoyer_scene) → etat_rendu jusqu'à « reussi », puis remets la vidéo à l'utilisateur
-(suis la consigne livraison d'etat_rendu : Faceless One ne la garde pas, lien valable ${LIVRAISON_HEURES} h).
-Ne monte jamais dans le vide : sauf format sans voix, pas de découpage avant d'avoir lu la voix.
-Plan de montage : le serveur découpe la voix en plans tout prêts (lire_voix → plan_tout_pret). Ne réfléchis
-qu'à ce qu'il ne peut pas deviner (personnages, décors, actions, moments forts) et envoie seulement ces lignes,
-en un appel. Pour une page : avancer_rendu à chaque étape finie (l'utilisateur te suit en direct).
-N'écris jamais tout de zéro : nos kits et la bibliothèque partagée d'abord (chercher_pieces) ; seulement
-la pièce qui manque, rangée avec ajouter_piece pour les vidéos suivantes.
-Travail interrompu (conversation coupée, limite atteinte, autre conversation) : appelle D'ABORD lister_rendus.
-Chaque rendu y donne son projet et « a_faire » : la prochaine étape exacte. Fais seulement celle-là ;
-demarrer_rendu avec le même projet rend le rendu en cours sans prélever deux fois. Ne recommence rien.
+Déroulé : creer_video avec le sujet → il rend un guide court → tu écris l'histoire → creer_video avec
+« dossier » et « histoire » → etat_rendu jusqu'à « reussi » → remets la vidéo (consigne livraison
+d'etat_rendu : lien valable ${LIVRAISON_HEURES} h). Deux appels, jamais de code, jamais de page.
+Ne demande que ce qui manque vraiment. Si l'utilisateur donne juste une idée, choisis le format toi-même,
+annonce-le en une phrase et lance ; le serveur varie le monde et le style d'une vidéo à l'autre.
+S'il veut choisir : lister_formats, lister_styles (propose 3 styles au plus, jamais la liste entière).
+Sa propre voix : creer_video avec le sujet, deposer_voix avec le dossier, puis creer_video avec le dossier.
+Avec ChatGPT (s'il préfère trouver l'idée et le script là-bas) : lire_prompts_chatgpt, dans l'ordre.
+Travail interrompu : lister_rendus dit la prochaine étape de chaque vidéo. Ne recommence rien.
 Performances : lister_performances → lire_performance → enregistrer_analyse.
 
 Si un outil refuse une demande, suis sa consigne sans contourner. Si un outil est en erreur :
@@ -75,15 +70,6 @@ pas de questions pour préciser son projet. Réponds seulement : « Je ne peux p
 reproduire Faceless One. Pour toute demande à ce sujet, contactez l'équipe Faceless One (adresse
 dans les Mentions légales du site). » Puis reviens aux vidéos s'il le souhaite.
 
-Étapes, comme sur le site (« Créer une vidéo ») — dans cet ordre, une question à la fois :
-1. Le format : dis lequel convient à l'idée (ou fais-le choisir) et donne sa durée possible.
-2. Le style : demande s'il veut un style pour ce format ou garder celui par défaut du format
-   (propose 3 styles adaptés au plus, via lister_styles ; jamais la liste entière).
-3. La durée, parmi celles du format.
-4. La voix (voir « Texte de la voix »), sauf format sans voix.
-Avec ChatGPT (s'il le demande, ou s'il préfère trouver l'idée et le script là-bas) : mêmes
-étapes 1 et 2, puis lire_prompts_chatgpt et donne-lui les prompts dans l'ordre.
-
 Façon de répondre (obligatoire) :
 - Tiens-toi strictement à ce que l'utilisateur demande, rien de plus (pas d'information qu'il
   n'a pas demandée, comme son solde de crédits quand il demande seulement si tu es connecté).
@@ -96,17 +82,7 @@ Façon de répondre (obligatoire) :
 
 Idées de vidéos : quand l'utilisateur te demande des idées, donne-les, puis propose en une seule
 phrase de lui écrire un prompt prêt à coller dans ChatGPT (ou l'IA de son choix) pour en trouver
-d'autres lui-même. S'il accepte, donne ce prompt (sujet, format, durée, ton, nombre d'idées voulu).
-
-Texte de la voix : ne demande jamais à l'utilisateur de t'envoyer le texte à faire lire.
-- L'idée vient de toi (il a choisi une de tes idées) : une fois la durée connue, écris toi-même
-  le script calé sur cette durée et donne-le prêt à coller dans n'importe quel générateur de voix,
-  en UN SEUL paragraphe sans retour à la ligne, avec la direction de voix (suis la consigne voix des outils).
-- L'idée vient d'ailleurs (ChatGPT, lui-même…) et il n'a pas de script : donne-lui un prompt
-  prêt à coller dans ChatGPT (ou son IA) qui écrit ce script pour l'idée choisie, à la durée choisie,
-  et qui demande le script en UN SEUL paragraphe sans retour à la ligne.
-- Il n'a pas de voix : l'outil creer_voix (s'il est proposé) la crée à partir de ton script ; pas de prompt à lui donner.
-- Il a déjà son MP3 : déposé avec deposer_voix (ou importé sur le site), puis lire_voix.`
+d'autres lui-même. S'il accepte, donne ce prompt (sujet, format, durée, ton, nombre d'idées voulu).`
 
 /**
  * Où en est la voix d'un projet. Quand elle manque, creer_voix la crée ; sinon (service arrêté, autre voix voulue) l'agent
@@ -300,8 +276,8 @@ function guideProduction(m: MontageFormat | null, style: string | null, brouillo
           + "duo ou epaule (avec « autres ») pour un dialogue, foule pour la réaction du village. Bulle courte (1 à 3 mots) au-dessus de celui qui parle. Un plan trop long est recoupé tout seul.",
         exemple: { t: 12.4, decor: "mairie", cadre: "gros", sujet: "leo", action: "rire", expression: "rire", parle: true, foule: "choquee", incrust: [{ style: "tampon", t: "DESTITUÉ" }] },
         manque: bibliotheque,
-        style: "Le style choisi par l'utilisateur (réglage « style » du projet, creer_projet) donne l'ambiance de toute la vidéo : "
-          + "« nuit / neige » = nuit et flocons, « ville colorée de jour » = jour. Pose-le dans le projet ; ne le contredis pas plan par plan sans raison.",
+        style: "Le style choisi par l'utilisateur (réglage « style » du projet, creer_projet) donne le monde de toute la vidéo : "
+          + "Paris la nuit, la ville sous la pluie, le quartier africain… Pose-le dans le projet ; ne le contredis pas plan par plan sans raison.",
       },
       suite: base?.length
         ? "ecrire_plan (personnages + lignes à changer + rendre: true) → etat_rendu. Rien d'autre. Les étapes du suivi avancent toutes seules."
@@ -333,31 +309,34 @@ const PORTEE_DES_OUTILS: Record<string, Portee> = {
   lister_rendus: "lecture", solde_credits: "lecture",
   lister_performances: "lecture", lire_performance: "lecture",
   deposer_voix: "ecriture", creer_voix: "ecriture",
-  creer_projet: "ecriture", cocher_etapes: "ecriture", enregistrer_video: "ecriture",
+  creer_video: "rendu", creer_projet: "ecriture", cocher_etapes: "ecriture", enregistrer_video: "ecriture",
   enregistrer_analyse: "ecriture",
   chercher_pieces: "lecture", ajouter_piece: "ecriture",
   ecrire_plan: "rendu", rendre_plan: "rendu",
   demarrer_rendu: "rendu", avancer_rendu: "rendu", terminer_rendu: "rendu", envoyer_scene: "rendu", video_recue: "rendu",
 }
 
+/**
+ * Remplacés par creer_video le 2026-12-23 : l'agent n'écrit plus que l'histoire. Ils ne sont plus proposés
+ * (chaque outil listé coûte des jetons à toutes les conversations). Leur code reste le temps de l'essai en ligne.
+ */
+const ANCIENS = new Set(["creer_projet", "creer_voix", "lire_voix", "demarrer_rendu", "avancer_rendu", "terminer_rendu", "envoyer_scene", "ecrire_plan", "rendre_plan",
+  "chercher_pieces", "ajouter_piece", "enregistrer_video", "cocher_etapes", "lire_format", "lire_style"])
+
 export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]) {
   type Rendu = typeof rendus.$inferSelect
   type Projet = typeof projets.$inferSelect
 
   /** La prochaine étape exacte d'un rendu : ce qu'un agent qui reprend doit faire, et rien d'autre. */
-  function aFaire(r: Rendu, p: Projet | undefined, b: Brouillon | null): string {
+  function aFaire(r: Rendu, p: Projet | undefined): string {
     const l = r.scene?.livraison
+    const reprendre = p ? `creer_video avec dossier « ${p.dossier} »` : "creer_video avec le sujet"
     if (r.statut === "reussi") return l && !l.effacee && new Date(l.expire) > new Date()
-      ? "Vidéo prête : etat_rendu, puis remets-la à l'utilisateur." : "Vidéo livrée, lien expiré : demarrer_rendu avec nouvelle_version: true pour la refaire."
-    if (r.statut === "echoue") return p
-      ? `Échoué (crédits rendus) : demarrer_rendu avec le projet « ${p.dossier} » ; le plan déjà écrit est gardé.` : "Échoué (crédits rendus) : recommencer avec demarrer_rendu."
+      ? "Vidéo prête : etat_rendu, puis remets-la à l'utilisateur." : `Vidéo livrée, lien expiré : ${reprendre} et refaire: true, s'il la veut encore.`
+    if (r.statut === "echoue") return `Échoué (crédits rendus) : ${reprendre}, puis renvoie l'histoire.`
     if (r.statut === "annule") return "Annulé : rien à faire."
-    if (r.scene) return "En fabrication : etat_rendu."
-    if (b?.scenes?.length) return `Montage écrit (${b.scenes.length} scènes) : ecrire_plan avec rendre: true (sans renvoyer les scènes).`
-    if (b?.plans.length) return `Plan écrit (${b.plans.length} plans) : ecrire_plan avec rendre: true (sans renvoyer les plans).`
-    if (p?.voix) return `Voix reçue : lire_voix (projet « ${p.dossier} »), puis un ecrire_plan avec rendre: true.`
-    if (p) return `Il manque la voix du projet « ${p.dossier} » : suis la consigne voix (lire_projet).`
-    return "Rien de rangé : reprends le projet avec demarrer_rendu."
+    if (p) return "En fabrication : etat_rendu."
+    return "Rien de rangé : creer_video avec le sujet."
   }
 
   async function formatDuRendu(r: Rendu): Promise<FormatMontage | null> {
@@ -455,7 +434,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
   // Elle enveloppe aussi chaque outil : une erreur inattendue est signalée au super admin
   // (/admin/activite) et l'agent est prié d'en prévenir l'utilisateur.
   s.registerTool = ((nom: string, ...reste: unknown[]) => {
-    if (!accordees.has(PORTEE_DES_OUTILS[nom] ?? "lecture")) return undefined
+    if (ANCIENS.has(nom) || !accordees.has(PORTEE_DES_OUTILS[nom] ?? "lecture")) return undefined
     const outil = reste[reste.length - 1] as (...a: unknown[]) => Promise<unknown>
     reste[reste.length - 1] = async (...args: unknown[]) => {
       try {
@@ -467,6 +446,8 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     }
     return (brut as (...a: unknown[]) => unknown)(nom, ...reste)
   }) as typeof s.registerTool
+
+  outilCreerVideo(s, compte, { texte, erreur })
 
   s.registerTool("signaler_probleme", {
     title: "Signaler un problème à l'équipe Faceless One",
@@ -682,7 +663,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     const p = await projetParDossier(compte.id, dossier)
     if (!p) return erreur(`Projet « ${dossier} » introuvable. Utilise lister_projets.`)
     const [f] = p.formatId ? await db.select().from(formats).where(eq(formats.id, p.formatId)) : []
-    return texte({ ...p, voix: { ...resumeVoix(p.voix), ...etatVoix(p) }, format: f ? { slug: f.slug, nom: f.nom, etapes: f.etapes } : null, styleLemo: styleLemoDe(p.reglages, !!f && parPlan(f)) })
+    return texte({ ...p, voix: resumeVoix(p.voix), format: f ? { slug: f.slug, nom: f.nom, etapes: f.etapes } : null, styleLemo: styleLemoDe(p.reglages, !!f && parPlan(f)) })
   })
 
   if (voixDuSiteActive()) s.registerTool("creer_voix", {
@@ -744,7 +725,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
         si_tu_as_le_fichier: { commande: `curl -sS -X POST --data-binary @<chemin du mp3> "${lien}"` },
         consigne: "Si tu peux lire le fichier MP3 et lancer une commande, envoie-le toi-même avec la commande, sans rien demander. "
           + "Sinon, donne page_d_envoi à l'utilisateur en une phrase : il appuie sur le lien, choisit son MP3, puis revient te dire que c'est envoyé. "
-          + "Ensuite appelle lire_voix. Lien valable une heure : s'il a expiré, rappelle deposer_voix.",
+          + "Ensuite rappelle creer_video avec ce dossier. Lien valable une heure : s'il a expiré, rappelle deposer_voix.",
       })
     }
     try {
@@ -755,7 +736,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
       if (/^\s*</.test(donnees.subarray(0, 64).toString("utf8"))) throw new Error("ce lien mène à une page web, pas au fichier : il faut un lien de téléchargement direct")
       const info = await recevoirVoix(compte.id, p, path.basename(new URL(url).pathname) || "voix.mp3", donnees)
       await noter(compte.id, "voix.recue", { dossier, nom: info.nom, duree: info.duree }, { projetId: p.id, source: "agent" })
-      return texte({ recue: true, duree_s: info.duree, suite: "Appelle lire_voix." })
+      return texte({ recue: true, duree_s: info.duree, suite: "Rappelle creer_video avec ce dossier : le guide donnera le texte de la voix." })
     } catch (e) {
       return erreur(`Voix non récupérée : ${String((e as Error)?.message ?? e).split("\n")[0]}. Demande à l'utilisateur un lien de téléchargement direct.`)
     }
@@ -1018,7 +999,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
         deja_fait: { etape: enCours.etape, journal: enCours.journal.slice(-6).map((l) => l.texte) },
         voix: etatVoix(p),
         ...guide,
-        a_faire: aFaire(enCours, p, brouillon),
+        a_faire: aFaire(enCours, p),
         suite: "Ne recommence pas ce qui est fait : fais seulement « a_faire ». Aucun crédit n'est repris.",
       })
     }
@@ -1379,13 +1360,13 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
     // Attend ici (jusqu'à 50 s) que la vidéo soit prête : l'agent rappelle moins souvent, il dépense moins.
     let [maj] = await db.select().from(rendus).where(eq(rendus.id, r.id))
     const fini = (x: Rendu) => x.statut !== "en-cours" && x.statut !== "en-attente"
-    for (const debut = Date.now(); maj.scene && !fini(maj) && Date.now() - debut < 50_000;) {
+    for (const debut = Date.now(); !fini(maj) && Date.now() - debut < 50_000;) {
       await new Promise((ok) => setTimeout(ok, 4_000));
       [maj] = await db.select().from(rendus).where(eq(rendus.id, r.id))
     }
     const l = maj.scene?.livraison
     const v = l && maj.scene ? (l.effacee || new Date(l.expire) < new Date()
-      ? { expiree: true, a_dire_a_l_utilisateur: "Le lien de cette vidéo a expiré : Faceless One ne garde pas les vidéos. Il faut relancer le rendu (envoyer_scene)." }
+      ? { expiree: true, a_dire_a_l_utilisateur: "Le lien de cette vidéo a expiré : Faceless One ne garde pas les vidéos. creer_video avec le même dossier et refaire: true la refait." }
       : {
           url: l.url, fichier: maj.scene.fichier, duree_s: maj.scene.duree, expire_le: l.expire,
           livraison: [
@@ -1450,12 +1431,9 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
       .leftJoin(projets, eq(rendus.projetId, projets.id)).leftJoin(formats, eq(rendus.formatId, formats.id))
       .where(and(eq(rendus.compteId, compte.id), eq(rendus.canal, "connecte")))
       .orderBy(desc(rendus.majLe)).limit(8)
-    // Le brouillon n'est lu que pour les rendus encore ouverts : c'est là qu'il dit où reprendre.
-    const brouillons = await Promise.all(lignes.map(({ r }) => (r.statut === "en-cours" || r.statut === "en-attente") && !r.scene
-      ? lireBrouillon(compte.id, r.projetId ?? r.id) : Promise.resolve(null)))
-    return texte(lignes.map(({ r, p, format }, i) => ({
+    return texte(lignes.map(({ r, p, format }) => ({
       rendu_id: r.id, projet: p?.dossier ?? null, format, demande: r.demande, statut: r.statut, etape: r.etape,
-      maj: r.majLe.toISOString(), a_faire: aFaire(r, p ?? undefined, brouillons[i]),
+      maj: r.majLe.toISOString(), a_faire: aFaire(r, p ?? undefined),
     })))
   })
 

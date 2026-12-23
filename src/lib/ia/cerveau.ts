@@ -87,11 +87,13 @@ export async function discuterAvecReprise(
       await dire?.(`On passe à ${c.fournisseur.nom} (${c.modele}).`)
     }
     for (let essai = 1; essai <= REPRISES; essai++) {
+      const debut = Date.now()
       try {
         const reponse = await discuter({ ...demande, fournisseur: c.fournisseur, cle: c.cle, modele: c.modele })
         return { reponse, cerveau: c }
       } catch (e) {
         derniere = e
+        console.warn(`[ia] ${c.modele} : ${e instanceof ErreurIA ? e.statut ?? "" : ""} ${(e as Error).message.slice(0, 160)} (${Math.round((Date.now() - debut) / 1000)} s)`)
         if (!(e instanceof ErreurIA && e.reessayable)) break
         // Un autre modèle du même fournisseur attend : on le prend tout de suite, sans insister sur celui-ci.
         if (cerveaux[index + 1]?.fournisseur.id === c.fournisseur.id) {

@@ -7,7 +7,6 @@ import { Entete, Pied } from "@/components/landing/cadre"
 import { ThemePublic } from "@/components/nuit"
 import { PORTEES_LIBELLES } from "@/lib/oauth"
 import { COUTS, CREDITS_PAR_MINUTE } from "@/lib/credits"
-import { ETAPES } from "@/lib/rendus"
 import { SommaireLateral, SommaireMobile } from "./sommaire"
 
 export const metadata = {
@@ -40,31 +39,23 @@ const GROUPES: { titre: string; outils: Outil[] }[] = [
     { nom: "lister_chaines", portee: "lecture", role: "Les chaînes du compte : slug, nom, accroche, formats disponibles." },
     { nom: "lister_formats", portee: "lecture", role: "Les formats de vidéo, éventuellement pour une seule chaîne.", params: [["chaine", "slug de la chaîne (facultatif)"]] },
     { nom: "lire_prompts_chatgpt", portee: "lecture", role: "Les prompts ChatGPT du format, étape par étape, comme l'onglet « Avec ChatGPT ».", params: [["format", "slug du format"]] },
-    { nom: "lire_format", portee: "lecture", role: "Les règles complètes d'un format, ses étapes et ses options. À lire avant toute production.", params: [["format", "slug du format"], ["chaine", "slug de la chaîne (facultatif)"]] },
   ] },
   { titre: "Styles d'images", outils: [
     { nom: "lister_styles", portee: "lecture", role: "Les styles utilisables : ceux propres à un format et ceux de la bibliothèque, avec les formats qui les acceptent.", params: [["format", "slug du format (facultatif)"], ["famille", "famille de styles (facultatif)"], ["recherche", "mot à chercher (facultatif)"]] },
-    { nom: "lire_style", portee: "lecture", role: "Comment appliquer un style : usage, pièges, fiche complète du style, formats compatibles et méthode de vérification.", params: [["style", "slug, nom ou « Nom (slug) »"], ["format", "format prévu (facultatif)"]] },
   ] },
   { titre: "Projets", outils: [
     { nom: "lister_projets", portee: "lecture", role: "Les projets avec leur statut et leurs étapes faites.", params: [["chaine", "facultatif"], ["statut", "en-cours, monte ou publie (facultatif)"]] },
+    { nom: "deposer_voix", portee: "ecriture", role: "Range dans le projet une voix que vous avez enregistrée vous-même. Le montage se cale dessus.", params: [["dossier", "identifiant du projet"]] },
     { nom: "lire_projet", portee: "lecture", role: "Un projet complet : réglages, notes, étapes, format, voix reçue ou non.", params: [["dossier", "identifiant du projet"]] },
-    { nom: "lire_voix", portee: "lecture", role: "Ce que dit la voix off, et quand (phrases et mots avec leurs temps). L'agent découpe le montage dessus.", params: [["dossier", "identifiant du projet"], ["mots", "true pour chaque mot (facultatif)"]] },
-    { nom: "creer_projet", portee: "ecriture", role: "Crée un projet dans une chaîne et un format. Avec un style seul, le bon format est choisi.", params: [["chaine", "slug de la chaîne"], ["format", "slug du format (facultatif avec un style)"], ["style", "style des images (facultatif)"], ["titre", "titre de la vidéo"], ["dossier", "identifiant court (facultatif)"], ["notes", "facultatif"], ["reglages", "durée, style, voix, texte à l'écran… (facultatif)"]] },
-    { nom: "cocher_etapes", portee: "ecriture", role: "Marque des étapes d'un projet comme faites ou non.", params: [["dossier", "identifiant du projet"], ["etapes", "{ id_etape: true | false }"]] },
   ] },
-  { titre: "Production en direct", outils: [
-    { nom: "demarrer_rendu", portee: "rendu", role: "À appeler avant de produire. Crée la carte que l'utilisateur suit en direct et prélève les crédits.", params: [["demande", "la demande en une phrase"], ["dossier", "projet lié (facultatif)"], ["format", "slug du format (facultatif)"]] },
-    { nom: "avancer_rendu", portee: "rendu", role: "Raconte chaque étape finie. L'utilisateur ne voit que ce que l'agent écrit ici.", params: [["rendu_id", "renvoyé par demarrer_rendu"], ["etape", ETAPES.join(", ")], ["journal", "phrases en français (facultatif)"], ["apercus", "adresses d'images (facultatif)"]] },
-    { nom: "envoyer_scene", portee: "rendu", role: "Envoie la page de la vidéo écrite par l'agent : nos serveurs la rendent en MP4, avec la voix du projet.", params: [["rendu_id", "renvoyé par demarrer_rendu"], ["html", "la page qui expose window.rendre(t)"], ["duree_s", "durée en secondes (3 min au plus)"], ["largeur / hauteur", "en pixels (1080x1920 par défaut)"], ["fichiers", "images jointes (facultatif)"], ["voix_url", "MP3 public, sinon la voix du projet (facultatif)"]] },
+  { titre: "Fabriquer une vidéo", outils: [
+    { nom: "creer_video", portee: "rendu", role: "Fabrique une vidéo complète en deux appels. Le premier donne le sujet et rend un guide court ; le second envoie l'histoire. Nos serveurs font la voix, les images, la musique et le montage.", params: [["sujet", "1er appel : le sujet de la vidéo"], ["format", "slug du format (facultatif avec un style)"], ["style", "facultatif : sinon il change d'une vidéo à l'autre"], ["duree", "en secondes (facultatif)"], ["voix", "facultatif"], ["cadre", "vertical, horizontal ou carré (facultatif)"], ["precisions", "ce que vous avez demandé en plus (facultatif)"], ["dossier", "2e appel : rendu par le premier"], ["histoire", "2e appel : personnages, moments, musique"]] },
     { nom: "etat_rendu", portee: "lecture", role: "Où en est la fabrication sur nos serveurs, et le lien du MP4 quand il est prêt (valable 24 h).", params: [["rendu_id", "identifiant du rendu"]] },
     { nom: "video_recue", portee: "rendu", role: "L'agent confirme que la vidéo est enregistrée sur votre ordinateur : Faceless One l'efface aussitôt.", params: [["rendu_id", "identifiant du rendu"]] },
-    { nom: "terminer_rendu", portee: "rendu", role: "Clôt le rendu, réussi ou échoué. Un échec est remboursé.", params: [["rendu_id", "identifiant du rendu"], ["statut", "reussi ou echoue"], ["fichier", "vidéo livrée (facultatif)"], ["erreur", "ce qui a bloqué (si échec)"]] },
     { nom: "lister_rendus", portee: "lecture", role: "Les rendus récents, pour reprendre un travail interrompu." },
   ] },
   { titre: "Bibliothèque", outils: [
     { nom: "lister_videos", portee: "lecture", role: "Les vidéos rendues : fichier, titre, durée, format d'image, statut." },
-    { nom: "enregistrer_video", portee: "ecriture", role: "Ajoute ou met à jour une vidéo finale dans la bibliothèque.", params: [["fichier", "nom du fichier, ex. coree-du-nord.mp4"], ["dossier", "projet lié (facultatif)"], ["titre", "facultatif"], ["duree_s", "durée en secondes (facultatif)"], ["largeur / hauteur", "en pixels (facultatif)"], ["url", "adresse publique du fichier (facultatif)"]] },
   ] },
   { titre: "Performances", outils: [
     { nom: "lister_performances", portee: "lecture", role: "Les envois de captures de statistiques d'une chaîne.", params: [["chaine", "facultatif"]] },
@@ -196,27 +187,24 @@ async function Corps() {
       <Section id="deroule" titre="Déroulé d'une vidéo">
         <ol className="mt-2 border-t">
           {[
-            "lister_chaines puis lister_formats pour choisir la chaîne et le format.",
-            "lire_format : l'agent applique uniquement les règles de ce format.",
-            "lister_styles puis lire_style : le style décide de l'allure des images, le format du reste.",
-            "creer_projet, puis demarrer_rendu (les crédits sont prélevés ici).",
-            "À chaque étape finie : cocher_etapes et avancer_rendu. Vous suivez tout en direct dans le studio.",
-            "La voix off : l'agent vous donne le prompt pour votre générateur de voix, vous importez le MP3 dans le projet.",
-            "lire_voix : l'agent lit ce qui est dit et quand, puis découpe le montage dessus.",
-            "envoyer_scene : l'agent envoie la page de la vidéo, nos serveurs la rendent en MP4 avec votre voix.",
-            "etat_rendu jusqu'à la fin, puis l'agent vous remet la vidéo : dans le dossier ouvert sur votre ordinateur (il vous demande lequel s'il le faut), ou par un lien valable 24 h. Faceless One ne la garde pas : Mes créations n'en garde que la fiche.",
+            "Vous donnez votre idée à l'agent. Il peut appeler lister_formats et lister_styles pour vous proposer un choix.",
+            "creer_video, premier appel : l'agent donne le sujet. Le projet est créé et l'agent reçoit un guide court pour écrire l'histoire.",
+            "creer_video, deuxième appel : l'agent envoie l'histoire. Les crédits sont prélevés ici.",
+            "Nos serveurs créent la voix, mettent l'histoire en scène, ajoutent la musique et les bruitages, puis fabriquent le MP4. Vous suivez tout en direct dans le studio.",
+            "Vous préférez votre propre voix ? Donnez-la à l'agent : deposer_voix la range dans le projet, et le montage se cale dessus.",
+            "etat_rendu jusqu'à la fin, puis l'agent vous remet la vidéo : dans le dossier ouvert sur votre ordinateur, ou par un lien valable 24 h. Faceless One ne la garde pas : Mes créations n'en garde que la fiche.",
           ].map((t, i) => (
             <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-3 border-b py-3">
               <span className="font-mono text-sm text-foreground">0{i + 1}</span><span>{t}</span>
             </li>
           ))}
         </ol>
-        <p className="mt-5"><strong>Qui peut aller jusqu&apos;à la vidéo finale ?</strong> Tous les agents, même un agent de discussion (claude.ai, ChatGPT) : l&apos;agent écrit la vidéo, nos serveurs la fabriquent. Rien à installer sur votre ordinateur. Vous importez seulement la voix off dans votre projet.</p>
+        <p className="mt-5"><strong>Qui peut aller jusqu&apos;à la vidéo finale ?</strong> Tous les agents, même un agent de discussion (claude.ai, ChatGPT) : l&apos;agent écrit seulement l&apos;histoire, nos serveurs font tout le reste. Rien à installer sur votre ordinateur. La qualité des images est la même quel que soit l&apos;agent.</p>
         <p className="mt-3">Il suffit d&apos;écrire à votre agent une phrase comme : <strong>« Fais un Short sur pourquoi l&apos;Islande n&apos;a presque aucun moustique »</strong>.</p>
       </Section>
 
       <Section id="credits" titre="Crédits et limites">
-        <p>Une vidéo produite par votre agent est facturée <strong>{CREDITS_PAR_MINUTE} crédits par minute</strong> de vidéo (1 crédit par tranche de 12 secondes). <code className="font-mono text-foreground">demarrer_rendu</code> prend une avance selon la durée prévue, puis l&apos;avance est ajustée à la durée réelle de la vidéo livrée. Une vidéo montée par nos serveurs depuis le studio coûte {COUTS.worker} crédits. Un rendu échoué est remboursé.</p>
+        <p>Une vidéo produite par votre agent est facturée <strong>{CREDITS_PAR_MINUTE} crédits par minute</strong> de vidéo (1 crédit par tranche de 12 secondes). <code className="font-mono text-foreground">creer_video</code> prend une avance selon la durée prévue, puis l&apos;avance est ajustée à la durée réelle de la vidéo livrée. Une vidéo montée par nos serveurs depuis le studio coûte {COUTS.worker} crédits. Un rendu échoué est remboursé.</p>
         <p className="mt-3">Les outils de lecture sont gratuits. Les crédits se rechargent depuis les <Link href="/tarifs" className="text-foreground underline underline-offset-4">tarifs</Link>.</p>
       </Section>
 
@@ -225,8 +213,8 @@ async function Corps() {
           {[
             ["401", "Pas encore autorisé : l'agent doit ouvrir la page d'autorisation."],
             ["Outil absent", "La permission n'a pas été accordée : l'outil n'apparaît pas pour cet agent. Autorisez-le de nouveau en cochant la bonne permission."],
-            ["Crédits insuffisants", "demarrer_rendu refuse : rechargez votre compte avant de relancer."],
-            ["Rendu annulé", "avancer_rendu le signale : l'agent doit s'arrêter tout de suite."],
+            ["Crédits insuffisants", "creer_video refuse : rechargez votre compte avant de relancer."],
+            ["Rendu annulé", "etat_rendu le signale : l'agent doit s'arrêter tout de suite."],
           ].map(([c, d]) => (
             <div key={c} className="grid gap-1 border-b py-3 sm:grid-cols-[12rem_1fr]">
               <span className="font-mono text-[14px] text-foreground">{c}</span><span>{d}</span>

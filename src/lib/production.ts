@@ -1,11 +1,12 @@
 import "server-only"
-import { and, eq } from "drizzle-orm"
+import { and, desc, eq } from "drizzle-orm"
 import { db, chaines, formats, projets, rendus } from "@/db"
 import { creditsPourDuree, creditsPourVideo, debiter, DUREE_PAR_DEFAUT_S, dureeEnSecondes, etatCredits, plateformeGratuite } from "@/lib/credits"
 import { cerveauxDisponibles, discuterAvecReprise } from "@/lib/ia/cerveau"
 import { type Message } from "@/lib/ia/client"
 import { noter } from "@/lib/journal"
 import { delaiLisible, rendreVideo, reserverVideo } from "@/lib/limites"
+import { choisirMonde, estUnivers, type MondeChoisi, TRAMES } from "@/lib/mondes"
 import { type Allure, allurePour, montageDuFormat, MUSIQUES_FOND } from "@/lib/montage-format"
 import { verifierContenu } from "@/lib/moderation"
 import { piecesParSlug } from "@/lib/pieces"
@@ -156,24 +157,42 @@ function lireJson(t: string): Record<string, unknown> | null {
   return null
 }
 
+/**
+ * Le monde et la trame de cette vidéo (histoire en blocs), choisis une fois puis rangés dans le projet : une
+ * reprise garde les mêmes. Ce qui a servi dans les dernières vidéos du compte passe après le reste.
+ */
+export async function mondeDuProjet(p: Projet, fmt: Format): Promise<MondeChoisi | null> {
+  if (montageDuFormat(fmt).moteur !== "blocs") return null
+  // Rangé en une ligne (« monde|trame|noms »), comme tous les réglages d'un projet.
+  const lu = (x: unknown): MondeChoisi | null => { const [univers, trame, noms] = String((x as { monde?: string } | null)?.monde ?? "").split("|"); return estUnivers(univers) ? { univers, trame: trame in TRAMES ? trame : "regle", noms: (noms ?? "").split(",").filter(Boolean) } : null }
+  const deja = lu(p.reglages)
+  if (deja) return deja
+  const l = await db.select({ id: projets.id, reglages: projets.reglages }).from(projets).where(and(eq(projets.compteId, p.compteId), eq(projets.formatId, p.formatId!))).orderBy(desc(projets.creeLe)).limit(12)
+  const monde = choisirMonde({ sujet: `${p.titre} ${p.notes ?? ""}`, style: styleDuProjet(p.reglages), graine: p.id, recents: l.filter((x) => x.id !== p.id).flatMap((x) => lu(x.reglages) ?? []) })
+  await db.update(projets).set({ reglages: { ...(p.reglages ?? {}), monde: [monde.univers, monde.trame, monde.noms.join(",")].join("|") } }).where(eq(projets.id, p.id))
+  return monde
+}
+
 /** L'IA du site écrit l'histoire. Un deuxième essai si le JSON est illisible ou la longueur fausse ; pas plus. */
-export async function ecrireRecit(o: { format: Format; titre: string; notes?: string | null; source?: string | null; texteVoix?: string | null; duree: number | null; style?: string | null }, dire?: (t: string) => Promise<void>):
+export async function ecrireRecit(o: { format: Format; titre: string; notes?: string | null; source?: string | null; texteVoix?: string | null; duree: number | null; style?: string | null; monde?: MondeChoisi | null }, dire?: (t: string) => Promise<void>):
   Promise<{ recit: Recit; modele: string; jetons: number; essais: number }> {
-  const montage = montageDuFormat(o.format), guide = guideRecit({ slug: o.format.slug, nom: o.format.nom, montage, regles: o.format.regles, duree: o.duree })
-  const cerveaux = await cerveauxDisponibles()
+  const montage = montageDuFormat(o.format), guide = guideRecit({ slug: o.format.slug, nom: o.format.nom, montage, regles: o.format.regles, duree: o.duree, monde: o.monde })
+  let cerveaux = await cerveauxDisponibles()
   const messages: Message[] = [{ role: "humain", texte: [
     `Sujet de la vidéo : ${o.titre}`, o.notes ? `Précisions : ${o.notes}` : "",
     o.texteVoix ? `La voix est DÉJÀ enregistrée. Les « dit » reprennent exactement ce texte, dans l'ordre, sans rien changer : ${o.texteVoix}` : "",
     o.source ? `Texte déjà préparé, à garder (reprends son script tel quel, ajuste seulement la longueur) : ${o.source.slice(0, 9000)}` : "",
     `Guide : ${JSON.stringify(guide)}`,
-    `Réponds par un seul objet JSON : {${montage.moteur === "blocs" ? "\"personnages\": {…}, " : ""}"moments": […], "musique": une parmi ${MUSIQUES_FOND.join(", ")}}`,
+    `Réponds par un seul objet JSON : {${montage.moteur === "blocs" ? "\"fil\": \"en 4 phrases : la règle ou la situation ; ce que veut le héros ; ce qui l'en empêche ; la fin et pourquoi elle est logique\", \"personnages\": {…}, " : ""}"moments": […], "musique": une parmi ${MUSIQUES_FOND.join(", ")}}`,
   ].filter(Boolean).join("\n\n") }]
   let jetons = 0, meilleur: Recit | null = null, modele = ""
   for (let essai = 1; essai <= 2; essai++) {
-    const { reponse, cerveau } = await discuterAvecReprise(cerveaux, { systeme: SYSTEME, messages, maxJetons: 10_000, delaiMs: 90_000 }, dire)
+    const { reponse, cerveau } = await discuterAvecReprise(cerveaux, { systeme: SYSTEME, messages, maxJetons: 10_000, delaiMs: 45_000 }, dire)
+    // La correction repart du modèle qui vient de répondre : les autres étaient occupés il y a une minute.
+    cerveaux = [cerveau, ...cerveaux.filter((c) => c !== cerveau)]
     jetons += reponse.jetons.entree + reponse.jetons.sortie; modele = `${cerveau.fournisseur.nom} (${cerveau.modele})`
     const j = lireJson(reponse.texte), moments = Array.isArray(j?.moments) ? (j.moments as Recit["moments"]).filter((m) => m && typeof m === "object") : []
-    const recit: Recit = { moments, personnages: j?.personnages, musique: j?.musique }
+    const recit: Recit = { moments, personnages: j?.personnages, musique: j?.musique, univers: o.monde?.univers }
     const pb = moments.length ? (o.texteVoix ? [] : verifierRecit(recit, { duree: o.duree, sansVoix: montage.sans_voix })) : ["la réponse n'est pas un objet JSON avec « moments »"]
     if (!pb.length) return { recit, modele, jetons, essais: essai }
     if (moments.length && scriptDuRecit(recit)) meilleur = recit
@@ -210,10 +229,12 @@ export async function produire(renduId: string, t: Travail) {
     if (!p || !f) throw new Error("Ce rendu n'a pas de projet ou de format.")
     const montage = montageDuFormat(f)
     let recit = t.recit, duree = dureeDuProjet(p)
+    const monde = await mondeDuProjet(p, f)
+    if (recit && monde) recit = { ...recit, univers: monde.univers }
     if (!recit?.moments?.length) {
       if (p.voix && !p.voix.texte) throw new Lisible("Votre voix a bien été reçue, mais son texte n'a pas pu être lu. Collez le script dans l'onglet « Avec ChatGPT », ou laissez le site créer la voix.")
       await dire("Écriture de l'histoire.", "sujet")
-      const e = await ecrireRecit({ format: f, titre: p.titre, notes: p.notes, source: t.source, texteVoix: p.voix?.texte, duree: p.voix ? null : duree }, (x) => dire(x))
+      const e = await ecrireRecit({ format: f, titre: p.titre, notes: p.notes, source: t.source, texteVoix: p.voix?.texte, duree: p.voix ? null : duree, monde }, (x) => dire(x))
       recit = e.recit
       await dire(`Histoire écrite : ${recit.moments.length} moments.`, "script", { modele: e.modele, jetons: e.jetons })
     }
@@ -237,7 +258,7 @@ export async function produire(renduId: string, t: Travail) {
     duree = dureeDuReleve(b0.scenes ?? []) ?? duree
     const credits = await creditsPourVideo(r.compteId, duree, r.id)
     if (!credits.suffisant) throw new Lisible(credits.message ?? "Crédits insuffisants.")
-    const b = await ecrireBrouillon(r.compteId, p.id, { format: f.slug, personnages: b0.personnages, plans: b0.plans, scenes: b0.scenes, musique: b0.musique, mots_jaunes: b0.mots_jaunes, repartir_de_zero: true })
+    const b = await ecrireBrouillon(r.compteId, p.id, { format: f.slug, personnages: b0.personnages, plans: b0.plans, scenes: b0.scenes, musique: b0.musique, univers: b0.univers, mots_jaunes: b0.mots_jaunes, repartir_de_zero: true })
     await dire(b.scenes ? `Mise en scène : ${b.scenes.length} scènes.` : `Mise en scène : ${b.plans.length} plans, ${Object.keys(b.personnages).length} personnages.`, "storyboard")
     const page = await pageDuBrouillon(b, f, p, duree)
     if (!page.ok) throw new Error(page.erreur)

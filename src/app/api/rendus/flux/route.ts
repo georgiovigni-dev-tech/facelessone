@@ -1,5 +1,6 @@
 import { compteConnecte } from "@/lib/session"
 import { empreinte, rendusDuCompte } from "@/lib/rendus"
+import { surveillerCompte } from "@/lib/rendu-serveur/surveiller"
 
 /**
  * Flux des rendus en direct : /api/rendus/flux (SSE).
@@ -11,6 +12,7 @@ import { empreinte, rendusDuCompte } from "@/lib/rendus"
 
 const PAS = 2000 // relecture de la base
 const BATTEMENT = 20_000 // commentaire SSE, pour que les intermédiaires ne coupent pas
+const SURVEILLANCE = 60_000 // relance un rendu dont la machine s'est tue
 const DUREE_MAX = 5 * 60_000 // on ferme au bout de 5 min ; le navigateur rouvre aussitôt
 
 export async function GET(req: Request) {
@@ -20,6 +22,7 @@ export async function GET(req: Request) {
 
   const encodeur = new TextEncoder()
   let minuteur: ReturnType<typeof setInterval> | undefined
+  let garde: ReturnType<typeof setInterval> | undefined
   let fin: ReturnType<typeof setTimeout> | undefined
 
   const flux = new ReadableStream({
@@ -40,6 +43,7 @@ export async function GET(req: Request) {
         if (!vivant) return
         vivant = false
         if (minuteur) clearInterval(minuteur)
+        if (garde) clearInterval(garde)
         if (fin) clearTimeout(fin)
         try { controleur.close() } catch { /* déjà fermé */ }
       }
@@ -65,10 +69,14 @@ export async function GET(req: Request) {
 
       await relire() // premier envoi immédiat : le studio ne reste jamais vide
       minuteur = setInterval(relire, PAS)
+      const surveiller = () => surveillerCompte(compteId).catch(() => {})
+      void surveiller()
+      garde = setInterval(surveiller, SURVEILLANCE)
       fin = setTimeout(fermer, DUREE_MAX)
     },
     cancel() {
       if (minuteur) clearInterval(minuteur)
+      if (garde) clearInterval(garde)
       if (fin) clearTimeout(fin)
     },
   })

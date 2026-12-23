@@ -14,7 +14,9 @@ export const alea = g => () => { g = (g * 16807 + 11) % 2147483647; return (g & 
 export function toile(l, h, f) { const c = document.createElement('canvas'); c.width = l; c.height = h; f(c.getContext('2d'), l, h); return c; }
 /** Ambiance en cours de construction : lue par les matières (vitres allumées la nuit, toits blancs sous la neige). */
 export const AMB = { nuit: false, soir: false, neige: false };
-export const vert = c => (AMB.neige ? '#eef4fb' : c);
+/** Monde de la vidéo (village-univers.js) : lu par les constructeurs. Vide = le village de la référence 13224c07. */
+export const UNI = {};
+export const vert = c => (AMB.neige ? '#eef4fb' : UNI.vert || c);
 export const tex = (c, rx = 1, ry = 1) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rx !== 1 || ry !== 1) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); } return t; };
 export const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .78, metalness: 0, ...o });
 const grain = (x, l, h, n, a, r) => { for (let i = 0; i < n; i++) { x.fillStyle = r() > .5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`; const s = 1 + r() * 2.4; x.fillRect(r() * l, r() * h, s, s); } };
@@ -49,7 +51,7 @@ export function tissu(c, motif, c2 = '#fff', g = 1, devant = true) {
   }));
 }
 // --- visage : deux yeux noirs, un trait de bouche
-function visage(peau, { yeux = 'ouverts', bouche = 'sourire', moustache, sourcils = 0, couleur = '#2a1a12', barbe, rides, joues, goutte, lunettes, fin } = {}) {
+function visage(peau, { yeux = 'ouverts', bouche = 'sourire', moustache, sourcils = 0, couleur = '#2a1a12', barbe, rides, joues, goutte, lunettes, fin, iris = '#4a8f2f' } = {}) {
   const Q = fin ? 2 : 1; return tex(toile(1024 * Q, 512 * Q, x => { const l = 1024, h = 512; x.scale(Q, Q);
     x.fillStyle = peau; x.fillRect(0, 0, l, h); const d = x.createLinearGradient(0, 0, 0, h); d.addColorStop(0, 'rgba(255,255,255,.08)'); d.addColorStop(.6, 'rgba(0,0,0,0)'); d.addColorStop(1, 'rgba(90,20,0,.28)'); x.fillStyle = d; x.fillRect(0, 0, l, h);
     { const r = alea(77); grain(x, l, h, 5200, .02, r); }
@@ -62,6 +64,8 @@ function visage(peau, { yeux = 'ouverts', bouche = 'sourire', moustache, sourcil
       else if (yeux === 'rieurs') { x.lineWidth = 9; x.beginPath(); x.arc(ex, ey + 12, 24, Math.PI * 1.12, Math.PI * 1.88); x.stroke(); }
       else {
         if (yeux === 'surpris') { x.fillStyle = '#fff'; x.beginPath(); x.ellipse(ex, ey, 34, 42, 0, 0, 7); x.fill(); x.lineWidth = 5; x.stroke(); x.fillStyle = ink; x.beginPath(); x.ellipse(ex, ey + 2, 13, 17, 0, 0, 7); x.fill(); }
+        else if (UNI.yeux === 'grands' || UNI.yeux === 'blancs') { const q = UNI.yeux === 'grands' ? 1 : .72; x.fillStyle = '#fff'; x.beginPath(); x.ellipse(ex, ey, 38 * q, 44 * q, 0, 0, 7); x.fill(); x.lineWidth = 4; x.stroke(); x.fillStyle = ink; x.beginPath(); x.ellipse(ex - s * 5 * q, ey + 2, 17 * q, 24 * q, 0, 0, 7); x.fill(); }
+        else if (UNI.yeux === 'iris') { x.fillStyle = '#fff'; x.beginPath(); x.ellipse(ex, ey, 30, 32, 0, 0, 7); x.fill(); x.lineWidth = 7; x.beginPath(); x.arc(ex, ey, 31, Math.PI * 1.08, Math.PI * 1.92); x.stroke(); x.fillStyle = iris; x.beginPath(); x.arc(ex, ey + 2, 22, 0, 7); x.fill(); x.fillStyle = ink; x.beginPath(); x.arc(ex, ey + 2, 11, 0, 7); x.fill(); }
         else { x.beginPath(); x.ellipse(ex, ey - 2, 19, 33, 0, 0, 7); x.fill(); }
         x.fillStyle = '#fff'; x.beginPath(); x.ellipse(ex - 5, ey - 14, 7, 9, 0, 0, 7); x.fill(); x.fillStyle = ink;
       }
@@ -84,13 +88,14 @@ function visage(peau, { yeux = 'ouverts', bouche = 'sourire', moustache, sourcil
     else if (goutte) { x.fillStyle = '#4fb4f2'; for (const [a, b, k] of [[X + 128, 150, 1], [X - 134, 196, .7]]) { x.beginPath(); x.moveTo(a, b - 26 * k); x.quadraticCurveTo(a + 19 * k, b + 6 * k, a, b + 14 * k); x.quadraticCurveTo(a - 19 * k, b + 6 * k, a, b - 26 * k); x.fill(); x.fillStyle = '#4fb4f2'; } }
   }));
 }
-const TETE = (() => {
-  const p = [], R = .66, H = .61, b = .22; p.push(new THREE.Vector2(0, -H));
+const tourner = b => {
+  const p = [], R = .66, H = .61; p.push(new THREE.Vector2(0, -H));
   for (let i = 0; i <= 7; i++) { const a = -Math.PI / 2 + i / 7 * Math.PI / 2; p.push(new THREE.Vector2(R - b + Math.cos(a) * b, -H + b + Math.sin(a) * b)); }
   for (let i = 0; i <= 7; i++) { const a = i / 7 * Math.PI / 2; p.push(new THREE.Vector2(R - b + Math.cos(a) * b, H - b + Math.sin(a) * b)); }
   p.push(new THREE.Vector2(0, H)); const g = new THREE.LatheGeometry(p, 48, Math.PI, Math.PI * 2), P = g.attributes.position, U = g.attributes.uv;
   for (let i = 0; i < P.count; i++) U.setY(i, (P.getY(i) + H) / (2 * H)); return g;
-})();
+};
+const TETE = tourner(.22); let RONDE;
 const meche = (c, g = 1) => { const r = alea(g * 31 + 7); return M('#fff', { roughness: .62, side: THREE.DoubleSide, map: tex(toile(256, 256, (x, l, h) => { x.fillStyle = c; x.fillRect(0, 0, l, h); for (let i = 0; i < 90; i++) { x.strokeStyle = r() > .5 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.14)'; x.lineWidth = 1 + r() * 4; const X = r() * l; x.beginPath(); x.moveTo(X, 0); x.bezierCurveTo(X + 10, 80, X - 10, 160, X + 6, h); x.stroke(); } })) }); };
 const boule = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = o.receiveShadow = true; return o; };
 // calotte de cheveux : enveloppe la tête, coupée devant au-dessus des yeux
@@ -130,12 +135,12 @@ export function habitant(o = {}) {
   const g = new THREE.Group(), n = o.graine || 1, peau = o.peau || '#f6d3b0', mp = M(peau), haut = o.haut || '#2f7de0', bas = M('#fff', { map: tissu(o.bas || '#1f3f9a', null, '#fff', n + 2) }), ch = M(o.chauss || '#6a3a22');
   const manche = M('#fff', { map: tissu(o.manches || haut, o.motif === 'rayures' && !o.manches ? 'rayures' : null, o.haut2, n + 1, false) });
   const av = M('#fff', { map: tissu(haut, o.motif, o.haut2, n) }), cote = M('#fff', { map: tissu(haut, ['carreaux', 'rayures', 'fleurs', 'salopette', 'tablier'].includes(o.motif) ? o.motif : null, o.haut2, n + 5, false) });
-  const torse = B(2, 2, 1, [cote, cote, cote, cote, av, cote], 0, 3.1, 0, .07); g.add(torse);
-  const membre = (l, m, x, y, bout, bm) => { const p = new THREE.Group(); p.position.set(x, y, 0); p.add(B(l, 2 - bout, 1, m, 0, -(2 - bout) / 2, 0, .07), B(l * (bout > .4 ? .96 : 1.03), bout, bout > .4 ? .96 : 1.06, bm, 0, -2 + bout / 2, 0, .06)); g.add(p); return p; };
-  const jg = membre(.99, bas, -.5, 2.1, .3, ch), jd = membre(.99, bas, .5, 2.1, .3, ch), bg = membre(.94, manche, -1.5, 4.08, .46, mp), bd = membre(.94, manche, 1.5, 4.08, .46, mp);
+  const rond = UNI.corps === 'rond', fl = rond ? .8 : 1, ar = rond ? .36 : .07, torse = B(rond ? 1.9 : 2, 2, 1, [cote, cote, cote, cote, av, cote], 0, 3.1, 0, rond ? .4 : .07); g.add(torse);
+  const membre = (l, m, x, y, bout, bm) => { const p = new THREE.Group(); p.position.set(x, y, 0); p.add(B(l * fl, 2 - bout, fl, m, 0, -(2 - bout) / 2, 0, ar), B(l * fl * (bout > .4 ? .96 : 1.03), bout, fl * (bout > .4 ? .96 : 1.2), bm, 0, -2 + bout / 2, rond && bout < .4 ? .08 : 0, rond ? .2 : .06)); g.add(p); return p; };
+  const jg = membre(.99, bas, -.5, 2.1, .3, ch), jd = membre(.99, bas, .5, 2.1, .3, ch), bg = membre(.94, manche, rond ? -1.34 : -1.5, 4.08, .46, mp), bd = membre(.94, manche, rond ? 1.34 : 1.5, 4.08, .46, mp);
   const tete = new THREE.Group(); tete.position.y = 4.12; g.add(tete); tete.add(new THREE.Mesh(new THREE.CylinderGeometry(.36, .36, .3, 24), mp));
-  const F = {}, tm = M('#fff', { roughness: .7 }); const humeur = (y, b, s = 0, gt = 0) => { const k = `${y}|${b}|${s}|${gt}`; tm.map = F[k] ||= visage(peau, { yeux: y, bouche: b, sourcils: s, goutte: gt, joues: o.joues, fin: o.fin, moustache: o.moustache, barbe: o.barbe, rides: o.rides, lunettes: o.lunettes, couleur: o.poil }); };
-  humeur(o.yeux || 'ouverts', o.bouche || 'sourire', o.sourcils || 0); const t = new THREE.Mesh(TETE, tm); t.position.y = .68; tete.add(t);
+  const F = {}, tm = M('#fff', { roughness: .7 }); const humeur = (y, b, s = 0, gt = 0) => { const k = `${y}|${b}|${s}|${gt}`; tm.map = F[k] ||= visage(peau, { yeux: y, bouche: b, sourcils: s, goutte: gt, joues: o.joues, fin: o.fin, moustache: o.moustache, barbe: o.barbe, rides: o.rides, lunettes: o.lunettes, couleur: o.poil, iris: o.iris }); };
+  humeur(o.yeux || 'ouverts', o.bouche || 'sourire', o.sourcils || 0); const t = new THREE.Mesh(rond ? (RONDE ||= tourner(.52)) : TETE, tm); if (rond) tete.scale.setScalar(1.26); t.position.y = .68; tete.add(t);
   for (const c of [o.coiffure && coiffe(o.chapeau && ['epis', 'boules', 'afro', 'chignon'].includes(o.coiffure) ? 'court' : o.coiffure, o.poil || '#3a2114', n), o.chapeau && chapeau(o.chapeau, o.chapC || '#2f9a4a')]) if (c) { c.position.y = .68; tete.add(c); }
   bg.rotation.z = -.07; bd.rotation.z = .07; ombre(g);
   return { g, tete, bg, bd, jg, jd, torse, humeur };
@@ -165,20 +170,22 @@ export function maison(l, h, p, o) {
   const pi = new THREE.Shape(); pi.moveTo(-p / 2, 0); pi.lineTo(0, ht * .9); pi.lineTo(p / 2, 0); for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.ShapeGeometry(pi), M(o.c, { side: THREE.DoubleSide })); m.rotation.y = Math.PI / 2; m.position.set(s * (l / 2 - .02), h, 0); g.add(m); }
   g.add(B(1, 2.2, 1, M('#c4492f'), l * .28, h + ht * .8, -.4), B(1.25, .3, 1.25, M('#8f2f1f'), l * .28, h + ht * .8 + 1.1, -.4)); return ombre(g);
 }
-export function guirlande(a, b, n, creux, cs = ['#e3202c', '#ffffff', '#1f49c8']) {
+export function guirlande(a, b, n, creux, cs = UNI.fanions || ['#e3202c', '#ffffff', '#1f49c8']) {
+  if (UNI.guirlande) return UNI.guirlande(a, b, n, creux);
   const g = new THREE.Group(), pt = k => V(...a).lerp(V(...b), k).add(V(0, -Math.sin(Math.PI * k) * creux, 0));
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...Array(24)].map((_, i) => pt(i / 23))), 40, .045, 6), M('#1c1f2c')));
   const T = new THREE.Shape(); T.moveTo(-.5, 0); T.lineTo(.5, 0); T.lineTo(0, -1.15); const G = new THREE.ExtrudeGeometry(T, { depth: .05, bevelEnabled: false }); g.userData.f = [];
   for (let i = 0; i < n; i++) { const o = new THREE.Mesh(G, M(cs[i % cs.length], { side: THREE.DoubleSide, roughness: .9 })); o.position.copy(pt((i + .5) / n)); g.add(o); g.userData.f.push(o); } return ombre(g);
 }
 export function herbe(l, p, n, h = .9, g = 3, teinte = .27, sat = .72) {
+  if (UNI.sansHerbe) n = 1;
   const r = alea(g), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([-.07, 0, 0, .07, 0, 0, -.045, .55, .06, .045, .55, .06, 0, 1, .26], 3)); geo.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]);
   geo.setAttribute('normal', new THREE.Float32BufferAttribute([0, .9, .4, 0, .9, .4, 0, .95, .3, 0, .95, .3, 0, 1, .1], 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute([.35, .42, .3, .35, .42, .3, .8, .85, .7, .8, .85, .7, 1.15, 1.2, .9], 3));
   const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), n), d = new THREE.Object3D(), c = new THREE.Color();
   for (let i = 0; i < n; i++) { d.position.set((r() - .5) * l, 0, (r() - .5) * p); d.rotation.set((r() - .5) * .5, r() * 6.3, (r() - .5) * .5); const s = h * (.55 + r() * .7); d.scale.set(s * 1.1, s, s); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, AMB.neige ? c.setHSL(.58, .25, .82 + r() * .14) : c.setHSL(teinte + r() * .05, sat, .30 + r() * .12)); }
   m.receiveShadow = true; m.userData.sans = 1; return m;
 }
-export function buisson(s, n = 1) { const g = new THREE.Group(), r = alea(n * 7 + 1); for (let i = 0; i < 16; i++) g.add(boule(.62, M(AMB.neige ? new THREE.Color().setHSL(.58, .3, .8 + r() * .14) : new THREE.Color().setHSL(.33 + r() * .03, .62, .25 + r() * .1), { roughness: .95 }), (r() - .5) * 2.4, .4 + r() * .9, (r() - .5) * 1.4)); g.scale.setScalar(s); return g; }
+export function buisson(s, n = 1) { if (UNI.buisson) return UNI.buisson(s * .8, n); const g = new THREE.Group(), r = alea(n * 7 + 1); for (let i = 0; i < 16; i++) g.add(boule(.62, M(AMB.neige ? new THREE.Color().setHSL(.58, .3, .8 + r() * .14) : new THREE.Color().setHSL(.33 + r() * .03, .62, .25 + r() * .1), { roughness: .95 }), (r() - .5) * 2.4, .4 + r() * .9, (r() - .5) * 1.4)); g.scale.setScalar(s); return g; }
 export function lampadaire() { const g = new THREE.Group(), n = M('#1a1c26', { roughness: .5 }); const p = new THREE.Mesh(new THREE.CylinderGeometry(.11, .16, 7, 14), n); p.position.y = 3.5; g.add(p, B(1.1, .14, .14, n, 0, 6.9, 0), B(.72, .16, .72, n, 0, 7.55, 0), B(.6, .7, .6, M('#ffe9b0', { emissive: '#ffc860', emissiveIntensity: AMB.nuit ? 1.5 : .5 }), 0, 7.12, 0)); return ombre(g); }
 export function pancarte(l, h, lignes, o = {}) {
   const g = new THREE.Group(), f = tex(toile(1024, Math.round(1024 * h / l), (x, L, H) => { x.fillStyle = o.fond || '#fffdf5'; x.fillRect(0, 0, L, H); x.strokeStyle = o.bord || '#dc2430'; x.lineWidth = 44; x.strokeRect(22, 22, L - 44, H - 44); x.textAlign = 'center'; x.textBaseline = 'middle'; lignes.forEach(([t, s, c], i) => { x.font = `900 ${s}px Poppins`; x.fillStyle = c; x.fillText(t, L / 2, H * (i + .62) / (lignes.length + .24)); }); })), b = M('#e8e2d2');
@@ -189,21 +196,22 @@ export function pancarte(l, h, lignes, o = {}) {
 export const HORIZON = 1900;
 const bruit2 = (() => { const r = alea(907), T = Float32Array.from({ length: 65536 }, () => r()); return (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), g = (p, q) => T[((q & 255) << 8) + (p & 255)]; return lerp(lerp(g(i, j), g(i + 1, j), a), lerp(g(i, j + 1), g(i + 1, j + 1), a), b); }; })();
 const fbm = (x, y) => bruit2(x, y) * .5 + bruit2(x * 2.1 + 9, y * 2.1) * .27 + bruit2(x * 4.3, y * 4.3 + 5) * .15 + bruit2(x * 8.9 + 3, y * 8.9) * .08;
-const TEINTES = {
+export const TEINTES = {
   jour: { d: [[0, '#0a55c8'], [.45, '#1c80ec'], [.8, '#58aef8'], [1, '#bfe3ff']], h: [255, 255, 255], b: [176, 196, 224] },
   soir: { d: [[0, '#2f3f98'], [.45, '#8a5aa8'], [.78, '#f28a6a'], [1, '#ffcf8a']], h: [255, 226, 190], b: [176, 98, 128] },
   nuit: { d: [[0, '#040a22'], [.5, '#0c1a4a'], [.85, '#20367a'], [1, '#3a549c']], h: [96, 118, 176], b: [30, 44, 92] },
 };
+TEINTES.gris = { d: [[0, '#3f6fb0'], [.4, '#6a86ab'], [.75, '#9aa9bd'], [1, '#c3ccd8']], h: [176, 184, 198], b: [96, 106, 124], lourd: 1 };
 const CIELS = {};
 export function peindreCiel(ambiance = 'jour', g = 4) {
-  const cle = ambiance + g; if (CIELS[cle]) return CIELS[cle]; const T = TEINTES[ambiance] || TEINTES.jour, l = 1700, h = 2100;
+  const cle = ambiance + g; if (CIELS[cle]) return CIELS[cle]; const T = UNI.teintes?.[ambiance] || TEINTES[ambiance] || TEINTES.jour, l = 1700, h = 2100;
   return CIELS[cle] = toile(l, h, x => {
     const d = x.createLinearGradient(0, 200, 0, HORIZON); for (const [k, c] of T.d) d.addColorStop(k, c); x.fillStyle = d; x.fillRect(0, 0, l, h); const r = alea(g * 19 + 2);
     if (ambiance === 'nuit') { for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${.25 + r() * .7})`; x.beginPath(); x.arc(r() * l, 100 + r() * 1500, .8 + r() * 2.2, 0, 7); x.fill(); } x.shadowColor = '#cfe0ff'; x.shadowBlur = 90; x.fillStyle = '#f4f2df'; x.beginPath(); x.arc(l * .68, 1010, 74, 0, 7); x.fill(); x.shadowBlur = 0; x.fillStyle = 'rgba(180,180,190,.4)'; for (const [a, b, c] of [[-20, -14, 16], [22, 20, 12], [8, -34, 9]]) { x.beginPath(); x.arc(l * .68 + a, 1010 + b, c, 0, 7); x.fill(); } }
     // Chaque nuage : des boules rangées en dôme sur une base plate ; leur relief, bousculé par du bruit, reçoit la lumière.
     const E = 2.5, w = Math.round(l / E), y0 = 880, hh = Math.round(980 / E), P = [];
     const nuage = (X, Y, W, H, n) => { for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1, haut = Math.sqrt(Math.max(0, 1 - u * u)) * (.62 + .38 * bruit2(u * 2.6 + X, g)), k = 1 + Math.round(haut * 3); for (let q = 0; q < k; q++) P.push([(X + (u + (r() - .5) * .1) * W) / E, (Y - H * haut * q / k - y0) / E, (H * (.17 + .15 * haut) * (.8 + r() * .5)) / E, (Y - y0) / E]); } };
-    nuage(1130, 1770, 430, 330, 11); nuage(420, 1790, 330, 210, 9); nuage(1600, 1800, 260, 170, 7); nuage(60, 1800, 200, 230, 6);
+    nuage(1130, 1770, 430, 330, 11); nuage(420, 1790, 330, 210, 9); nuage(1600, 1800, 260, 170, 7); nuage(60, 1800, 200, 230, 6); if (T.lourd) { nuage(300, 1420, 520, 260, 14); nuage(1250, 1330, 560, 300, 14); nuage(820, 1130, 620, 220, 14); }
     const N = toile(w, hh, y => { const I = y.createImageData(w, hh), Z = new Float32Array(w * hh), A = new Float32Array(w * hh);
       for (const [a, b, R, base] of P) for (let j = Math.max(0, Math.floor(b - R * 1.3)); j < Math.min(hh, b + R * 1.3); j++) for (let i = Math.max(0, Math.floor(a - R * 1.3)); i < Math.min(w, a + R * 1.3); i++) {
         const n = fbm(i * .045, j * .045) - .5, dx = (i - a + n * R * .5) / R, dy = (j - b + (fbm(i * .045 + 40, j * .045) - .5) * R * .5) / R, q = 1 - dx * dx - dy * dy; if (q <= 0) continue;
@@ -230,7 +238,7 @@ export const papierPeint = (a, b, rx) => M('#fff', { roughness: .95, map: tex(to
 export const store = (c, n) => M('#fff', { side: THREE.DoubleSide, map: tex(toile(512, 64, (x, l, h) => { for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? '#fff8ea' : c; x.fillRect(i * l / n, 0, l / n + 1, h); } })) });
 export const piece = (R = .3, ep = .1) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(R, R, ep, 28), M('#ffcb2e', { roughness: .3, emissive: '#c98200', emissiveIntensity: .32 })); o.castShadow = o.receiveShadow = true; return o; };
 export function tirelire() { const g = new THREE.Group(), f = tex(toile(512, 400, (x, l, h) => { x.fillStyle = '#e3202c'; x.fillRect(0, 0, l, h); x.fillStyle = '#fff'; x.font = '900 230px Poppins'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('1 F', l / 2, h / 2 + 14); })), m = M('#e3202c'); g.add(B(1.7, 1.3, 1.2, [m, m, m, m, M('#fff', { map: f }), m], 0, 0, 0, .07), B(.8, .05, .16, M('#1a0a0a'), 0, .65, 0, .01)); return ombre(g); }
-export function arbre(s = 1, n = 1) { const g = new THREE.Group(), r = alea(n * 17 + 3), t = new THREE.Mesh(new THREE.CylinderGeometry(.3, .45, 3.4, 12), M('#7a4a26')); t.position.y = 1.7; g.add(t); for (let i = 0; i < 18; i++) { const a = r() * 6.3, R = r() * 1.5; g.add(boule(.95 + r() * .4, M(AMB.neige ? new THREE.Color().setHSL(.58, .3, .8 + r() * .14) : new THREE.Color().setHSL(.31 + r() * .03, .62, .24 + r() * .1), { roughness: .95 }), Math.cos(a) * R, 4.1 + r() * 2.2, Math.sin(a) * R)); } g.scale.setScalar(s); return ombre(g); }
+export function arbre(s = 1, n = 1) { if (UNI.arbre) return UNI.arbre(s, Math.abs(Math.round(n))); const g = new THREE.Group(), r = alea(n * 17 + 3), t = new THREE.Mesh(new THREE.CylinderGeometry(.3, .45, 3.4, 12), M('#7a4a26')); t.position.y = 1.7; g.add(t); for (let i = 0; i < 18; i++) { const a = r() * 6.3, R = r() * 1.5; g.add(boule(.95 + r() * .4, M(AMB.neige ? new THREE.Color().setHSL(.58, .3, .8 + r() * .14) : new THREE.Color().setHSL(.31 + r() * .03, .62, .24 + r() * .1), { roughness: .95 }), Math.cos(a) * R, 4.1 + r() * 2.2, Math.sin(a) * R)); } g.scale.setScalar(s); return ombre(g); }
 const PX = ['#ffdcb8', '#e8b184', '#8f5530', '#ffd9b0', '#7a4526', '#f2c69a'], PH = ['#e02a35', '#1f78e8', '#ffb21e', '#1fa046', '#8a3fd0', '#ff6a10', '#16a08a', '#f5f0e6', '#c22a86', '#2a3347'], PB = ['#1d3a94', '#39405a', '#5a3a26', '#22335e'], PC = ['boules', 'afro', 'epis', 'court', 'chauve', 'mamie', 'long', 'chignon'], PO = ['#17110f', '#6a3218', '#e6b23a', '#c9793a', '#cfd6e2', '#2a1a14'];
 /** Un habitant de la foule, toujours le même pour un numéro donné. */
 export const quidam = (i, o = {}) => habitant({ haut: PH[i * 7 % 10], motif: [null, 'carreaux', null, 'rayures', 'fleurs', null][i % 6], haut2: '#fff4dc', bas: PB[i % 4], chauss: ['#6a3a22', '#fff', '#111'][i % 3], peau: PX[i * 5 % 6], coiffure: PC[i * 3 % 8], poil: PO[(i * 2 + 1) % 6], chapeau: [null, null, 'beret', null, null, 'paille', null, 'casquette'][i % 8], chapC: ['#2f6fe8', '#ff6a1c', '#22a347'][i % 3], graine: i + 1, ...o });

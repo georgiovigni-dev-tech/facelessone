@@ -1,0 +1,170 @@
+{
+ "personnages": {
+  "tom": {
+   "nom": "Tom",
+   "metier": "livreur",
+   "tenue": "salopette",
+   "coiffure": "epis",
+   "chapeau": "casquette"
+  },
+  "maire": {
+   "nom": "Monsieur le Maire",
+   "metier": "maire",
+   "tenue": "costume",
+   "coiffure": "chauve",
+   "chapeau": "haut-de-forme"
+  },
+  "agent": {
+   "nom": "Agent Brutus",
+   "metier": "policier",
+   "tenue": "police",
+   "coiffure": "court",
+   "chapeau": "kepi"
+  }
+ },
+ "moments": [
+  {
+   "dit": "Dans cette ville, chaque petit sourire coûte cent euros.",
+   "decor": "rue",
+   "sujet": "tom",
+   "action": "marche",
+   "expression": "serieux"
+  },
+  {
+   "dit": "Une simple petite blague vous ruine en une seconde.",
+   "decor": "place",
+   "sujet": "agent",
+   "avec": [
+    "tom"
+   ],
+   "action": "montre",
+   "objet": "billets",
+   "bulle": "PAYE !"
+  },
+  {
+   "dit": "Même les bébés doivent emprunter pour rigoler un peu.",
+   "decor": "parc",
+   "foule": "triste",
+   "objet": "tirelire"
+  },
+  {
+   "dit": "Seuls les habitants très riches gardent la banane.",
+   "decor": "boutique",
+   "sujet": "maire",
+   "action": "rire",
+   "expression": "joie",
+   "objet": "lingots"
+  },
+  {
+   "dit": "Moi, c'est Tom, un petit livreur toujours très fauché.",
+   "decor": "rue",
+   "sujet": "tom",
+   "action": "salut",
+   "expression": "triste",
+   "carton": "livreur fauché"
+  },
+  {
+   "dit": "Mais ma petite sœur veut fêter son propre anniversaire.",
+   "decor": "maison",
+   "sujet": "tom",
+   "action": "porte",
+   "objet": "gateau",
+   "expression": "neutre"
+  },
+  {
+   "dit": "Le maire sévère surveille toute la ville sans arrêt.",
+   "decor": "mairie",
+   "sujet": "maire",
+   "action": "montre",
+   "objet": "panneau",
+   "ecrit": "TAXE"
+  },
+  {
+   "dit": "Jour un, je m'entraîne à garder un visage fermé.",
+   "decor": "interieur",
+   "sujet": "tom",
+   "action": "croise",
+   "expression": "serieux",
+   "ecrit": "JOUR UN"
+  },
+  {
+   "dit": "Jour dix, je cache constamment mon triste visage.",
+   "decor": "rue",
+   "sujet": "tom",
+   "action": "marche",
+   "expression": "neutre",
+   "ecrit": "JOUR DIX"
+  },
+  {
+   "dit": "Jour vingt, j'organise un grand spectacle totalement gratuit.",
+   "decor": "estrade",
+   "sujet": "tom",
+   "action": "parle",
+   "ecrit": "JOUR VINGT"
+  },
+  {
+   "dit": "Le maire furieux arrive soudain pour tout encaisser.",
+   "decor": "estrade",
+   "sujet": "maire",
+   "avec": [
+    "agent"
+   ],
+   "action": "montre",
+   "objet": "sacoche"
+  },
+  {
+   "dit": "Plus que trois petites secondes avant la catastrophe.",
+   "decor": "place",
+   "sujet": "tom",
+   "action": "tremble",
+   "objet": "horloge",
+   "ecrit": "TROIS SECONDES"
+  },
+  {
+   "dit": "Alors je fais rapidement une grande grimace ridicule.",
+   "decor": "estrade",
+   "sujet": "tom",
+   "action": "danse",
+   "expression": "sourire"
+  },
+  {
+   "dit": "Toute la foule surprise explose de rire ensemble.",
+   "decor": "place",
+   "foule": "rit",
+   "action": "applaudit"
+  },
+  {
+   "dit": "La loi absurde interdit seulement les beaux sourires.",
+   "decor": "bureau",
+   "sujet": "maire",
+   "action": "reflechit",
+   "objet": "lettre"
+  },
+  {
+   "dit": "Le maire piège son visage et rigole aussi.",
+   "decor": "estrade",
+   "sujet": "maire",
+   "action": "rire",
+   "expression": "sourire"
+  },
+  {
+   "dit": "L'agent le force à payer la grosse taxe !",
+   "decor": "estrade",
+   "sujet": "agent",
+   "avec": [
+    "maire"
+   ],
+   "action": "montre",
+   "objet": "pieces",
+   "tampon": "TAXÉ !"
+  },
+  {
+   "dit": "Depuis ce jour, faire la grimace rapporte gros.",
+   "decor": "rue",
+   "sujet": "tom",
+   "action": "saute",
+   "expression": "joie"
+  }
+ ],
+ "musique": "comique_funky"
+}

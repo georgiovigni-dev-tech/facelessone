@@ -5,17 +5,22 @@ Lire d'abord `formats/faceless.md`. Analyse détaillée : `faceless/ANALYSE_VIDE
 - **9:16 · 1080x1920 · 1 min 30 à 3 min** (plus d'1 minute, c'est la condition pour être payé sur TikTok).
 - Voix off à la 1re personne (enfant, ado ou adulte selon le héros), voix différentes pour les autres personnages.
 
-## Histoire (recette)
-1. **« Dans cette ville, [règle absurde]. »** dès la 1re seconde.
-2. La règle montrée en **4 à 6 exemples rapides et drôles** (un plan chacun).
-3. **« Moi, c'est [prénom], [métier]. »** : un héros ordinaire avec un défaut ou un manque.
-4. **Un enjeu personnel** (un proche, un animal, beaucoup d'argent).
-5. **Un rival ou un méchant.**
-6. **Un plan avec une progression chiffrée** affichée à l'écran (Jour 1 / 10 / 20…).
-7. **Un climax avec un compte à rebours.**
-8. **Une solution maligne** qui retourne la règle.
-9. **Une chute** qui boucle ou surprend.
-Phrases très courtes, humour à froid, un refrain qui revient.
+## Histoire : une façon de raconter différente à chaque vidéo
+Chaque exemple envoyé par l'utilisateur raconte autrement : ne jamais tout ramener à « Dans cette ville… Moi, c'est… ».
+Le serveur choisit le monde et la trame (`src/lib/mondes.ts`) et écarte ceux des dernières vidéos :
+- **La règle absurde** : règle, 4 exemples drôles, héros gêné, échecs, retournement de la règle, chute qui boucle (exemple 13224c07).
+- **Les deux camps et la triche** : gagnants / perdants, le plus faible enquête, ruse, victoire, mystère final (exemple 4349af6e).
+- **Le monde à l'envers** : conteur, l'interdit normal ailleurs, face-à-face avec le chef, une seule phrase renverse tout (exemple 93bf4faa).
+- **De tout en bas à tout en haut** : on monte les niveaux, « et moi… », évènement énorme, objet trouvé, fin ouverte (exemple 9bc568a5).
+- **Le défi impossible** : tout le monde sait faire sauf l'étranger, entraînement jour par jour, réussite, surprise (exemple abd19754).
+- **Le choix du cœur** : un pouvoir utilisable une fois, promesse, sacrifice, secret révélé (exemple d75e08b1).
+- **Le premier qui…** et **Le mystère** : créées dans le même esprit.
+Phrases très courtes, humour à froid, un gag ou une réaction à presque chaque plan.
+
+## Mondes
+Un monde par vidéo (`faceless/kit/village-univers.js`) : village en fête, ville sous la pluie, Paris la nuit, ville des tours,
+grande ville, quartier (têtes rondes), quartier africain, village sous la neige, cité du désert. Il change le ciel, les
+bâtiments, le sol, la météo, les visages, la foule et les sous-titres. Le style choisi par l'utilisateur impose le monde.
 
 ## Image
 - Moteur : `faceless/kit/moteur-village.js` (plan de montage, aucun code à écrire). Il suit la référence `13224c07` (« interdit de dire non ») : cubes simples, yeux noirs, grand ciel bleu, soleil chaud, couleurs franches, lointain flou.

@@ -1,6 +1,7 @@
 import "server-only"
 import { z } from "zod"
 import { type AllureChoisie, type MontageFormat, donneesMoteur, pageMoteur } from "@/lib/montage-format"
+import { estUnivers, UNIVERS } from "@/lib/mondes"
 import { type SceneMotion } from "@/lib/plan-motion"
 import { deposerSurR2, reglagesR2 } from "@/lib/r2"
 
@@ -41,6 +42,8 @@ const C = CATALOGUE_BLOCS
 const couleur = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 export const personnageSchema = z.object({
   nom: z.string().max(40),
+  /** Même peau et mêmes cheveux que le héros. */
+  famille: z.boolean().optional(),
   peau: couleur.optional(), cheveux: couleur.optional(),
   coiffure: z.enum(C.coiffures).optional(),
   haut: couleur.optional(), bas: couleur.optional(), manches: couleur.optional(),
@@ -85,7 +88,7 @@ export type PlanEntree = z.infer<typeof planEntreeSchema>
 
 export type Personnage = z.infer<typeof personnageSchema>
 export type Plan = z.infer<typeof planSchema>
-export type Brouillon = { format: string; personnages: Record<string, Personnage>; plans: Plan[]; scenes?: SceneMotion[]; musique?: string; allure?: Record<string, unknown>; mots_jaunes?: string[]; script?: string; maj: string }
+export type Brouillon = { format: string; personnages: Record<string, Personnage>; plans: Plan[]; scenes?: SceneMotion[]; musique?: string; allure?: Record<string, unknown>; mots_jaunes?: string[]; script?: string; univers?: string; maj: string }
 
 const cleBrouillon = (compteId: string, cle: string) => `brouillons/${compteId}/${cle}.json`
 
@@ -106,6 +109,8 @@ export async function ecrireBrouillon(compteId: string, cle: string, ajout: {
   scenes?: SceneMotion[]
   /** Ambiance musicale voulue ; sinon celle du format. */
   musique?: string
+  /** Monde de l'histoire en blocs (src/lib/mondes.ts). */
+  univers?: string
   /** Couleurs et polices relevées sur une référence (formats allure_libre). */
   allure?: Record<string, unknown>
   /** Plan tout prêt, calé sur la voix (planDeBase) : posé sous les modifications de l'agent. */
@@ -135,6 +140,7 @@ export async function ecrireBrouillon(compteId: string, cle: string, ajout: {
     plans,
     ...(ajout.scenes ?? avant?.scenes ? { scenes: [...(ajout.scenes ?? avant!.scenes!)].sort((x, y) => x.t - y.t) } : {}),
     musique: ajout.musique ?? avant?.musique,
+    ...(ajout.univers ?? avant?.univers ? { univers: ajout.univers ?? avant?.univers } : {}),
     ...(ajout.allure ?? avant?.allure ? { allure: ajout.allure ?? avant?.allure } : {}),
     mots_jaunes: ajout.mots_jaunes ?? avant?.mots_jaunes,
     script: ajout.script ?? avant?.script,
@@ -290,15 +296,20 @@ export function pageDuPlan(o: {
   return pageMoteur(o.moteur, o.titre, o.motion
     ? donneesMoteur(o.motion.montage, o.motion.allure, { largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, scenes: o.brouillon.scenes ?? [], mots: o.mots, musique: o.brouillon.musique })
     : {
-        largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, musique: o.brouillon.musique ?? "espoir", ...ambianceDuStyle(o.style),
+        largeur: o.largeur, hauteur: o.hauteur, duree: o.duree, musique: o.brouillon.musique ?? "espoir", ...ambianceDuStyle(o.style), ...mondeDuBrouillon(o.brouillon, o.style),
         personnages: o.brouillon.personnages, plans: o.brouillon.plans.map(({ dit: _dit, ...p }) => p), mots: o.mots, pieces: o.pieces,
       })
 }
 
+/** Le monde de la vidéo : celui de l'histoire, sinon celui que nomme le style ; absent = le village. */
+export function mondeDuBrouillon(b: { univers?: string }, style?: string | null): { univers?: string } {
+  const u = estUnivers(b.univers) ? b.univers : Object.entries(UNIVERS).find(([, m]) => style?.toLowerCase().includes(m.nom.toLowerCase()))?.[0]
+  return u && u !== "village" ? { univers: u } : {}
+}
+
 /**
  * Le style choisi par l'utilisateur va jusqu'à l'image : il donne l'ambiance par défaut de toute
- * la vidéo (un plan peut encore la changer). Styles propres à « histoire-blocs » :
- * « ville colorée de jour » et « nuit / neige (drame) ».
+ * la vidéo (un plan peut encore la changer). Les anciens projets nomment « jour », « nuit » ou « neige ».
  */
 export function ambianceDuStyle(style?: string | null): { ambiance?: "jour" | "soir" | "nuit"; neige?: boolean } {
   const s = (style ?? "").toLowerCase()

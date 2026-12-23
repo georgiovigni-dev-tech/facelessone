@@ -57,9 +57,9 @@ export const FOURNISSEURS: Fournisseur[] = [
     modeles: [
       "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash",
       "gemini-3.1-pro-preview", "gemini-pro-latest", "gemini-flash-latest",
-      "gemini-4-neon", "gemini-4-argon", "gemini-2.5-flash",
+      "gemini-4-neon", "gemini-4-argon", "gemini-3.5-flash-lite",
     ],
-    secours: ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-2.5-flash"],
+    secours: ["gemini-3.7-flash", "gemini-flash-latest", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"],
     obtenir: "https://aistudio.google.com/apikey", outils: true,
   },
   {

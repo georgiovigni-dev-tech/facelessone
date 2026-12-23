@@ -2,7 +2,7 @@
 // sans que l'agent écrive de code. Remplace moteur-blocs.js avec le même contrat : lancer(PLAN).
 //
 // PLAN = {
-//   largeur, hauteur, duree, ambiance, neige, musique,
+//   largeur, hauteur, duree, univers, ambiance, neige, musique,
 //   personnages: { id: { nom, peau, cheveux, coiffure, haut, bas, tenue, haut2, chapeau, … } },
 //   plans: [{ t, decor, cadre, sujet, action, expression, parle, autres:[{qui, action, expression}], foule,
 //             objet:{type, texte, couleur}, enseigne, ambiance, titre, incrust:[{style, t, sous, a, jusqua, qui}], fondu }],
@@ -11,11 +11,12 @@
 // La grammaire des plans vient de la référence 13224c07 : un changement d'image toutes les 2 s environ,
 // foule vivante, gros plans de visage, bulles sombres à contour coloré, un mot blanc à la fois.
 // Un plan trop long est coupé en deux cadres tout seul : l'agent n'a rien à écrire pour ça.
-import { THREE, V, M, B, AMB, HORIZON, clamp, lerp, lisse, ressort, alea, habitant, peindreCiel } from './village.js';
+import { THREE, V, M, B, AMB, UNI, TEINTES, HORIZON, clamp, lerp, lisse, ressort, alea, habitant, peindreCiel } from './village.js';
 import { DECORS, OBJETS, LOIN } from './village-decors.js';
+import { UNIVERS, choisirUnivers } from './village-univers.js';
 
-const FONTES = [800, 900].map(p => [p, new URL(`../../assets/fonts/poppins-${p}.woff2`, import.meta.url).href]);
-const ROUGE = '#ff3b3b', VERT = '#46e07a', JAUNE = '#ffd21f', ROSE = '#ff8fb8', BLANC = '#f4f6ff', BLEU = '#7cc4ff';
+const FONTES = [700, 800, 900].map(p => [p, new URL(`../../assets/fonts/poppins-${p}.woff2`, import.meta.url).href]);
+const ROUGE = '#ff3b3b', VERT = '#46e07a', JAUNE = '#ffd21f', ROSE = '#ff8fb8', BLANC = '#f4f6ff', BLEU = '#7cc4ff', QUESTION = '#ffd21e';
 const sauf = (x, d) => (x == null ? d : x);
 
 // ---------- cadres : caméra autour du sujet (0,0,0), haut de 5,3 ----------
@@ -79,23 +80,26 @@ const FOULES = {
 };
 const PEAUX = ['#ffdcb8', '#e8b184', '#8f5530', '#ffd9b0', '#7a4526', '#f2c69a'], HAUTS = ['#e02a35', '#1f78e8', '#ffb21e', '#1fa046', '#8a3fd0', '#ff6a10', '#16a08a', '#f5f0e6', '#c22a86', '#2a3347'];
 const COIFFES = ['court', 'boules', 'epis', 'long', 'afro', 'chignon', 'court', 'chauve', 'mamie'], POILS = ['#17110f', '#6a3218', '#e6b23a', '#c9793a', '#cfd6e2', '#2a1a14'], MOTIFS = [null, 'carreaux', null, 'rayures', 'capuche', 'fleurs', 'costume', null, 'salopette', 'etoile'];
-const passant = i => habitant({ haut: HAUTS[i * 7 % 10], motif: MOTIFS[i * 3 % 10], haut2: '#fff4dc', bas: ['#1d3a94', '#39405a', '#5a3a26', '#22335e'][i % 4], chauss: ['#6a3a22', '#fff', '#111'][i % 3], peau: PEAUX[i * 5 % 6], coiffure: COIFFES[i * 4 % 9], poil: POILS[(i * 2 + 1) % 6], chapeau: [null, null, 'beret', null, null, 'paille', null, 'casquette', null, null, 'bonnet'][i % 11], chapC: ['#2f6fe8', '#ff6a1c', '#22a347'][i % 3], barbe: i % 7 === 3 ? 1 : 0, lunettes: i % 6 === 4 ? 1 : 0, graine: i + 60 });
+const passant = i => habitant({ haut: (UNI.tenues || HAUTS)[i * 7 % 10], motif: (UNI.motifs || MOTIFS)[i * 3 % 10], haut2: '#fff4dc', bas: ['#1d3a94', '#39405a', '#5a3a26', '#22335e'][i % 4], chauss: ['#6a3a22', '#fff', '#111'][i % 3], peau: (UNI.peaux || PEAUX)[i * 5 % 6], coiffure: (UNI.coiffes || COIFFES)[i * 4 % 9], poil: (UNI.poils || POILS)[(i * 2 + 1) % 6], chapeau: (AMB.neige ? ['bonnet', null, 'bonnet', 'beret', null, 'bonnet', null, 'bonnet', null, 'bonnet', null] : [null, null, 'beret', null, null, 'paille', null, 'casquette', null, null, UNI.chaud ? 'paille' : 'bonnet'])[i % 11], chapC: ['#2f6fe8', '#ff6a1c', '#22a347'][i % 3], barbe: i % 7 === 3 && ['court', 'chauve', 'afro', 'iroquois'].includes((UNI.coiffes || COIFFES)[i * 4 % 9]) ? 1 : 0, lunettes: i % 6 === 4 ? 1 : 0, graine: i + 60 });
 
 // ---------- du plan de l'agent vers nos personnages ----------
 const num = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
 const COIFFURES = { boucles: 'boules' };
+const bleute = h => /^#[0-9a-f]{6}$/i.test(h || '') && parseInt(h.slice(5), 16) > parseInt(h.slice(1, 3), 16) + 40;
+/** Le premier personnage : sa famille lui ressemble. */
+let HEROS = { n: 0, d: {} };
 function creer(id, d = {}) {
   const n = num(id), p = habitant({
-    fin: 1, graine: n % 40 + 1, peau: d.peau || PEAUX[n % 6], poil: d.cheveux || POILS[n % 4], coiffure: COIFFURES[d.coiffure] || d.coiffure || COIFFES[n % 7],
+    fin: 1, graine: n % 40 + 1, iris: ['#4a8f2f', '#2f6fc8', '#8a5a2a'][n % 3], peau: d.peau || (d.famille && HEROS.d.peau) || (UNI.peaux || PEAUX)[(d.famille ? HEROS.n : n) % 6], poil: d.cheveux || (d.famille && HEROS.d.cheveux) || (UNI.poils || POILS)[(d.famille ? HEROS.n : n) % 4], coiffure: COIFFURES[d.coiffure] || d.coiffure || (UNI.coiffes || COIFFES)[n % 7],
     haut: d.haut || HAUTS[n % 10], haut2: d.motif || d.haut2 || (d.cravate ?? '#fff4dc'), motif: d.tenue && d.tenue !== 'uni' ? d.tenue : d.cravate ? 'costume' : d.motif ? 'rayures' : d.tenue ? null : ['capuche', null, 'rayures', 'carreaux'][n % 4],
-    ...(d.cravate && (!d.tenue || d.tenue === 'costume') ? { haut2: d.cravate } : {}), manches: d.manches, bas: d.bas || ['#1d3a94', '#39405a', '#22335e'][n % 3], chauss: d.chaussures || ['#6a3a22', '#fff', '#111'][n % 3],
-    chapeau: d.chapeau, chapC: d.chapeauCouleur || '#2f6fe8', lunettes: d.lunettes, barbe: d.barbe, moustache: d.moustache, joues: d.joues ?? ((d.taille || 1) < .85), rides: d.rides,
+    ...(d.cravate && (!d.tenue || d.tenue === 'costume') ? { haut2: d.cravate } : {}), manches: d.manches, bas: d.bas || (d.tenue === 'costume' ? '#262b3d' : bleute(d.haut) && d.tenue !== 'police' ? '#5a3a26' : ['#1d3a94', '#39405a', '#22335e'][n % 3]), chauss: d.chaussures || ['#6a3a22', '#fff', '#111'][n % 3],
+    chapeau: d.chapeau, chapC: d.chapeauCouleur || (d.chapeau === 'haut-de-forme' ? '#1d1f2b' : bleute(d.haut) ? '#ffb21e' : '#2f6fe8'), lunettes: d.lunettes, barbe: d.barbe, moustache: d.moustache, joues: d.joues ?? ((d.taille || 1) < .85), rides: d.rides,
   });
   p.nom = d.nom || id; p.taille = d.taille || 1; p.id = id; p.n = n; return p;
 }
 
 export async function lancer(PLAN) {
-  window.READY = false;
+  window.READY = false; choisirUnivers(PLAN.univers); { const [k, d] = Object.entries(PLAN.personnages || {})[0] || ['heros', {}]; HEROS = { n: num(k), d }; } const NEIGE = !!(PLAN.neige || UNI.neige), ETIQ = UNI.st || {};
   const L = PLAN.largeur || 1080, H = PLAN.hauteur || 1920, DUREE = PLAN.duree || 10, U = L < H ? L / 1080 : H / 1080;
   const st = document.createElement('style'); st.textContent = 'html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}' + FONTES.map(([p, u]) => `@font-face{font-family:Poppins;font-weight:${p};src:url(${u})}`).join(''); document.head.appendChild(st);
   await Promise.all(FONTES.map(([p]) => document.fonts.load(`${p} 40px Poppins`).catch(() => {})));
@@ -120,18 +124,18 @@ export async function lancer(PLAN) {
   });
 
   // ---------- décors, personnages, objets : construits au premier plan qui les montre ----------
-  const ambianceDe = p => p.ambiance || PLAN.ambiance || 'jour', mondes = new Map(), persos = {}, gens = [], objets = new Map();
+  const ambianceDe = p => { const a = UNI.toujours || p.ambiance || PLAN.ambiance || 'jour'; return a === 'jour' ? UNI.ambiance || a : a; }, mondes = new Map(), persos = {}, gens = [], objets = new Map();
   const mondeDe = p => {
     const a = ambianceDe(p), nom = DECORS[p.decor] || modules[p.decor]?.type === 'decor' ? p.decor : 'rue', cle = [nom, p.enseigne || '', a, p.rideau ? 'r' : '', p.couleur || ''].join('|'); let m = mondes.get(cle);
     if (!m) {
-      AMB.nuit = a === 'nuit'; AMB.soir = a === 'soir'; AMB.neige = !!PLAN.neige; const o = { enseigne: p.enseigne, ambiance: a, rideau: p.rideau, couleur: p.couleur, texte_horloge: p.texte_horloge };
+      AMB.nuit = a === 'nuit'; AMB.soir = a === 'soir'; AMB.neige = NEIGE; AMB.nom = a; const o = { enseigne: p.enseigne, ambiance: a, rideau: p.rideau, couleur: p.couleur, texte_horloge: p.texte_horloge };
       if (DECORS[nom]) m = DECORS[nom](o); else { m = DECORS.place({}); m.s.children.filter(c => !c.isLight && !c.layers.isEnabled(LOIN) && c.position.z < -2 && !(c.geometry?.type === 'PlaneGeometry')).forEach(c => m.s.remove(c)); const g = pieceDe(nom, 'decor', o); if (g) m.s.add(g); }
-      m.ambiance = a; m.nom = nom; if (p.rideau) { m.comptoir = false; m.autres = null; } mondes.set(cle, m);
+      m.ambiance = a; m.nom = nom; if (UNI.vues?.[nom]) m.vues = { ...m.vues, ...UNI.vues[nom] }; if (p.rideau) { m.comptoir = false; m.autres = null; } mondes.set(cle, m);
     }
     return m;
   };
   const persoDe = id => (persos[id] ||= PLAN.personnages?.[id] ? creer(id, PLAN.personnages[id]) : null);
-  const gensDe = i => (gens[i] ||= Object.assign(passant(i + 1), { taille: 1, n: i * 13 }));
+  const gensDe = i => (gens[i] ||= Object.assign(passant(i + 1 + (UNI.decale || 0)), { taille: 1, n: i * 13 }));
   const objetDe = p => { if (!p.objet?.type) return null; const cle = JSON.stringify(p.objet); if (!objets.has(cle)) objets.set(cle, OBJETS[p.objet.type] ? OBJETS[p.objet.type](p.objet) : pieceDe(p.objet.type, 'objet', p.objet)); return objets.get(cle); };
 
   const motA = t => { let m = null; for (const w of MOTS) { if (w[1] <= t) m = w; else break; } return m; };
@@ -139,11 +143,13 @@ export async function lancer(PLAN) {
   const ST = []; for (const [m, a, f, j] of MOTS) { const w = String(m).trim().replace(/^[«"(]+|[.,;:»")…]+$/g, ''), p = ST.at(-1); if (!w) continue; if (p && (/^['’]/.test(w) || /['’]$/.test(p.m) || (/^\d{3}$/.test(w) && /\d$/.test(p.m)) || /^[?!]+$/.test(w))) { p.m += /^\d{3}$/.test(w) || /^[?!]/.test(w) ? ' ' + w : w; p.f = f; p.j ||= j; } else ST.push({ m: w, a, f, j }); }
 
   // un personnage assis a toujours un siège sous lui
+  // Dans un salon, on s'assoit sur le canapé, pas sur un tabouret.
+  const divan = p => (p.divan ||= (() => { const g = new THREE.Group(), r = M(UNI.canape || '#e0267a', { roughness: .95 }); g.add(B(5.2, 1.3, 2.5, r, 0, .82, -.1, .2), B(5.2, 2.6, .8, r, 0, 2, -1.45, .25), B(.8, 2.1, 2.6, r, -2.6, 1.25, -.1, .25), B(.8, 2.1, 2.6, r, 2.6, 1.25, -.1, .25), B(1.3, 1.1, .4, M('#ffd21f'), -1.7, 2.1, -.7, .16)); g.userData.acteur = 1; return g; })());
   const siege = p => (p.siege ||= (() => { const g = new THREE.Group(), b = M('#a8602e', { roughness: .7 }); g.add(B(2.3, .24, 1.5, b, 0, 1.36, -.1)); for (const x of [-.9, .9]) for (const z of [-.65, .45]) g.add(B(.22, 1.3, .22, b, x, .65, z)); g.userData.acteur = 1; return g; })());
   function poser(p, scene, x, y, z, ry, action, visage, u, t, parle) {
     if (p.g.parent !== scene) scene.add(p.g); p.g.visible = true; p.g.position.set(x, y, z); p.g.rotation.set(0, ry, 0); p.g.scale.setScalar(p.taille); p.jg.rotation.set(0, 0, 0); p.jd.rotation.set(0, 0, 0); p.tete.rotation.set(0, 0, 0);
     (GESTES[action] || GESTES.repos)(p, u, t + p.n * .37); if (p.taille !== 1) p.g.position.y = y + (p.g.position.y - y) * p.taille;
-    if (action === 'assis') { const g = siege(p); if (g.parent !== scene) scene.add(g); g.visible = true; g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(p.taille); }
+    if (action === 'assis') { const g = scene.userData.salon ? divan(p) : siege(p); if (g.parent !== scene) scene.add(g); g.visible = true; g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(p.taille); }
     let [yeux, bouche, sc, gt] = VISAGES[visage] || VISAGES.neutre;
     if (yeux === 'ouverts' && (t + p.n * .53) % 3.3 < .1) yeux = 'dort';
     if (parle) bouche = Math.sin(t * 21) > .1 ? (visage === 'colere' ? 'crie' : 'rire') : Math.sin(t * 13) > 0 ? 'o' : bouche;
@@ -153,13 +159,13 @@ export async function lancer(PLAN) {
   // ---------- habillage : bulles, tampon, compte à rebours, sous-titres ----------
   const police = (s, p = 900) => { X.font = `${p} ${s}px Poppins`; X.textAlign = 'center'; X.textBaseline = 'middle'; };
   const couper = (t, max) => { const m = t.split(/\s+/), l = ['']; for (const w of m) { if (l.at(-1) && X.measureText(l.at(-1) + ' ' + w).width > max) l.push(w); else l[l.length - 1] = (l.at(-1) + ' ' + w).trim(); } return l; };
-  const teinte = t => (/^\s*(non|stop|interdit|jamais|perdu|raté|faux|erreur)\b|^\s*[-−–]\s?\d/i.test(t) ? ROUGE : /^\s*(oui|bonjour|merci|gagné|bravo|ok|salut|vrai)\b|^\s*\+\s?\d/i.test(t) ? VERT : /[♥❤]|aime|amour/i.test(t) ? ROSE : /^\s*(z{2,}|\.{2,}|chut)/i.test(t) ? BLEU : /[?]/.test(t) ? JAUNE : BLANC);
+  const teinte = t => (/^\s*(non|stop|interdit|jamais|perdu|raté|faux|erreur)\b|^\s*[-−–]\s?\d/i.test(t) ? ROUGE : /^\s*(oui|bonjour|merci|gagné|bravo|ok|salut|vrai)\b|^\s*\+\s?\d/i.test(t) ? VERT : /[♥❤]|aime|amour/i.test(t) ? ROSE : /^\s*(z{2,}|\.{2,}|chut)/i.test(t) ? BLEU : /[?]/.test(t) ? QUESTION : BLANC);
   let places = [];
   function pastille(k, t, lignes, coul, x, y, s, petit) {
     if (k <= 0) return; police(s); const larg = Math.max(...lignes.map(l => X.measureText(l).width)) + s * 1.1, ps = s * .46; let h = s * (1.1 * lignes.length + .45), l = larg; if (petit) { police(ps, 800); l = Math.max(l, X.measureText(petit).width + s); h += ps * 1.25; }
     x = clamp(x, l / 2 + 34 * U, L - l / 2 - 34 * U); y = clamp(y, h / 2 + H * .075, H * .54); for (const [a, b, c, d] of places) if (Math.abs(a - x) < (c + l) / 2 && Math.abs(b - y) < (d + h) / 2 + 12 * U) y = b - (d + h) / 2 - 16 * U; y = Math.max(y, h / 2 + 60 * U); places.push([x, y, l, h]);
-    X.save(); X.translate(x, y); X.scale(k, k); X.rotate(Math.sin(t * 9) * .012); X.fillStyle = 'rgba(8,10,20,.86)'; X.strokeStyle = coul; X.lineWidth = s * .075; X.beginPath(); X.roundRect(-l / 2, -h / 2, l, h, Math.min(h / 2, s * .8)); X.fill(); X.stroke(); X.fillStyle = coul; police(s);
-    const y0 = -h / 2 + s * .78; lignes.forEach((m, i) => X.fillText(m, 0, y0 + i * s * 1.1)); if (petit) { police(ps, 800); X.fillStyle = '#fff'; X.fillText(petit, 0, h / 2 - ps * .95); } X.restore();
+    X.save(); X.translate(x, y); X.scale(k, k); X.rotate(Math.sin(t * 9) * .012); const clair = UNI.bulle && coul !== JAUNE; if (clair && coul !== ROUGE) coul = '#14141a'; X.fillStyle = clair ? '#fffdf6' : 'rgba(8,10,20,.86)'; X.strokeStyle = coul; X.lineWidth = s * .075; X.beginPath(); X.roundRect(-l / 2, -h / 2, l, h, Math.min(h / 2, s * .8)); X.fill(); X.stroke(); if (clair) { X.fillStyle = '#fffdf6'; X.beginPath(); X.moveTo(-s * .26, h / 2 - s * .05); X.lineTo(0, h / 2 + s * .42); X.lineTo(s * .26, h / 2 - s * .05); X.fill(); X.beginPath(); X.moveTo(-s * .26, h / 2); X.lineTo(0, h / 2 + s * .42); X.lineTo(s * .26, h / 2); X.stroke(); } X.fillStyle = coul; police(s);
+    const y0 = -h / 2 + s * .78; lignes.forEach((m, i) => X.fillText(m, 0, y0 + i * s * 1.1)); if (petit) { police(ps, 800); X.fillStyle = clair ? '#14141a' : '#fff'; X.fillText(petit, 0, h / 2 - ps * .95); } X.restore();
   }
   const contour = (t, s, coul, ep) => { X.lineJoin = 'round'; X.strokeStyle = '#0c0c10'; X.lineWidth = ep; X.strokeText(t, 0, 0); X.fillStyle = coul; X.fillText(t, 0, 0); };
   const tete = (p, haut = 1.75) => { const v = V(0, 4.12 + haut, 0); p.g.updateMatrixWorld(); v.applyMatrix4(p.g.matrixWorld).project(cam); return [(v.x + 1) / 2 * L, (1 - v.y) / 2 * H]; };
@@ -175,7 +181,14 @@ export async function lancer(PLAN) {
       else { let s = (it.style === 'nom' ? 84 : T.length > 22 ? 62 : 88) * U; police(s); const ls = couper(it.style === 'nom' ? T.toUpperCase() : T, L * .72); s *= Math.min(1, L * .78 / Math.max(...ls.map(m => X.measureText(m).width))); const h = s * (1.1 * ls.length + .45) + (it.sous ? s * .58 : 0); pastille(k, t, ls, it.style === 'nom' ? JAUNE : teinte(T), x, y - h * .55, s, it.sous); }
     }
   }
-  function sousTitre(t) { const m = ST.findLast(s => s.a <= t + .02); if (!m || t > m.f + .35) return; const k = .86 + .14 * ressort(t, m.a, .16); X.save(); X.translate(L / 2, H * .615); X.scale(k, k); let s = 78 * U; police(s, 800); s *= Math.min(1, L * .88 / X.measureText(m.m).width); police(s, 800); X.shadowColor = 'rgba(0,0,0,.5)'; X.shadowBlur = 16 * U; X.shadowOffsetY = 5 * U; X.lineJoin = 'round'; X.strokeStyle = '#0c0c10'; X.lineWidth = s * .24; X.strokeText(m.m, 0, 0); X.shadowColor = 'transparent'; X.fillStyle = m.j ? JAUNE : '#fff'; X.fillText(m.m, 0, 0); X.restore(); }
+// Sous-titres du monde : un mot à la fois (blanc ou citron), ou une courte phrase dont le mot dit s'allume.
+  const PHRASES = []; if (ETIQ.phrase) for (const s of ST) { const p = PHRASES.at(-1); if (p && s.a - p.at(-1).f < .4 && !p.fin && p.reduce((n, w) => n + w.m.length + 1, 0) + s.m.length <= 19) p.push(s); else PHRASES.push([s]); PHRASES.at(-1).fin = /[.!?…]$/.test((MOTS.find(w => w[1] === s.a) || [''])[0]); }
+  const ombrer = s => { X.lineJoin = 'round'; X.strokeStyle = '#0c0c10'; X.lineWidth = s * (ETIQ.ep || .24); X.shadowColor = 'rgba(0,0,0,.5)'; X.shadowBlur = 16 * U; X.shadowOffsetY = 5 * U; };
+  function sousTitre(t) {
+    const Y1 = H * (ETIQ.y || .615), P9 = ETIQ.p || 800;
+    if (ETIQ.phrase) { const g = PHRASES.findLast(p => p[0].a <= t + .02); if (!g || t > g.at(-1).f + .35) return; X.save(); let s = 62 * U; police(s, P9); const l = g.map(w => w.m).join(' '); s *= Math.min(1, L * .9 / X.measureText(l).width); police(s, P9); X.textAlign = 'left'; const e = X.measureText(' ').width, W = g.map(w => X.measureText(w.m).width), T = W.reduce((a, b) => a + b, 0) + e * (g.length - 1); let x = L / 2 - T / 2; const dit = g.findLastIndex(w => w.a <= t + .02); g.forEach((w, i) => { ombrer(s); X.strokeText(w.m, x, Y1); X.shadowColor = 'transparent'; X.fillStyle = i === dit || w.j ? ETIQ.phrase : ETIQ.coul; X.fillText(w.m, x, Y1); x += W[i] + e; }); X.restore(); return; }
+    const m = ST.findLast(s => s.a <= t + .02); if (!m || t > m.f + .35) return; const k = .86 + .14 * ressort(t, m.a, .16); X.save(); X.translate(L / 2, Y1); X.scale(k, k); let s = 78 * U; police(s, P9); s *= Math.min(1, L * .88 / X.measureText(m.m).width); police(s, P9); ombrer(s); if (ETIQ.doux) X.lineWidth = s * .1; X.strokeText(m.m, 0, 0); X.shadowColor = 'transparent'; X.fillStyle = m.j && ETIQ.coul !== '#dcff1f' ? JAUNE : ETIQ.coul || '#fff'; X.fillText(m.m, 0, 0); X.restore();
+  }
 
   // ---------- image : ciel peint, lointain flou, premier plan net, étalonnage ----------
   function dessine(m, C, t) {
@@ -183,19 +196,22 @@ export async function lancer(PLAN) {
     if (m.ciel === false) { X.fillStyle = '#e8b866'; X.fillRect(0, 0, L, H); }
     else {
       const c = peindreCiel(m.ambiance), e = clamp(46 / cam.fov, .85, 1.35) * Math.max(L / 1080, H / 1920), y = hor - HORIZON * e, x = L / 2 - (c.width * .52 + Math.atan2(-dir.x, -dir.z) * -520) * e + Math.sin(t * .05) * 60;
-      X.fillStyle = { jour: '#0a55c8', soir: '#2f3f98', nuit: '#040a22' }[m.ambiance] || '#0a55c8'; X.fillRect(0, 0, L, H); X.drawImage(c, clamp(x, L - c.width * e, 0), y, c.width * e, c.height * e);
+      X.fillStyle = (UNI.teintes?.[m.ambiance] || TEINTES[m.ambiance] || TEINTES.jour).d[0][1]; X.fillRect(0, 0, L, H); X.drawImage(c, clamp(x, L - c.width * e, 0), y, c.width * e, c.height * e);
       cam.layers.set(LOIN); R.render(m.s, cam); X.filter = `blur(${(C.pres ? 6 : cam.fov < 41 ? 3.5 : 1.6) * U}px)`; X.drawImage(R.domElement, 0, 0, L, H); X.filter = 'none';
     }
     cam.layers.set(0); R.render(m.s, cam); X.drawImage(R.domElement, 0, 0, L, H);
   }
   const tmp = document.createElement('canvas'); tmp.width = L; tmp.height = H; const Y = tmp.getContext('2d');
-  function finition(m) { Y.filter = 'saturate(1.16) contrast(1.06)'; Y.drawImage(ecranC, 0, 0); X.drawImage(tmp, 0, 0); const c = m.chaud ? '60,20,0' : '0,10,50', g = X.createRadialGradient(L / 2, H * .47, H * .36, L / 2, H * .5, H * .68); g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(1, `rgba(${c},.34)`); X.fillStyle = g; X.fillRect(0, 0, L, H); }
+  function finition(m) { Y.filter = UNI.fin || 'saturate(1.16) contrast(1.06)'; Y.drawImage(ecranC, 0, 0); X.drawImage(tmp, 0, 0); const c = m.chaud ? '60,20,0' : '0,10,50', g = X.createRadialGradient(L / 2, H * .47, H * .36, L / 2, H * .5, H * .68); g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(1, `rgba(${c},.34)`); X.fillStyle = g; X.fillRect(0, 0, L, H); }
   const flocons = (() => { const r = alea(3); return Array.from({ length: 150 }, () => [r(), r(), .3 + r() * r(), r() * 6]); })();
   const neige = t => { X.fillStyle = 'rgba(255,255,255,.9)'; for (const [x, y, z, a] of flocons) { X.globalAlpha = .5 + z * .5; X.beginPath(); X.arc(((x + Math.sin(t * .8 + a) * .02) % 1) * L, ((y + t * (.09 + z * .2)) % 1) * H * 1.04 - H * .02, (3 + z * 12) * U, 0, 7); X.fill(); } X.globalAlpha = 1; };
 
+  const gouttes = (() => { const r = alea(8); return Array.from({ length: 170 }, () => [r(), r(), .35 + r() * r()]); })();
+  const pluie = t => { X.strokeStyle = '#e4ecfa'; X.lineCap = 'round'; for (const [x, y, z] of gouttes) { const Y0 = ((y + t * (1.5 + z)) % 1.15 - .1) * H, X0 = ((x - t * .04) % 1 + 1) % 1 * L; X.globalAlpha = .16 + z * .32; X.lineWidth = (1 + z * 2.6) * U; X.beginPath(); X.moveTo(X0, Y0); X.lineTo(X0 - 5 * U, Y0 + (34 + z * 80) * U); X.stroke(); } X.globalAlpha = 1; };
+
   function rendre(t) {
     const iC = Math.max(0, CUTS.findLastIndex(c => t >= c.t - 1e-4)), C0 = CUTS[iC], P = C0.p, u = t - C0.debut, d = C0.fin === undefined ? DUREE - C0.debut : 0, finPlan = plans[plans.indexOf(P) + 1]?.t ?? DUREE, dP = finPlan - C0.debut, k = clamp((t - C0.t) / Math.max(.01, C0.fin - C0.t)); void d;
-    let cadre = C0.cadre; const m = mondeDe(cadre === 'foule' && P.decor === 'estrade' ? { ...P, decor: 'place', enseigne: undefined } : P), C = { ...CADRES[cadre], ...(m.vues?.[cadre] || {}) };
+    let cadre = C0.cadre, C; const m = mondeDe(cadre === 'foule' && P.decor === 'estrade' ? { ...P, decor: 'place', enseigne: undefined } : P); C = { ...CADRES[cadre], ...(m.vues?.[cadre] || {}) };
     for (const c of [...m.s.children]) if (c.userData.acteur) c.visible = false;
     for (const p of [...Object.values(persos), ...gens]) if (p) { p.g.userData.acteur = 1; p.g.visible = false; p.vu = false; if (p.siege) p.siege.visible = false; }
     for (const o of objets.values()) if (o) { o.userData.acteur = 1; o.visible = false; }
@@ -206,7 +222,7 @@ export async function lancer(PLAN) {
     let sx = 0, sz = 0, sy = 0; const act = P.action || (P.parle ? 'parle' : 'repos');
     if (S) S.bas = !!P.objet && P.objet.type !== 'horloge';
     if (S && !seulFoule) {
-      if (act === 'marche' || act === 'court') sz = lerp(act === 'court' ? -11 : -5, 0, clamp(u / Math.max(.6, dP) * 1.1)) * (m.ciel === false || m.comptoir ? .25 : 1); if (cadre === 'duo' && face) sx = -2; if (cadre === 'epaule' && face) sx = -.7;
+      if (act === 'marche' || act === 'court') sz = lerp(act === 'court' ? -11 : -5, 0, clamp(u / Math.max(.6, dP) * 1.1)) * (m.ciel === false || m.comptoir ? .25 : 1); if (cadre === 'duo' && face) sx = -2; if (cadre === 'epaule' && face) sx = -.95;
       const arrive = (act === 'marche' || act === 'court') && u / dP > .91, regard = face ? (cadre === 'duo' ? .62 : .3) : m.comptoir && autres.length && cadre === 'duo' ? 2.6 : 0;
       if (cadre === 'duo' && m.comptoir && autres.length) { sx = 1.5; sz = .4; }
       poser(S, m.s, sx, sy, sz, regard, arrive ? 'repos' : act, P.expression || (P.parle ? 'sourire' : 'neutre'), u, t, P.parle && voix); S.vu = true; if (regard > 1) S.tete.rotation.y = -.75;
@@ -214,13 +230,14 @@ export async function lancer(PLAN) {
     // objet : tenu à deux mains, ou posé à côté
     const o = objetDe(P);
     if (o && !seulFoule) { if (o.parent !== m.s) m.s.add(o); o.visible = true; o.rotation.set(0, 0, 0); const pop = .01 + .99 * ressort(u, .12, .32), T = S?.taille || 1;
-      if (act === 'porte' && S) { const b = o.userData.h ||= new THREE.Box3().setFromObject(o).getSize(V(0, 0, 0)), s = Math.min(1, (C.pres ? 1.9 : 2.5) / Math.max(b.x, b.y)) * T; o.scale.setScalar(s * pop); o.position.set(sx, sy + 3.05 * T - b.y * s * .32, sz + 2.35 * T); o.rotation.y = Math.sin(t * 2.2) * .06; }
+      if (act === 'porte' && S) { const b = o.userData.h ||= new THREE.Box3().setFromObject(o).getSize(V(0, 0, 0)), s = Math.min(1, (C.pres ? 1.9 : 2.5) / Math.max(b.x, b.y), P.objet.texte ? 1 : 1.6 / b.y) * T; o.scale.setScalar(s * pop); o.position.set(sx, sy + 3.05 * T - b.y * s * .32, sz + 2.35 * T); o.rotation.y = Math.sin(t * 2.2) * .06; }
       else if (P.objet.type === 'pupitre' && S) { o.scale.setScalar(1); o.position.set(sx, 0, sz + 1.9); }
+      else if (P.objet.type === 'panneau' && S && !m.objet) { const l = Math.min(1, L / H / .5625), e = lerp(.82, 1, l) * .94; o.visible = !C.pres; o.scale.setScalar(e * pop); o.position.set(sx + .25, 2.7 * T, sz - 1.7); o.rotation.y = -.04; }
       else if (S) { const [x, y, z] = m.objet || [3.1, 0, .7]; o.scale.setScalar(pop * (m.objet ? .5 : cadre === 'objet' ? 1 : .92)); o.position.set(x, y, z); o.rotation.y = -.28; }
-      else { o.scale.setScalar(pop * 1.15); o.position.set(0, 0, 0); o.rotation.y = Math.sin(t * .8) * .15; } if (o.userData.aiguilles) { o.userData.aiguilles[0].rotation.z = -t * .5; o.userData.aiguilles[1].rotation.z = -t * 6; } }
+      else { o.scale.setScalar(pop * 1.15); o.position.set(0, 0, 0); o.rotation.y = Math.sin(t * .8) * .15; } if (o.userData.aiguilles) { const h = /^(\d{1,2})\D(\d{2})$/.exec(P.texte_horloge || ''), q = Math.PI / 30; o.userData.aiguilles[0].rotation.z = h ? -(h[1] % 12 * 60 + +h[2]) / 12 * q : -t * .5; o.userData.aiguilles[1].rotation.z = h ? -h[2] * q + Math.sin(t * 9) * .012 : -t * 6; } }
     // seconds rôles : tournés vers le sujet ; hors champ quand un gros plan les couperait
     const PA = m.autres || [[-3.5, -1.3], [3.6, -1.5], [-6.3, -2.4], [6.4, -2.6]];
-    if (!seulFoule) autres.forEach((a, i) => { let [x, z, ry] = PA[i] || PA[0]; if (m.comptoir && cadre !== 'duo' && i === 0) x = -2.3; if (cadre === 'duo' && face && i === 0) { x = 2; z = 0; ry = -.62; } if (cadre === 'epaule' && face && i === 0) { x = 1.75; z = 5.2; ry = Math.PI + .3; } if (C.pres && !m.comptoir && Math.abs(x) < 5) x *= 1.02;
+    if (!seulFoule) autres.forEach((a, i) => { let [x, z, ry] = PA[i] || PA[0]; if (m.comptoir && cadre !== 'duo' && i === 0) x = -2.3; if (cadre === 'duo' && face && i === 0) { x = 2; z = 0; ry = -.62; } if (cadre === 'epaule' && face && i === 0) { x = 1.2; z = 4; ry = Math.PI + .3; } if (C.pres && !m.comptoir && Math.abs(x) < 5) x *= 1.02;
       if (o && !P.sujet) x *= 1.2; else if (o && act !== 'porte' && P.objet.type !== 'pupitre' && !m.objet && x > 2 && x < 5 && !face) { x = 5.4; z = -1.6; }
       poser(a.p, m.s, x, 0, z, ry ?? Math.atan2(-x, 5.5), a.action || 'repos', a.expression || 'neutre', u, t + i * .31, a.parle && voix); a.p.vu = true; });
     // foule : celle demandée ; à défaut, des passants animent les plans d'ensemble en extérieur
@@ -234,13 +251,14 @@ export async function lancer(PLAN) {
     }
 
     // caméra : elle bouge doucement, jamais fixe ; elle descend pour un enfant
-    if (C.pres && act === 'saute') { C.de = [C.de[0], C.de[1], C.de[2] + 3.4]; C.a = [C.a[0], C.a[1], C.a[2] + 3.4]; C.vise = [0, 4.9, 0]; }
+    if (P.objet?.type === 'panneau' && act !== 'porte' && S && !C.pres && !m.objet && ['moyen', 'objet', 'zoom'].includes(cadre)) { C = { ...CADRES.moyen, de: [1, 5.8, 15], a: [.6, 5.6, 13.6], vise: [.1, 5, 0] }; }
+    if (C.pres && (act === 'saute' || act === 'bras_leves')) { C.de = [C.de[0], C.de[1], C.de[2] + 3.4]; C.a = [C.a[0], C.a[1], C.a[2] + 3.4]; C.vise = [0, 4.9, 0]; }
     const T = S && !seulFoule ? S.taille : 1, f = C.pres ? T : lerp(1, T, .45), kk = lisse(k, -.15, 1.15), sc = (v, i) => (i === 2 ? v * lerp(1, T, C.pres ? .8 : .2) : i === 1 ? v * f : v), suit = C.pres || cadre === 'moyen' ? sz : 0, dx = C.pres ? sx : 0;
     const de = C.de.map((v, i) => lerp(sc(v, i), sc(C.a[i], i), kk)), vi = (C.viseA ? C.vise.map((v, i) => lerp(v, C.viseA[i], kk)) : [...C.vise]); if (cadre !== 'decor') vi[1] *= f; if (act === 'assis' || act === 'a_genoux') { if (C.pres) { vi[1] -= 1 * T; de[1] -= .8 * T; } } if (act === 'tombe' && C.pres) { vi[1] = 2 * T; de[2] += 3; }
     cam.fov = C.fov * (L > H ? .62 : 1); cam.position.set(de[0] + dx, de[1] + Math.sin(t * 1.3) * .03, de[2] + suit); cam.lookAt(vi[0] + dx, vi[1], vi[2] + suit); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     if (m.s.userData.aiguilles) { m.s.userData.aiguilles[0].rotation.z = -.9 - t * .02; m.s.userData.aiguilles[1].rotation.z = 1.2 - t * .2; }
 
-    dessine(m, C, t); finition(m); if (PLAN.neige && m.ciel !== false) neige(t);
+    dessine(m, C, t); finition(m); if (m.ciel !== false) { if (NEIGE) neige(t); if (UNI.meteo === 'pluie') pluie(t); }
     habillage(P, u, dP, t); sousTitre(t);
     const pf = plans.find(p => p.fondu && Math.abs(t - p.t) < .3); if (pf) { X.fillStyle = `rgba(0,0,0,${1 - Math.abs(t - pf.t) / .3})`; X.fillRect(0, 0, L, H); }
   }
@@ -254,7 +272,7 @@ export async function lancer(PLAN) {
 
 /** Ce que le moteur sait faire : le serveur en tire les listes données à l'agent (CATALOGUE_BLOCS). */
 export const CATALOGUE = {
-  decors: Object.keys(DECORS), objets: Object.keys(OBJETS), cadres: Object.keys(CADRES), ambiances: ['jour', 'soir', 'nuit'], foules: [...Object.keys(FOULES), 'vide'],
+  univers: Object.fromEntries(Object.entries(UNIVERS).map(([k, u]) => [k, u.nom])), decors: Object.keys(DECORS), objets: Object.keys(OBJETS), cadres: Object.keys(CADRES), ambiances: ['jour', 'soir', 'nuit'], foules: [...Object.keys(FOULES), 'vide'],
   expressions: Object.keys(VISAGES), actions: Object.keys(GESTES), incrustations: ['nom', 'tampon', 'onomat', 'chrono', 'bulle', 'gros'],
   tenues: ['uni', 'carreaux', 'rayures', 'fleurs', 'etoile', 'echarpe', 'salopette', 'police', 'costume', 'veste', 'capuche', 'tablier'],
   coiffures: ['court', 'boucles', 'chignon', 'chauve', 'long', 'couettes', 'afro', 'epis', 'mamie'], chapeaux: ['casquette', 'haut-de-forme', 'bonnet', 'beret', 'paille', 'toque', 'kepi', 'couronne'],

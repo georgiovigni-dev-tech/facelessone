@@ -1,0 +1,10 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Papi n'a plus qu'un seul souvenir à donner</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import { lancer } from '/faceless/kit/moteur-village.js';
+try {
+  const PLAN = await (await fetch('./plan.json')).json();
+  await lancer(PLAN);
+  window.TEST_TIMES = (PLAN.plans || PLAN.scenes).map((p, i, l) => p.t + Math.min(1, ((l[i + 1]?.t ?? PLAN.duree) - p.t) * .6));
+} catch (e) { console.error('MOTEUR', e.stack); throw e; }
+</script></body></html>

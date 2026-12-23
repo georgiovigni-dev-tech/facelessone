@@ -56,6 +56,15 @@ export function formatPourLemo<F extends LigneFormat>(fs: F[], slug: string) {
   return ok.find((f) => f.slug === "lemo-studio") ?? ok[0]
 }
 
+/** Le style demandé, vérifié pour ce format : son nom complet, ou l'explication à rendre à l'agent. */
+export function choisirStyle(f: LigneFormat, saisie: string | undefined | null): { style?: string; erreur?: string } {
+  if (!saisie) return {}
+  const lemo = trouverLemo(saisie), propre = trouverPropre(f, saisie), st = stylesDuFormat(f)
+  if (lemo && accepteLemo(f, lemo.slug)) return { style: libelleLemo(lemo) }
+  if (propre || (!lemo && !st.propres.length)) return { style: propre ?? saisie }
+  return { erreur: `Style « ${lemo?.nom ?? saisie} » impossible avec ${f.slug}.${st.propres.length ? ` Styles du format : ${st.propres.join(" ; ")}` : ""}${st.bibliotheque ? " — ou un style de lister_styles." : "."}` }
+}
+
 export const libelleLemo = (s: StyleLemo) => `${s.nom} (${s.slug})`
 
 /** Qui décide de quoi : le même arbitrage que le worker. */

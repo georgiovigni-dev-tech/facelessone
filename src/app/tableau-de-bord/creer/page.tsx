@@ -6,7 +6,7 @@ import { assemblerCreations, chainesDuCompte, formatsDe, projetsDeChaine } from 
 import { lirePrompts } from "@/lib/atelier"
 import { FAMILLES_LEMO, STYLES_LEMO } from "@/lib/styles-lemo"
 import { modeleDe, versStudio } from "@/lib/modeles"
-import { COUTS, plateformeGratuite } from "@/lib/credits"
+import { creditsPourDuree, dureeEnSecondes, DUREE_PAR_DEFAUT_S, plateformeGratuite } from "@/lib/credits"
 import { Studio } from "./studio"
 import { formatPourStyle } from "./style-seul"
 import { voixDuSiteActive } from "@/lib/voix-ia"
@@ -31,6 +31,9 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ format?: stri
   // Un modèle ne vaut que pour SON format : ailleurs il serait trompeur.
   const m = modeleDe(slugModele)
   const modele = m && m.format === format && formats.some((x) => x.slug === m.format) ? versStudio(m) : null
+  // Le prix suit la durée choisie, comme pour un agent (src/lib/production.ts → ouvrirRendu).
+  const gratuit = compte.role !== "admin" && await plateformeGratuite()
+  const couts = gratuit ? {} : Object.fromEntries([...new Set(["", ...formats.flatMap((f) => f.durees), ...(modele?.duree ? [modele.duree] : [])])].map((d) => [d, creditsPourDuree(dureeEnSecondes(d) ?? DUREE_PAR_DEFAUT_S)]))
   return (
     <Studio
       key={`${active.slug}-${modele?.slug ?? ""}-${slugStyle ?? ""}`}
@@ -42,7 +45,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ format?: stri
       styleInitial={styleSeul && format && formatPourStyle(formats, styleSeul.slug, format) ? styleSeul.slug : undefined}
       modele={modele}
       ideeInitiale={typeof idee === "string" ? idee.slice(0, 500) : undefined}
-      coutAuto={compte.role !== "admin" && await plateformeGratuite() ? 0 : COUTS.worker}
+      couts={couts}
       voixAuto={voixDuSiteActive()}
       rendusServeur={peutRendreSurServeur(compte)}
       stylesLemo={STYLES_LEMO}

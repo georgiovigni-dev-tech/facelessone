@@ -404,7 +404,7 @@ LE STYLE DES IMAGES EST IMPOSÉ : ${fiche}
       })}
 
       <div className="grid gap-3 rounded-2xl border bg-card p-4">
-        <p className="text-sm font-semibold"><span className="mr-2 font-mono text-brand">{String(n + 1).padStart(2, "0")}</span>Envoyer à votre agent</p>
+        <p className="text-sm font-semibold"><span className="mr-2 font-mono text-brand">{String(n + 1).padStart(2, "0")}</span>Envoyer</p>
         {consignes.length ? (
           <ol className="grid gap-1 rounded-xl bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
             {consignes.map((a, i) => <li key={i}>{i + 1}. {a}</li>)}
@@ -435,8 +435,9 @@ LE STYLE DES IMAGES EST IMPOSÉ : ${fiche}
 
 /* ---------------- Studio ---------------- */
 
-export function Studio({ chaine, formats, creations: toutes, prompts, formatInitial, styleInitial, ideeInitiale, modele: modeleInitial, coutAuto = 40, rendusServeur = true, voixAuto = false, stylesLemo, famillesLemo }: {
-  coutAuto?: number
+export function Studio({ chaine, formats, creations: toutes, prompts, formatInitial, styleInitial, ideeInitiale, modele: modeleInitial, couts = {}, rendusServeur = true, voixAuto = false, stylesLemo, famillesLemo }: {
+  /** Crédits pour chaque durée proposée ; vide quand la plateforme est gratuite. */
+  couts?: Record<string, number>
   /** Rendu par nos serveurs ouvert pour ce compte ? Sinon : l'agent IA de l'utilisateur, via le MCP. */
   rendusServeur?: boolean
   /** Le site crée la voix : le fichier n'est plus demandé. */
@@ -482,6 +483,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
   const finies = creations.filter((c) => c.video)
   const entree = useRef<HTMLInputElement>(null)
   const prompt = prompts[f?.slug ?? ""]
+  const cout = couts[duree] ?? couts[""] ?? 0
   const pret = onglet === "chatgpt"
     ? !!prompt && !!titre.trim() && !!reponse.trim() && (voixAuto || !voixRequise(prompt) || !!fichierVoix)
     : !!titre.trim()
@@ -489,9 +491,9 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
   const [etat, action, enCours] = useActionState<EtatCreation, FormData>(async (avant, form) => {
     const r = await creerVideo(avant, form)
     if (!r.dossier) return r
-    // « Créer la vidéo » : nos serveurs la montent (file du worker). L'autre bouton prépare
+    // « Créer la vidéo » : le site fait tout, histoire comprise. L'autre bouton prépare
     // seulement la demande pour l'agent IA de l'utilisateur.
-    const auto = onglet === "creer" && form.get("canal") === "worker"
+    const auto = form.get("canal") === "site"
     let texte = r.demande ?? ""
     // La voix part avant de copier la demande : l'agent reçoit le chemin et la durée exacts.
     if (fichierVoix) {
@@ -503,7 +505,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
       if (!j.alerte) setTimeout(() => setEnvoi(null), 4000)
     }
     if (auto) {
-      const j = await fetch("/api/rendus", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projet: r.dossier }) })
+      const j = await fetch("/api/rendus", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projet: r.dossier, ...(onglet === "chatgpt" ? { source: reponse } : {}) }) })
         .then((x) => x.json()).catch(() => ({ erreur: "Lancement du rendu impossible. Le projet est créé : relancez-le depuis l'historique." }))
       if (j.erreur) return { ...r, erreur: j.erreur }
       setVue("rendus"); setTitre(""); setReponse("")
@@ -715,7 +717,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
                 ) : null}
 
                 <input type="hidden" name="style" value={style} />
-                <ZoneVoix fichier={fichierVoix} onFichier={setFichierVoix} auto={voixAuto && !rendusServeur} />
+                <ZoneVoix fichier={fichierVoix} onFichier={setFichierVoix} auto={voixAuto} />
 
                 {/* Comme le réglage de Google Flow : tout le reste derrière une icône. */}
                 <button type="button" onClick={() => setReglages((r) => !r)} aria-expanded={reglages}
@@ -759,7 +761,7 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
                       <p className="text-xs text-muted-foreground">Ajoutez les comptes YouTube, TikTok… de la chaîne dans <Link href="/tableau-de-bord/chaines" className="underline underline-offset-2">Mes chaînes</Link>.</p>
                     )}
                   </div>
-                  <textarea name="notes" rows={2} placeholder="Notes pour l'agent" aria-label="Notes pour l'agent"
+                  <textarea name="notes" rows={2} placeholder="Précisions sur la vidéo" aria-label="Précisions sur la vidéo"
                     className="w-full resize-none rounded-xl border bg-white p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40" />
                 </div>
               </>
@@ -781,14 +783,14 @@ export function Studio({ chaine, formats, creations: toutes, prompts, formatInit
                 <Link href="/tableau-de-bord/agents" className="mt-2 inline-flex font-medium underline underline-offset-4">Connecter mon agent IA</Link>
               </div>
             ) : null}
-            <button type="submit" name="canal" value={onglet === "chatgpt" || !rendusServeur ? "connecte" : "worker"} disabled={enCours || !pret}
+            <button type="submit" name="canal" value={rendusServeur ? "site" : "connecte"} disabled={enCours || !pret}
               className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85 disabled:bg-muted disabled:text-muted-foreground">
               {enCours ? <><Loader2 className="size-5 animate-spin" /> Création…</>
-                : onglet === "chatgpt" ? <>Créer le projet et préparer la demande <Sparkles className="size-5" /></>
+                : !rendusServeur && onglet === "chatgpt" ? <>Créer le projet et préparer la demande <Sparkles className="size-5" /></>
                 : !rendusServeur ? <>Préparer la demande pour mon agent IA <Sparkles className="size-5" /></>
-                : <>Créer la vidéo <Sparkles className="size-5" /> <span className="text-[14px] font-normal opacity-75">{duree || "selon la voix"}{coutAuto ? ` · ${coutAuto} crédits` : ""}</span></>}
+                : <>Créer la vidéo <Sparkles className="size-5" /> <span className="text-[14px] font-normal opacity-75">{duree || "selon la voix"}{cout ? ` · ${cout} crédit${cout > 1 ? "s" : ""}` : ""}</span></>}
             </button>
-            {onglet === "creer" && rendusServeur ? (
+            {rendusServeur ? (
               <button type="submit" name="canal" value="connecte" disabled={enCours || !pret}
                 className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-medium text-foreground/70 hover:bg-muted hover:text-foreground disabled:opacity-45">
                 Pour mon agent IA

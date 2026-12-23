@@ -1,7 +1,7 @@
 import "server-only"
-import { and, eq, lt } from "drizzle-orm"
+import { and, eq, isNotNull, lt } from "drizzle-orm"
 import { db, rendus } from "@/db"
-import { echouer, signaler } from "./finir"
+import { echouer, fermerRendusAbandonnes, signaler } from "./finir"
 import { arreterSandbox, lancerSandbox } from "./sandbox"
 
 type Rendu = typeof rendus.$inferSelect
@@ -38,4 +38,14 @@ export async function surveillerRendu(r: Rendu) {
     await arreterSandbox(r.prisPar)
     await echouer(r.id, `La machine de secours n'a plus donné de nouvelles depuis ${Math.round(muet / 60000)} min.`)
   }
+}
+
+/**
+ * Le même filet pour le studio, où personne n'appelle etat_rendu : les rendus en cours du compte sont
+ * surveillés tant que la page est ouverte (flux et lecture de /api/rendus).
+ */
+export async function surveillerCompte(compteId: string) {
+  const l = await db.select().from(rendus).where(and(eq(rendus.compteId, compteId), eq(rendus.statut, "en-cours"), isNotNull(rendus.scene))).limit(10)
+  for (const r of l) await surveillerRendu(r)
+  await fermerRendusAbandonnes()
 }
