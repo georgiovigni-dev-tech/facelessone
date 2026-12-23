@@ -106,7 +106,8 @@ export async function lancerFabrication(r: Rendu, v: { html: string; largeur: nu
   const dossier = `${r.canal === "site" ? "videos" : "rendus"}/${r.compteId}/${r.id}`
   await deposerSurR2(r2.r2, `${dossier}/index.html`, Buffer.from(v.html), typeMime("index.html"))
   const scene = {
-    page: `${r2.r2.urlPublique}/${dossier}/index.html`, dossier, duree: v.duree, fps: v.fps ?? 30, largeur: v.largeur, hauteur: v.hauteur, voix: v.voix, titre: v.titre,
+    page: `${r2.r2.urlPublique}/${dossier}/index.html`, dossier, duree: v.duree, fps: v.fps ?? (v.lourde ? 24 : 30), // la 3D coûte cher par image : cadence du cinéma
+    largeur: v.largeur, hauteur: v.hauteur, voix: v.voix, titre: v.titre,
     ...(v.lourde ? { lourde: true } : {}), fichier: `${v.dossierProjet ?? "video"}-${r.id.slice(0, 8)}.mp4`,
   }
   // Annulé pendant l'écriture : on ne fabrique pas.

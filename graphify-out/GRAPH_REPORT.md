@@ -1,7 +1,7 @@
 # Graph Report - FacelessOne  (2026-12-23)
 
 ## Corpus Check
-- 671 files · ~793,570 words
+- 675 files · ~797,921 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: .woff2 9, .glb 5, (none) 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0f45810f`
+- Built from commit: `37b0c3a8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -532,7 +532,7 @@ Nodes (12): find(), norm(), dire_pc(), en_mp3(), fabriquer(), insister(), Limite
 
 ### Community 38 - "son.js"
 Cohesion: 0.18
-Nodes (17): bruit(), entiers(), enWav(), FABRIQUE, fabriquerBruitages(), fabriquerMusique(), hasard(), hz() (+9 more)
+Nodes (18): bruit(), entiers(), enWav(), FABRIQUE, fabriquerBruitages(), fabriquerMusique(), hasard(), hz() (+10 more)
 
 ### Community 39 - "make_sfx.py"
 Cohesion: 0.14
@@ -1631,7 +1631,7 @@ Nodes (4): 1. Default delivery, 2. Measure the selected checkpoints, 3. Requeste
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `monde3d.js` to `core.js`, `village.js`, `baton.js`, `reel.js`, `package.json`, `dependencies`, `matieres.js`, `scenes-3d.js`, `bloc.js`, `acteurs.js`, `monde.js`?**
-  _High betweenness centrality (0.115) - this node is a cross-community bridge._
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `cn()` (e.g. with `Type scale` and `Use cn() for conditional classes`) actually correct?**
   _`cn()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./extraits.mjs`, `RFC-6585`, `RFC-9110` to the rest of the system?**
@@ -1639,8 +1639,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `moteur-village.js` be split into smaller, more focused modules?**
   _Cohesion score 0.08773784355179703 - nodes in this community are weakly interconnected._
 - **Why does `next` connect `humain.tsx` to `lucide-react`, `app/page.tsx`, `production.ts`, `admin.ts`, `cn`, `authorize/page.tsx`, `dependencies`, `tableau-de-bord/actions.ts`, `formulaires.tsx`, `barre.tsx`, `studio.ts`, `serveur.ts`, `app/layout.tsx`, `modeles/page.tsx`, `package.json`, `humain.tsx`, `utilisateurs/page.tsx`, `entrainement.ts`, `chaines/actions.ts`, `realisations.tsx`, `admin/page.tsx`, `noter`, `lucide-react`, `tableau-de-bord/accueil.tsx`, `page-legale.tsx`, `fedapay.ts`, `references.tsx`, `credits.ts`, `secrets.ts`, `cles.tsx`, `reglagesR2`, `autorise/page.tsx`, `session.ts`, `offres.tsx`, `compteConnecte`?**
-  _High betweenness centrality (0.084) - this node is a cross-community bridge._
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **Should `lucide-react` be split into smaller, more focused modules?**
   _Cohesion score 0.0711864406779661 - nodes in this community are weakly interconnected._
 - **Why does `cn()` connect `cn` to `lucide-react`, `app/page.tsx`, `Design Systems from DESIGN.md`, `tableau-de-bord/actions.ts`, `formulaires.tsx`, `barre.tsx`, `modeles/page.tsx`, `humain.tsx`, `color-pair.tsx`, `realisations.tsx`, `lucide-react`, `tableau-de-bord/accueil.tsx`, `references.tsx`, `Styling & Customization`, `cles.tsx`, `shadcn/ui`, `offres.tsx`, `compteConnecte`, `styles-lemo.ts`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._

@@ -7,7 +7,7 @@ import { adresseSite, jetonRendu } from "./outils"
 import { lireRendu } from "./finir"
 
 /**
- * Méthode 1 (secours) : une machine Vercel Sandbox, sans limite de 300 s.
+ * La méthode normale : une machine Vercel Sandbox, sans limite de 300 s.
  *
  * On lui donne un petit script ; elle installe elle-même Chromium et ffmpeg, photographie tout
  * le film, dépose la vidéo sur R2 par une adresse signée (elle ne reçoit jamais nos clés), puis
@@ -54,7 +54,7 @@ try {
     lancer = async () => chromium.launch({ executablePath: await sp.executablePath(), args: sp.args.concat(ARGS) })
   }
   const ffmpeg = (await import("ffmpeg-static")).default
-  await dire({ etape: "Machine de secours prête (Chromium et ffmpeg installés). Photographie de " + N + " images." })
+  await dire({ etape: "Machine de rendu prête. Dessin de " + N + " images." })
 
   mkdirSync("images", { recursive: true })
   // Vraies vidéos dans la page : le même module que le rendu normal.
@@ -86,7 +86,7 @@ try {
       const jpeg = await p.screenshot({ type: "jpeg", quality: 92, animations: "disabled" })
       writeFileSync("images/img-" + String(i + 1).padStart(5, "0") + ".jpg", jpeg)
       faites++
-      if (faites / N >= palier) { palier += 0.25; dire({ etape: "Secours : " + faites + " images sur " + N + "." }) }
+      if (faites / N >= palier) { palier += 0.25; dire({ etape: "Images dessinées : " + faites + " sur " + N + "." }) }
     }
     await p.close()
   }
@@ -135,7 +135,7 @@ export async function lancerSandbox(renduId: string) {
   if (!r2.ok) throw new Error(`R2 non configuré : ${r2.manque.join(", ")}`)
 
   await db.update(rendus).set({ methode: "sandbox", majLe: new Date() }).where(eq(rendus.id, renduId))
-  await avancerRendu(r.compteId, renduId, { etape: "rendu", lignes: [{ texte: "Passage à la machine de secours (Vercel Sandbox) : rendu complet du film." }] })
+  await avancerRendu(r.compteId, renduId, { etape: "rendu", lignes: [{ texte: "Rendu de la vidéo sur une machine dédiée." }] })
 
   const { Sandbox } = await import("@vercel/sandbox")
   const sandbox = await Sandbox.create({

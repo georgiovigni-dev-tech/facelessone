@@ -1,8 +1,8 @@
 {
   "fichier": "audio/tontine-dernier-servi.mp3",
-  "original": "audio/originaux/tontine-dernier-servi-20261223-121509.wav",
-  "nom": "Jeune femme (omnivoice)",
-  "voix": "femme-jeune",
-  "duree": 47.7,
-  "recu": "2026-12-23T11:16:26.523155+00:00"
+  "original": "audio/originaux/tontine-dernier-servi-20261223-142056.wav",
+  "nom": "Homme âgé (omnivoice)",
+  "voix": "homme-age",
+  "duree": 47.1,
+  "recu": "2026-12-23T13:21:20.734842+00:00"
 }

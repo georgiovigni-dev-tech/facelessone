@@ -78,10 +78,10 @@ const VIVES = ["#e02a35", "#1f78e8", "#ffb21e", "#1fa046", "#8a3fd0", "#ff6a10",
 /** Ce que le nom ou le métier dit de l'apparence : vaut pour tout ce que l'IA n'a pas précisé. */
 const METIERS: [RegExp, Partial<Personnage>][] = [
   [/policier|gendarme|police|garde\b|agent\b/, { tenue: "police", chapeau: "kepi", haut: "#22408f" }],
-  [/boulang|cuisin|chef\b|patissi/, { tenue: "tablier", chapeau: "toque", haut: "#e02a35" }],
+  [/boulang|cuisin|\bchef\b(?! (de|du|des|d)\b)|patissi/, { tenue: "tablier", chapeau: "toque", haut: "#e02a35" }],
   [/marchand|vendeu|epici|commerc|coiffeu/, { tenue: "tablier", haut: "#1fa046" }],
   [/\bmaire\b|president|ministre/, { tenue: "costume", chapeau: "haut-de-forme", haut: "#2a3347", cravate: "#e02a35", moustache: true }],
-  [/patron|banqui|directeur|avocat|juge|riche|homme d affaire/, { tenue: "costume", haut: "#39405a", cravate: "#ffd21f" }],
+  [/\bchef (de|du|des|d)\b(?! (la )?(police|cuisine))|patron|banqui|directeur|avocat|juge|riche|homme d affaire/, { tenue: "costume", haut: "#39405a", cravate: "#ffd21f" }],
   [/maitre|professeur|prof\b|instit|savant|scientifi/, { tenue: "costume", haut: "#8a3fd0", cravate: "#ffd21f", lunettes: true }],
   [/\broi\b|reine|prince/, { tenue: "costume", chapeau: "couronne", haut: "#8a3fd0" }],
   [/papi|grand pere|vieux|vieil homme|ancien/, { coiffure: "chauve", cheveux: "#cfd6e2", moustache: true, lunettes: true, tenue: "carreaux", haut: "#1fa046" }],

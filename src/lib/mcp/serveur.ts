@@ -1378,7 +1378,7 @@ export function creerServeurMcp(compte: Compte, portees: Portee[] = [...PORTEES]
         }) : null
     return texte({
       statut: maj.statut, etape: maj.etape, progression: maj.progression,
-      methode: maj.methode === "sandbox" ? "machine de secours" : maj.methode === "morceaux" ? "rendu rapide en parallèle" : null,
+      methode: maj.methode === "sandbox" ? "machine dédiée (une vidéo 3D de 30 s prend environ 10 minutes)" : maj.methode === "morceaux" ? "rendu rapide en parallèle" : null,
       nouvelles: maj.journal.slice(-5).map((l) => l.texte),
       ...(v ? { video: v } : {}),
       ...(maj.statut === "echoue" ? { erreur: maj.erreur, a_dire_a_l_utilisateur: "Le rendu a échoué, les crédits sont rendus, et le problème a été signalé à l'équipe Faceless One." } : {}),

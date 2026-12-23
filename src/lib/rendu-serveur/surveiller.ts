@@ -36,7 +36,7 @@ export async function surveillerRendu(r: Rendu) {
 
   if (r.methode === "sandbox" && muet > SANDBOX_MUETTE_MS) {
     await arreterSandbox(r.prisPar)
-    await echouer(r.id, `La machine de secours n'a plus donné de nouvelles depuis ${Math.round(muet / 60000)} min.`)
+    await echouer(r.id, `La machine de rendu n'a plus donné de nouvelles depuis ${Math.round(muet / 60000)} min.`)
   }
 }
 

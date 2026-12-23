@@ -8,10 +8,12 @@ export const maxDuration = 300
 
 /**
  * Lance la fabrication d'une scène envoyée par l'agent (outil MCP envoyer_scene).
- * Répond tout de suite ; le travail continue en arrière-plan :
- *   1. méthode « morceaux » (fonctions en parallèle) ;
- *   2. au moindre échec, bascule automatique sur la Sandbox ;
- *   3. si la Sandbox ne démarre pas non plus : échec signalé, crédits rendus.
+ * Répond tout de suite ; le travail continue en arrière-plan, sur une Sandbox.
+ *
+ * La méthode « morceaux » (fonctions en parallèle, puis Sandbox au moindre échec) reste dans le code mais
+ * ne sert qu'avec RENDU_MORCEAUX=1 : sur le plan gratuit de Vercel, une seule vidéo 3D de 30 s y brûle plus
+ * d'une heure de calcul sur les 4 du mois, et le quota dépassé met TOUT le site en pause (mesuré le
+ * 2026-12-23). La Sandbox a son propre quota : épuisé, seuls les rendus s'arrêtent.
  */
 export async function POST(req: Request) {
   const { rendu, jeton } = await req.json().catch(() => ({})) as { rendu?: string; jeton?: string }
@@ -20,6 +22,15 @@ export async function POST(req: Request) {
   if (!r?.scene) return Response.json({ erreur: "Scène introuvable" }, { status: 404 })
 
   after(async () => {
+    if (process.env.RENDU_MORCEAUX !== "1") {
+      try {
+        await lancerSandbox(r.id)
+      } catch (e) {
+        const m = String((e as Error)?.message ?? e)
+        await echouer(r.id, /402|429|quota|limit|paused|payment/i.test(m) ? `Le quota de calcul gratuit du mois est atteint : la vidéo n'a pas pu être fabriquée sur le serveur. (${m.slice(0, 200)})` : `La machine de rendu n'a pas démarré : ${m}`)
+      }
+      return
+    }
     try {
       await orchestrer(r.id)
     } catch (e) {

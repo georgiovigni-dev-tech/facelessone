@@ -488,6 +488,11 @@ agent ── demarrer_rendu (crédits) ── envoyer_scene(html, durée, dimens
   l'IA du site écrit l'histoire (ou garde le script collé depuis ChatGPT). La vidéo reste dans Mes créations. Refusé
   avant paiement : plus de 3 minutes, et les formats qui partent de vraies vidéos. Tant que la page est ouverte,
   `surveillerCompte` relance un rendu muet.
+- **Machine de rendu** (2026-12-23) : tout passe par la Sandbox. Les morceaux en parallèle (`RENDU_MORCEAUX=1`) sont
+  coupés : sur le plan gratuit de Vercel, les fonctions ont 2 Go et 1 cœur, partagés entre plusieurs morceaux (mémoire
+  épuisée), un morceau 3D d'une seconde prend 140 s, et le quota (4 h de calcul par mois) dépassé met tout le site en
+  pause. Mesuré sur la Sandbox (4 cœurs, 5 h par mois) : 900 images 3D en 8 min 25, soit environ 0,5 h de calcul pour
+  30 s de vidéo. La 3D est dessinée à 24 images par seconde. Suivre avec `npx vercel billing usage`.
 - **Bibliothèque partagée** (table `pieces`, code sur R2 `kit/pieces/<slug>.js`, `src/lib/pieces.ts`) :
   `chercher_pieces` liste nos kits + les pièces des agents ; `ajouter_piece` range SEULEMENT la pièce qui manque
   (module `export default function (outils, o)`, sans import ni réseau). Tous les comptes la réutilisent.
