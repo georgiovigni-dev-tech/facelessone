@@ -10,6 +10,7 @@
  * Un nouveau format ou un nouveau style n'est donc jamais du code : seulement une allure.
  */
 import { preparerManiere } from './manieres.js';
+import { LUEUR, scenesDessinees } from './scene2d.js';
 import { chargerDessins, hypno, scenesPlus } from './scenes-motion.js';
 
 /* ---------- Styles : une palette, deux polices, un fond, une matière de trait ---------- */
@@ -28,7 +29,7 @@ export const STYLES = {
 /** Ce que l'agent peut demander : le serveur en tire les listes et les contrôles. */
 export const CATALOGUE = {
   scenes: ['titre', 'mot', 'chiffre', 'liste', 'etapes', 'comparaison', 'barres', 'courbe', 'anneau', 'schema', 'frise', 'citation', 'fin',
-    'dessin', 'photo', 'calcul', 'sms', 'post', 'quiz', 'choix', 'rang', 'recit', 'extrait',
+    'scene', 'dessin', 'photo', 'calcul', 'sms', 'post', 'quiz', 'choix', 'rang', 'recit', 'extrait',
     'scene3d', 'coupe3d', 'duel3d', 'produit3d', 'podium3d', 'foot3d', 'carte3d'],
   styles: Object.keys(STYLES), transitions: ['volet', 'glisse', 'zoom', 'rideau', 'coupe'],
 };
@@ -54,13 +55,14 @@ export async function lancer(P) {
   const L = P.largeur || 1080, H = P.hauteur || 1920, al = typeof P.style === 'object' && P.style ? P.style : { base: P.style }, S = { ...(STYLES[al.base] || STYLES.papier), ...al }, vertical = H >= L;
   S.surTotal ??= contraste(S.accent, S.encre) >= 3 ? S.accent : S.fond; S.clair = clarte(S.fond) > .35;
   const M = Math.round(Math.min(L, H) * .085), LU = L - 2 * M;            // marge et largeur utile
-  const HAUT = vertical ? H * .13 : H * .11, BAS = vertical ? H * .21 : H * .2;  // zones couvertes par l'interface des téléphones et les sous-titres
+  const LG = P.sous_titres === false ? null : S.legende, enHaut = LG?.forme === 'phrase' && vertical;  // légende : la phrase dite, écrite autrement que des sous-titres du bas
+  const HAUT = enHaut ? H * .265 : vertical ? H * .13 : H * .11, BAS = enHaut ? H * .15 : vertical ? H * .21 : H * .2;  // zones couvertes par l'interface des téléphones et les sous-titres
   const HU = H - HAUT - BAS, G = S.grand || 1;
   window.SIZE = [L, H]; window.DUR = P.duree; window.MUSIQUE = P.musique || 'douce';  // la piste est fabriquée au montage (son.js)
   const MA = preparerManiere(S), surCouleur = c => contraste(c, S.fond) >= contraste(c, S.encre) ? S.fond : S.encre;
   const dessins = chargerDessins(P.scenes), centre = P.sous_titres === 'centre';
 
-  const polices = [['Titre', ...S.titre], ['Corps', ...S.corps]];
+  const polices = [['Titre', ...S.titre], ['Corps', ...S.corps]]; if (Array.isArray(LG?.police)) polices.push(['Leg', ...LG.police]);
   await Promise.all(polices.map(async ([nom, f, g]) => {
     try { const p = await new FontFace(nom, `url(${F(f, g)})`).load(); document.fonts.add(p); } catch (e) { console.warn('police', f, e.message); }
   }));
@@ -79,13 +81,14 @@ export async function lancer(P) {
     .chap{position:absolute;left:${M}px;right:${M}px;top:${HAUT - 78}px;font:${Math.round(40 * G)}px/1 Corps,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:${S.accent}}
     .sour{position:absolute;left:${M}px;right:${M}px;bottom:${Math.max(BAS - 62, P.sous_titres === false || centre ? 0 : (vertical ? H * .115 : H * .08) + 66 * G * 1.25 + 14)}px;font:${Math.round(32 * G)}px/1.2 Corps,sans-serif;opacity:.75}
     .tamp{position:absolute;right:${M}px;bottom:${BAS + 20}px;padding:10px 40px;border:14px solid ${S.tampon || S.accent};color:${S.tampon || S.accent};background:${S.fond}e6;border-radius:16px;font:${Math.round(120 * G)}px/1.1 Titre,sans-serif;white-space:nowrap}
+    .leg{position:absolute;left:${M}px;right:${M}px;text-align:center;z-index:805;text-wrap:balance}.leg span{display:inline-block;white-space:pre}
     .cap.img{color:#fff;-webkit-text-stroke:${Math.round(13 * G)}px #000c;paint-order:stroke fill}.cap.img span{-webkit-text-stroke:0}.cap.img span:not([style*=back]){-webkit-text-stroke:${Math.round(13 * G)}px #000c}
     .cap span{padding:0 .13em;margin:0 -.13em;border-radius:.2em;display:inline-block}
     ${S.entree === 'rebond' ? '.li{overflow:visible}' : ''} ${S.capitales ? '.ti{text-transform:uppercase}' : ''}
     ${MA?.feuille || ''}
     ${S.lueur ? `.ti,.lum{text-shadow:0 0 26px ${S.accent}aa,0 0 70px ${S.accent}55} svg .lum{filter:drop-shadow(0 0 14px ${S.accent})}` : ''}
   </style>`));
-  if (MA) document.body.append(el(MA.defs));
+  if (MA) document.body.append(el(MA.defs)); document.body.append(el(LUEUR));
 
   /* ---------- Fond : une matière propre au style, qui dérive lentement ---------- */
   const motifs = {
@@ -264,7 +267,7 @@ export async function lancer(P) {
   /* ---------- Montage ---------- */
   const { ico, img } = await dessins;
   const outils = { S, MA, surCouleur, L, H, M, LU, HU, HAUT, BAS, G, P, vertical, ico, img, scenes: P.scenes, mots, titre, monter, composer, enTete, para, paraitre, instants, esc, nu, nombre, decimales, borne, mix, sortie, doux, ressort };
-  Object.assign(TYPES, scenesPlus(outils));
+  Object.assign(TYPES, scenesPlus(outils), scenesDessinees(outils));
   // La 3D (three.js, mannequins) ne se charge que si une scène s'en sert.
   if (P.scenes.some(s => /3d$/.test(s.type))) Object.assign(TYPES, await (await import('./scenes-3d.js')).scenes3d(outils));
   const scenes = P.scenes.filter(s => TYPES[s.type]).sort((a, b) => a.t - b.t);
@@ -310,6 +313,31 @@ export async function lancer(P) {
     return o;
   }).filter(x => x[0] >= 0 && x[0] < P.duree).map(([t, n]) => [+t.toFixed(3), n]).sort((a, b) => a[0] - b[0]);
 
+  /* La légende : la phrase dite, posée en haut, un mot à la fois, en capitales ou dans une pastille. */
+  const leg = LG && el('<div class="leg"></div>'); if (leg) document.body.append(leg);
+  const parGroupe = !LG ? 0 : { phrase: 40, mot: 1, capitales: 15, pastille: 22 }[LG.forme] || 22, tousMots = [];
+  if (LG) for (const p of phrases) { const car = p.map(x => x[0]).join(' ').length, n = Math.min(p.length, LG.forme === 'mot' ? p.length : Math.ceil(car / parGroupe)), parts = []; let vu = 0; for (const m of p) { const i = Math.min(n - 1, LG.forme === 'mot' ? parts.length : Math.floor((vu + m[0].length / 2) / (car / n))); (parts[i] ||= []).push(m); vu += m[0].length + 1; } tousMots.push(...parts.filter(Boolean)); }
+  /** Les mots qui comptent dans un groupe : un chiffre, sinon le plus long qui a du sens. */
+  const forts = g => { const n = g.map(m => nu(m[0]).replace(/^(?:[ldjnmtsc]|qu)(?=[aeiouyh])/, '')), c = g.map((m, i) => /\d/.test(m[0]) ? 99 : VIDES.has(n[i]) || n[i].length < 4 ? 0 : n[i].length + i * .2), l = c.map((v, i) => [v, i]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, g.length > 5 ? 2 : 1).map(x => x[1]); return new Set(l); };
+  const FORTS = tousMots.map(forts), teintes = LG?.couleurs?.length ? LG.couleurs : [S.accent]; let rang = 0; const debutCouleur = FORTS.map(f => { const x = rang; rang += f.size; return x; });
+  /** Une police très large (machine, pixels) est écrite plus petit : la phrase tient toujours sur deux lignes. */
+  let serreL = 0; const etroit = () => { if (!serreL) { const c = document.createElement('canvas').getContext('2d'); c.font = `100px ${Array.isArray(LG.police) ? 'Leg' : LG.police || 'Titre'}`; serreL = Math.min(1, 62 / (c.measureText('un mot moyen de la phrase').width / 25)); } return serreL; };
+  function legende(t, cache) {
+    if (!leg) return; const i = tousMots.findIndex((x, k) => t >= x[0][1] - .05 && t < Math.min(x.at(-1)[2] + (LG.forme === 'phrase' ? .9 : .3), tousMots[k + 1]?.[0][1] - .05 || 1e9));
+    leg.style.visibility = i < 0 || cache ? 'hidden' : 'visible'; if (i < 0 || cache) return;
+    const g = tousMots[i], f = LG.forme, T = Math.round((LG.taille || { phrase: 64, mot: 92, capitales: 66, pastille: 50 }[f]) * Math.min(G, 1.15) * etroit()); let c = debutCouleur[i];
+    leg.style.cssText = `visibility:visible;top:${H * (LG.y || { phrase: .118, mot: .6, capitales: .745, pastille: .745 }[f])}px;font:${T}px/${f === 'phrase' ? 1.28 : 1.2} ${Array.isArray(LG.police) ? 'Leg' : LG.police || 'Titre'},sans-serif;${LG.serre ? `letter-spacing:${LG.serre}em;` : ''}${f === 'capitales' || LG.capitales ? 'text-transform:uppercase;' : ''}color:${LG.encre || S.encre}`;
+    const mot = (m, k) => {
+      const dit = t >= m[1] - .05, ici = dit && t < (g[k + 1]?.[1] ?? m[2] + .3) - .05, fort = FORTS[i].has(k), col = fort ? teintes[c++ % teintes.length] : '', a = sortie((t - m[1] + .08) / .22);
+      const st = f === 'phrase' ? `opacity:${dit ? a : 0};transform:translateY(${(1 - a) * 16}px);${fort ? LG.surligne ? `background:linear-gradient(transparent 12%,${LG.surligne} 12% 92%,transparent 92%);` : `color:${col};` : ''}`
+        : f === 'mot' ? `color:${LG.vif || '#ffe14a'};-webkit-text-stroke:${Math.round(T * .17)}px #16120c;paint-order:stroke fill;transform:scale(${mix(.8, 1, ressort((t - m[1] + .05) / .4))})`
+        : f === 'capitales' ? `color:${ici ? LG.vif || '#f6c343' : '#fff'};-webkit-text-stroke:${Math.round(T * .19)}px ${LG.contour || '#2a2623'};paint-order:stroke fill`
+        : `color:${ici ? LG.vif || '#ffd23f' : '#fff'};opacity:${dit ? 1 : .45}`;
+      return `<span style="${st}">${esc(m[0])}</span>`;
+    };
+    const corps = g.map(mot).join(' '); leg.innerHTML = f === 'pastille' ? `<div style="display:inline-block;background:${LG.fond || '#1c2433'};padding:14px 34px;border-radius:${LG.rayon ?? 18}px">${corps}</div>` : corps;
+  }
+
   const DT = .5;  // durée d'une transition, posée AVANT le début de la scène : la voix n'attend jamais
   function rendre(t) {
     if (voile) MA.voile(voile.getContext('2d'), L / 2, H / 2, t);
@@ -328,7 +356,7 @@ export async function lancer(P) {
       }
       if (suiv && suiv.tr === 'glisse') { const q = doux((t - suiv.deb + DT * .5) / DT); if (q > 0) tf = `translateY(${-q * H * .35}px)`; }
       s.r.style.transform = tf; s.r.style.clipPath = clip; s.r.style.opacity = op;
-      const p = borne(loc / (dur + DT)); s.z.style.transform = `scale(${mix(1, 1.035, p)}) translateY(${mix(8, -8, p)}px)`;  // la caméra avance toujours un peu
+      const p = borne(loc / (dur + DT)), pr2 = s.sc.dessinee && S.decor !== 'aucun' && S.main !== 'feutre' && S.main !== 'kraft' ? .09 : .035; s.z.style.transform = `scale(${i % 2 && pr2 > .05 ? mix(1 + pr2, 1, p) : mix(1, 1 + pr2, p)}) translateY(${mix(8, -8, p)}px)`;  // la caméra avance toujours un peu
       if (s.der) s.der.style.transform = `translate(${Math.sin(t * .22) * 60}px,${Math.cos(t * .18) * 60}px)`;
       if (s.fo) s.fo.style.transform = `translate(${Math.sin(t * .5 + i) * 22}px,${mix(46, -46, p)}px) scale(${mix(.55, 1, ressort(loc / 1.1))}) rotate(${S.rayon ? 0 : mix(12, 24, p)}deg)`;
       const pr = s.sc.anime(s.z, loc, dur); if (pr?.then) attente.push(pr);
@@ -336,6 +364,7 @@ export async function lancer(P) {
     });
     fondVivant?.dessine(t); if (barre) barre.style.transform = `scaleX(${borne(t / P.duree)})`;
     const ici = Math.max(0, S_.findLastIndex(s => t >= s.deb - .1)), sansTexte = S_[ici]?.sc.plein || S_[ici]?.sc.muet || (centre && scenes[ici]?.type !== 'recit');  // la scène porte déjà le texte
+    if (leg) { legende(t, S_[ici]?.sc.plein || S_[ici]?.sc.muet); if (attente.length) return Promise.all(attente).then(() => {}); return; }
     const g = groupes.find((x, i) => t >= x[0][1] - .05 && t < Math.min(x.at(-1)[2] + .35, groupes[i + 1]?.[0][1] - .05 || 1e9));
     cap.classList.toggle('img', !centre && !!S_[ici]?.sc.surImage);  // sur une image, le texte est blanc et cerné
     cap.innerHTML = g && !sansTexte ? g.map((m, i) => `<span style="${t >= m[1] - .03 && t < (g[i + 1] ? g[i + 1][1] - .03 : m[2] + .1) ? centre ? `color:${S.accent}` : `background:${S.accent};color:${S.surAccent || S.fond}` : ''}">${esc(m[0])}</span>`).join(' ') : '';

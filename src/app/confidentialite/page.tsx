@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/landing/lien"
 import { Contact, PageLegale } from "@/components/legal/page-legale"
 
 export const metadata = { title: "Politique de confidentialité · Faceless One" }

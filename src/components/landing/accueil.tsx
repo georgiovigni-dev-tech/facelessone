@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { ArrowRight, Check, Copy, Plus } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/landing/lien"
 import { VideoVitrine } from "@/components/landing/video-vitrine"
 import { LogoMarque, type Marque } from "@/components/landing/marques"
 import { cn } from "@/lib/utils"

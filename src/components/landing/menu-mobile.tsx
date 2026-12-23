@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
+import Link from "@/components/landing/lien"
 import { ChevronDown, X } from "lucide-react"
 import { useConnecte } from "@/components/landing/boutons-compte"
 import { LogoIcone } from "@/components/logo"

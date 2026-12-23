@@ -1,5 +1,6 @@
 import { z } from "zod"
 import ALLURES_STYLES from "../../formats/styles-allures.json"
+import { MAINS_2D } from "@/lib/dessin2d"
 import { RENDUS_3D } from "@/lib/plan-3d"
 import { STYLES_MOTION, type TypeScene, TYPES_SCENE } from "@/lib/plan-motion"
 
@@ -31,6 +32,13 @@ export const allureSchema = z.object({
   trace: hexa, traitPerso: z.number(), traitIcone: z.number(),
   rayon: z.number(), trait: z.number(), grand: z.number(), serre: z.number(),
   lueur: z.boolean(), ombre: z.boolean(), capitales: z.boolean(), mono: z.boolean(), formes: z.boolean(),
+  /** Les scènes dessinées : la main qui dessine, le décor (absent, plein, ton sur ton) et d'où viennent les couleurs. */
+  main: z.enum(MAINS_2D), decor: z.enum(["aucun", "plein", "ton"]), palette: z.enum(["nature", "style"]),
+  /** La phrase dite, écrite à la façon de la référence, à la place des sous-titres du bas. */
+  legende: z.object({
+    forme: z.enum(["phrase", "mot", "capitales", "pastille"]), y: z.number(), sol: z.number(), taille: z.number(), serre: z.number(), rayon: z.number(), police,
+    couleurs: z.array(hexa).max(8), surligne: hexa, vif: hexa, contour: hexa, fond: hexa, encre: hexa, capitales: z.boolean(), trace: z.boolean(),
+  }).partial().extend({ forme: z.enum(["phrase", "mot", "capitales", "pastille"]) }),
   transitions: z.array(z.enum(["volet", "glisse", "zoom", "rideau", "coupe"])),
 }).partial()
 export type Allure = z.infer<typeof allureSchema>
@@ -146,6 +154,15 @@ export function lireAllure(brut: unknown): { allure: Allure } | { erreur: string
   return { allure: { base: clair ? "suisse" : "nuit", motif: "uni", doux: melange(a.fond, a.encre, .1), ...(a.accent ? { surAccent: clarte(a.accent) > .3 ? "#15161a" : "#ffffff" } : {}), ...a } }
 }
 
+/**
+ * Un style de la bibliothèque dans un format dessiné : le style donne ses couleurs, ses polices et sa main ;
+ * le format garde la place de la phrase et du sol, donc sa mise en page.
+ */
+function suiteDuFormat(m: MontageFormat): Allure {
+  const l = m.allure?.legende
+  return { palette: "style", ...(l ? { legende: { forme: l.forme === "mot" ? "capitales" : l.forme, ...(l.forme !== "mot" && l.y ? { y: l.y } : {}), ...(l.sol ? { sol: l.sol } : {}), ...(l.forme === "phrase" && l.taille ? { taille: l.taille } : {}) } } : {}) }
+}
+
 export type AllureChoisie = { allure: Allure; nom: string; source: "bibliotheque" | "format" | "commun" | "defaut" }
 
 /**
@@ -157,7 +174,7 @@ export function allurePour(m: MontageFormat, style?: string | null): AllureChois
   const s = (style ?? "").trim()
   const slug = /\(([a-z0-9-]+)\)\s*$/.exec(s)?.[1] ?? s
   const biblio = (ALLURES_STYLES as unknown as Record<string, Allure>)[slug]
-  if (biblio) return { allure: biblio, nom: s.replace(/\s*\([a-z0-9-]+\)\s*$/, ""), source: "bibliotheque" }
+  if (biblio) return { allure: { ...biblio, ...suiteDuFormat(m) }, nom: s.replace(/\s*\([a-z0-9-]+\)\s*$/, ""), source: "bibliotheque" }
   const n = nu(s)
   if (n) {
     const cles = [...new Set([...Object.keys(m.allures ?? {}), ...m.stylesPropres])]
@@ -205,6 +222,6 @@ export function pageMoteur(moteur: string, titre: string, donnees: unknown) {
 
 /** Les scènes à montrer à l'agent : celles du format d'abord, puis quelques communes ; les autres restent permises. */
 export function scenesDuFormat(m: MontageFormat): TypeScene[] {
-  const communes: TypeScene[] = ["titre", "mot", "chiffre", "liste", "etapes", "comparaison", "barres", "courbe", "anneau", "schema", "frise", "citation", "dessin", "fin"]
+  const communes: TypeScene[] = ["scene", "titre", "mot", "chiffre", "liste", "etapes", "comparaison", "barres", "courbe", "anneau", "schema", "frise", "citation", "dessin", "fin"]
   return m.scenes?.length ? [...new Set(m.scenes)] : communes
 }

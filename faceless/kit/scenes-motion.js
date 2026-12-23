@@ -12,7 +12,7 @@ export const ICONES = 'https://cdn.jsdelivr.net/npm/lucide-static@1.95.0/icons/'
 export async function chargerDessins(scenes) {
   const noms = new Set(), photos = new Set(), ico = {}, img = {};
   for (const s of scenes) {
-    for (const x of [s, ...(s.dessins || []), s.a, s.b, ...(s.objets || []), ...(s.parties || []).map(p => p.objet)]) if (x?.icone) noms.add(x.icone);
+    for (const x of [s, ...(s.dessins || []), ...(s.choses || []), s.a, s.b, ...(s.objets || []), ...(s.parties || []).map(p => p.objet)]) if (x?.icone) noms.add(x.icone);
     if (s.url && s.type !== 'extrait') photos.add(s.url);
   }
   await Promise.all([

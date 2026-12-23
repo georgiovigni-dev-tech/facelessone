@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/landing/lien"
 import { LogoIcone } from "@/components/logo"
 import { PAGES_LEGALES } from "@/lib/liens-legaux"
 

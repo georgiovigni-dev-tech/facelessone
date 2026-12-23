@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { adressePublique } from "../../faceless/kit/extraits.js"
+import { champs2d, complete2d, noms2d, SCENE_2D } from "@/lib/dessin2d"
 import { champs3d, COMPLET_3D, LONGUES_3D, noms3d, SCENES_3D } from "@/lib/plan-3d"
 
 /**
@@ -17,6 +18,7 @@ export const STYLES_MOTION: Record<string, string> = {
 
 /** Miroir de TYPES et de scenesPlus dans le moteur : pour chaque scène, ce qui est obligatoire (et le reste). */
 export const SCENES_MOTION = {
+  scene: SCENE_2D,
   titre: "texte ; sur?, sous?",
   mot: "texte (2 à 6 mots, un par un, en très grand)",
   chiffre: "valeur (nombre) ; unite?, avant? (ex. ×), texte?",
@@ -73,6 +75,7 @@ export const sceneMotionSchema = z.object({
   a: option.optional(), b: option.optional(), rang: z.number().int().min(1).max(12).optional(),
   chapitre: z.string().max(40).optional(), source: z.string().max(90).optional(), tampon: z.string().max(14).optional(),
   transition: z.enum(["volet", "glisse", "zoom", "rideau", "coupe"]).optional(),
+  ...champs2d,
   ...champs3d,
 })
 export type SceneMotion = z.infer<typeof sceneMotionSchema>
@@ -100,6 +103,7 @@ export function lireScenes(brut: unknown[]): { scenes: SceneMotion[]; erreurs: s
 
 const entre = (l: unknown[] | undefined, a: number, b: number) => !!l && l.length >= a && l.length <= b
 const COMPLET: Record<TypeScene, (s: SceneMotion) => boolean> = {
+  scene: complete2d,
   titre: (s) => !!s.texte, mot: (s) => !!s.texte, citation: (s) => !!s.texte, fin: (s) => !!s.texte,
   chiffre: (s) => s.valeur != null,
   liste: (s) => entre(s.points, 2, 5) && s.points!.every((x) => typeof x === "string"),
@@ -122,7 +126,7 @@ const COMPLET: Record<TypeScene, (s: SceneMotion) => boolean> = {
   ...COMPLET_3D,
 }
 /** Durée maximale d'une scène : 12 s, sauf celles qui vivent d'elles-mêmes. */
-const LONGUES: Partial<Record<TypeScene, number>> = { sms: 90, post: 45, recit: 150, quiz: 25, choix: 25, rang: 15, ...LONGUES_3D }
+const LONGUES: Partial<Record<TypeScene, number>> = { scene: 9, sms: 90, post: 45, recit: 150, quiz: 25, choix: 25, rang: 15, ...LONGUES_3D }
 
 /** Ce qui empêche de fabriquer la vidéo. Vide = prête. */
 export function verifierScenes(scenes: SceneMotion[], duree: number) {
@@ -141,7 +145,7 @@ export function verifierScenes(scenes: SceneMotion[], duree: number) {
 
 /** Les pictogrammes demandés qui n'existent pas : mieux vaut le dire que laisser un trou à l'image. */
 export async function pictosInconnus(scenes: SceneMotion[]): Promise<string[]> {
-  const noms = [...new Set(scenes.flatMap((s) => [...(s.dessins ?? []), s.a, s.b, ...(s.objets ?? []), ...(s.parties ?? []).map((p) => (typeof p.objet === "object" ? p.objet : undefined))].flatMap((x) => (x?.icone ? [x.icone] : []))))]
+  const noms = [...new Set(scenes.flatMap((s) => [...(s.dessins ?? []), ...(s.choses ?? []), s.a, s.b, ...(s.objets ?? []), ...(s.parties ?? []).map((p) => (typeof p.objet === "object" ? p.objet : undefined))].flatMap((x) => (x?.icone ? [x.icone] : []))))]
   const etats = await Promise.all(noms.map((n) =>
     fetch(`https://cdn.jsdelivr.net/npm/lucide-static@1.95.0/icons/${n}.svg`, { method: "HEAD", signal: AbortSignal.timeout(8000) }).then((r) => r.status !== 404).catch(() => true)))
   return noms.filter((_, i) => !etats[i])
@@ -170,6 +174,9 @@ export function reperesVoix(voix: VoixLue): string[] {
   return (voix?.blocs ?? []).map((x) => `${x.d} | (la voix parle jusqu'à ${x.f})`)
 }
 
+/** Les noms à employer dans les scènes de ce format, donnés une seule fois. */
+export const nomsPermis = (scenes: readonly string[]) => ({ ...(scenes.includes("scene") ? noms2d() : {}), ...noms3d(scenes) })
+
 /** Le guide donné à l'agent : la méthode commune, et seulement les scènes utiles à CE format. */
 export function guideMotion(o: { scenes: TypeScene[]; deroule?: string; style: string; sansVoix?: boolean; allure?: Record<string, string> }) {
   const autres = TYPES_SCENE.filter((x) => !o.scenes.includes(x))
@@ -183,7 +190,7 @@ export function guideMotion(o: { scenes: TypeScene[]; deroule?: string; style: s
     style_applique: `${o.style} : couleurs, polices et matière déjà posées par le serveur. Ne lis pas de fiche de style.`,
     ...(o.allure ? { allure_relevee: o.allure } : {}),
     scenes: Object.fromEntries(o.scenes.map((x) => [x, SCENES_MOTION[x]])),
-    ...(Object.keys(noms3d(o.scenes)).length ? { noms_permis: noms3d(o.scenes) } : {}),
+    ...(Object.keys(nomsPermis(o.scenes)).length ? { noms_permis: nomsPermis(o.scenes) } : {}),
     ...(autres.length ? { autres_scenes_possibles: Object.fromEntries(autres.map((x) => [x, SCENES_MOTION[x].split(" ; ")[0]])) } : {}),
     sur_toute_scene: "chapitre? (petite ligne en haut), source? (d'où vient le chiffre), tampon? (mot tamponné)",
     exemple: [{ t: 0, type: "chiffre", valeur: 71, unite: "%", texte: "de la Terre, c'est de l'*eau*" }, { t: 3.4, type: "comparaison", gauche: { titre: "Eau salée", valeur: "97 %" }, droite: { titre: "Eau douce", valeur: "3 %" } }],

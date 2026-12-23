@@ -1362,9 +1362,9 @@
     "semantic_hash": ""
   },
   "src/lib/mcp/serveur.ts": {
-    "mtime": 1798026197.395267,
-    "seen": 1798027619.4321368,
-    "ast_hash": "485e25c1c4d1e5602c1442b656374ca9",
+    "mtime": 1798032954.9246094,
+    "seen": 1798033424.9011884,
+    "ast_hash": "27e6ab8b4c13646f9c4d75994dd9f108",
     "semantic_hash": ""
   },
   "src/lib/modeles.ts": {
@@ -2442,9 +2442,9 @@
     "semantic_hash": ""
   },
   "docs/architecture-rendu.md": {
-    "mtime": 1798027580.6195803,
-    "seen": 1798027619.5318909,
-    "ast_hash": "b705e3508442bedf1019d4e68df382f6",
+    "mtime": 1798033140.4113834,
+    "seen": 1798033425.1077542,
+    "ast_hash": "50a18ac82a5db519754062a8d8628853",
     "semantic_hash": ""
   },
   "docs/lettre-licence-lemo.md": {
@@ -3198,9 +3198,9 @@
     "semantic_hash": ""
   },
   "src/app/api/rendu-serveur/lancer/route.ts": {
-    "mtime": 1797318992.2022486,
-    "seen": 1797319927.19736,
-    "ast_hash": "17d4359b1349e8da771f18caee1c8e0a",
+    "mtime": 1798032954.9185598,
+    "seen": 1798033424.7422564,
+    "ast_hash": "4aa7cd2303f9679cbbae190890a469e9",
     "semantic_hash": ""
   },
   "src/app/api/rendu-serveur/morceau/route.ts": {
@@ -3228,15 +3228,15 @@
     "semantic_hash": ""
   },
   "src/lib/rendu-serveur/sandbox.ts": {
-    "mtime": 1797964787.6670892,
-    "seen": 1797967299.769259,
-    "ast_hash": "1af4f8a2f55bd2e96ee9e1670515aa6c",
+    "mtime": 1798032954.9205768,
+    "seen": 1798033424.9133797,
+    "ast_hash": "ef1421a5258d5f2349ad5e40c12074cf",
     "semantic_hash": ""
   },
   "src/lib/rendu-serveur/surveiller.ts": {
-    "mtime": 1798027227.9805262,
-    "seen": 1798027619.4417825,
-    "ast_hash": "d26a4c29387a7b22d2867fde487ffaef",
+    "mtime": 1798032954.925627,
+    "seen": 1798033424.914012,
+    "ast_hash": "27e200ae1286aef28f074fbc9813bf36",
     "semantic_hash": ""
   },
   "src/lib/voix.ts": {
@@ -3912,15 +3912,15 @@
     "semantic_hash": ""
   },
   "src/lib/production.ts": {
-    "mtime": 1798024479.4704719,
-    "seen": 1798027619.438043,
-    "ast_hash": "d8c6a85845f82788a9dd2f76126c18f9",
+    "mtime": 1798032954.925627,
+    "seen": 1798033424.9111266,
+    "ast_hash": "5309eb103625dc16a6efd159235d8d5d",
     "semantic_hash": ""
   },
   "src/lib/realisateur.ts": {
-    "mtime": 1798026724.6998003,
-    "seen": 1798027619.4394956,
-    "ast_hash": "50a13eb36cf43e81eacaec07c5e312bc",
+    "mtime": 1798033140.4058852,
+    "seen": 1798033424.9120014,
+    "ast_hash": "20dd68ff625f908c9d9407dbaa06c1f5",
     "semantic_hash": ""
   },
   "faceless/kit/village-univers.js": {
@@ -3930,20 +3930,20 @@
     "semantic_hash": ""
   },
   "projets/dernier-souvenir-papi/mots.json": {
-    "mtime": 1798024897.111786,
-    "seen": 1798027619.3308208,
-    "ast_hash": "8e28b3e41b243ad49ab45e91b1329e76",
+    "mtime": 1798032700.3562953,
+    "seen": 1798033424.666523,
+    "ast_hash": "0e80c42ee4ca48e2cf5c98c870eac6ee",
     "semantic_hash": ""
   },
   "projets/dernier-souvenir-papi/plan.json": {
-    "mtime": 1798026051.8670757,
-    "seen": 1798027619.330831,
-    "ast_hash": "e61f6fde8f38d2669da5ffb001edb2ff",
+    "mtime": 1798032643.7596586,
+    "seen": 1798033424.6665318,
+    "ast_hash": "d725be684b2e601bbeafacc070220563",
     "semantic_hash": ""
   },
   "projets/dernier-souvenir-papi/projet.json": {
-    "mtime": 1798027041.3982604,
-    "seen": 1798027619.3308392,
+    "mtime": 1798033064.3457527,
+    "seen": 1798033424.666541,
     "ast_hash": "de7bfbcd92bbae93471501719c3a9df4",
     "semantic_hash": ""
   },
@@ -3954,9 +3954,9 @@
     "semantic_hash": ""
   },
   "projets/dernier-souvenir-papi/voix.json": {
-    "mtime": 1798024576.3191085,
-    "seen": 1798027619.3308778,
-    "ast_hash": "7803dac8d7c2db4af5e2ddc91a9d8f75",
+    "mtime": 1798031916.4551115,
+    "seen": 1798033424.6669734,
+    "ast_hash": "946461a627bc4a58cab2fd06a47d4120",
     "semantic_hash": ""
   },
   "projets/sourire-coute-cher/plan.json": {
@@ -3978,15 +3978,15 @@
     "semantic_hash": ""
   },
   "projets/tontine-dernier-servi/mots.json": {
-    "mtime": 1798025263.4711833,
-    "seen": 1798027619.3428254,
-    "ast_hash": "792ec4740e055ce3b629893135befb12",
+    "mtime": 1798033014.8290272,
+    "seen": 1798033424.6793416,
+    "ast_hash": "d8ee1f0fd5d8c4bfb53a4172aa0514b5",
     "semantic_hash": ""
   },
   "projets/tontine-dernier-servi/plan.json": {
-    "mtime": 1798026061.9457343,
-    "seen": 1798027619.3428347,
-    "ast_hash": "01d7c5d49d4dc9c4ceee9c16f7d5310f",
+    "mtime": 1798032941.6711376,
+    "seen": 1798033424.67935,
+    "ast_hash": "19ec0e5813e01011e30d436d9e4e49fe",
     "semantic_hash": ""
   },
   "projets/tontine-dernier-servi/projet.json": {
@@ -4002,26 +4002,26 @@
     "semantic_hash": ""
   },
   "projets/tontine-dernier-servi/voix.json": {
-    "mtime": 1798024586.5241663,
-    "seen": 1798027619.3428562,
-    "ast_hash": "e6604b17fea7084be3df1892e336e399",
+    "mtime": 1798032080.734842,
+    "seen": 1798033424.680301,
+    "ast_hash": "18d2e1c42b94be1ae3548106745f4160",
     "semantic_hash": ""
   },
   "projets/verite-interdite-paris/mots.json": {
-    "mtime": 1798026145.0826967,
-    "seen": 1798027619.3473732,
-    "ast_hash": "826d68983f5cb8336fd215a07042d686",
+    "mtime": 1798032193.9214423,
+    "seen": 1798033424.6845074,
+    "ast_hash": "14af1c92b7d12f728d73b0d82ed3ba42",
     "semantic_hash": ""
   },
   "projets/verite-interdite-paris/plan.json": {
-    "mtime": 1798026891.974266,
-    "seen": 1798027619.3473809,
-    "ast_hash": "5c77e740b78d0c7fb3a174303337bb47",
+    "mtime": 1798032106.7494545,
+    "seen": 1798033424.6845162,
+    "ast_hash": "a9e2851bc4eff0e27e248a024c3ba8ea",
     "semantic_hash": ""
   },
   "projets/verite-interdite-paris/projet.json": {
-    "mtime": 1798026803.618231,
-    "seen": 1798027619.3473868,
+    "mtime": 1798033061.0781393,
+    "seen": 1798033424.6845255,
     "ast_hash": "923d576761ea89145294e3420379bb58",
     "semantic_hash": ""
   },
@@ -4032,9 +4032,9 @@
     "semantic_hash": ""
   },
   "projets/verite-interdite-paris/voix.json": {
-    "mtime": 1798025707.9697356,
-    "seen": 1798027619.3473964,
-    "ast_hash": "95cb83af16be0e4455378c2a8027a927",
+    "mtime": 1798031843.94702,
+    "seen": 1798033424.6850402,
+    "ast_hash": "f9ad12ac26a1376c04b0b44167e0d45b",
     "semantic_hash": ""
   },
   "scripts/recit-local.ts": {
@@ -4062,8 +4062,8 @@
     "semantic_hash": ""
   },
   "projets/dernier-souvenir-papi/scene.html": {
-    "mtime": 1798026051.8670757,
-    "seen": 1798027619.5597646,
+    "mtime": 1798032643.7596586,
+    "seen": 1798033425.1871793,
     "ast_hash": "3689de1c4f0144ba4dd114994a6a75e2",
     "semantic_hash": ""
   },
@@ -4086,8 +4086,8 @@
     "semantic_hash": ""
   },
   "projets/tontine-dernier-servi/scene.html": {
-    "mtime": 1798026061.9457343,
-    "seen": 1798027619.5711102,
+    "mtime": 1798032941.6711376,
+    "seen": 1798033425.2228298,
     "ast_hash": "a09ae6449a57517fed37447ffa0552a7",
     "semantic_hash": ""
   },
@@ -4098,9 +4098,33 @@
     "semantic_hash": ""
   },
   "projets/verite-interdite-paris/scene.html": {
-    "mtime": 1798026891.974266,
-    "seen": 1798027619.5744374,
+    "mtime": 1798032106.7494545,
+    "seen": 1798033425.2331512,
     "ast_hash": "ce9f4ed62f756677297e7cf283c5d35c",
+    "semantic_hash": ""
+  },
+  "projets/dernier-souvenir-papi/mots.ancien.json": {
+    "mtime": 1798024897.111786,
+    "seen": 1798033424.6665072,
+    "ast_hash": "8e28b3e41b243ad49ab45e91b1329e76",
+    "semantic_hash": ""
+  },
+  "projets/marche-bonjour/projet.json": {
+    "mtime": 1798033068.0252652,
+    "seen": 1798033424.6734269,
+    "ast_hash": "f1a600f0ca8248c44cef8c1236b07af8",
+    "semantic_hash": ""
+  },
+  "projets/tontine-dernier-servi/mots.ancien.json": {
+    "mtime": 1798025263.4711833,
+    "seen": 1798033424.679331,
+    "ast_hash": "792ec4740e055ce3b629893135befb12",
+    "semantic_hash": ""
+  },
+  "projets/verite-interdite-paris/mots.ancien.json": {
+    "mtime": 1798026145.0826967,
+    "seen": 1798033424.6844897,
+    "ast_hash": "826d68983f5cb8336fd215a07042d686",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

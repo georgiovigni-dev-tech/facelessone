@@ -1,0 +1,195 @@
+{
+ "personnages": {
+  "heros": {
+   "nom": "Koffi",
+   "metier": "employé"
+  },
+  "cousin": {
+   "nom": "Le cousin",
+   "metier": "cousin"
+  }
+ },
+ "musique": "claire",
+ "moments": [
+  {
+   "dit": "Ton salaire tombe le premier. Le dix, il n'y a plus rien.",
+   "qui": [
+    {
+     "id": "heros",
+     "pose": "joie",
+     "humeur": "sourire"
+    }
+   ],
+   "choses": [
+    {
+     "objet": "billets",
+     "ecrit": "150 000"
+    }
+   ],
+   "lieu": "rue"
+  },
+  {
+   "dit": "Ce n'est pas que tu gagnes peu.",
+   "qui": [
+    {
+     "id": "heros",
+     "pose": "hausse",
+     "humeur": "triste"
+    }
+   ],
+   "choses": [
+    {
+     "objet": "portefeuille",
+     "effet": "disparait"
+    }
+   ]
+  },
+  {
+   "dit": "C'est que ton argent a quatre portes de sortie.",
+   "choses": [
+    {
+     "objet": "porte",
+     "nb": 4
+    }
+   ],
+   "texte": "4 sorties"
+  },
+  {
+   "dit": "Le taxi du matin.",
+   "choses": [
+    {
+     "objet": "taxi",
+     "ecrit": "",
+     "nom": "1 500 F"
+    }
+   ],
+   "lieu": "rue"
+  },
+  {
+   "dit": "Le repas dehors, à midi.",
+   "qui": [
+    {
+     "id": "heros",
+     "pose": "assis",
+     "humeur": "sourire"
+    }
+   ],
+   "choses": [
+    {
+     "objet": "assiette",
+     "nom": "2 000 F"
+    }
+   ],
+   "lieu": "restaurant"
+  },
+  {
+   "dit": "Le téléphone, tous les soirs.",
+   "qui": [
+    {
+     "id": "heros",
+     "pose": "telephone"
+    }
+   ],
+   "choses": [
+    {
+     "objet": "telephone"
+    }
+   ],
+   "lieu": "chambre",
+   "moment": "nuit"
+  },
+  {
+   "dit": "Et ce cousin, qui rembourse demain.",
+   "qui": [
+    {
+     "id": "heros",
+     "pose": "debout",
+     "humeur": "pense"
+    },
+    {
+     "id": "cousin",
+     "pose": "hausse",
+     "humeur": "sourire",
+     "bulle": "Demain !"
+    }
+   ],
+   "lieu": "maison"
+  },
+  {
+   "dit": "Pris un par un, ça ne se voit pas."
+  },
+  {
+   "dit": "Ensemble, ils ont mangé ton mois.",
+   "choses": [
+    {
+     "objet": "calendrier",
+     "effet": "barre"
+    }
+   ]
+  },
+  {
+   "dit": "Alors ce mois-ci, inverse l'ordre.",
+   "qui": [
+    {
+     "id": "heros",
+     "pose": "montre",
+     "humeur": "sourire"
+    }
+   ],
+   "choses": [
+    {
+     "objet": "ampoule",
+     "effet": "brille"
+    }
+   ],
+   "lieu": "bureau"
+  },
+  {
+   "dit": "Le premier, avant tout le monde, tu te paies toi.",
+   "qui": [
+    {
+     "id": "heros",
+     "pose": "tient",
+     "humeur": "sourire"
+    }
+   ],
+   "choses": [
+    {
+     "objet": "tirelire",
+     "ecrit": ""
+    }
+   ],
+   "lieu": "chambre"
+  },
+  {
+   "dit": "Même un petit billet.",
+   "choses": [
+    {
+     "objet": "billet",
+     "ecrit": "2 000 F"
+    },
+    {
+     "objet": "tirelire"
+    }
+   ],
+   "fleche": true
+  },
+  {
+   "dit": "Parce que l'argent qui reste à la fin du mois, il ne reste jamais.",
+   "qui": [
+    {
+     "id": "heros",
+     "pose": "bras_croises",
+     "humeur": "neutre"
+    }
+   ],
+   "choses": [
+    {
+     "objet": "billets",
+     "effet": "disparait"
+    }
+   ],
+   "lieu": "maison"
+  }
+ ]
+}

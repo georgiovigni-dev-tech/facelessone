@@ -16,6 +16,8 @@ import fs from "node:fs"
   const { blocsDeParole } = await import("../src/lib/voix"); const { calerTexte } = await import("../src/lib/voix-ia")
   const { execFileSync } = await import("node:child_process")
   const [f] = await db.select().from(formats).where(eq(formats.slug, slug)).limit(1)
+  // Le profil écrit ici (formats/formats.json) passe avant celui du site : on l'essaie avant de l'envoyer.
+  const ici = JSON.parse(fs.readFileSync("formats/formats.json", "utf8"))[slug]?.montage; if (ici) f.options = { ...(f.options as object), montage: ici } as never
   const recit = JSON.parse(fs.readFileSync(`${d}/recit.json`, "utf8")), montage = montageDuFormat(f), titre = fs.readFileSync(`${d}/SCRIPT.md`, "utf8").split("\n")[0].replace(/^# /, "")
   let voix = null, duree = 0
   if (fs.existsSync(audio)) {

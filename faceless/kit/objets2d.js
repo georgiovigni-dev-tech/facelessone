@@ -1,0 +1,153 @@
+/**
+ * Les OBJETS dessinés des scènes à plat (scene2d.js). Chacun tient dans une boîte de 200 × 200, posé sur y = 200.
+ * Un objet ne connaît ni couleur exacte ni trait : il demande « rouge », « bois »… et la main du style décide.
+ *
+ *   d.R(x, y, l, h, rayon, couleur)  d.C(x, y, r, couleur)  d.E(x, y, rx, ry, couleur)  d.P(chemin, couleur)
+ *   d.L(chemin, épaisseur, couleur)  trait seul      d.O(chemin) ombre légère      d.X(x, y, texte, taille, couleur)
+ *
+ * Ajouter un objet = une entrée ici, son nom dans OBJETS_2D et ses mots dans src/lib/dessin2d.ts.
+ */
+const roue = (d, x, y, r) => d.C(x, y, r, 'noir') + d.C(x, y, r * .45, 'gris');
+const fenetres = (d, x, y, n, m, l, h, dx, dy, c = 'ciel') => Array.from({ length: n * m }, (_, i) => d.R(x + (i % n) * dx, y + Math.floor(i / n) * dy, l, h, 2, c)).join('');
+const billet = (d, x, y, l, h, e) => d.R(x, y, l, h, 8, 'vert') + d.R(x + 9, y + 9, l - 18, h - 18, 4, 'menthe') + (e ? d.X(x + l / 2, y + h * .66, e, Math.min(h * .46, l * 1.35 / e.length), 'foret') : d.C(x + l / 2, y + h / 2, h * .24, 'vert'));
+const piece = (d, x, y, r, e) => d.C(x, y, r, 'or') + d.C(x, y, r * .74, 'jaune') + d.X(x, y + r * .36, e || 'F', r * .95, 'brun');
+const feuille = (d, x, y, l, h) => d.R(x, y, l, h, 7, 'blanc') + [.24, .4, .56, .72].map((k, i) => d.L(`M${x + l * .16} ${y + h * k}h${l * (i === 3 ? .4 : .68)}`, 6, 'gris')).join('');
+
+export const OBJETS = {
+  /* Argent */
+  billet: (d, e) => billet(d, 6, 78, 188, 100, e),
+  billets: (d, e) => [2, 1, 0].map(i => billet(d, 14 + i * 7, 104 - i * 20, 160, 84, i ? '' : '')).reverse().join('') + (e ? d.X(94, 160, e, Math.min(40, 230 / e.length), 'foret') : ''),
+  piece: (d, e) => piece(d, 100, 110, 78, e),
+  pieces: d => [[60, 182], [60, 160], [60, 138], [130, 182], [130, 160], [130, 138], [130, 116], [130, 94]].map(([x, y]) => d.R(x - 34, y - 6, 68, 20, 10, 'or')).join('') + piece(d, 62, 98, 32),
+  sac_argent: (d, e) => d.P('M70 62C20 92 4 200 60 200H140C196 200 180 92 130 62Z', 'bois') + d.P('M66 30L84 62H116L134 30C118 40 82 40 66 30Z', 'bois') + d.R(68, 56, 64, 14, 7, 'brun') + d.X(100, 158, e || 'F', e && e.length > 2 ? 34 : 64, 'creme'),
+  tirelire: d => d.P('M22 108Q4 104 10 86', 'aucun') + d.L('M26 112C6 112 4 88 16 90', 7, 'rose') + d.R(56, 168, 24, 32, 6, 'rosefonce') + d.R(122, 168, 24, 32, 6, 'rosefonce') + d.E(100, 122, 78, 58, 'rose') + d.P('M128 74L158 48L162 92Z', 'rosefonce') + d.E(174, 124, 17, 21, 'rosefonce') + d.C(170, 124, 3.5, 'noir') + d.C(179, 124, 3.5, 'noir') + d.C(146, 106, 6, 'noir') + d.R(78, 62, 44, 9, 4, 'brun'),
+  portefeuille: d => d.R(20, 52, 160, 30, 8, 'vert') + d.R(12, 72, 176, 116, 16, 'brun') + d.R(12, 72, 176, 26, 12, 'bois') + d.R(132, 116, 60, 36, 14, 'bois') + d.C(152, 134, 8, 'or'),
+  carte_bancaire: (d, e) => d.R(8, 66, 184, 118, 16, 'bleu') + d.R(8, 88, 184, 22, 0, 'noir') + d.R(26, 124, 34, 26, 5, 'or') + d.X(118, 172, e || '•••• 4821', 22, 'blanc'),
+  coffre: d => d.R(16, 40, 168, 150, 14, 'fer') + d.R(32, 56, 136, 118, 8, 'gris') + d.C(100, 115, 34, 'fer') + d.C(100, 115, 12, 'or') + d.L('M100 81V149M66 115H134', 8, 'noir') + d.R(30, 188, 26, 12, 2, 'noir') + d.R(144, 188, 26, 12, 2, 'noir'),
+  lingot: d => [[100, 60], [62, 116], [138, 116], [24, 172], [100, 172], [176, 172]].map(([x, y]) => d.P(`M${x - 24} ${y - 22}H${x + 24}L${x + 34} ${y + 24}H${x - 34}Z`, 'or') + d.X(x, y + 10, 'OR', 20, 'brun')).join(''),
+  /* Bâtiments et lieux */
+  banque: (d, e) => d.P('M100 22L190 76H10Z', 'creme') + d.R(16, 76, 168, 16, 0, 'gris') + [30, 68, 108, 146].map(x => d.R(x, 92, 24, 80, 2, 'blanc')).join('') + d.R(10, 172, 180, 28, 0, 'gris') + (e ? d.X(100, 68, e, Math.min(26, 170 / e.length), 'noir') : d.C(100, 56, 11, 'or')),
+  maison: d => d.R(142, 34, 22, 48, 0, 'brique') + d.R(30, 92, 140, 108, 0, 'creme') + d.P('M100 22L192 100H8Z', 'rouge') + d.R(84, 138, 36, 62, 3, 'brun') + d.C(112, 170, 4, 'or') + d.R(42, 116, 32, 32, 2, 'ciel') + d.R(130, 116, 32, 32, 2, 'ciel') + d.L('M58 116V148M42 132H74M146 116V148M130 132H162', 4, 'blanc'),
+  immeuble: d => d.R(34, 8, 132, 192, 4, 'sable') + fenetres(d, 48, 22, 4, 5, 20, 20, 28, 32) + d.R(84, 172, 32, 28, 0, 'brun'),
+  boutique: (d, e) => d.R(18, 68, 164, 132, 0, 'creme') + d.R(18, 34, 164, 38, 6, 'vert') + d.X(100, 62, e || 'BOUTIQUE', Math.min(26, 230 / (e || 'BOUTIQUE').length), 'blanc') + Array.from({ length: 6 }, (_, i) => d.P(`M${14 + i * 28.7} 72H${42.7 + i * 28.7}V96Q${28.4 + i * 28.7} 114 ${14 + i * 28.7} 96Z`, i % 2 ? 'blanc' : 'rouge')).join('') + d.R(32, 118, 82, 54, 2, 'ciel') + d.R(128, 116, 40, 84, 2, 'brun') + d.C(136, 160, 4, 'or'),
+  stand: (d, e) => d.R(24, 60, 9, 140, 0, 'brun') + d.R(167, 60, 9, 140, 0, 'brun') + Array.from({ length: 6 }, (_, i) => d.P(`M${26 + i * 24.7} 26H${50.7 + i * 24.7}L${43 + i * 30} 66Q${28 + i * 30} 82 ${13 + i * 30} 66Z`, i % 2 ? 'blanc' : 'orange')).join('') + d.R(14, 128, 172, 72, 6, 'bois') + [44, 82, 120, 156].map((x, i) => d.C(x, 114, 16, ['rouge', 'vert', 'jaune', 'orange'][i])).join('') + (e ? d.X(100, 174, e, Math.min(28, 250 / e.length), 'creme') : ''),
+  usine: d => d.R(134, 20, 26, 100, 0, 'brique') + d.R(98, 44, 22, 80, 0, 'brique') + d.P('M12 200V110L56 82V110L100 82V110H188V200Z', 'gris') + fenetres(d, 28, 132, 5, 1, 22, 24, 30, 30, 'jaune') + d.C(150, 8, 12, 'blanc') + d.C(168, -6, 16, 'blanc'),
+  ecole: (d, e) => d.R(10, 96, 180, 104, 0, 'sable') + d.P('M56 96L100 44L144 96Z', 'brique') + d.L('M100 44V12', 5, 'fer') + d.P('M100 12H130L122 22L130 32H100Z', 'rouge') + d.C(100, 78, 11, 'blanc') + fenetres(d, 22, 116, 2, 2, 22, 22, 32, 38) + fenetres(d, 124, 116, 2, 2, 22, 22, 32, 38) + d.R(84, 140, 32, 60, 2, 'brun') + (e ? d.X(100, 134, e, 20, 'noir') : ''),
+  hopital: d => d.R(24, 44, 152, 156, 4, 'blanc') + d.R(68, 20, 64, 50, 6, 'rouge') + d.L('M100 30V60M85 45H115', 10, 'blanc') + fenetres(d, 38, 86, 4, 2, 22, 22, 34, 36) + d.R(80, 160, 40, 40, 0, 'ciel'),
+  /* Transports */
+  voiture: d => d.P('M44 116L64 74H132L160 116Z', 'ciel') + d.P('M10 116H172Q194 118 192 144V168H10Z', 'rouge') + d.L('M98 74V116', 7, 'rouge') + d.C(184, 136, 6, 'jaune') + roue(d, 52, 170, 24) + roue(d, 150, 170, 24),
+  taxi: (d, e) => d.P('M44 116L64 74H132L160 116Z', 'ciel') + d.R(82, 54, 40, 20, 4, 'noir') + d.X(102, 70, 'TAXI', 13, 'jaune') + d.P('M10 116H172Q194 118 192 144V168H10Z', 'jaune') + d.L('M98 74V116', 7, 'jaune') + d.L('M14 134H190', 8, 'noir') + roue(d, 52, 170, 24) + roue(d, 150, 170, 24) + (e ? '' : ''),
+  bus: d => d.R(8, 52, 184, 124, 16, 'orange') + d.R(8, 120, 184, 12, 0, 'blanc') + fenetres(d, 22, 68, 4, 1, 30, 40, 36, 40) + d.R(164, 68, 28, 70, 4, 'ciel') + roue(d, 52, 176, 22) + roue(d, 148, 176, 22),
+  camion: d => d.R(6, 62, 118, 112, 4, 'blanc') + d.P('M124 92H160L190 128V174H124Z', 'bleu') + d.P('M136 102H156L176 128H136Z', 'ciel') + roue(d, 42, 176, 22) + roue(d, 154, 176, 22),
+  moto: d => d.L('M42 162L84 110H134L158 162M134 110L146 78H166', 10, 'fer') + d.P('M74 118Q104 78 138 108L122 142H88Z', 'rouge') + d.R(42, 98, 50, 16, 8, 'noir') + roue(d, 40, 166, 32) + roue(d, 160, 166, 32),
+  velo: d => d.L('M42 160L82 96H136L160 160M82 96L104 160H42M104 160L136 96M136 96L130 70H150M82 96L76 78M62 76H92', 7, 'bleu') + d.L('M74 160A32 32 0 1 1 10 160A32 32 0 1 1 74 160M192 160A32 32 0 1 1 128 160A32 32 0 1 1 192 160', 7, 'noir'),
+  avion: d => d.P('M20 60L44 62L62 96H20Z', 'bleu') + d.P('M14 96H150Q190 98 194 116Q190 134 150 134H40Q14 128 14 96Z', 'blanc') + d.P('M88 116L60 178H86L132 116Z', 'bleu') + d.P('M96 96L78 58H98L128 96Z', 'bleu') + [70, 92, 114, 136].map(x => d.C(x, 108, 6, 'ciel')).join('') + d.P('M158 102Q176 104 180 112H158Z', 'ciel'),
+  bateau: d => d.L('M100 20V128', 7, 'brun') + d.P('M108 26L172 122H108Z', 'blanc') + d.P('M92 44L40 122H92Z', 'rouge') + d.P('M12 132H188L160 184H42Z', 'bois') + d.L('M0 192Q25 180 50 192T100 192T150 192T200 192', 8, 'bleu'),
+  fusee: d => d.P('M72 168L100 206L128 168Z', 'orange') + d.P('M66 108L34 168L72 156ZM134 108L166 168L128 156Z', 'rouge') + d.P('M100 6C146 44 142 126 128 168H72C58 126 54 44 100 6Z', 'blanc') + d.C(100, 84, 19, 'ciel') + d.P('M100 6C116 20 126 36 131 52H69C74 36 84 20 100 6Z', 'rouge'),
+  /* Écrans et bureau */
+  telephone: (d, e) => d.R(52, 6, 96, 192, 18, 'noir') + d.R(60, 24, 80, 150, 6, 'ciel') + d.C(100, 186, 6, 'gris') + (e ? d.X(100, 106, e, Math.min(34, 120 / e.length), 'noir') : d.R(70, 38, 26, 26, 6, 'rouge') + d.R(104, 38, 26, 26, 6, 'vert') + d.R(70, 72, 26, 26, 6, 'jaune') + d.R(104, 72, 26, 26, 6, 'violet')),
+  ordinateur: (d, e) => d.R(30, 50, 140, 100, 8, 'noir') + d.R(38, 58, 124, 84, 3, 'ciel') + (e ? d.X(100, 110, e, Math.min(34, 190 / e.length), 'noir') : d.L('M54 82H112M54 100H140M54 118H96', 7, 'blanc')) + d.P('M12 178H188L170 152H30Z', 'gris'),
+  television: (d, e) => d.R(8, 36, 184, 124, 10, 'noir') + d.R(18, 46, 164, 104, 4, 'ciel') + (e ? d.X(100, 110, e, Math.min(38, 250 / e.length), 'noir') : d.P('M82 74L126 98L82 122Z', 'bleu')) + d.R(64, 184, 72, 10, 4, 'fer') + d.R(92, 160, 16, 26, 0, 'fer'),
+  camera: d => d.R(14, 78, 124, 92, 14, 'noir') + d.P('M138 108L188 82V166L138 140Z', 'fer') + d.C(50, 58, 24, 'fer') + d.C(100, 58, 24, 'fer') + d.C(76, 124, 26, 'gris') + d.C(76, 124, 12, 'ciel'),
+  micro: d => d.R(74, 14, 52, 96, 26, 'fer') + d.L('M80 44H120M80 62H120M80 80H120', 4, 'gris') + d.L('M54 82C54 144 146 144 146 82M100 130V184M66 190H134', 9, 'noir'),
+  casque_audio: d => d.L('M36 130V104A64 64 0 0 1 164 104V130', 14, 'noir') + d.R(16, 116, 38, 68, 14, 'rouge') + d.R(146, 116, 38, 68, 14, 'rouge'),
+  cloche: (d, e) => d.C(100, 178, 15, 'brun') + d.P('M100 30C54 34 58 84 52 124L30 166H170L148 124C142 84 146 34 100 30Z', 'or') + d.C(100, 28, 10, 'or') + d.C(154, 48, 27, 'rouge') + d.X(154, 60, e || '1', 32, 'blanc'),
+  ampoule: d => d.C(100, 82, 62, 'jaune') + d.P('M76 132H124V158H76Z', 'jaune') + d.L('M84 88L94 104L106 88L116 104M94 104V136M106 104V136', 5, 'orange') + d.R(76, 154, 48, 12, 5, 'gris') + d.R(80, 170, 40, 10, 5, 'gris') + d.R(88, 184, 24, 10, 5, 'fer'),
+  document: (d, e) => feuille(d, 40, 10, 120, 184) + (e ? d.R(52, 24, 96, 34, 4, 'jaune') + d.X(100, 49, e, Math.min(26, 150 / e.length), 'noir') : ''),
+  contrat: (d, e) => feuille(d, 34, 8, 132, 186) + d.X(100, 40, e || 'CONTRAT', Math.min(24, 180 / (e || 'CONTRAT').length), 'noir') + d.C(138, 164, 17, 'rouge') + d.L('M54 172Q66 152 76 170T102 166', 5, 'bleu'),
+  lettre: d => d.R(8, 54, 184, 128, 8, 'blanc') + d.L('M12 60L100 128L188 60', 8, 'gris') + d.C(100, 128, 16, 'rouge'),
+  journal: (d, e) => d.R(18, 22, 164, 172, 4, 'blanc') + d.X(100, 58, e || 'JOURNAL', Math.min(32, 230 / (e || 'JOURNAL').length), 'noir') + d.R(32, 76, 66, 60, 2, 'gris') + d.L('M112 84H168M112 104H168M112 124H168M32 154H168M32 174H140', 6, 'gris'),
+  livre: (d, e) => d.P('M100 62Q60 36 10 52V172Q60 156 100 182Q140 156 190 172V52Q140 36 100 62Z', 'bleu') + d.P('M100 58Q62 34 20 46V160Q62 146 100 170Z', 'blanc') + d.P('M100 58Q138 34 180 46V160Q138 146 100 170Z', 'blanc') + (e ? d.X(60, 112, e, Math.min(26, 110 / e.length), 'noir') : d.L('M36 78Q60 70 84 84M36 102Q60 94 84 108M36 126Q60 118 84 132', 5, 'gris')) + d.L('M116 84Q140 70 164 78M116 108Q140 94 164 102M116 132Q140 118 164 126', 5, 'gris'),
+  livres: d => d.R(20, 160, 156, 36, 5, 'bleu') + d.R(34, 124, 146, 36, 5, 'rouge') + d.R(14, 88, 150, 36, 5, 'vert') + d.R(40, 54, 128, 34, 5, 'jaune') + d.L('M40 178H60M52 142H72M32 106H52M58 71H76', 7, 'blanc'),
+  crayon: d => d.P('M30 170L44 124L142 26L174 58L76 156Z', 'jaune') + d.P('M30 170L44 124L76 156Z', 'creme') + d.P('M30 170L36 150L50 164Z', 'noir') + d.P('M142 26L156 12L188 44L174 58Z', 'rose'),
+  diplome: d => d.R(18, 44, 164, 112, 6, 'creme') + d.R(28, 54, 144, 92, 3, 'blanc') + d.L('M56 80H144M70 98H130', 6, 'gris') + d.P('M130 140L122 190L142 176L162 190L154 140Z', 'rouge') + d.C(142, 134, 21, 'or'),
+  tableau_noir: (d, e) => d.R(6, 28, 188, 134, 6, 'bois') + d.R(18, 40, 164, 110, 2, 'foret') + d.X(100, 108, e || '2 + 2', Math.min(44, 270 / (e || '2 + 2').length), 'blanc') + d.L('M40 164L28 200M160 164L172 200', 8, 'bois'),
+  /* Temps */
+  horloge: (d, e, t = 0) => d.C(100, 104, 88, 'noir') + d.C(100, 104, 76, 'blanc') + Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return d.L(`M${100 + Math.sin(a) * 62} ${104 - Math.cos(a) * 62}L${100 + Math.sin(a) * 70} ${104 - Math.cos(a) * 70}`, i % 3 ? 4 : 7, 'noir'); }).join('') + (e ? d.X(100, 118, e, 38, 'rouge') : d.L(`M100 104L${100 + Math.sin(t * .35 + .9) * 36} ${104 - Math.cos(t * .35 + .9) * 36}`, 10, 'noir') + d.L(`M100 104L${100 + Math.sin(t * 2.2) * 56} ${104 - Math.cos(t * 2.2) * 56}`, 6, 'rouge') + d.C(100, 104, 8, 'noir')),
+  reveil: (d, e) => d.L('M52 176L36 198M148 176L164 198', 12, 'fer') + d.C(48, 42, 24, 'or') + d.C(152, 42, 24, 'or') + d.C(100, 114, 76, 'rouge') + d.C(100, 114, 60, 'blanc') + (e ? d.X(100, 127, e, Math.min(42, 130 / e.length), 'noir') : d.L('M100 114V72M100 114L130 130', 9, 'noir')) + d.C(100, 114, 7, 'noir'),
+  calendrier: (d, e) => d.R(14, 30, 172, 166, 12, 'blanc') + d.P('M14 74V42Q14 30 26 30H174Q186 30 186 42V74Z', 'rouge') + d.L('M58 14V46M142 14V46', 11, 'fer') + (e ? d.X(100, 158, e, Math.min(74, 230 / e.length), 'noir') : Array.from({ length: 15 }, (_, i) => d.R(30 + (i % 5) * 29, 88 + Math.floor(i / 5) * 34, 22, 24, 3, i === 8 ? 'rouge' : 'gris')).join('')),
+  sablier: d => d.R(38, 10, 124, 18, 6, 'bois') + d.R(38, 180, 124, 18, 6, 'bois') + d.P('M54 28H146C146 74 112 88 112 104C112 120 146 134 146 180H54C54 134 88 120 88 104C88 88 54 74 54 28Z', 'ciel') + d.P('M66 58H134C126 80 108 90 104 100H96C92 90 74 80 66 58Z', 'or') + d.P('M64 180C66 152 90 146 100 138C110 146 134 152 136 180Z', 'or'),
+  /* Maison et vie courante */
+  porte: d => d.R(42, 4, 116, 196, 4, 'brun') + d.R(52, 14, 96, 186, 3, 'bois') + d.R(66, 30, 68, 60, 3, 'brun') + d.R(66, 110, 68, 70, 3, 'brun') + d.C(138, 104, 7, 'or'),
+  lit: d => d.R(6, 62, 16, 138, 5, 'brun') + d.R(180, 104, 14, 96, 5, 'brun') + d.R(18, 134, 166, 42, 6, 'blanc') + d.R(26, 108, 54, 32, 14, 'creme') + d.P('M84 118Q134 104 182 126V166H84Z', 'bleu'),
+  chaise: d => d.R(52, 20, 96, 74, 18, 'rouge') + d.L('M66 94V116M134 94V116', 10, 'fer') + d.R(40, 114, 120, 20, 8, 'rouge') + d.L('M54 134L44 200M146 134L156 200M78 134V192M122 134V192', 9, 'fer'),
+  canape: d => d.R(24, 74, 152, 80, 24, 'bleu') + d.R(4, 104, 42, 76, 18, 'bleu') + d.R(154, 104, 42, 76, 18, 'bleu') + d.R(42, 130, 116, 40, 10, 'ciel') + d.L('M100 132V168', 5, 'bleu') + d.R(24, 180, 14, 20, 2, 'brun') + d.R(162, 180, 14, 20, 2, 'brun'),
+  table: d => d.R(6, 96, 188, 18, 6, 'bois') + d.L('M28 114V200M172 114V200', 13, 'brun'),
+  lampe: d => d.P('M60 14H140L166 84H34Z', 'jaune') + d.R(94, 84, 12, 96, 0, 'fer') + d.E(100, 188, 46, 12, 'fer'),
+  fenetre: d => d.R(18, 14, 164, 176, 4, 'blanc') + d.R(30, 26, 140, 152, 2, 'ciel') + d.C(134, 64, 20, 'jaune') + d.L('M100 26V178M30 100H170', 9, 'blanc'),
+  cle: d => d.L('M94 104H184M158 104V136M180 104V128', 16, 'or') + d.C(56, 104, 46, 'or') + d.C(56, 104, 20, 'blanc'),
+  cadenas: d => d.L('M58 100V66A42 42 0 0 1 142 66V100', 18, 'fer') + d.R(32, 94, 136, 100, 16, 'or') + d.C(100, 136, 14, 'noir') + d.L('M100 138V166', 12, 'noir'),
+  valise: d => d.L('M72 56V32H128V56', 12, 'brun') + d.R(12, 56, 176, 130, 16, 'rouge') + d.R(44, 56, 14, 130, 0, 'creme') + d.R(142, 56, 14, 130, 0, 'creme') + d.R(34, 186, 22, 12, 4, 'noir') + d.R(144, 186, 22, 12, 4, 'noir'),
+  carton: (d, e) => d.P('M14 82L42 50H158L186 82Z', 'sable') + d.R(14, 82, 172, 116, 4, 'bois') + d.R(86, 50, 28, 70, 0, 'creme') + (e ? d.X(100, 162, e, Math.min(34, 230 / e.length), 'brun') : ''),
+  cadeau: d => d.R(22, 92, 156, 106, 6, 'rouge') + d.R(12, 66, 176, 32, 6, 'rouge') + d.R(86, 66, 28, 132, 0, 'jaune') + d.L('M100 64C66 10 30 44 100 64C170 44 134 10 100 64', 12, 'jaune'),
+  panier: d => d.L('M6 36H38L64 142H160', 11, 'fer') + d.P('M44 62H190L168 126H60Z', 'vert') + d.L('M84 64L90 124M118 64V124M152 64L144 124', 5, 'blanc') + d.C(78, 176, 16, 'noir') + d.C(148, 176, 16, 'noir'),
+  sac: d => d.L('M68 74C68 12 132 12 132 74', 10, 'brun') + d.P('M28 70H172L186 198H14Z', 'orange') + d.C(68, 92, 6, 'brun') + d.C(132, 92, 6, 'brun'),
+  parapluie: d => d.L('M100 90V172C100 200 66 200 66 176', 10, 'brun') + d.P('M8 98C14 -10 186 -10 192 98C176 80 154 80 146 98C134 80 112 80 100 98C88 80 66 80 54 98C46 80 24 80 8 98Z', 'rouge'),
+  prison: d => d.L('M14 24H186M14 184H186', 14, 'fer') + d.L('M30 24V198M64 24V198M100 24V198M136 24V198M170 24V198', 10, 'fer'),
+  mur: (d, e, t, k = 1) => Array.from({ length: 5 }, (_, l) => Array.from({ length: 4 }, (_, i) => (l * 4 + i) / 20 < k ? d.R(4 + i * 49 - (l % 2 ? 20 : 0), 166 - l * 34, 46, 31, 3, (l + i) % 3 ? 'brique' : 'rouge') : '').join('')).join(''),
+  escalier: d => d.P('M6 200V166H44V132H82V98H120V64H158V30H196V200Z', 'sable') + d.L('M6 166H44V132H82V98H120V64H158V30H196', 8, 'brun'),
+  echelle: d => d.L('M62 200L78 4M138 200L122 4', 12, 'bois') + d.L('M66 170H134M69 134H131M72 98H128M75 62H125M78 28H122', 10, 'bois'),
+  pont: d => d.L('M4 120Q100 20 196 120', 9, 'rouge') + d.L('M40 92V130M70 76V130M100 70V130M130 76V130M160 92V130', 5, 'rouge') + d.R(0, 126, 200, 18, 0, 'fer') + d.R(30, 144, 22, 56, 0, 'gris') + d.R(148, 144, 22, 56, 0, 'gris'),
+  /* À manger */
+  assiette: d => d.E(100, 156, 92, 34, 'blanc') + d.E(100, 150, 62, 20, 'gris') + d.P('M52 146Q100 78 148 146Z', 'creme') + d.C(84, 128, 11, 'rouge') + d.C(116, 124, 11, 'vert'),
+  bol: d => d.P('M40 96Q100 34 160 96Z', 'creme') + d.P('M10 96H190C184 164 144 190 100 190S16 164 10 96Z', 'rouge') + d.L('M70 60Q60 44 72 28M104 52Q94 36 106 20M136 60Q126 44 138 28', 6, 'gris'),
+  pain: d => d.P('M10 140C-2 96 40 76 100 76S202 96 190 140C186 168 14 168 10 140Z', 'bois') + d.L('M52 98L68 132M92 92L108 128M132 94L148 130', 8, 'creme'),
+  fruit: d => d.P('M100 72C60 40 14 74 24 130C32 178 74 208 100 190C126 208 168 178 176 130C186 74 140 40 100 72Z', 'rouge') + d.L('M100 72C100 48 106 34 118 22', 8, 'brun') + d.P('M116 44C128 16 160 18 168 24C160 48 136 56 116 44Z', 'vert'),
+  gateau: d => d.R(20, 124, 160, 74, 10, 'rose') + d.P('M20 134Q20 110 40 110H160Q180 110 180 134Q166 152 153 134Q140 152 127 134Q113 152 100 134Q87 152 73 134Q60 152 47 134Q34 152 20 134Z', 'blanc') + [62, 100, 138].map(x => d.R(x - 5, 74, 10, 36, 2, 'bleu') + d.P(`M${x} 44Q${x + 14} 64 ${x} 72Q${x - 14} 64 ${x} 44Z`, 'orange')).join(''),
+  tasse: d => d.L('M146 92C192 88 190 152 140 150', 13, 'blanc') + d.P('M30 74H150V136C150 176 124 190 90 190S30 176 30 136Z', 'blanc') + d.E(90, 76, 60, 13, 'brun') + d.L('M68 52Q56 34 70 16M104 52Q92 34 106 16', 7, 'gris'),
+  bouteille: d => d.R(82, 6, 36, 20, 4, 'bleu') + d.P('M84 26H116V56C142 74 142 92 142 110V186Q142 198 130 198H70Q58 198 58 186V110C58 92 58 74 84 56Z', 'ciel') + d.R(58, 112, 84, 46, 0, 'blanc') + d.P('M100 118C112 134 112 150 100 150S88 134 100 118Z', 'bleu'),
+  poisson: d => d.P('M146 110L194 66V156Z', 'orange') + d.P('M8 112C44 44 124 48 158 112C124 176 44 180 8 112Z', 'orange') + d.C(46, 98, 8, 'noir') + d.L('M78 78Q96 112 78 146', 6, 'blanc'),
+  /* Nature et monde */
+  arbre: d => d.P('M86 200L90 110H110L114 200Z', 'brun') + d.C(64, 88, 44, 'foret') + d.C(136, 88, 44, 'foret') + d.C(100, 54, 52, 'vert') + d.C(100, 100, 42, 'vert'),
+  arbre_argent: d => d.P('M86 200L90 110H110L114 200Z', 'brun') + d.C(64, 92, 44, 'vert') + d.C(136, 92, 44, 'vert') + d.C(100, 56, 52, 'vert') + [[60, 88], [100, 44], [140, 90], [100, 100], [70, 50], [132, 52]].map(([x, y]) => piece(d, x, y, 15)).join(''),
+  plante: d => d.L('M100 130V70', 9, 'foret') + d.P('M100 100C60 100 44 70 46 46C84 46 100 70 100 100Z', 'vert') + d.P('M100 84C140 84 156 54 154 24C116 26 100 54 100 84Z', 'vert') + d.P('M50 128H150L136 200H64Z', 'brique') + d.R(42, 118, 116, 22, 4, 'brique'),
+  fleur: d => d.L('M100 104V200', 9, 'foret') + d.P('M100 170C70 170 56 150 56 134C84 134 100 150 100 170Z', 'vert') + [0, 1, 2, 3, 4, 5].map(i => d.C(100 + Math.sin(i * 1.047) * 38, 70 - Math.cos(i * 1.047) * 38, 25, 'rose')).join('') + d.C(100, 70, 22, 'jaune'),
+  soleil: (d, e, t = 0) => Array.from({ length: 10 }, (_, i) => { const a = i * .628 + t * .3; return d.L(`M${100 + Math.sin(a) * 68} ${100 - Math.cos(a) * 68}L${100 + Math.sin(a) * 92} ${100 - Math.cos(a) * 92}`, 12, 'orange'); }).join('') + d.C(100, 100, 54, 'jaune'),
+  lune: d => d.P('M132 18A88 88 0 1 0 186 140A72 72 0 0 1 132 18Z', 'jaune') + d.C(80, 120, 10, 'creme') + d.C(104, 160, 7, 'creme'),
+  nuage: d => d.P('M46 158A40 40 0 0 1 44 80A54 54 0 0 1 144 62A48 48 0 0 1 154 158Z', 'blanc'),
+  pluie: (d, e, t = 0) => d.P('M46 118A34 34 0 0 1 44 50A50 50 0 0 1 144 36A42 42 0 0 1 154 118Z', 'gris') + [40, 74, 108, 142].map((x, i) => { const y = 134 + ((t * 90 + i * 17) % 46); return d.L(`M${x + 8} ${y}L${x} ${y + 20}`, 8, 'bleu'); }).join(''),
+  montagne: d => d.P('M0 200L66 70L104 136L132 92L200 200Z', 'fer') + d.P('M66 70L92 116L74 108L62 122L44 114Z', 'blanc') + d.L('M66 70V34', 5, 'brun') + d.P('M66 34L98 44L66 56Z', 'rouge'),
+  feu: (d, e, t = 0) => d.P(`M100 ${8 + Math.sin(t * 9) * 6}C118 54 172 78 168 132C164 178 134 200 100 200S36 178 32 132C30 100 56 90 62 58C74 66 82 78 82 92C98 70 104 42 100 8Z`, 'orange') + d.P(`M100 ${96 + Math.sin(t * 11 + 1) * 5}C110 122 134 132 132 160C130 186 116 198 100 198S70 186 68 160C68 142 92 128 100 96Z`, 'jaune'),
+  goutte: d => d.P('M100 10C140 70 164 98 164 132A64 64 0 0 1 36 132C36 98 60 70 100 10Z', 'bleu') + d.L('M62 132A38 38 0 0 0 92 168', 9, 'blanc'),
+  terre: d => d.C(100, 104, 92, 'bleu') + d.P('M54 34C88 26 100 46 84 64C104 78 74 100 60 92C40 100 26 82 26 70C32 54 42 42 54 34Z', 'vert') + d.P('M118 84C150 74 176 92 178 118C168 152 140 172 126 150C112 142 100 104 118 84Z', 'vert') + d.P('M62 136C84 130 92 152 80 170C68 174 52 156 62 136Z', 'vert'),
+  carte: (d, e) => d.P('M10 52L70 34L130 52L190 34V160L130 178L70 160L10 178Z', 'creme') + d.L('M70 34V160M130 52V178', 5, 'sable') + d.L('M30 140Q56 96 88 116T156 78', 7, 'bleu') + d.P('M150 82C126 50 134 26 154 26S182 50 158 82L154 90Z', 'rouge') + d.C(154, 50, 9, 'blanc') + (e ? d.X(64, 78, e, Math.min(24, 120 / e.length), 'noir') : ''),
+  epingle: (d, e) => d.E(100, 194, 32, 7, 'gris') + d.P('M100 192C52 130 36 104 36 74A64 64 0 0 1 164 74C164 104 148 130 100 192Z', 'rouge') + d.C(100, 74, 26, 'blanc') + (e ? d.X(100, 82, e, 20, 'noir') : ''),
+  drapeau: d => d.L('M44 200V10', 11, 'fer') + d.P('M50 18Q84 2 118 18T186 18V104Q152 120 118 104T50 104Z', 'rouge'),
+  /* Corps et santé */
+  coeur: (d, e, t = 0) => { const k = 1 + Math.max(0, Math.sin(t * 6)) * .05; return `<g transform="translate(${100 - 100 * k} ${104 - 104 * k}) scale(${k})">${d.P('M100 188C24 132 6 96 18 60C32 20 82 22 100 62C118 22 168 20 182 60C194 96 176 132 100 188Z', 'rouge')}</g>`; },
+  coeur_brise: d => d.P('M94 184C24 132 6 96 18 60C30 24 78 20 98 58L82 92L108 116L88 144Z', 'rouge') + d.P('M108 184C176 132 194 96 182 60C170 24 126 24 108 58L96 90L122 114L102 146Z', 'rouge'),
+  cerveau: (d, e, t = 0) => d.P('M96 38C76 14 44 28 44 54C18 60 12 92 30 108C16 134 34 162 62 158C70 182 96 178 96 158Z', 'rose') + d.P('M104 38C124 14 156 28 156 54C182 60 188 92 170 108C184 134 166 162 138 158C130 182 104 178 104 158Z', 'rose') + d.L('M44 54C54 70 72 60 74 78M30 108C46 98 60 110 58 126M62 158C62 140 78 138 84 146M156 54C146 70 128 60 126 78M170 108C154 98 140 110 142 126M138 158C138 140 122 138 116 146M100 36V162', 6, 'rosefonce'),
+  oeil: d => d.P('M6 106Q100 6 194 106Q100 206 6 106Z', 'blanc') + d.C(100, 106, 42, 'bleu') + d.C(100, 106, 20, 'noir') + d.C(114, 92, 8, 'blanc'),
+  muscle: d => d.P('M30 178C14 120 40 60 74 24C92 18 108 28 104 46L86 72C92 92 96 98 104 100C146 76 190 104 188 146C186 184 120 196 30 178Z', 'peau') + d.L('M104 100C120 94 134 100 142 112', 6, 'brun'),
+  medicament: d => d.R(58, 18, 84, 30, 6, 'blanc') + d.R(46, 48, 108, 148, 16, 'orange') + d.R(46, 84, 108, 70, 0, 'blanc') + d.L('M100 98V140M79 119H121', 13, 'rouge'),
+  seringue: d => d.L('M22 178L60 140', 5, 'fer') + d.P('M54 124L124 54L146 76L76 146Z', 'ciel') + d.P('M54 124L86 92L108 114L76 146Z', 'rouge') + d.L('M112 42L158 88M136 64L168 32M154 20L180 46', 10, 'fer'),
+  batterie: (d, e, t, k = 1) => d.R(66, 8, 68, 22, 6, 'noir') + d.R(36, 26, 128, 172, 18, 'noir') + d.R(48, 38, 104, 148, 8, 'blanc') + d.R(56, 178 - 132 * (e ? Math.min(1, parseFloat(e) / 100 || .15) : .2), 88, 132 * (e ? Math.min(1, parseFloat(e) / 100 || .15) : .2), 4, e && parseFloat(e) > 50 ? 'vert' : 'rouge'),
+  /* Symboles */
+  balance: (d, e, t = 0) => { const a = Math.sin(t * 1.3) * 7; return d.R(50, 184, 100, 14, 5, 'brun') + d.R(94, 30, 12, 156, 0, 'or') + d.C(100, 26, 13, 'or') + d.L(`M22 ${46 + a}L178 ${46 - a}`, 10, 'or') + d.L(`M22 ${46 + a}L4 ${112 + a}M22 ${46 + a}L40 ${112 + a}M178 ${46 - a}L160 ${112 - a}M178 ${46 - a}L196 ${112 - a}`, 4, 'fer') + d.P(`M-4 ${112 + a}H48Q44 ${138 + a} 22 ${138 + a}T-4 ${112 + a}Z`, 'or') + d.P(`M152 ${112 - a}H204Q200 ${138 - a} 178 ${138 - a}T152 ${112 - a}Z`, 'or'); },
+  marteau: d => d.P('M94 78L118 78L108 200H86Z', 'bois') + d.P('M36 24H136C160 24 172 42 176 62L136 78H36Z', 'fer'),
+  outil: d => d.L('M58 58L150 150', 26, 'gris') + d.P('M20 40L44 64L64 44L40 20C80 6 100 40 84 72L72 84C40 100 6 80 20 40Z', 'gris') + d.C(154, 154, 28, 'gris') + d.C(154, 154, 12, 'blanc'),
+  engrenage: (d, e, t = 0) => { const g = (x, y, r, n, s, c) => { let p = ''; for (let i = 0; i < n * 4; i++) { const a = i / (n * 4) * 6.2832 + s, R = i % 4 < 2 ? r : r * .78; p += `${i ? 'L' : 'M'}${(x + Math.cos(a) * R).toFixed(1)} ${(y + Math.sin(a) * R).toFixed(1)}`; } return d.P(p + 'Z', c) + d.C(x, y, r * .34, 'blanc'); }; return g(76, 118, 72, 9, t * .7, 'fer') + g(154, 50, 42, 7, -t * 1.05, 'orange'); },
+  loupe: d => d.L('M126 126L182 184', 24, 'brun') + d.C(80, 80, 68, 'fer') + d.C(80, 80, 54, 'ciel') + d.L('M48 74A36 36 0 0 1 78 46', 9, 'blanc'),
+  cible: d => d.C(94, 112, 86, 'rouge') + d.C(94, 112, 64, 'blanc') + d.C(94, 112, 42, 'rouge') + d.C(94, 112, 18, 'blanc') + d.L('M94 112L176 30', 9, 'brun') + d.P('M160 14L164 42L192 46L176 30Z', 'bleu'),
+  trophee: (d, e) => d.L('M50 40C6 34 14 100 62 100M150 40C194 34 186 100 138 100', 12, 'or') + d.P('M46 20H154C154 92 138 126 100 130C62 126 46 92 46 20Z', 'or') + d.R(90, 128, 20, 34, 0, 'or') + d.R(56, 160, 88, 38, 6, 'brun') + (e ? d.X(100, 86, e, 46, 'brun') : d.P('M100 42L109 62L131 64L114 79L119 100L100 89L81 100L86 79L69 64L91 62Z', 'blanc')),
+  medaille: (d, e) => d.P('M54 4H92L112 84H76ZM146 4H108L88 84H124Z', 'bleu') + d.C(100, 134, 62, 'or') + d.C(100, 134, 46, 'jaune') + d.X(100, 154, e || '1', 58, 'brun'),
+  couronne: d => d.P('M20 180L8 60L62 108L100 34L138 108L192 60L180 180Z', 'or') + d.R(20, 162, 160, 24, 3, 'orange') + d.C(100, 32, 11, 'rouge') + d.C(8, 58, 9, 'rouge') + d.C(192, 58, 9, 'rouge') + d.C(100, 136, 12, 'bleu'),
+  aimant: d => d.L('M44 190V100A56 56 0 0 1 156 100V190', 38, 'rouge') + d.R(25, 160, 38, 36, 0, 'gris') + d.R(137, 160, 38, 36, 0, 'gris'),
+  hausse: (d, e, t, k = 1) => d.L('M16 14V186H194', 9, 'noir') + d.R(38, 136, 28, 46, 3, 'vert') + d.R(80, 104, 28, 78, 3, 'vert') + d.R(122, 66, 28, 116, 3, 'vert') + d.L('M34 112L84 74L112 88L172 26M172 26H142M172 26V56', 10, 'orange'),
+  baisse: d => d.L('M16 14V186H194', 9, 'noir') + d.R(38, 60, 28, 122, 3, 'gris') + d.R(80, 96, 28, 86, 3, 'gris') + d.R(122, 136, 28, 46, 3, 'gris') + d.L('M34 34L84 66L112 54L172 126M172 126H142M172 126V96', 10, 'rouge'),
+  question: d => d.L('M56 64C56 6 148 10 144 68C142 104 100 100 100 140', 26, 'orange') + d.C(100, 182, 17, 'orange'),
+  attention: d => d.P('M100 14L194 186H6Z', 'rouge') + d.L('M100 72V126', 18, 'blanc') + d.C(100, 156, 10, 'blanc'),
+  coche: d => d.C(100, 104, 90, 'vert') + d.L('M58 106L88 136L144 74', 20, 'blanc'),
+  croix: d => d.C(100, 104, 90, 'rouge') + d.L('M66 70L134 138M134 70L66 138', 20, 'blanc'),
+  bombe: (d, e, t = 0) => d.C(90, 124, 72, 'noir') + d.R(116, 42, 34, 30, 4, 'fer') + d.L('M140 48C152 18 172 30 180 14', 7, 'bois') + d.C(182, 10, 12 + Math.sin(t * 20) * 4, 'orange') + d.L('M50 112A42 42 0 0 1 78 84', 9, 'blanc'),
+  pancarte: (d, e) => d.R(92, 100, 16, 100, 0, 'brun') + d.R(6, 22, 188, 96, 8, 'bois') + d.R(16, 32, 168, 76, 4, 'creme') + d.X(100, 82, e || '?', Math.min(56, 280 / (e || '?').length), 'noir'),
+  robot: d => d.L('M100 38V14', 7, 'fer') + d.C(100, 12, 10, 'rouge') + d.R(44, 38, 112, 82, 18, 'gris') + d.C(78, 78, 15, 'ciel') + d.C(122, 78, 15, 'ciel') + d.C(78, 78, 6, 'noir') + d.C(122, 78, 6, 'noir') + d.L('M80 104H120', 6, 'noir') + d.R(56, 128, 88, 70, 12, 'bleu') + d.L('M50 142L26 176M150 142L174 176', 13, 'fer'),
+  microbe: (d, e, t = 0) => Array.from({ length: 10 }, (_, i) => { const a = i * .628 + Math.sin(t) * .1; return d.L(`M${100 + Math.sin(a) * 56} ${104 - Math.cos(a) * 56}L${100 + Math.sin(a) * 84} ${104 - Math.cos(a) * 84}`, 8, 'foret') + d.C(100 + Math.sin(a) * 86, 104 - Math.cos(a) * 86, 9, 'foret'); }).join('') + d.C(100, 104, 60, 'vert') + d.C(80, 94, 8, 'noir') + d.C(120, 94, 8, 'noir') + d.L('M80 126Q100 112 120 126', 7, 'noir'),
+  ballon: d => d.C(100, 108, 88, 'blanc') + d.P('M100 72L134 96L121 136H79L66 96Z', 'noir') + d.L('M100 72V24M134 96L180 82M121 136L148 174M79 136L52 174M66 96L20 82', 6, 'noir'),
+  /* Animaux */
+  chien: (d, e, t = 0) => d.L(`M40 124Q14 ${98 + Math.sin(t * 12) * 12} 20 ${76 + Math.sin(t * 12) * 12}`, 13, 'bois') + d.R(36, 110, 104, 56, 26, 'bois') + d.L('M54 150V196M76 154V196M112 154V196M130 150V196', 15, 'bois') + d.C(144, 86, 38, 'bois') + d.E(172, 98, 21, 15, 'creme') + d.C(188, 92, 6, 'noir') + d.C(150, 78, 6, 'noir') + d.E(120, 84, 13, 28, 'brun'),
+  chat: (d, e, t = 0) => d.L(`M44 176C4 170 14 120 ${30 + Math.sin(t * 3) * 6} 104`, 13, 'fer') + d.P('M54 196C46 140 66 118 100 118S154 140 146 196Z', 'fer') + d.P('M56 52L54 14L84 34H116L146 14L144 52C156 104 130 118 100 118S44 104 56 52Z', 'fer') + d.C(80, 70, 8, 'jaune') + d.C(120, 70, 8, 'jaune') + d.C(80, 70, 3.5, 'noir') + d.C(120, 70, 3.5, 'noir') + d.P('M94 86H106L100 94Z', 'rose'),
+  vache: d => d.R(24, 82, 124, 70, 24, 'blanc') + d.E(66, 104, 24, 17, 'noir') + d.E(116, 124, 18, 13, 'noir') + d.L('M44 146V196M66 146V196M112 146V196M134 146V196', 14, 'blanc') + d.R(140, 56, 48, 60, 16, 'blanc') + d.R(140, 94, 52, 26, 12, 'rose') + d.L('M146 58L136 42M180 58L190 42', 8, 'sable') + d.C(158, 78, 5, 'noir') + d.C(178, 78, 5, 'noir'),
+  poule: d => d.P('M22 108C30 170 78 186 112 176C152 170 164 120 156 72C140 40 104 52 104 84C92 116 50 122 22 78Z', 'blanc') + d.P('M116 50C108 30 124 26 128 38C132 22 148 28 144 46Z', 'rouge') + d.P('M156 72L182 80L156 90Z', 'orange') + d.C(138, 68, 6, 'noir') + d.L('M86 178V200M112 176V200', 7, 'orange'),
+};
+export const NOMS_OBJETS = Object.keys(OBJETS);

@@ -1,7 +1,4 @@
-import { Suspense } from "react"
-import Link from "next/link"
-import { headers } from "next/headers"
-import { connection } from "next/server"
+import Link from "@/components/landing/lien"
 import { ArrowRight } from "lucide-react"
 import { Entete, Pied } from "@/components/landing/cadre"
 import { ThemePublic } from "@/components/nuit"
@@ -105,10 +102,11 @@ function Section({ id, titre, children }: { id: string; titre: string; children:
 
 const ETIQUETTE: Record<Outil["portee"], string> = { lecture: "Lecture", ecriture: "Écriture", rendu: "Rendu" }
 
-async function Corps() {
-  await connection()
-  const h = await headers()
-  const url = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/api/mcp`
+/** L'adresse est écrite à la construction du site : la page reste fixe et ne lance aucun calcul à chaque visite. */
+const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3100"
+
+function Corps() {
+  const url = `${SITE}/api/mcp`
 
   return (
     <>
@@ -245,7 +243,7 @@ export default function DocMcp() {
             <a href="#outils" className="inline-flex h-10 items-center rounded-[2px] border border-foreground/35 px-4 text-[14px] font-medium hover:bg-muted">Voir les outils</a>
           </div>
           <div className="mt-14">
-            <Suspense fallback={null}><Corps /></Suspense>
+            <Corps />
           </div>
         </article>
       </main>

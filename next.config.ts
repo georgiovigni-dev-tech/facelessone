@@ -35,6 +35,13 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/favicon.ico", destination: "/apple-icon" }]
   },
+  // Pages publiques fixes : le navigateur les garde une heure sans rien demander à Vercel. Ensuite il
+  // montre encore sa copie tout de suite, et va chercher la nouvelle version derrière (un jour au plus).
+  async headers() {
+    const garder = [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }]
+    return ["/", "/docs/:chemin*", "/tarifs", "/mentions-legales", "/conditions-utilisation", "/conditions-vente", "/confidentialite", "/cookies", "/icon.svg", "/apple-icon"]
+      .map((source) => ({ source, headers: garder }))
+  },
   // Médias publics servis directement par R2 : la redirection se fait au bord
   // du réseau Vercel, sans lancer de fonction.
   async redirects() {

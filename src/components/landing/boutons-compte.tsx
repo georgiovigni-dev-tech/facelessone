@@ -1,7 +1,7 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
-import Link from "next/link"
+import Link from "@/components/landing/lien"
 import { useAuth } from "@clerk/nextjs"
 
 /**

@@ -1,8 +1,8 @@
 import { consigneMonde, estUnivers, type MondeChoisi } from "@/lib/mondes"
 import { type MontageFormat, scenesDuFormat } from "@/lib/montage-format"
 import { CATALOGUE_BLOCS as C, type Personnage, type Plan } from "@/lib/plan-montage"
-import { noms3d } from "@/lib/plan-3d"
-import { type SceneMotion, sceneMotionSchema, SCENES_MOTION, type TypeScene, verifierScenes } from "@/lib/plan-motion"
+import { sceneDessinee, suivi2d } from "@/lib/dessin2d"
+import { nomsPermis, type SceneMotion, sceneMotionSchema, SCENES_MOTION, type TypeScene, verifierScenes } from "@/lib/plan-motion"
 
 /**
  * LE RÉALISATEUR : la même qualité quelle que soit l'IA branchée.
@@ -342,12 +342,30 @@ function lireScene(brut: Record<string, unknown>): SceneMotion | null {
   return null
 }
 
+/** Une image par idée : une phrase longue se coupe là où la voix respire, comme dans les références (2 à 5 s par dessin). */
+export function decouper(dit: string): string[] {
+  return dit.split(/(?<=[.!?…])\s+/).filter(Boolean).flatMap((p): string[] => {
+    const l = p.split(/\s+/); if (l.length <= 11) return [p]
+    let mieux = 0, note = -9
+    for (let i = 5; i <= l.length - 5; i++) {
+      const n = (/[,;:]$/.test(l[i - 1]) ? 4 : /^(et|mais|parce|quand|pour|alors|donc|sauf|puis|car|ou|si|qui|avec|sans)$/i.test(l[i]) ? 2.5 : -9) - Math.abs(i - l.length / 2) * .35
+      if (n > note) { note = n; mieux = i }
+    }
+    return mieux && note > -2 ? [l.slice(0, mieux).join(" "), ...decouper(l.slice(mieux).join(" "))] : [p]
+  })
+}
+/** Un format dessiné : la scène dessinée est son image de tous les jours. */
+const estDessine = (m: MontageFormat) => scenesDuFormat(m)[0] === "scene"
+
 /**
  * Les moments → les scènes du moteur commun, calées sur la voix. Un moment sans « type » prolonge la scène
  * d'avant. Une scène fausse ou incomplète est remplacée par une scène juste tirée de sa propre phrase.
  */
 export function scenesDuRecit(r: Recit, m: MontageFormat, voix: VoixLue, duree: number, refuses: { pictos?: string[] } = {}): SceneMotion[] {
-  const lignes = r.moments, phrases = lignes.map(phraseDe)
+  const dessine = estDessine(m), avecDessin = scenesDuFormat(m).includes("scene"), su = suivi2d(r.personnages, scriptDuRecit(r)), libre = (x: unknown) => ["", "scene", "dessin"].includes(nu(x))
+  const lignes: Moment[] = !dessine || m.sans_voix ? r.moments : r.moments.flatMap((x) => (libre(x.type) ? decouper(phraseDe(x)).map((dit, k): Moment => (k ? { dit, type: "scene", lieu: x.lieu, moment: x.moment } : { ...x, dit, type: x.type || "scene" })) : [x]))
+  const phrases = lignes.map((x) => (dessine ? net(x.dit, 4000).replace(/\*/g, "") : phraseDe(x)))
+  const dessiner = (dit: string, brut: Record<string, unknown>) => sceneDessinee(dit, brut, su, { grandTexte: m.allure?.main === "filaire" }) as Omit<SceneMotion, "t">
   let debuts: number[]
   if (m.sans_voix) {
     const s = lignes.map((x) => (Number(x.s ?? x.duree) > 0 ? Number(x.s ?? x.duree) : 3)), total = s.reduce((a, b) => a + b, 0); let k = 0
@@ -361,11 +379,13 @@ export function scenesDuRecit(r: Recit, m: MontageFormat, voix: VoixLue, duree: 
     if (!champs.type) { if (scenes.length) { dits[dits.length - 1] += ` ${phrases[i]}`; return } champs.type = "" }
     const type = nu(champs.type).replace(/ /g, "_") as TypeScene
     if (absents.size && Array.isArray(champs.dessins)) champs.dessins = (champs.dessins as Record<string, unknown>[]).map((d) => (absents.has(String(d?.icone)) ? { ...d, icone: lit(nu(phrases[i]), PICTOS) ?? "sparkles" } : d))
+    // Un dessin : l'IA donne ce qu'elle veut montrer, le reste vient de la phrase. Jamais refusé, jamais vide.
+    if ((type === "scene" || (dessine && libre(type))) && !(scenes.length && t - scenes[scenes.length - 1].t < 1)) { scenes.push({ ...dessiner(phrases[i], champs), t }); dits.push(phrases[i]); return }
     const lue = type in SCENES_MOTION ? lireScene({ ...champs, type, t }) : null
     const complete = lue && !verifierScenes([{ ...lue, t: 0 }], 5).length ? lue : null
     // Une scène de moins d'une seconde ne se lit pas : elle rejoint la précédente.
     if (scenes.length && t - scenes[scenes.length - 1].t < 1) { dits[dits.length - 1] += ` ${phrases[i]}`; return }
-    scenes.push(complete ?? { ...sceneDeSecours(phrases[i] || String(champs.texte ?? ""), i, i === lignes.length - 1), t }); dits.push(phrases[i])
+    scenes.push(complete ?? { ...(avecDessin ? dessiner(phrases[i], {}) : sceneDeSecours(phrases[i] || String(champs.texte ?? ""), i, i === lignes.length - 1)), t }); dits.push(phrases[i])
   })
   if (seules) return scenes
   // Une image qui reste trop longtemps : on ajoute une scène sur la phrase suivante, comme les références.
@@ -375,7 +395,7 @@ export function scenesDuRecit(r: Recit, m: MontageFormat, voix: VoixLue, duree: 
     const fin = scenes[i + 1]?.t ?? duree
     if (!verifierScenes([{ ...s, t: 0 }], fin - s.t).some((x) => /trop long/.test(x))) return
     const suites = dits[i].split(/(?<=[.!?…])\s+/).filter(Boolean), n = Math.max(suites.length, Math.ceil((fin - s.t) / 7))
-    for (let k = 1; k < n; k++) { const t = r2(s.t + (fin - s.t) * k / n); if (t - pleines[pleines.length - 1].t >= 3 && fin - t >= 1.2) pleines.push({ ...sceneDeSecours(suites[k] ?? dits[i], pleines.length, false), t }) }
+    for (let k = 1; k < n; k++) { const t = r2(s.t + (fin - s.t) * k / n); if (t - pleines[pleines.length - 1].t >= 3 && fin - t >= 1.2) pleines.push({ ...(avecDessin ? dessiner(suites[k] ?? dits[i], {}) : sceneDeSecours(suites[k] ?? dits[i], pleines.length, false)), t }) }
   })
   return pleines
 }
@@ -415,14 +435,20 @@ export function guideRecit(o: { slug: string; nom: string; montage: MontageForma
     moments: blocs
       ? "UN moment par phrase : dit (obligatoire), puis seulement ce que la scène montre : decor, sujet (id), avec [ids], action, expression, foule, objet, ecrit (texte du panneau), bulle (1 à 3 mots dits à l'image), tampon, bruit, carton (sous le nom du héros, une fois). "
         + "Montre un gag, une réaction ou un geste à presque chaque moment, change souvent de décor. Ne parle jamais de caméra ni de cadrage : le serveur s'en charge."
+      : estDessine(m) ? "UN moment par phrase courte : dit, puis ce qu'on DESSINE pour cette phrase (type scene, sous-entendu) : qui fait quoi, avec quel objet. L'image montre l'action de la phrase, pas un symbole vague : « ton salaire disparaît » → quelqu'un triste, des billets effet disparait. Un nombre dit = ecrit en chiffres sur l'objet (« 2 000 F » sur un billet). Une bulle ou un texte seulement quand il apporte quelque chose, jamais la phrase recopiée. Change de geste, d'objet et de lieu à chaque moment. Une ou deux scènes d'un autre type au plus (un calcul, une comparaison) si elles aident. Rien à dire de plus ? Donne seulement dit : le serveur dessine."
       : "UN moment par scène : dit (les phrases lues pendant cette scène), type, puis les champs de ce type. Sans type : la scène d'avant continue. Une scène dure 2 à 8 s (sauf sms, post, recit, quiz, choix, duel3d). Textes très courts, avec les mots de la voix ; *mot* = mis en valeur. Varie les types, sauf si le déroulé répète le même.",
     ...(blocs ? {
       decor: C.decors.join(", "), action: C.actions.join(", "), expression: C.expressions.join(", "), foule: C.foules.join(", "), objet: C.objets.join(", "),
       personnages: `{ id: { nom, metier, haut?, tenue?, coiffure?, chapeau? } } : 2 à 5, le héros en premier. tenue : ${C.tenues.join(", ")}. coiffure : ${C.coiffures.join(", ")}. chapeau : ${C.chapeaux.join(", ")}.`,
       exemple: exempleBlocs(o.monde?.noms), ne_recopie_pas: "L'exemple montre seulement la forme : ni ses personnages, ni ses phrases, ni son histoire.",
     } : {
-      types: Object.fromEntries(scenes.map((x) => [x, SCENES_MOTION[x]])), ...(Object.keys(noms3d(scenes)).length ? { noms_permis: noms3d(scenes) } : {}),
-      ...(m.sans_voix ? {} : { exemple: { moments: [{ dit: "Soixante et onze pour cent de la Terre, c'est de l'eau.", type: "chiffre", valeur: 71, unite: "%", texte: "de la Terre, c'est de l'*eau*" }, { dit: "Mais presque toute cette eau est salée.", type: "comparaison", gauche: { titre: "Eau salée", valeur: "97 %" }, droite: { titre: "Eau douce", valeur: "3 %" } }] } }),
+      ...(estDessine(m) ? { personnages: "{ id: { nom, metier } } : 1 à 4, le héros en premier (le spectateur ou celui dont on parle). Leur métier ou leur âge suffit à les dessiner." } : {}),
+      types: Object.fromEntries(scenes.map((x) => [x, SCENES_MOTION[x]])), ...(Object.keys(nomsPermis(scenes)).length ? { noms_permis: nomsPermis(scenes) } : {}),
+      ...(m.sans_voix ? {} : estDessine(m) ? { exemple: { personnages: { heros: { nom: "Koffi", metier: "chauffeur de taxi" }, mere: { nom: "Sa mère", metier: "mère" } }, moments: [
+        { dit: "Koffi gagne bien sa vie.", qui: [{ id: "heros", pose: "joie", humeur: "sourire" }], choses: [{ objet: "billets", ecrit: "150 000" }], lieu: "rue" },
+        { dit: "Mais le dix du mois, il n'a plus rien.", qui: [{ id: "heros", pose: "hausse", humeur: "triste", bulle: "Encore ?" }], choses: [{ objet: "portefeuille", effet: "tremble" }], lieu: "maison" },
+        { dit: "Sa mère appelle.", qui: [{ id: "mere", pose: "telephone" }], choses: [{ objet: "telephone" }], lieu: "campagne" },
+      ] }, ne_recopie_pas: "L'exemple montre seulement la forme." } : { exemple: { moments: [{ dit: "Soixante et onze pour cent de la Terre, c'est de l'eau.", type: "chiffre", valeur: 71, unite: "%", texte: "de la Terre, c'est de l'*eau*" }, { dit: "Mais presque toute cette eau est salée.", type: "comparaison", gauche: { titre: "Eau salée", valeur: "97 %" }, droite: { titre: "Eau douce", valeur: "3 %" } }] } }),
     }),
     verite: "Aucun fait, chiffre, source ou citation inventé : seulement ce dont tu es sûr. Une histoire imaginée ne nomme aucune vraie personne.",
   }

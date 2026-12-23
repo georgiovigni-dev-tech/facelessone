@@ -24,6 +24,7 @@ const STYLES = Object.keys(JSON.parse(fs.readFileSync(path.join(RACINE, "formats
 
 /** Un contenu d'essai par type de scène : ce qu'un agent écrirait. */
 const ESSAIS: Record<TypeScene, Record<string, unknown>> = {
+  scene: { lieu: "maison", qui: [{ pose: "hausse", humeur: "triste", look: { genre: "h", haut: "vert", tenue: "sweat" } }], choses: [{ objet: "portefeuille", nom: "Vide", effet: "tremble" }], texte: "Plus rien" },
   titre: { texte: "Pourquoi ton argent *disparaît*", sous: "Trois fuites que tu ne vois pas" },
   mot: { texte: "Personne ne *regarde*" },
   chiffre: { valeur: 730000, unite: "F", texte: "par an, juste en *taxis*", chapitre: "Le vrai prix", source: "calcul : 2 000 F × 365 jours" },

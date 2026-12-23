@@ -899,41 +899,48 @@
    "moteur": "motion",
    "progression": true,
    "scenes": [
+    "scene",
     "calcul",
-    "chiffre",
     "comparaison",
-    "etapes",
-    "barres",
-    "courbe",
-    "dessin",
-    "titre",
-    "fin"
+    "etapes"
    ],
-   "deroule": "La question (chiffre ou titre), les coûts un par un (calcul avec total), « Il faut être juste » (comparaison), « Retiens bien ceci » (chiffre), question finale (fin). chapitre = le lieu ou le prénom.",
+   "deroule": "Une personne, un lieu, une question d'argent ou de vie. Un dessin par phrase (scene) : quelqu'un fait quelque chose avec un objet, dans un lieu. Son nom et son métier d'abord, les coûts un par un (calcul avec total), « Il faut être juste » (comparaison), la question finale.",
    "allure": {
     "base": "papier",
-    "fond": "#f6efe4",
+    "fond": "#f4efe6",
     "encre": "#17203a",
     "accent": "#e87a12",
     "second": "#2b5fa8",
     "doux": "#ffffff",
-    "motif": "cercle",
+    "motif": "uni",
     "surTotal": "#ffb454",
     "surAccent": "#ffffff",
     "rayon": 34,
     "titre": [
-     "manrope",
-     800
+     "poppins",
+     700
     ],
     "corps": [
-     "manrope",
+     "poppins",
      500
-    ]
+    ],
+    "transitions": [
+     "coupe"
+    ],
+    "main": "plat",
+    "decor": "ton",
+    "legende": {
+     "forme": "phrase",
+     "surligne": "#f2b23e",
+     "y": 0.765,
+     "sol": 0.68,
+     "taille": 56
+    }
    },
    "allures": {
     "Plan isométrique (immersion)": {
      "fond": "#e6eef6",
-     "motif": "quadrillage",
+     "motif": "uni",
      "second": "#17637a"
     }
    },
@@ -1014,35 +1021,41 @@
   "montage": {
    "moteur": "motion",
    "scenes": [
-    "dessin",
+    "scene",
     "choix",
     "quiz",
-    "schema",
     "calcul",
-    "barres",
-    "mot",
-    "titre",
-    "fin"
+    "schema"
    ],
-   "deroule": "La situation (« Tu es… », dessin avec un personnage), le problème (schema, barres ou calcul), la question (choix ou quiz avec sa pause), la solution pas à pas, la question au spectateur (fin).",
+   "deroule": "Un dessin par phrase (scene) : quelqu'un fait quelque chose avec un objet, dans un lieu. La situation (« Tu es… »), le problème, la question (choix ou quiz avec sa pause), la solution pas à pas, la question au spectateur.",
    "allure": {
     "base": "papier",
-    "fond": "#fdf4e3",
-    "encre": "#22303c",
-    "accent": "#e2502f",
-    "second": "#2374ad",
-    "doux": "#d5e9f5",
-    "motif": "cercle",
+    "fond": "#f3ead8",
+    "encre": "#2a2623",
+    "accent": "#c8434c",
+    "second": "#2f7d55",
+    "doux": "#e8dcc4",
+    "motif": "grain",
     "titre": [
-     "fredoka",
-     600
-    ],
-    "corps": [
-     "fredoka",
+     "lilita-one",
      400
     ],
-    "rayon": 36,
-    "surAccent": "#ffffff"
+    "corps": [
+     "poppins",
+     500
+    ],
+    "rayon": 14,
+    "surAccent": "#ffffff",
+    "formes": false,
+    "transitions": [
+     "coupe"
+    ],
+    "main": "encre",
+    "decor": "plein",
+    "legende": {
+     "forme": "capitales",
+     "sol": 0.665
+    }
    },
    "musique": "tension"
   },
@@ -1116,18 +1129,13 @@
   "etiquette": "TABLEAU",
   "montage": {
    "moteur": "motion",
-   "sous_titres": false,
    "scenes": [
-    "dessin",
+    "scene",
     "calcul",
-    "chiffre",
     "comparaison",
-    "etapes",
-    "liste",
-    "titre",
-    "fin"
+    "etapes"
    ],
-   "deroule": "Le petit chiffre du quotidien (dessin puis chiffre), le calcul posé ligne par ligne (calcul), la grosse somme (chiffre), ce qu'elle permettrait (dessin ou liste), fin.",
+   "deroule": "La main dessine tout, une idée par phrase : 1 à 3 choses avec leur chiffre écrit (ecrit ou nom). Le petit chiffre du quotidien, le calcul posé ligne par ligne (calcul), la grosse somme, ce qu'elle permettrait.",
    "allures": {
     "Fond blanc, feutre bleu / vert / orange / rouge": {
      "base": "papier",
@@ -1139,27 +1147,32 @@
      "motif": "uni",
      "surAccent": "#ffffff",
      "titre": [
-      "patrick-hand",
-      400
+      "oswald",
+      600
      ],
      "corps": [
-      "patrick-hand",
-      400
+      "oswald",
+      500
      ],
      "entree": "main",
      "trait": 8,
      "rayon": 24,
      "grand": 1.15,
      "serre": 0,
-     "formes": false
+     "formes": false,
+     "transitions": [
+      "coupe"
+     ],
+     "main": "feutre",
+     "decor": "aucun"
     },
     "Papier kraft + bonshommes (relations, famille)": {
      "base": "papier",
-     "fond": "#dcbf93",
-     "encre": "#2b1d10",
-     "accent": "#a4231b",
-     "second": "#1f5f4a",
-     "doux": "#cda978",
+     "fond": "#c9b48c",
+     "encre": "#1b1611",
+     "accent": "#c8323a",
+     "second": "#2f7d55",
+     "doux": "#bda577",
      "motif": "grain",
      "surAccent": "#ffffff",
      "titre": [
@@ -1175,7 +1188,21 @@
      "rayon": 24,
      "grand": 1.15,
      "serre": 0,
-     "formes": false
+     "formes": false,
+     "transitions": [
+      "coupe"
+     ],
+     "main": "kraft",
+     "decor": "aucun",
+     "legende": {
+      "forme": "mot",
+      "police": [
+       "rubik",
+       800
+      ],
+      "capitales": true,
+      "y": 0.565
+     }
     }
    },
    "musique": "claire"
@@ -1251,41 +1278,50 @@
   "montage": {
    "moteur": "motion",
    "scenes": [
-    "dessin",
+    "scene",
+    "calcul",
     "comparaison",
     "chiffre",
-    "etapes",
-    "calcul",
-    "liste",
-    "titre",
-    "fin"
+    "etapes"
    ],
-   "deroule": "Une phrase par image : presque toutes les scènes sont un dessin (personnage + pictogrammes) avec texte = l'idée en 3 à 6 mots. Le piège, pourquoi, la sortie en étapes, fin.",
+   "deroule": "Un dessin par phrase (scene) : quelqu'un fait quelque chose avec un objet, dans un lieu. Le piège, pourquoi, la sortie en étapes, la chute. Au plus une scène calcul ou comparaison.",
    "allure": {
     "base": "papier",
-    "encre": "#14213d",
-    "accent": "#e8590c",
-    "second": "#1f8a5b",
+    "encre": "#1c2b4a",
+    "accent": "#d99a16",
+    "second": "#1f8a78",
     "titre": [
-     "fredoka",
-     600
+     "poppins",
+     700
     ],
     "corps": [
-     "fredoka",
-     400
+     "poppins",
+     500
     ],
     "motif": "cercle",
-    "rayon": 36,
-    "surAccent": "#ffffff"
+    "rayon": 30,
+    "surAccent": "#ffffff",
+    "transitions": [
+     "coupe"
+    ],
+    "main": "plat",
+    "decor": "aucun",
+    "legende": {
+     "forme": "phrase"
+    }
    },
    "allures": {
     "Fond crème + grand cercle pâle": {
-     "fond": "#fdf6ea",
-     "doux": "#f7e5c6"
+     "fond": "#f6efdc",
+     "doux": "#fdf9ec"
     },
     "Fond jaune doux": {
-     "fond": "#ffe9a8",
-     "doux": "#ffdb70"
+     "fond": "#ffdf7e",
+     "doux": "#ffe9a6",
+     "legende": {
+      "forme": "phrase",
+      "surligne": "#ffffff"
+     }
     }
    },
    "musique": "claire"
@@ -1359,36 +1395,49 @@
   "montage": {
    "moteur": "motion",
    "scenes": [
-    "dessin",
+    "scene",
     "chiffre",
-    "mot",
-    "etapes",
-    "comparaison",
-    "titre",
-    "fin"
+    "etapes"
    ],
-   "deroule": "Accroche (titre), puis pour chaque business : dessin (1 à 3 pictogrammes et leur nom), chiffre (ce qu'il rapporte). Fin : la question.",
+   "deroule": "Un dessin par phrase (scene) : quelqu'un fait quelque chose avec un objet, dans un lieu. L'accroche, puis pour chaque idée : qui la fait, avec quoi, ce qu'elle rapporte (ecrit ou texte). La question à la fin.",
    "allure": {
     "base": "neon",
-    "fond": "#050508",
+    "fond": "#05070d",
     "encre": "#ffffff",
-    "accent": "#ff8a1f",
-    "second": "#2ee66b",
-    "doux": "#15151f",
+    "accent": "#f2b63c",
+    "second": "#2ed573",
+    "doux": "#141a26",
     "titre": [
-     "space-mono",
+     "jetbrains-mono",
      700
     ],
     "corps": [
-     "space-mono",
-     400
+     "jetbrains-mono",
+     500
     ],
     "entree": "machine",
     "capitales": true,
-    "serre": -0.04,
-    "motif": "neon",
-    "lueur": true,
-    "traitPerso": 16
+    "serre": 0,
+    "motif": "uni",
+    "lueur": false,
+    "traitPerso": 16,
+    "rayon": 16,
+    "transitions": [
+     "coupe"
+    ],
+    "main": "neon",
+    "legende": {
+     "forme": "phrase",
+     "capitales": true,
+     "taille": 50,
+     "couleurs": [
+      "#f7b733",
+      "#2ed573",
+      "#4aa3ff",
+      "#ff6fb5",
+      "#ff4d3d"
+     ]
+    }
    },
    "musique": "tension"
   },
@@ -1467,17 +1516,15 @@
    "moteur": "motion",
    "scenes": [
     "chiffre",
+    "scene",
     "photo",
     "barres",
     "frise",
     "comparaison",
     "courbe",
-    "citation",
-    "anneau",
-    "titre",
-    "fin"
+    "citation"
    ],
-   "deroule": "Des chapitres de 15 à 25 s : le titre du chapitre (titre), son chiffre clé (chiffre), une preuve (photo, barres, frise ou citation). chapitre et source sur CHAQUE scène à chiffre. tampon sur le moment le plus grave.",
+   "deroule": "Des chapitres de 15 à 25 s : le titre du chapitre (titre), son chiffre clé (chiffre), une preuve (scene = un dessin de ce qui se passe, photo, barres, frise ou citation). chapitre et source sur CHAQUE scène à chiffre. tampon sur le moment le plus grave.",
    "allures": {
     "Carte satellite sombre + jaune": {
      "base": "nuit",
@@ -1500,7 +1547,9 @@
       "archivo",
       600
      ],
-     "rayon": 12
+     "rayon": 12,
+     "main": "plat",
+     "decor": "aucun"
     },
     "Ville en dessin plat + bandeau": {
      "base": "papier",
@@ -1519,7 +1568,9 @@
       "archivo",
       600
      ],
-     "rayon": 20
+     "rayon": 20,
+     "main": "plat",
+     "decor": "ton"
     }
    },
    "musique": "tension"
@@ -1594,36 +1645,45 @@
    "moteur": "motion",
    "progression": true,
    "scenes": [
+    "scene",
     "mot",
     "rang",
-    "dessin",
     "chiffre",
-    "liste",
-    "comparaison",
-    "fin"
+    "liste"
    ],
-   "deroule": "La promesse (mot), puis pour chaque idée : son nom (dessin ou mot, chapitre = « Idée 1/5 »), ce qu'elle rapporte (chiffre), à qui elle va (liste). Fin : la question.",
+   "deroule": "La promesse (mot), puis pour chaque idée : Un dessin par phrase (scene) : quelqu'un fait quelque chose avec un objet, dans un lieu. nb pour montrer la quantité, texte = le nom de l'idée, ecrit = ce qu'elle rapporte. La question à la fin.",
    "allure": {
     "base": "suisse",
     "fond": "#ffffff",
-    "encre": "#111111",
-    "accent": "#12924a",
-    "second": "#f26a1b",
+    "encre": "#111827",
+    "accent": "#16a34a",
+    "second": "#f97316",
     "doux": "#f0f2f5",
     "motif": "ondes",
     "entree": "rebond",
     "surligne": "#ffe14d",
     "titre": [
-     "archivo-black",
-     400
+     "inter",
+     800
     ],
     "corps": [
-     "archivo",
+     "inter",
      600
     ],
     "rayon": 28,
     "serre": -0.02,
-    "surAccent": "#ffffff"
+    "surAccent": "#ffffff",
+    "transitions": [
+     "coupe"
+    ],
+    "main": "plat",
+    "decor": "aucun",
+    "legende": {
+     "forme": "pastille",
+     "fond": "#1c2433",
+     "vif": "#ffd23f",
+     "rayon": 16
+    }
    },
    "musique": "energie"
   },
@@ -1813,7 +1873,7 @@
   ],
   "montage": {
    "moteur": "motion",
-   "deroule": "Le style choisi dans la bibliothèque donne toute l'allure. Accroche en une scène, puis une scène par idée, fin en une phrase.",
+   "deroule": "Un dessin par phrase (scene) : quelqu'un fait quelque chose avec un objet, dans un lieu. Une scène à chiffre ou à schéma de temps en temps, quand elle montre mieux l'idée. Accroche dès la première phrase, chute à la fin.",
    "musique": "claire"
   }
  },
@@ -2011,15 +2071,14 @@
   "montage": {
    "moteur": "motion",
    "scenes": [
+    "scene",
     "etapes",
     "liste",
-    "dessin",
     "sms",
     "chiffre",
-    "titre",
     "fin"
    ],
-   "deroule": "Le besoin du client (titre), le service (dessin), comment faire (etapes ou liste qui se coche), rassurer (chiffre), le nom de la marque (fin). Ton calme, scènes de 5 à 10 s.",
+   "deroule": "Le besoin du client, le service, comment faire (etapes ou liste qui se coche), rassurer, le nom de la marque (fin). Un dessin par phrase (scene) : quelqu'un fait quelque chose avec un objet, dans un lieu. Ton calme.",
    "allure": {
     "base": "nuit",
     "fond": "#f6f9fd",
@@ -2027,8 +2086,28 @@
     "accent": "#1565d8",
     "second": "#0f8f63",
     "doux": "#e2ebf7",
-    "motif": "cercle",
-    "surAccent": "#ffffff"
+    "motif": "uni",
+    "surAccent": "#ffffff",
+    "titre": [
+     "poppins",
+     700
+    ],
+    "corps": [
+     "poppins",
+     500
+    ],
+    "transitions": [
+     "coupe"
+    ],
+    "main": "plat",
+    "decor": "ton",
+    "legende": {
+     "forme": "phrase",
+     "surligne": "#bfdcff",
+     "y": 0.765,
+     "sol": 0.68,
+     "taille": 56
+    }
    },
    "musique": "claire"
   },
@@ -2754,34 +2833,48 @@
   "montage": {
    "moteur": "motion",
    "scenes": [
-    "dessin",
-    "mot",
-    "chiffre",
-    "comparaison",
+    "scene",
     "schema",
-    "fin"
+    "comparaison"
    ],
-   "deroule": "Presque que des dessins : sur = la petite ligne, dessins = 1 ou 2 (bonhomme et objet-symbole), texte = LE mot fort. fort: true sur un seul dessin. tampon pour le mot qui juge (« PARESSE »).",
+   "deroule": "Un dessin par phrase (scene) : quelqu'un fait quelque chose avec un objet, dans un lieu. sur = le début de l'idée en petit, texte = LE mot fort en très grand (1 à 3 mots). Un seul objet rouge. La phrase qui rassure à la fin.",
    "allure": {
     "base": "nuit",
-    "fond": "#1c1c1e",
-    "encre": "#f2f2f2",
-    "accent": "#ee5358",
-    "second": "#a5a5ab",
-    "doux": "#2d2d31",
+    "fond": "#14171a",
+    "encre": "#e9e7df",
+    "accent": "#e8383a",
+    "second": "#6f8f86",
+    "doux": "#24282d",
     "surAccent": "#ffffff",
     "motif": "uni",
-    "mono": true,
+    "mono": false,
     "capitales": true,
     "titre": [
-     "archivo-black",
+     "anton",
      400
     ],
     "corps": [
-     "inter",
+     "jetbrains-mono",
      500
     ],
-    "rayon": 16
+    "rayon": 10,
+    "serre": 0,
+    "transitions": [
+     "coupe"
+    ],
+    "main": "filaire",
+    "legende": {
+     "forme": "capitales",
+     "police": [
+      "jetbrains-mono",
+      500
+     ],
+     "taille": 46,
+     "vif": "#ffffff",
+     "contour": "#000000",
+     "y": 0.8,
+     "sol": 0.72
+    }
    },
    "musique": "tension"
   },
@@ -2949,7 +3042,8 @@
   ],
   "montage": {
    "moteur": "motion",
-   "musique": "claire"
+   "musique": "claire",
+   "deroule": "Un dessin par phrase (scene) : quelqu'un fait quelque chose avec un objet, dans un lieu. Une scène à chiffre ou à schéma de temps en temps, quand elle montre mieux l'idée. Accroche dès la première phrase, chute à la fin."
   },
   "catalogueStyles": "formats/lemo-styles.json"
  }

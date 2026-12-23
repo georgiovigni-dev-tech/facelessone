@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/landing/lien"
 import { ArrowRight } from "lucide-react"
 import { Pied } from "@/components/landing/cadre"
 import { Entete } from "@/components/landing/entete"
