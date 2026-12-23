@@ -9,7 +9,7 @@ import { modeleDe, versStudio } from "@/lib/modeles"
 import { creditsPourDuree, dureeEnSecondes, DUREE_PAR_DEFAUT_S, plateformeGratuite } from "@/lib/credits"
 import { Studio } from "./studio"
 import { formatPourStyle } from "./style-seul"
-import { voixDuSiteActive } from "@/lib/voix-ia"
+import { NOMS_DES_VOIX, voixDuSiteActive } from "@/lib/voix-ia"
 
 async function Contenu({ searchParams }: { searchParams: Promise<{ format?: string; modele?: string; style?: string; idee?: string }> }) {
   await connection()
@@ -18,11 +18,13 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ format?: stri
   const { active } = await chainesDuCompte(compte)
   if (!active) return <p className="p-10 text-muted-foreground">Aucune chaîne sur ce compte.</p>
   // Formats, projets et paramètres d'URL : rien ne dépend de rien, tout part ensemble.
-  const [formats, projetsBruts, { format: formatDemande, modele: slugModele, style: slugStyle, idee }] = await Promise.all([
+  const [formatsLus, projetsBruts, { format: formatDemande, modele: slugModele, style: slugStyle, idee }] = await Promise.all([
     formatsDe(active.id),
     projetsDeChaine(compte.id, active.id),
     searchParams,
   ])
+  // Le site crée la voix : on propose celles qui existent vraiment, la préférée en premier (sauf format sans voix).
+  const formats = voixDuSiteActive() ? formatsLus.map((f) => (f.voix.some((v) => /^aucune/i.test(v)) ? f : { ...f, voix: NOMS_DES_VOIX })) : formatsLus
   // Partir d'un style seul : on prend le format « 99 styles » (ou un autre qui l'accepte).
   const styleSeul = STYLES_LEMO.find((x) => x.slug === slugStyle)
   const format = formatDemande ?? (styleSeul ? formatPourStyle(formats, styleSeul.slug)?.slug : undefined)

@@ -19,14 +19,18 @@ export const VOIX_DU_SITE = Object.fromEntries(
   Object.entries(catalogue as Record<string, Voix>).filter(([, v]) => v.moteur === "omnivoice" && v.extrait),
 ) as Record<string, Voix & { extrait: string }>
 
-/** Le choix fait dans « Créer » (« Homme âgé », « Conteur adulte posé »…) → la voix du site la plus proche. */
+/** La voix préférée de l'utilisateur (celle de « Dans ce village, chaque mot coûte un franc ») : prise quand rien n'est choisi. */
+export const VOIX_PAR_DEFAUT = "homme-age"
+/** Les voix proposées dans « Créer », la préférée en premier. */
+export const NOMS_DES_VOIX = [VOIX_PAR_DEFAUT, ...Object.keys(VOIX_DU_SITE).filter((x) => x !== VOIX_PAR_DEFAUT)].map((x) => VOIX_DU_SITE[x].nom)
+
+/** Le choix fait dans « Créer » ou par l'agent (« Jeune femme », « homme-grave »…) → une voix du site ; sinon la préférée. */
 export function voixPourReglage(reglage?: string | null): string {
-  const s = (reglage ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-  const nom = Object.entries(VOIX_DU_SITE).find(([, v]) => v.nom.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === s)
-  if (nom) return nom[0]
+  const nu = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), s = nu(reglage ?? "").trim()
+  const exacte = Object.entries(VOIX_DU_SITE).find(([id, v]) => id === s || nu(v.nom) === s)
+  if (exacte) return exacte[0]
   if (/femme|feminin/.test(s)) return "femme-jeune"
-  if (/age|vieux|conteur/.test(s)) return "homme-age"
-  return /homme|masculin|grave/.test(s) ? "homme-grave" : "femme-jeune"
+  return /grave/.test(s) ? "homme-grave" : VOIX_PAR_DEFAUT
 }
 
 export const voixDuSiteActive = () => !!process.env.HF_TOKEN

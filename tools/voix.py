@@ -4,7 +4,7 @@
 # ///
 """Voix off d'un projet, fabriquée ici, gratuite et sans limite.
 
-  uv run tools/voix.py <dossier> --voix femme-jeune            lit projets/<dossier>/SCRIPT.md (« ## Script »)
+  uv run tools/voix.py <dossier> [--voix homme-age]            lit projets/<dossier>/SCRIPT.md (« ## Script »)
   uv run tools/voix.py --essai "Bonjour" --voix homme-age      un simple extrait (audio/essais/)
   uv run tools/voix.py --liste
 
@@ -144,7 +144,7 @@ def en_mp3(wav: Path, mp3: Path):
 def main():
     sys.stdout.reconfigure(encoding="utf8")
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("dossier", nargs="?"); a.add_argument("--voix", default="femme-jeune", choices=list(CATALOGUE))
+    a.add_argument("dossier", nargs="?"); a.add_argument("--voix", default="homme-age", choices=list(CATALOGUE))
     a.add_argument("--moteur", default="auto", choices=["auto", "web", "pc"]); a.add_argument("--etapes", type=int, default=10, help="qualité sur ce PC (10 rapide, 16 ou 32 plus fine)")
     a.add_argument("--essai"); a.add_argument("--liste", action="store_true")
     o = a.parse_args()

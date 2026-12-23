@@ -42,7 +42,7 @@ export function outilCreerVideo(s: McpServer, compte: Compte, o: { texte: (x: un
       format: z.string().optional().describe("slug (lister_formats). Histoire inventée : histoire-blocs. Explication, chiffres, conseils : motion-design"),
       style: z.string().optional().describe("seulement si l'utilisateur en veut un ; sinon le serveur varie tout seul"),
       duree: z.number().int().min(10).max(600).optional().describe("secondes"),
-      voix: z.enum(Object.keys(VOIX_DU_SITE) as [string, ...string[]]).optional(),
+      voix: z.enum(Object.keys(VOIX_DU_SITE) as [string, ...string[]]).optional().describe("seulement si l'utilisateur en veut une autre que homme-age (par défaut)"),
       cadre: z.enum(["vertical", "horizontal", "carré"]).optional(),
       precisions: z.string().max(2000).optional().describe("ce que l'utilisateur a demandé en plus"),
       chaine: z.string().optional(),
