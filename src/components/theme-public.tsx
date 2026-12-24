@@ -33,7 +33,7 @@ export const useClair = () => useSyncExternalStore(ecouter, clair, () => false)
 /** Les pages qui suivent le choix du visiteur. Les autres pages publiques gardent leur aspect. */
 export const suitLeTheme = (chemin: string) => chemin === "/" || chemin.startsWith("/docs")
 
-export function BoutonTheme({ className, texte = false }: { className?: string; texte?: boolean }) {
+export function BoutonTheme({ className }: { className?: string }) {
   const enClair = useClair()
   const libelle = enClair ? "Passer en thème sombre" : "Passer en thème clair"
   const basculer = () => {
@@ -42,9 +42,9 @@ export function BoutonTheme({ className, texte = false }: { className?: string; 
   }
   const Icone = enClair ? Moon : Sun
   return (
-    <button type="button" onClick={basculer} aria-label={libelle} title={texte ? undefined : libelle}
-      className={cn("transition-colors", texte ? "flex min-h-11 items-center gap-3 text-[16px]" : "grid size-9 shrink-0 place-items-center rounded-[4px] text-foreground/70 hover:bg-foreground/10 hover:text-foreground", className)}>
-      <Icone className={texte ? "size-5" : "size-[18px]"} strokeWidth={1.7} />{texte ? libelle : null}
+    <button type="button" onClick={basculer} aria-label={libelle} title={libelle}
+      className={cn("grid size-9 shrink-0 place-items-center rounded-[4px] text-foreground/70 transition-colors hover:bg-foreground/10 hover:text-foreground", className)}>
+      <Icone className="size-[18px]" strokeWidth={1.7} />
     </button>
   )
 }

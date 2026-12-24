@@ -225,13 +225,13 @@ export function Connexion() {
 
 export function Questions({ items }: { items: { q: string; r: string }[] }) {
   return (
-    <div className="border-t border-black/15">
+    <div className="border-t border-foreground/15">
       {items.map((f) => (
-        <details key={f.q} className="group border-b border-black/15">
-          <summary className="flex min-h-[76px] cursor-pointer list-none items-center justify-between gap-6 py-5 text-[18px] font-medium tracking-[-0.03em] text-[#0a0a0a] sm:text-[22px] [&::-webkit-details-marker]:hidden">
+        <details key={f.q} className="group border-b border-foreground/15">
+          <summary className="flex min-h-[76px] cursor-pointer list-none items-center justify-between gap-6 py-5 text-[18px] font-medium tracking-[-0.03em] sm:text-[22px] [&::-webkit-details-marker]:hidden">
             {f.q}<Plus className="size-5 shrink-0 transition-transform group-open:rotate-45" strokeWidth={1.5} />
           </summary>
-          <p className="max-w-[640px] pb-7 text-[16px] leading-[25px] text-[#525252]">{f.r}</p>
+          <p className="max-w-[640px] pb-7 text-[16px] leading-[25px] text-muted-foreground">{f.r}</p>
         </details>
       ))}
     </div>

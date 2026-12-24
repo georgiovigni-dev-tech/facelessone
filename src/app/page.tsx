@@ -267,7 +267,7 @@ function Agents() {
   )
 }
 
-/* ---------------- 7. Partie claire : la méthode et les questions ---------------- */
+/* ---------------- 7. La méthode et les questions : beige en thème clair, gris nuit en thème sombre ---------------- */
 
 const METHODE = [
   { dessin: "pierre", titre: "Donnez votre idée", texte: "Un titre ou une phrase suffit. Le format fixe la structure, le rythme et la durée qui retiennent l'attention.", href: "/inscription", lien: "Commencer" },
@@ -284,20 +284,20 @@ const FAQ = [
   { q: "Puis-je publier sur plusieurs réseaux ?", r: "Oui. Vous choisissez le format d'image (9:16, 16:9 ou 1:1) et vous cochez YouTube, TikTok, Instagram ou Facebook." },
 ]
 
-function Clair() {
+function Methode() {
   return (
-    <div className="bg-[#f2f1ed] text-[#0a0a0a]">
+    <div className="bg-panneau text-foreground">
       <section id="methode" className="scroll-mt-20">
         <div className="papier"><div className={cn(LARGEUR, "py-20 lg:py-[120px]")}><h2 className="max-w-[11em] text-[40px] leading-[1.09] lg:text-[78px]">Décrivez votre vidéo. Nous la produisons.</h2></div></div>
         <div className={cn(LARGEUR, "pt-14 pb-20 lg:pt-20 lg:pb-28")}>
-          <div className="grid grid-cols-1 border-t border-l border-black/15 md:grid-cols-2">
+          <div className="grid grid-cols-1 border-t border-l border-foreground/15 md:grid-cols-2">
             {METHODE.map((x) => (
-              <Link key={x.titre} href={x.href} className="group relative flex flex-col border-r border-b border-black/15 transition-colors hover:bg-[#e8e5de]">
-                <Coins encre="bg-[#0a0a0a]" />
+              <Link key={x.titre} href={x.href} className="group relative flex flex-col border-r border-b border-foreground/15 transition-colors hover:bg-foreground/[0.03]">
+                <Coins encre="bg-foreground" />
                 <div className="h-[260px] lg:h-[380px]"><DessinAnime nom={x.dessin} /></div>
                 <div className="flex flex-1 flex-col px-6 pb-8 lg:px-10 lg:pb-10">
                   <h3 className="text-[28px] leading-[1.12] font-medium tracking-[-0.035em] lg:text-[32px]">{x.titre}</h3>
-                  <p className="mt-3 mb-6 max-w-[440px] text-[15px] leading-[22px] text-[#525252]">{x.texte}</p>
+                  <p className="mt-3 mb-6 max-w-[440px] text-[15px] leading-[22px] text-muted-foreground">{x.texte}</p>
                   <span className="mt-auto flex items-center gap-3 text-[14px] font-medium tracking-[-0.03em]">{x.lien}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
                 </div>
               </Link>
@@ -331,7 +331,7 @@ export default function Accueil() {
         <Studio />
         <Modeles />
         <Agents />
-        <Clair />
+        <Methode />
         <AppelFinal titre="Votre chaîne, sans jamais apparaître." />
       </main>
       <Pied />

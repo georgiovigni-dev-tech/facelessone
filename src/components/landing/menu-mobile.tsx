@@ -6,7 +6,6 @@ import { ChevronDown, X } from "lucide-react"
 import { useConnecte } from "@/components/landing/boutons-compte"
 import { LogoIcone } from "@/components/logo"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { BoutonTheme } from "@/components/theme-public"
 import { cn } from "@/lib/utils"
 import type { Rubrique } from "./entete"
 
@@ -62,7 +61,6 @@ export function MenuMobile({ rubriques, themable }: { rubriques: Rubrique[]; the
           ) : (
             <SheetClose key={r.nom} nativeButton={false} render={<Link href={r.href!} />} className={ligne}>{r.nom}</SheetClose>
           ))}
-          {themable ? <BoutonTheme texte className="mt-4 min-h-14 w-full border-t border-foreground/10 text-muted-foreground sm:hidden" /> : null}
         </nav>
 
         <div className="grid shrink-0 gap-3 border-t border-foreground/10 px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">

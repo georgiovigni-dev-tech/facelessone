@@ -154,8 +154,7 @@ const dCourbe: Dessin = (c, l, h, t) => {
   point(c, x0 + k * L, bas - f(k) * H, 4.2, VIF)
 }
 
-/* Partie claire : les mêmes traits, à l'encre noire. */
-const NOIR = "#0a0a0a"
+/* La méthode : les mêmes traits, à l'encre du thème. */
 
 /** Efface le fond sous une forme pleine : ce qui est derrière ne se voit plus, quelle que soit la couleur de la carte. */
 const effacer = (c: C, pts: number[][]) => { c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); c.restore() }
@@ -167,9 +166,9 @@ const ARETES = SOMMETS.flatMap((a, i) => SOMMETS.flatMap((b, j) => (j > i && Mat
 const dPierre: Dessin = (c, l, h, t) => {
   const R = Math.min(l, h) * 0.34, X = (p: P3, k = 1) => [l / 2 + p[0] * R * k, h / 2 + p[1] * R * k]
   const V = SOMMETS.map((p) => tourner(p, t * 0.32, 0.35 + Math.sin(t * 0.3) * 0.15)), W = SOMMETS.map((p) => tourner(p, -t * 0.5, 0.6))
-  for (const [i, j] of ARETES) { const z = V[i][2] + V[j][2]; trait(c, [X(V[i]), X(V[j])], NOIR, z > 0 ? 1 : 0.28, z > 0 ? 1.2 : 1, z > 0 ? [] : [2, 4]) }
-  for (const [i, j] of ARETES) trait(c, [X(W[i], 0.36), X(W[j], 0.36)], NOIR, 0.55, 0.9)
-  V.forEach((p, i) => { const [x, y] = X(p); if (i === 5) { point(c, x, y, 9 + 3 * Math.sin(t * 2.4), VIF, 0.22); point(c, x, y, 5, VIF) } else point(c, x, y, p[2] > 0 ? 3.2 : 1.8, NOIR, p[2] > 0 ? 1 : 0.4) })
+  for (const [i, j] of ARETES) { const z = V[i][2] + V[j][2]; trait(c, [X(V[i]), X(V[j])], E.encre, z > 0 ? 1 : 0.28, z > 0 ? 1.2 : 1, z > 0 ? [] : [2, 4]) }
+  for (const [i, j] of ARETES) trait(c, [X(W[i], 0.36), X(W[j], 0.36)], E.encre, 0.55, 0.9)
+  V.forEach((p, i) => { const [x, y] = X(p); if (i === 5) { point(c, x, y, 9 + 3 * Math.sin(t * 2.4), VIF, 0.22); point(c, x, y, 5, VIF) } else point(c, x, y, p[2] > 0 ? 3.2 : 1.8, E.encre, p[2] > 0 ? 1 : 0.4) })
 }
 
 /** Le script et la voix : des lignes de texte qui se soulèvent quand la voix passe dessus. */
@@ -181,7 +180,7 @@ const dNappes: Dessin = (c, l, h, t) => {
       return [x0 + u * L, base - cloche * (0.22 + v) * pas * 3.1]
     })
     effacer(c, [...pts, [x0 + L, base + pas], [x0, base + pas]])
-    const vif = Math.floor(lue) === j; trait(c, pts, vif ? VIF : NOIR, 1, vif ? 2 : 1.15)
+    const vif = Math.floor(lue) === j; trait(c, pts, vif ? VIF : E.encre, 1, vif ? 2 : 1.15)
   }
 }
 
@@ -193,8 +192,8 @@ const dAssemblage: Dessin = (c, l, h, t) => {
     const Q = (a: number, b: number, d: number) => { const [p, q] = iso(O[0] + a, O[1] + b, O[2] + d, u); return [cx + p, cy + q] }
     const tour = [Q(0, 0, 1), Q(1, 0, 1), Q(1, 0, 0), Q(1, 1, 0), Q(0, 1, 0), Q(0, 1, 1)], vif = n === 26
     if (vif) { c.fillStyle = VIF; c.beginPath(); tour.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.fill() } else effacer(c, tour)
-    trait(c, [...tour, tour[0]], NOIR, 1, 1.1)
-    for (const p of [Q(1, 0, 1), Q(0, 1, 1), Q(1, 1, 0)]) trait(c, [Q(1, 1, 1), p], NOIR, 1, 1.1)
+    trait(c, [...tour, tour[0]], E.encre, 1, 1.1)
+    for (const p of [Q(1, 0, 1), Q(0, 1, 1), Q(1, 1, 0)]) trait(c, [Q(1, 1, 1), p], E.encre, 1, 1.1)
   }
 }
 
@@ -209,7 +208,7 @@ const dTouche: Dessin = (c, l, h, t) => {
   for (let n = 0; n < 12; n++) {
     const z = -0.36 + (n / 11) * 0.72, pts = contour.map(([x, y]) => { const p = tourner([x, y, z], a, 0.3), g = 1 / (1 - p[2] * 0.16); return [l / 2 + p[0] * R * g, h / 2 + p[1] * R * g] })
     if (n === 11) effacer(c, pts)
-    trait(c, pts, n === 11 ? VIF : NOIR, n === 11 ? 1 : 0.35 + n * 0.055, n === 11 ? 2.4 : 1)
+    trait(c, pts, n === 11 ? VIF : E.encre, n === 11 ? 1 : 0.35 + n * 0.055, n === 11 ? 2.4 : 1)
   }
 }
 

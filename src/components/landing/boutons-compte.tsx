@@ -26,16 +26,11 @@ export function useConnecte(): "oui" | "non" | "inconnu" {
 
 const PLEIN = "flex h-11 items-center rounded-[4px] bg-primary px-3.5 text-[14px] font-medium tracking-[-0.03em] text-primary-foreground transition-colors hover:bg-primary/85 sm:h-9"
 
-/** Les boutons de droite de l'en-tête public. Connecté : un seul bouton « Tableau de bord ». */
+/** Le bouton de droite de l'en-tête public : « Tableau de bord » si connecté, sinon « Se connecter » (dans le menu sur téléphone). */
 export function BoutonsCompte() {
   const etat = useConnecte()
   // Place réservée, invisible, le temps de savoir : la barre ne saute pas.
-  if (etat === "inconnu") return <span aria-hidden className="h-9 w-[132px]" />
+  if (etat === "inconnu") return <span aria-hidden className="hidden h-9 w-[104px] sm:block" />
   if (etat === "oui") return <Link href="/tableau-de-bord" className={PLEIN}>Tableau de bord</Link>
-  return (
-    <>
-      <Link href="/connexion" className="hidden h-9 items-center rounded-[4px] bg-foreground/10 px-3 text-[14px] font-medium tracking-[-0.03em] text-foreground transition-colors hover:bg-foreground/15 dark:bg-foreground/20 dark:hover:bg-foreground/30 sm:flex">Se connecter</Link>
-      <Link href="/inscription" className={PLEIN}>Commencer</Link>
-    </>
-  )
+  return <Link href="/connexion" className="hidden h-9 items-center rounded-[4px] bg-foreground/10 px-3 text-[14px] font-medium tracking-[-0.03em] text-foreground transition-colors hover:bg-foreground/15 dark:bg-foreground/20 dark:hover:bg-foreground/30 sm:flex">Se connecter</Link>
 }

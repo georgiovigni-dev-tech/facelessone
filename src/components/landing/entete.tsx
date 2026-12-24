@@ -64,8 +64,8 @@ export function Entete() {
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <Link href="/docs/api/mcp" onMouseEnter={() => setOuverte(null)} className={cn(LIEN, "hidden text-foreground lg:flex")}>Docs</Link>
-            {themable ? <BoutonTheme className="hidden sm:grid" /> : null}
             <BoutonsCompte />
+            {themable ? <BoutonTheme className="h-11 w-9 sm:h-9" /> : null}
             <MenuMobile rubriques={RUBRIQUES} themable={themable} />
           </div>
         </div>

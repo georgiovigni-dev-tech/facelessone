@@ -183,13 +183,13 @@ h1, h2, .titre {
   letter-spacing: -0.02em;
 }
 
-/* Papier millimétré de la partie claire (hedra.com) : filets fins de 24 px, forts de 96 px, cercles aux croisements. */
+/* Papier millimétré de la méthode (hedra.com), aux couleurs du thème : filets fins de 24 px, forts de 96 px, cercles aux croisements. */
 .papier {
-  background-color: #f2f1ed;
+  background-color: var(--panneau);
   background-image:
-    radial-gradient(circle at 48px 48px, transparent 10px, rgba(10, 10, 10, 0.09) 10.4px, rgba(10, 10, 10, 0.09) 11px, transparent 11.4px),
-    linear-gradient(rgba(10, 10, 10, 0.075) 1px, transparent 1px), linear-gradient(90deg, rgba(10, 10, 10, 0.075) 1px, transparent 1px),
-    linear-gradient(rgba(10, 10, 10, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(10, 10, 10, 0.035) 1px, transparent 1px);
+    radial-gradient(circle at 48px 48px, transparent 10px, color-mix(in srgb, var(--foreground) 9%, transparent) 10.4px, color-mix(in srgb, var(--foreground) 9%, transparent) 11px, transparent 11.4px),
+    linear-gradient(color-mix(in srgb, var(--foreground) 7.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--foreground) 7.5%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--foreground) 3.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--foreground) 3.5%, transparent) 1px, transparent 1px);
   background-size: 96px 96px, 96px 96px, 96px 96px, 24px 24px, 24px 24px;
   background-position: 0 0, 0 48px, 48px 0, 0 0, 0 0;
 }
